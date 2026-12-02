@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02T07:13:16.667Z",
+  "engine": "MySQL 8.0.45 local",
+  "productionAccess": false,
+  "passed": 5,
+  "checks": [
+    "Delivered SQL creates a locked account with generated password, mandatory TLS and a connection limit.",
+    "Only the required account identifiers are readable; passwords and emails are denied.",
+    "Provider changes, vote deletion and access to donation balances are denied.",
+    "The account has only the five table privileges required by the voting service.",
+    "Unencrypted connections are refused."
+  ]
+}

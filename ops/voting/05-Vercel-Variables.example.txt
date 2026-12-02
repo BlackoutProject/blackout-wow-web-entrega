@@ -1,0 +1,54 @@
+Vercel: Blackout-WoW / blackout-wow-web / Environment Variables
+
+Valores privados, solo del servidor. No usar prefijo NEXT_PUBLIC para ellos:
+
+VOTE_DB_HOST = nombre DNS que coincida con el certificado de MySQL
+VOTE_DB_PORT = 3306
+VOTE_DB_USER = blackout_vote_web
+VOTE_DB_PASSWORD = contrasena devuelta por 02-Crear-Conexion-Limitada.sql
+VOTE_DB_CA = contenido completo del certificado publico ca.pem, en formato PEM
+VOTING_PROVIDERS_JSON = objeto JSON indicado abajo, completado con datos reales
+VOTING_ENABLED = false
+
+Variable publica que solo controla la visibilidad de la seccion:
+NEXT_PUBLIC_VOTING_ENABLED = false
+
+La base usada por el codigo es acore_auth. No hace falta otra variable para ella.
+La conexion exige TLS y comprueba la identidad del servidor. No desactivar esas
+comprobaciones. Un certificado autogenerado cuyo nombre no corresponde al host
+no sirve para esta configuracion: el administrador debe instalar uno apropiado.
+
+Ejemplo de VOTING_PROVIDERS_JSON. NO PEGAR sin reemplazar los marcadores.
+Incluir solo los proveedores que tengan configuracion completa:
+
+{
+  "topg": {
+    "voteUrl": "https://www.topg.org/wow-private-servers/server-686666?p={token}",
+    "secret": "REEMPLAZAR"
+  },
+  "gametop": {
+    "voteUrl": "COPIAR_EL_ENLACE_REAL_DEL_PANEL_CON_username={token}",
+    "serverId": "REEMPLAZAR",
+    "secret": "REEMPLAZAR"
+  }
+}
+
+Conservar literalmente {token}; la web lo cambia por un codigo aleatorio por voto.
+Las claves privadas de confirmacion deben tener al menos 24 caracteres.
+GameTop usa la clave de su panel. TopG necesita una clave aleatoria privada que
+se configura en la URL de retorno y aqui; nunca en el enlace publico para votar.
+No reutilizar contrasenas de cuentas para estas claves.
+
+AL PROBAR:
+- Configurar VOTING_ENABLED=true y NEXT_PUBLIC_VOTING_ENABLED=true solo en Preview.
+- Usar una vista previa restringida; el callback externo necesita una ruta HTTPS
+  accesible al proveedor. No desactivar la proteccion de toda la web para probar.
+- Habilitar un proveedor por vez y verificar una confirmacion real y un reintento.
+- Comprobar que la cuenta web correcta recibe un punto y las demas no cambian.
+
+AL PUBLICAR:
+- Despues de validar el flujo, configurar ambos indicadores en true en Production.
+- Volver a desplegar: NEXT_PUBLIC_VOTING_ENABLED se incorpora durante la compilacion.
+- Confirmar en blackout-wow.com/cuenta#votos el saldo, historial y espera.
+
+No compartir los valores privados por chat, GitHub ni en capturas de pantalla.

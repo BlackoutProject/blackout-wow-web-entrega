@@ -10,6 +10,10 @@ import { LogoutButton } from "@/components/LogoutButton";
 import { StoreShowcase } from "@/components/StoreShowcase";
 import { useAuth } from "@/context/AuthContext";
 import { apiJson } from "@/lib/api";
+import { AccountVotingPanel } from "@/components/AccountVotingPanel";
+import { voteCopy } from "@/lib/voting/copy";
+
+const votingVisible = process.env.NEXT_PUBLIC_VOTING_ENABLED === "true";
 
 type GameAccountSummary = {
   username: string;
@@ -141,7 +145,7 @@ function AccountModal({
 }
 
 export default function AccountPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { accessToken, isAuthReady } = useAuth();
   const router = useRouter();
   const [data, setData] = useState<GameAccountSummary | null>(null);
@@ -239,6 +243,7 @@ export default function AccountPage() {
 
         {accessToken && <div className="account-toolbar">
           <nav className="account-shortcuts" aria-label={t("account.navShortcuts")}>
+            {votingVisible && <a className="account-donor-link" href="#votos">{voteCopy(i18n.language).nav}<span aria-hidden="true">↓</span></a>}
             <a className="account-donor-link" href="#donor">VIP &amp; DONOR<span aria-hidden="true">↓</span></a>
           </nav>
           <LogoutButton />
@@ -329,7 +334,7 @@ export default function AccountPage() {
                     </p>
                   </StatCard>
                 </div>
-
+                {votingVisible && <AccountVotingPanel key={accessToken} accessToken={accessToken} />}
               </div>
             </div>
 

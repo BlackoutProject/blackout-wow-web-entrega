@@ -1,0 +1,136 @@
+{
+  "checkedOn": "2026-12-01",
+  "project": "Blackout-WoW",
+  "status": "research_only_not_deployed",
+  "policy": {
+    "pointsPerConfirmedVote": 1,
+    "redemptionEnabled": false,
+    "accountRequired": true,
+    "outboundClickEarnsPoints": false,
+    "persistentBalanceRequiresBackend": true,
+    "duplicateVotesMustNotBeCreditedTwice": true
+  },
+  "providers": [
+    {
+      "name": "TopG",
+      "listingUrl": "https://www.topg.org/wow-private-servers/server-686666",
+      "listingId": "686666",
+      "identity": "official_website_and_discord_match",
+      "verificationDocs": "https://www.topg.org/postback-help",
+      "verification": "GET postback with p_resp and ip; configure in owner dashboard; verify trusted sender and bind one-time intent to account",
+      "integrationStatus": "not_configured"
+    },
+    {
+      "name": "GTop100",
+      "listingUrl": "https://gtop100.com/World-of-Warcraft/server-106096",
+      "listingId": "106096",
+      "identity": "official_website_match",
+      "notes": "Cached profile has old level-100 / T1-T25 text; current search index labels it BLACKOUT-WOW 255. Confirm current listing in owner dashboard before integration.",
+      "integrationStatus": "verification_method_pending"
+    },
+    {
+      "name": "GameTop.gg",
+      "listingUrl": "https://gametop.gg/servers/world-of-warcraft/blackout-wow",
+      "identity": "official_discord_match",
+      "verificationDocs": "https://gametop.gg/vote-api",
+      "verification": "HTTPS POST JSON with shared secret; persist Idempotency-Key atomically with credit; test=true must not earn points",
+      "integrationStatus": "not_configured"
+    },
+    {
+      "name": "GGServerList",
+      "listingUrl": "https://ggserverlist.com/wow/server/blackout-wow-custom",
+      "identity": "official_website_and_discord_match",
+      "verificationDocs": "https://ggserverlist.com/voting-check",
+      "verification": "GET postback with p_resp and ip; trusted sender IP must be obtained from provider; bind one-time intent to account",
+      "notes": "Outdated listing text; do not copy it into Blackout website.",
+      "integrationStatus": "not_configured"
+    },
+    {
+      "name": "GamesTop200",
+      "listingUrl": "https://www.gamestop200.com/details/937",
+      "listingId": "937",
+      "voteUrl": "https://www.gamestop200.com/details/937/vote",
+      "identity": "official_website_redirect_match",
+      "verificationDocs": "https://www.gamestop200.com/apidoc/",
+      "verification": "Backend API last-vote lookup by listing and player IP; date uses America/Sao_Paulo; identify and deduplicate specific vote before credit",
+      "notes": "IP-only verification needs account binding and shared-IP abuse protection. Do not expose public vote histories with IPs.",
+      "integrationStatus": "not_configured"
+    },
+    {
+      "name": "GamingTop100",
+      "listingUrl": "https://www.gamingtop100.net/server/70494/blackout-wow-255",
+      "listingId": "70494",
+      "discoveryUrl": "https://www.gamingtop100.net/new-wow-private-server",
+      "identity": "listing_name_and_unique_description_match_outbound_pending",
+      "verificationDocs": "https://www.gamingtop100.net/vote-check",
+      "notes": "Listing link extracted from category; detail response was not readable. Vote-check documentation returned 429, so verification protocol remains unconfirmed.",
+      "integrationStatus": "verification_method_pending"
+    },
+    {
+      "name": "EpicTop100",
+      "listingUrl": "https://epictop100.com/vote/133",
+      "listingId": "133",
+      "voteUrl": "https://epictop100.com/vote/133",
+      "identity": "official_website_and_discord_match",
+      "verificationDocs": "https://epictop100.com/postback-guide",
+      "verification": "GET postback using p_resp or postback; tracking parameter p; must authenticate source and deduplicate before enabling points",
+      "notes": "Category page currently labels Blackout under Tera; should be corrected in owner dashboard, not duplicated.",
+      "integrationStatus": "not_configured"
+    },
+    {
+      "name": "X100Top",
+      "listingUrl": "https://x100top.com/server/blackout-wow-custom/",
+      "listingId": "13665",
+      "voteUrl": "https://x100top.com/vote/blackout-wow-custom/",
+      "identity": "listing_name_and_description_match_outbound_pending",
+      "verificationDocs": "https://x100top.com/vote-rewards/",
+      "verification": "API vote-check available with owner key; signed HMAC-SHA256 callback is restricted to Gold members; no purchase authorized or needed until checking free API",
+      "notes": "Different provider from XtremeTop100. Listed Discord differs from the current official invite; website redirect returned 403. Confirm ownership in dashboard.",
+      "integrationStatus": "not_configured"
+    },
+    {
+      "name": "TopServer.live",
+      "listingUrl": "https://topserver.live/blackout-wow-custom-wotlk-335",
+      "voteUrl": "https://topserver.live/blackout-wow-custom-wotlk-335/vote",
+      "identity": "official_website_match",
+      "apiDocs": "https://topserver.live/api/documentation",
+      "notes": "Public API docs cover listing management, not vote verification. Description is outdated. Do not award points from outbound clicks.",
+      "integrationStatus": "verification_method_pending"
+    },
+    {
+      "name": "PrivateServerIndex",
+      "listingUrl": "https://privateserverindex.com/server/blackout-wow",
+      "voteUrl": "https://privateserverindex.com/server/blackout-wow/vote",
+      "identity": "official_website_redirect_match",
+      "integrationStatus": "verification_method_pending"
+    },
+    {
+      "name": "PrivateServerHub",
+      "listingUrl": "https://www.privateserverhub.com/servers/blackout-wow",
+      "discoveryUrl": "https://www.privateserverhub.com/vote-leaderboard",
+      "identity": "official_website_and_discord_match",
+      "notes": "Monthly small-server voting. Some server information is inaccurate or obsolete; do not import. No automatic vote verification method confirmed.",
+      "integrationStatus": "verification_method_pending"
+    }
+  ],
+  "unresolved": [
+    {
+      "name": "XtremeTop100",
+      "userConfirmsListing": true,
+      "listingUrl": null,
+      "searched": "WoW public ranking pages 1-5, multiple exact-name/domain searches, and narrowly scoped XtremeTop100 registration email search",
+      "nextStep": "Find existing listing ID in owner dashboard; do not invent URL or create duplicate listing"
+    }
+  ],
+  "implementationDependencies": [
+    "Access to actual account backend source/deployment and persistent database; available repository is the frontend",
+    "Owner dashboard access for each provider to confirm listing, obtain credentials, and configure callback or vote-check API",
+    "Authenticated vote intents, server-side confirmation, atomic one-point ledger entries, replay protection, provider cooldowns, no credit for test events",
+    "Successful end-to-end live confirmation and duplicate-delivery check before enabling points publicly"
+  ],
+  "excludedFromVoteProviderCount": [
+    "DISBOARD and other Discord directories",
+    "WoW private server status tracker without confirmed vote mechanism",
+    "Older unrelated servers also named Blackout"
+  ]
+}

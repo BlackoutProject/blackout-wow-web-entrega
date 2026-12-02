@@ -1,0 +1,26 @@
+{
+  "checkedOn": "2026-12-01",
+  "engine": "8.0.45",
+  "productionDatabaseAccessed": false,
+  "targetEngine": "8.4.10",
+  "scope": "Local schema integrity only; no external vote confirmation or production integration tested",
+  "checks": [
+    "First install: 11 providers, all disabled",
+    "Installation grants zero points",
+    "Migration can be repeated without duplicate providers",
+    "Repeat install preserves existing provider configuration",
+    "Opening a vote intent does not grant a point",
+    "Unknown web user rejected",
+    "Reused tracking token rejected",
+    "Expired-at-creation intent rejected",
+    "Provider without cooldown cannot be enabled",
+    "Cannot credit another user's intent",
+    "Cannot credit another provider's intent",
+    "Two points for one vote rejected",
+    "Zero-point ledger entries rejected",
+    "Repeated receipt rejected even with a different intent",
+    "Same intent cannot earn twice with different receipts",
+    "One confirmed row gives one point to its owner only",
+    "Original wallets, ledger and portal users unchanged"
+  ]
+}
