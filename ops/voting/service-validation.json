@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-02T06:51:11.426Z",
+  "engine": "Local MySQL 8.0.45",
+  "productionAccess": false,
+  "passed": 16,
+  "checks": [
+    "Verified account identity is mapped server-side; missing, invalid and mismatched sessions fail.",
+    "Authenticated API returns the real account balance with private no-store headers.",
+    "Cross-origin vote starts rejected.",
+    "All eleven providers start disabled.",
+    "Opening a vote earns nothing; only the hash of the random tracking token is stored.",
+    "Forged callbacks and dashboard tests cannot credit points.",
+    "Six simultaneous confirmations credit exactly one point to the owning account.",
+    "The recorded vote appears in history and enforces the provider cooldown.",
+    "An event already owned by another account cannot be reused.",
+    "The second provider adds one point; its retry adds none.",
+    "Expired unconfirmed vote attempts cannot be credited.",
+    "Repeated abandoned attempts are rate limited.",
+    "Unknown attempts fail and existing donation balances remain unchanged.",
+    "Previously accepted callbacks stay idempotent after attempt expiry.",
+    "The production database client uses verified TLS in the local test.",
+    "The feature switch stops database access when voting is disabled."
+  ]
+}

@@ -24,10 +24,11 @@ const {serverCopy}=await load('src/lib/server-copy.ts');
 const {classSpellsCopy}=await load('src/lib/class-spells-copy.ts');
 const {serverGuideCopy}=await load('src/lib/server-guide-copy.ts');
 const {steelHomeCopy}=await load('src/lib/steel-home-copy.ts');
+const {votingCopy}=await load('src/lib/voting/copy.ts');
 function leaves(value,prefix=''){
  return Object.fromEntries(Object.entries(value).flatMap(([key,item])=>item!==null&&typeof item==='object'?Object.entries(leaves(item,prefix+key+'.')):[[prefix+key,item]]));
 }
-for(const [name,copy] of Object.entries({warcraft:warcraftCopy,overview:homeOverviewCopy,steel:steelHomeCopy,rules:rulesCopy,connection:connectionCopy,store:storeShowcaseCopy,support:supportCopy,community:communityCopy,server:serverCopy,spells:classSpellsCopy,guide:serverGuideCopy})){
+for(const [name,copy] of Object.entries({voting:votingCopy,warcraft:warcraftCopy,overview:homeOverviewCopy,steel:steelHomeCopy,rules:rulesCopy,connection:connectionCopy,store:storeShowcaseCopy,support:supportCopy,community:communityCopy,server:serverCopy,spells:classSpellsCopy,guide:serverGuideCopy})){
  const expected=Object.keys(leaves(copy.es)).sort();
  for(const lang of ['es','en','pt']){
   const entries=leaves(copy[lang]);

@@ -1,0 +1,82 @@
+BLACKOUT-WOW - ENTREGA DE VOTOS - 2 DE DICIEMBRE DE 2026
+
+LO QUE FALTA, TODO JUNTO
+
+1. VPS / BASE DE DATOS
+   - Copiar los certificados PUBLICOS ca.pem y server-cert.pem desde el servidor.
+     El SQL de consulta devuelve NULL; no se han cambiado permisos para leerlos.
+   - Confirmar el nombre DNS que identifica el certificado de MySQL. Si es un
+     certificado autogenerado sin ese nombre, necesita uno adecuado para TLS
+     verificado. No enviar server-key.pem, ca-key.pem ni otras claves privadas.
+   - Ejecutar 02-Crear-Conexion-Limitada.sql LOCALMENTE en el VPS o mediante una
+     conexion ya cifrada y verificada. La conexion actual de SQLyog no esta cifrada.
+   - Guardar la contrasena que devuelve MySQL directamente y en privado en Vercel,
+     como VOTE_DB_PASSWORD. No pegarla en el chat.
+   - El acceso nuevo solo puede leer identificadores de cuentas y registrar votos.
+     No modifica las cuentas del juego, personajes, tienda ni puntos de donaciones.
+   - No cambiar require_secure_transport global ni abrir puertos del VPS a ciegas.
+
+2. VERCEL
+   - Proyecto: blackout-wow/blackout-wow-web.
+   - Completar las variables de 05-Vercel-Variables.example.txt.
+   - No habia ninguna variable de proyecto ni compartida configurada al revisarlo.
+   - Mantener la funcion desactivada hasta verificar conexion y confirmaciones.
+
+3. PAGINAS DE VOTACION
+   Se necesita la sesion del propietario de Blackout en los paneles de TopG y
+   GameTop.gg para configurar la confirmacion del voto. No enviar sus contrasenas.
+
+   TOPG
+   Ficha: https://www.topg.org/wow-private-servers/server-686666
+   Configurar en el panel una URL de retorno con una clave aleatoria privada:
+   https://blackout-wow.com/api/voting/callback/topg?key=CLAVE_PRIVADA
+   Comprobar que TopG conserva esa clave y agrega p_resp correctamente. Sin esa
+   comprobacion el proveedor no se activa. La clave no debe figurar en enlaces
+   publicos ni registros compartidos. El tiempo minimo es de 6 horas.
+   Guia del proveedor: https://www.topg.org/postback-help
+   Frecuencia: https://www.topg.org/faq
+
+   GAMETOP.GG
+   Ficha: https://gametop.gg/servers/world-of-warcraft/blackout-wow
+   Configurar Website Callback:
+   https://blackout-wow.com/api/voting/callback/gametop
+   Del panel hacen falta el ID numerico de la ficha, su clave privada y el enlace
+   exacto de voto que devuelve el parametro username. Guardar la clave solo en
+   Vercel. El codigo valida la clave, el ID, la fecha y el Idempotency-Key.
+   El callback con test=true no suma puntos. Tiempo minimo: 12 horas.
+   Documentacion: https://gametop.gg/vote-api
+
+   OTROS DIRECTORIOS
+   Hay 11 fichas preparadas, 0 activadas (confirmado por el usuario).
+   Este codigo incluye adaptadores para TopG y GameTop.gg. Los otros nueve aun
+   necesitan integrar y verificar su metodo de confirmacion; no se promete que
+   todos permitan puntos automaticos. XtremeTop100 sigue pendiente de localizar
+   con su ID exacto; X100Top es otro sitio distinto.
+   Los enlaces y las limitaciones estan en providers-research.json.
+
+4. PUBLICACION Y COMPROBACION
+   - Probar con una cuenta real autorizada en una vista previa restringida.
+   - Abrir un enlace debe dejar el saldo sin cambios.
+   - Completar un voto confirmado suma exactamente 1 punto.
+   - Repetir la misma confirmacion no vuelve a sumar.
+   - Verificar la espera, el historial y la cuenta propietaria.
+   - Activar un proveedor por vez siguiendo 04-Activar-Directorios.sql.
+   - Publicar solo cuando la conexion y al menos un proveedor esten comprobados.
+
+ENTREGA Y ESTADO
+
+- codigo-web/: archivos nuevos y modificados, con la estructura del repositorio.
+  Son cambios sobre a0c0e1c; no es una copia completa de todos los videos de la web.
+- Blackout-Preparar-Votos.sql: instalacion de las tablas; ya ejecutada segun el
+  usuario. No es necesario volver a ejecutarla para crear la conexion.
+- 02 y 03: cuenta de conexion limitada, desbloqueo y comprobacion del cifrado.
+- 04 y 05: activacion gradual y configuracion de Vercel.
+- schema-validation.json: 17 comprobaciones SQL locales correctas.
+- service-validation.json: 16 comprobaciones del flujo, duplicados y permisos.
+- Compilacion, tipos, lint, 5 pruebas de protocolo y traducciones ES/EN/PT correctos.
+- Pruebas hechas en MySQL 8.0.45 local con cuentas sinteticas. El servidor del
+  usuario es MySQL 8.4.10 y no se ha probado la integracion real todavia.
+- Los puntos son de la cuenta WEB y solo se acumulan. No hay canje ni tienda de
+  puntos. Los saldos de donaciones existentes no se modifican.
+- Este paquete NO demuestra una instalacion activa. Faltan la conexion privada,
+  los certificados y la configuracion de los proveedores detallados arriba.
