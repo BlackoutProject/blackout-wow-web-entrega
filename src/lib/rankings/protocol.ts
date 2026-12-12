@@ -34,10 +34,28 @@ export function encounterWallTime(date: Date) {
   return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}:${get("second")}`;
 }
 export function monthOptions(first: string | null, selected: string, now = new Date()) {
-  const current = utcMonth(now), lower = [first || current, selected].sort()[0];
+  // Keep the December launch month accessible even if a metric has no new
+  // entries yet. Earlier recorded months are still available in the archive.
+  const current = utcMonth(now), lower = [first || current, selected, "2026-12"].sort()[0];
   const months: string[] = [], date = new Date(`${current}-01T00:00:00Z`);
   while (utcMonth(date) >= lower && months.length < 1200) { months.push(utcMonth(date)); date.setUTCMonth(date.getUTCMonth() - 1); }
   return months;
+}
+
+// An explicit link to the current period follows the live board while open.
+// Only remove that parameter at rollover. An older archive stays selected.
+export function advanceRankingMonth(url: URL, current: string, now: Date) {
+  const next = utcMonth(now);
+  if (next <= current) return current;
+  const months = url.searchParams.getAll("month");
+  if (months.length === 1 && months[0] === current) url.searchParams.delete("month");
+  return next;
+}
+
+export function rankingPath(category: RankingMetric, month: string, current: string) {
+  const params = new URLSearchParams({ category });
+  if (month !== current) params.set("month", month);
+  return "/armeria/clasificaciones?" + params;
 }
 export function rankedEntries(rows: Record<string, unknown>[]): RankingEntry[] {
   return rows.slice(0, 10).map((row, index) => {

@@ -31,10 +31,13 @@ WHERE c.account>0 AND c.name<>'' AND COALESCE(c.deleteDate,0)=0
 
 GRANT SELECT ON blackout_armory.ranking_samples_public TO 'blackout_armory_web'@'%';
 
--- No se arrastran contadores entre meses UTC. Se toma como base el primer valor
--- guardado en cada mes para veteranos. Un personaje nacido ese mes parte de cero.
+-- Una misma lectura de medianoche cierra el mes anterior y abre el siguiente
+-- con cero para los veteranos. Un personaje nacido ese mes parte de su creación.
+-- El cierre solo actualiza filas existentes, nunca crea un histórico ficticio.
 -- 4944 = bajas de criaturas. totalKills = bajas de honor. totaltime = segundos.
 -- Si el juego reinicia un contador, se retoma desde su nuevo valor sin restar puntos.
+SET @blackout_prior_zone = @@session.time_zone;
+SET SESSION time_zone = '+00:00';
 CREATE EVENT IF NOT EXISTS blackout_armory.blackout_sample_activity
 ON SCHEDULE EVERY 5 MINUTE
 STARTS CURRENT_TIMESTAMP + INTERVAL (300 - MOD(UNIX_TIMESTAMP(),300)) SECOND
@@ -46,14 +49,20 @@ INSERT INTO blackout_armory.blackout_monthly_counters
 SELECT month_utc, character_id, created, sampled_at, sampled_at, seconds_now, honor_now, npcs_now,
        IF(new_this_month,seconds_now,0), IF(new_this_month,honor_now,0), IF(new_this_month,npcs_now,0)
 FROM (
-  SELECT CAST(DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-01') AS DATE) AS month_utc,
+  SELECT CAST(DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-01') AS DATE) - INTERVAL cut.closing MONTH AS month_utc,
          c.guid AS character_id, UNIX_TIMESTAMP(c.creation_date) AS created, UTC_TIMESTAMP() AS sampled_at,
          CAST(c.totaltime AS SIGNED) AS seconds_now, CAST(c.totalKills AS SIGNED) AS honor_now,
          CAST(COALESCE(p.counter,0) AS SIGNED) AS npcs_now,
          UNIX_TIMESTAMP(c.creation_date) >= UNIX_TIMESTAMP() - (DAYOFMONTH(UTC_DATE())-1)*86400 - TIME_TO_SEC(UTC_TIME()) AS new_this_month
   FROM acore_characters_new.characters c
+  CROSS JOIN (SELECT 0 AS closing UNION ALL SELECT 1) cut
+  LEFT JOIN blackout_armory.blackout_monthly_counters prev
+    ON cut.closing=1 AND prev.guid=c.guid AND prev.born=UNIX_TIMESTAMP(c.creation_date)
+   AND prev.month_start=CAST(DATE_FORMAT(UTC_TIMESTAMP(),'%Y-%m-01') AS DATE) - INTERVAL 1 MONTH
   LEFT JOIN acore_characters_new.character_achievement_progress p ON p.guid=c.guid AND p.criteria=4944
   WHERE c.account>0 AND c.name<>'' AND COALESCE(c.deleteDate,0)=0
+    AND (cut.closing=0 OR (DAYOFMONTH(UTC_DATE())=1 AND TIME_TO_SEC(UTC_TIME())<60
+         AND prev.guid IS NOT NULL AND prev.last_seen<UTC_DATE()))
     AND UNIX_TIMESTAMP(c.creation_date) BETWEEN 1 AND UNIX_TIMESTAMP()
     AND c.totaltime <= UNIX_TIMESTAMP() - UNIX_TIMESTAMP(c.creation_date)
     AND NOT EXISTS (SELECT 1 FROM acore_auth.account_access a WHERE a.id=c.account AND a.gmlevel>0)
@@ -65,6 +74,8 @@ ON DUPLICATE KEY UPDATE
   honor_count=honor_count + GREATEST(0,honor_now-CAST(last_honor AS SIGNED)),
   npc_count=npc_count + GREATEST(0,npcs_now-CAST(last_npcs AS SIGNED)),
   last_seconds=seconds_now, last_honor=honor_now, last_npcs=npcs_now, last_seen=sampled_at;
+
+SET SESSION time_zone = @blackout_prior_zone;
 
 SELECT @@event_scheduler AS programador, STATUS AS estado, STARTS AS inicio_local, LAST_EXECUTED AS ultima_lectura_local
 FROM information_schema.EVENTS WHERE EVENT_SCHEMA='blackout_armory' AND EVENT_NAME='blackout_sample_activity';

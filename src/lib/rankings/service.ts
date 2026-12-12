@@ -49,7 +49,7 @@ export async function readMonthlyRanking(metric: RankingMetric, month: string, d
     first = trackingSince?.slice(0, 7) ?? null;
     // The game module takes precedence. The optional MySQL collector exposes only
     // monthly differences, with no grants on character or account tables.
-    if (!trackingSince) {
+    if (!trackingSince || month < trackingSince.slice(0, 7)) {
       const [available] = await db.execute<Row[]>(`SELECT 1 FROM information_schema.TABLES
         WHERE TABLE_SCHEMA='blackout_armory' AND TABLE_NAME='ranking_samples_public' LIMIT 1`);
       if (available.length) {
@@ -57,7 +57,7 @@ export async function readMonthlyRanking(metric: RankingMetric, month: string, d
           DATE_FORMAT(MIN(IF(month_start=?,first_seen,NULL)),'%Y-%m-%dT%H:%i:%sZ') AS since,
           DATE_FORMAT(MAX(IF(month_start=?,last_seen,NULL)),'%Y-%m-%dT%H:%i:%sZ') AS latest
           FROM ranking_samples_public`, [`${month}-01`, `${month}-01`]);
-        first = period.first_month ? String(period.first_month) : null;
+        if (period.first_month && (!first || String(period.first_month) < first)) first = String(period.first_month);
         if (period.since && period.latest) {
           coverage = "counter_samples";
           trackingSince = String(period.since);
@@ -65,7 +65,8 @@ export async function readMonthlyRanking(metric: RankingMetric, month: string, d
         }
       }
     }
-    state = first && month < first ? "before_tracking" : !trackingSince ? "tracking_pending" : "ready";
+    state = (first && month < first) || (trackingSince && month < trackingSince.slice(0, 7))
+      ? "before_tracking" : !trackingSince ? "tracking_pending" : "ready";
     if (state !== "ready") {
       const snapshot = await recovered(metric, month, db, now);
       if (snapshot) return snapshot;

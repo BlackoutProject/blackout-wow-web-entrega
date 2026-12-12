@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime, trackingDelayed} from '../src/lib/rankings/protocol.ts';
+import {advanceRankingMonth, rankingPath, parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime, trackingDelayed} from '../src/lib/rankings/protocol.ts';
 const now=new Date('2026-12-12T13:00:00Z');
 test('only the five categories and real non-future calendar months are accepted',()=>{
   for(const category of ['pvp','creatures','bosses','votes','playtime']) assert.equal(parseRankingQuery(new URLSearchParams({category,month:'2026-11'}),now).metric,category);
@@ -21,6 +21,23 @@ test('Pacific encounter logs use DST-aware boundaries rather than a fixed offset
 test('archives include selected missing months without inventing results',()=>{
   assert.deepEqual(monthOptions('2026-11','2026-12',now),['2026-12','2026-11']);
   assert.deepEqual(monthOptions(null,'2026-10',now),['2026-12','2026-11','2026-10']);
+  assert.deepEqual(monthOptions(null,'2027-02',new Date('2027-02-01T00:00Z')),['2027-02','2027-01','2026-12']);
+});
+test('all live boards roll over at midnight UTC and on waking a suspended tab, preserving chosen archives',()=>{
+  const before = new Date('2026-12-31T23:59:59.999Z'), midnight = new Date('2027-01-01T00:00:00Z');
+  for (const category of ['pvp','creatures','bosses','votes','playtime']) {
+    const live = new URL(rankingPath(category,'2026-12','2026-12'),'https://example.test');
+    assert.equal(live.searchParams.has('month'),false);
+    const pinned = new URL(live + '&month=2026-12#scores');
+    const archive = new URL(rankingPath(category,'2026-11','2026-12'),live);
+    for (const url of [live,pinned,archive]) {
+      assert.equal(advanceRankingMonth(url,'2026-12',before),'2026-12');
+      assert.equal(advanceRankingMonth(url,'2026-12',midnight),'2027-01');
+      assert.deepEqual(parseRankingQuery(url.searchParams,midnight),{metric:category,month:url===archive?'2026-11':'2027-01'});
+      assert.equal(advanceRankingMonth(url,'2027-01',new Date('2027-03-05T00:00Z')),'2027-03');
+    }
+    assert.equal(pinned.hash,'#scores');
+  }
 });
 test('output caps at ten, preserves big integers, excludes private source fields',()=>{
   const rows=Array.from({length:12},(_,i)=>({guid:String(i+1),name:'Fixture',class_id:1,score:'9007199254740993',email:'private',account_sort:99}));

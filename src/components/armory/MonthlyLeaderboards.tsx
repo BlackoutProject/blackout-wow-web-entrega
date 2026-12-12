@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, ArrowClockwise, Clock, Coins, Crown, LockKey, PawPrint, Skull, Sword, Trophy } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
@@ -9,13 +9,41 @@ import { useAuth } from "@/context/AuthContext";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
-import { parseRankingQuery, playedTime, rankingMetrics, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
+import { advanceRankingMonth, monthBounds, monthOptions, parseRankingQuery, playedTime, rankingMetrics, rankingPath, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
 import { RankingMonthPicker } from "./RankingMonthPicker";
 import styles from "./MonthlyLeaderboards.module.css";
 const icons = { pvp: Sword, creatures: PawPrint, bosses: Skull, votes: Coins, playtime: Clock };
-export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) {
+export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const { i18n } = useTranslation(), language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = rankingCopy[language];
-  const { accessToken, isAuthReady, logout } = useAuth(), router = useRouter(), params = useSearchParams();
+  const { accessToken, isAuthReady, logout } = useAuth(), params = useSearchParams();
+  const [currentMonth, setCurrentMonth] = useState(serverTime.slice(0, 7));
+  const offset = useRef(0);
+  useEffect(() => {
+    offset.current = Date.parse(serverTime) - Date.now();
+    let active = serverTime.slice(0, 7);
+    let timer: ReturnType<typeof setTimeout>;
+    function checkMonth() {
+      clearTimeout(timer);
+      if (document.visibilityState === "hidden") return;
+      const url = new URL(window.location.href);
+      const now = new Date(Date.now() + offset.current);
+      const next = advanceRankingMonth(url, active, now);
+      if (active !== next) {
+        active = next;
+        if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+        setCurrentMonth(next);
+      }
+      timer = setTimeout(checkMonth, Math.min(60_000, monthBounds(active).end.getTime() - now.getTime()));
+    }
+    checkMonth();
+    document.addEventListener("visibilitychange", checkMonth);
+    window.addEventListener("pageshow", checkMonth);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", checkMonth);
+      window.removeEventListener("pageshow", checkMonth);
+    };
+  }, [serverTime]);
   let metric: RankingMetric = rankingMetrics[0], month = currentMonth, invalid = false;
   try { ({ metric, month } = parseRankingQuery(params, new Date(`${currentMonth}-15T00:00:00Z`), rankingMetrics[0])); }
   catch { invalid = true; }
@@ -27,6 +55,8 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
     if (invalid || locked) return;
     return startArmoryPolling<MonthlyRanking>(async signal => {
       const response = await fetch(`/api/rankings?${new URLSearchParams({ category: metric, month })}`, { signal, cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      const date = Date.parse(response.headers.get("date") || "");
+      if (!signal.aborted && Number.isFinite(date)) offset.current = date - Date.now();
       const body = await response.json();
       if (!response.ok) throw new Error(body.code || "temporarily_unavailable");
       if (body.metric !== metric || body.month !== month || !Array.isArray(body.entries) || body.entries.length > 10) throw new Error("invalid_data");
@@ -41,7 +71,8 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
   const data = result.key === key ? result.data : undefined, error = result.key === key ? result.error : undefined;
   const CategoryIcon = icons[metric];
   const labelMonth = (value: string) => new Date(`${value}-01T00:00:00Z`).toLocaleDateString(language, { month: "long", year: "numeric", timeZone: "UTC" });
-  const choose = (category: RankingMetric, value: string) => router.replace(`/armeria/clasificaciones?${new URLSearchParams({ category, month: value })}`, { scroll: false });
+  const choose = (category: RankingMetric, value: string) => window.history.replaceState(null, "", rankingPath(category, value, currentMonth));
+  const months = monthOptions(data?.months.at(-1) ?? null, month, new Date(currentMonth + "-01T00:00:00Z"));
   const pending = error === "not_ready" || data?.state === "tracking_pending", before = data?.state === "before_tracking";
   const expired = error === "session_expired", login = locked || expired;
   const loading = !invalid && !login && !data && !error;
@@ -61,7 +92,7 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
     <section className={styles.board} aria-labelledby="ranking-heading" aria-busy={loading}>
       <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} <span>Top 10</span></h2><p>{honor ? c.honor : c.descriptions[metric]}</p></div></div>
         <RankingMonthPicker key={metric} language={language} value={month} current={currentMonth}
-          months={data?.months ?? Array.from(new Set([currentMonth, month]))} onSelect={value => choose(metric, value)}/>
+          months={months} onSelect={value => choose(metric, value)}/>
       </header>
       <div className={styles.period}><span>{labelMonth(month)}</span><span>{partial ? c.partial : month === currentMonth ? <><i aria-hidden="true"/>{c.current}</> : c.calendar}</span></div>
       {data && (archived || sampled) && data.lastRecordedAt && <div className={styles.coverage} role="status">
@@ -82,9 +113,9 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
           <span className={styles.rank} aria-label={`${c.position} ${entry.rank}`}>{entry.rank === 1 ? <Crown size={24} weight="duotone"/> : String(entry.rank).padStart(2, "0")}</span>
           <div className={styles.identity}>{entry.guid ? <Link href={`/armeria/personaje/new/${entry.guid}`}>{identity}</Link> : <div>{identity}</div>}<span className={styles.bar} aria-hidden="true"/></div><div className={styles.score}><strong>{score}</strong><span>{honor ? c.honorUnit : c.units[metric]}</span></div>
         </li>;
-      })}</ol> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{missingBossHistory && <Link href={`/armeria/clasificaciones?category=creatures&month=${month}`}>{c.allCreatures}<ArrowRight size={17}/></Link>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(`/armeria/clasificaciones?category=votes&month=${month}`)}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
+      })}</ol> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{missingBossHistory && <Link href={rankingPath("creatures", month, currentMonth)}>{c.allCreatures}<ArrowRight size={17}/></Link>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(rankingPath("votes", month, currentMonth))}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
       <footer className={styles.footer}>
-        <p>{c.calendar} · {c.rules}</p>
+        <p>{c.reset} {c.rules}</p>
         {metric === "bosses" && <p>{c.bossNote}</p>}
         {metric === "votes" && !login && <p>{c.voteNote}</p>}
         {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}

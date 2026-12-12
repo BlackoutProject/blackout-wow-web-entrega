@@ -4,8 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {readMonthlyRanking} from '../src/lib/rankings/service.ts';
 import {worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
 
-const now = new Date('2026-12-12T19:00:00Z');
 const archive = JSON.parse(await readFile('src/data/rankings/2026-12-new.json','utf8'));
+const now = new Date(archive.recordedAt);
 const roster = Object.entries(archive.names).map(([guid,name])=>({guid,name,class_id:1}));
 test('the game and both web sources agree on the exact 46 Blackout world bosses',async()=>{
   const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
@@ -70,4 +70,16 @@ test('active monthly counters and the game module take precedence over the snaps
 });
 test('a database failure is not turned into a successful snapshot',async()=>{
   await assert.rejects(readMonthlyRanking('pvp','2026-12',{async execute(){throw Error('offline')}},now),/offline/);
+});
+test('a later game module does not hide an earlier month collected by MySQL',async()=>{
+  const sampled = fixture({samples:true});
+  const db = {async execute(sql,params) {
+    if (sql.includes('ranking_status_public')) return [[{started_at:'2027-01-01T00:00:00Z',last_seen_at:'2027-01-02T00:00:00Z'}]];
+    return sampled.execute(sql,params);
+  }};
+  const record=await readMonthlyRanking('playtime','2026-12',db,new Date('2027-01-02T00:00Z'));
+  assert.equal(record.coverage,'counter_samples');
+  assert.equal(record.entries[0].score,'789');
+  assert.deepEqual(record.months,['2027-01','2026-12']);
+  assert.equal(record.lastRecordedAt,'2026-12-12T18:55:00Z');
 });
