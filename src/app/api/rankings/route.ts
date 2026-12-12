@@ -1,10 +1,10 @@
-import { unstable_cache } from "next/cache";
+import { freshRead } from "@/lib/fresh-read";
 import { AccountSessionError, requireAccountSession } from "@/lib/account-session";
 import { parseRankingQuery, RankingError, type RankingMetric } from "@/lib/rankings/protocol";
 import { readMonthlyRanking } from "@/lib/rankings/service";
 
 export const runtime = "nodejs";
-const cachedRanking = unstable_cache((metric: RankingMetric, month: string) => readMonthlyRanking(metric, month), ["monthly-rankings-v1"], { revalidate: 60 });
+const cachedRanking = freshRead((metric: RankingMetric, month: string) => readMonthlyRanking(metric, month), 60_000);
 export async function GET(request: Request) {
   try {
     const { metric, month } = parseRankingQuery(new URL(request.url).searchParams);

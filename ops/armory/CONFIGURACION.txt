@@ -1,6 +1,11 @@
 BLACKOUT — ARMERÍA
 
-Estado: implementación local. No publicada; conexión de producción pendiente.
+Comprobación del 12/12/2026. La vista previa local ya consulta en directo
+el directorio, la búsqueda, los perfiles y el equipo. Producción sigue pendiente
+de guardar la conexión privada. Los siete DBC esenciales siguen sin publicarse.
+Informe: design/AUDITORIA-ARMERIA-12-12-2026.md.
+Validacion repetible: npm run audit:armory -- https://blackout-wow.com
+Los datos historicos siguientes no equivalen a cifras actuales del servidor.
 
 COMPORTAMIENTO VIGENTE — 08/12/2026
 Por indicacion posterior del propietario, directorio, busqueda y fichas muestran
@@ -41,7 +46,8 @@ No usar el usuario del juego, el de votos ni el administrador en Vercel.
 
 Añadir en Vercel (servidor, nunca variables NEXT_PUBLIC_):
 ARMORY_ENABLED=true
-ARMORY_DB_HOST=<nombre del servidor que coincida con su certificado TLS>
+BLACKOUT_MYSQL_TLS_PROFILE=blackout-2026
+ARMORY_DB_HOST=api.blackout-wow.com
 ARMORY_DB_PORT=3306
 ARMORY_DB_USER=blackout_armory_web
 ARMORY_DB_PASSWORD=<contraseña generada por el SQL 03>
@@ -49,10 +55,10 @@ ARMORY_DB_CA=<certificado público CA de MySQL, si no usa una CA pública>
 
 La conexión verifica TLS y la identidad del servidor. No desactivar esa verificación.
 CA pública recibida e incorporada localmente el 08/12/2026.
-Prueba real: HANDSHAKE_SSL_ERROR por nombre de certificado incompatible.
-El certificado automático de MySQL no tiene SAN y su CN no coincide con
-api.blackout-wow.com. La firma de la CA sí se ha verificado correctamente.
-Falta emitir y configurar en el VPS un certificado con el nombre correcto.
+El perfil blackout-2026 verifica la huella de la CA privada y comprueba el nombre
+de servicio firmado por ella. Solo admite el host y puerto anteriores.
+Si el certificado cambia a uno válido para el nombre DNS, quitar el perfil y
+verificar la conexión estándar. No hace falta cambiar el certificado actual.
 No se ha desactivado ninguna comprobación ni alterado el servidor.
 No publicar contraseñas ni claves privadas en el chat, el repositorio o el navegador público.
 La falta de conexión devuelve 503 y un aviso de indisponibilidad, nunca cifras inventadas.
@@ -83,9 +89,10 @@ PUBLICACIÓN
 Probar primero con conexión TLS real: búsqueda, perfil, nombres de equipo custom,
 estadísticas disponibles/no disponibles y que el usuario no pueda leer datos privados.
 IDs confirmados por el usuario: 10 Monje, 12 Cazador de demonios, 13 Evocador.
-En modo conectado, las cifras proceden de consultas con cache de 60 segundos;
-no se incrustan los valores anteriores en la web. La vista previa local utiliza
-la exportacion y muestra su fecha, sin anunciar actualizaciones en directo.
+La caché de resultados dura 15 segundos en la aplicación y hasta 30 segundos
+en la red de distribución. Las fichas caducadas se vuelven a consultar antes
+de servirlas. Solo la vista previa con ARMORY_LOCAL_SNAPSHOT=true utiliza
+el archivo de exportación en desarrollo y muestra su fecha.
 Faltan el feed seguro de apariencia/transmog y el paquete autorizado de recursos
 para llevar el visor a produccion; no asumir que las cuatro vistas lo incluyen.
 El navegador consulta cada minuto mientras la pestaña es visible, conserva los detalles

@@ -58,6 +58,16 @@ export function publicEquipment(rows: Row[], language: "es" | "en" | "pt"): Armo
       armor: numeric(row.armor), delay: numeric(row.delay), damageMin: numeric(row.dmg_min1), damageMax: numeric(row.dmg_max1), stats }];
   }).sort((a,b) => a.slot-b.slot);
 }
+/** Base values printed on the items only. These are never final player stats. */
+export function equipmentTotals(equipment: ArmoryItem[]) {
+  const values = new Map<number, number>();
+  let armor = 0;
+  for (const item of equipment) {
+    armor += item.armor ?? 0;
+    for (const { type, value } of item.stats) values.set(type, (values.get(type) ?? 0) + value);
+  }
+  return { armor, stats: [...values].sort(([a],[b]) => a - b) };
+}
 export function armoryFailure(error: unknown) {
   const known = error instanceof ArmoryError;
   const status = known ? error.status : 503;

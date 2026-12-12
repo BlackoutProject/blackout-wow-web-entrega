@@ -8,9 +8,9 @@ import { useEffect, useState, useTransition, type CSSProperties, type FormEvent 
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, UsersThree, WarningCircle } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
-import { armoryCopy, classColors, refreshCopy } from "@/lib/armory/copy";
+import { armoryCopy, classColors, refreshCopy, itemStatLabel } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
-import { parseSearch } from "@/lib/armory/protocol";
+import { equipmentTotals, parseSearch } from "@/lib/armory/protocol";
 import { statKeys, type ArmoryCharacter, type ArmoryItem, type ArmoryListing, type ArmoryProfile, type ArmorySnapshot, type ArmoryTransmog } from "@/lib/armory/types";
 import styles from "./Armory.module.css";
 import { ItemIcon } from "./ItemIcon";
@@ -132,12 +132,29 @@ function Item({ slot, item, transmog }: { slot: number; item?: ArmoryItem; trans
   if (!item) return <div className={`${styles.item} ${styles.emptyItem}`}><SlotIcon size={25}/><span><small>{label}</small><span>{copy.emptySlot}</span></span></div>;
   const quality = item.quality !== null && item.quality >= 0 && item.quality <= 7 ? item.quality : 1;
   return <details className={styles.item} data-quality={quality}>
-    <summary><span className={styles.slotIcon}><ItemIcon displayId={item.displayId} size={34}/></span><span><small>{label}</small><strong>{item.name || `${copy.unknownItem} #${item.entry}`}</strong></span><CaretDown className={styles.caret} size={16}/></summary>
+    <summary><span className={styles.slotIcon}>{item.displayId ? <ItemIcon displayId={item.displayId} size={34}/> : <SlotIcon size={25} weight="duotone" aria-hidden/>}</span><span><small>{label}</small><strong>{item.name || `${copy.unknownItem} #${item.entry}`}</strong></span><CaretDown className={styles.caret} size={16}/></summary>
     <div className={styles.itemBody}>
       {transmog && <div className={styles.transmogDetail}><ItemIcon displayId={transmog.displayId} size={30}/><p><small>{{ es: "Transfigurado a", en: "Transmogrified to", pt: "Transmogrificado para" }[language]}</small><span>{transmog.name || `${copy.unknownItem} #${transmog.appearanceEntry}`}</span></p></div>}
       <ItemAttributes item={item} language={language}/>
     </div>
   </details>;
+}
+function EquipmentSummary({ equipment }: { equipment: ArmoryItem[] }) {
+  const { copy, language, number } = useCopy();
+  const { armor, stats } = equipmentTotals(equipment);
+  const labels = {
+    es: ["Atributos del equipo", "Piezas equipadas", "Suma de los valores base disponibles. No incluye gemas, encantamientos ni efectos de conjunto."],
+    en: ["Equipment stats", "Equipped items", "Sum of available base values. Gems, enchantments and set bonuses are excluded."],
+    pt: ["Atributos dos equipamentos", "Itens equipados", "Soma dos valores básicos disponíveis. Não inclui gemas, encantamentos ou bônus de conjunto."],
+  }[language];
+  return <section className={`${styles.stats} ${styles.gearSummary}`}>
+    <div className={styles.sectionHeading}><h2>{labels[0]}</h2><Shield size={23} weight="duotone" aria-hidden/></div>
+    <dl><div><dt>{labels[1]}</dt><dd>{equipment.length} / 19</dd></div>
+      {armor > 0 && <div><dt>{copy.statLabels.armor}</dt><dd>{number(armor)}</dd></div>}
+      {stats.map(([type, value]) => <div key={type}><dt>{itemStatLabel(type, language)}</dt><dd>{number(value)}</dd></div>)}
+    </dl>
+    <p className={styles.note}>{equipment.length ? labels[2] : copy.emptySlot}</p>
+  </section>;
 }
 export function ArmoryCharacterProfile({ guid, source }: { guid: string; source: "original" | "new" }) {
   const { copy, language, number } = useCopy();
@@ -154,15 +171,20 @@ export function ArmoryCharacterProfile({ guid, source }: { guid: string; source:
         <div className={styles.sectionHeading}><h2>{copy.gear}</h2><p className={styles.note}>{copy.gearIntro}</p></div>
         <div className={styles.paperdoll}>
           <div className={styles.leftEquipment}>{[0,1,2,14,4,3,18,8].map(slot => <Item key={slot} slot={slot} item={data.equipment.find(item => item.slot === slot)} transmog={data.transmogs?.find(item => item.slot === slot)}/>)}</div>
-          <div className={styles.modelColumn}><CharacterViewer key={`${source}:${guid}`} appearance={data.appearance} transmogs={data.transmogs} name={data.character.name} language={language}/><div className={styles.weapons}>{[15,16,17].map(slot => <Item key={slot} slot={slot} item={data.equipment.find(item => item.slot === slot)} transmog={data.transmogs?.find(item => item.slot === slot)}/>)}</div></div>
+          <div className={styles.modelColumn}>
+            {data.appearance
+              ? <CharacterViewer key={`${source}:${guid}`} appearance={data.appearance} transmogs={data.transmogs} name={data.character.name} language={language}/>
+              : <EquipmentSummary equipment={data.equipment}/>}
+            <div className={styles.weapons}>{[15,16,17].map(slot => <Item key={slot} slot={slot} item={data.equipment.find(item => item.slot === slot)} transmog={data.transmogs?.find(item => item.slot === slot)}/>)}</div>
+          </div>
           <div className={styles.rightEquipment}>{[9,5,6,7,10,11,12,13].map(slot => <Item key={slot} slot={slot} item={data.equipment.find(item => item.slot === slot)} transmog={data.transmogs?.find(item => item.slot === slot)}/>)}</div>
         </div>
       </section>
-      <div className={styles.profileStats}>
+      {(data.stats || data.appearance) && <div className={styles.profileStats}>
         <aside className={styles.stats}><div className={styles.sectionHeading}><h2>{copy.stats}</h2><Shield size={23}/></div>
           {data.stats ? <><dl>{statKeys.map(key => <div key={key}><dt>{copy.statLabels[key]}</dt><dd>{data.stats?.[key] == null ? "—" : `${number(data.stats[key]!)}${key.endsWith("Pct") ? "%" : ""}`}</dd></div>)}</dl><p className={styles.note}>{copy.savedNote}</p></> : <div className={styles.statsEmpty}><Shield size={36} weight="duotone"/><h3>{copy.noStats}</h3><p>{copy.noStatsBody}</p></div>}
         </aside>
-      </div>
+      </div>}
       {!data.snapshot && <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error}/>}
     </>}
   </div>;

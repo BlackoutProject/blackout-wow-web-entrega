@@ -2,27 +2,23 @@
 
 La web está preparada para pruebas. Este paquete no certifica que las conexiones de producción estén activas y no publica nada automáticamente.
 
-## 1. Conexión segura, en el VPS
+## 1. Conexión de lectura de la web
 
-Extraer la carpeta completa. Abrir **PowerShell como administrador**, fuera de SQLyog, y ejecutar `ops/release/01-Conectar-MySQL-Seguro.ps1`.
+El 12 de diciembre de 2026 se comprobó la lectura en directo desde la web local con `BLACKOUT_MYSQL_TLS_PROFILE=blackout-2026`. El perfil admite exclusivamente `api.blackout-wow.com` en el puerto 3306, verifica la huella de la CA privada y exige que el certificado firmado por ella identifique el servicio MySQL de Blackout. La conexión actual no requiere ejecutar PowerShell ni modificar el VPS.
 
-El asistente pide el usuario y la contraseña **administradora de MySQL**, no la de Windows. La contraseña se escribe oculta y nunca debe enviarse al chat. Necesita permisos para cambiar variables, recargar TLS y consultar su configuración persistida.
+Si se sustituye el certificado por uno válido para el nombre DNS, quitar ese perfil y probar la verificación estándar antes de publicar. Mantener la validación de la cadena y de la identidad en ambos modos.
 
-El asistente crea un certificado nuevo firmado por la CA de MySQL existente, con los nombres `api.blackout-wow.com`, `localhost` y la dirección de bucle local. Comprueba que se conecta al directorio de datos indicado, guarda las rutas anteriores, recarga TLS y abre una conexión nueva que verifica la CA y la identidad. Solo entonces persiste las rutas. Ante un error intenta restaurarlas. No cambia personajes, puntos ni cuentas; no reinicia MySQL ni el juego.
+## 2. Vistas y permisos
 
-La comprobación inicial usa la CA de MySQL en una conexión exclusivamente local. La comprobación posterior exige identidad. La web sigue exigiendo ambas comprobaciones en todo momento.
-
-Si aparece un error de acceso a archivos, de permisos MySQL o de política de ejecución, detenerse y compartir solo el mensaje. No desactivar la seguridad ni reiniciar servicios para resolverlo.
-
-## 2. Vistas y permisos, en SQLyog
-
-Después de verificar TLS, ejecutar completo `02-Conectar-Vistas-y-Votos.sql`. Conserva los registros existentes; crea lo que falta y prepara las vistas de lectura de armería, transmog, showroom y rankings. Concede únicamente los permisos web indicados. No cambia contraseñas ni entrega objetos o puntos.
+El VPS está en modo de consulta. No ejecutar scripts de instalación. El directorio, el equipo y las clasificaciones de jefes se pueden consultar con las vistas existentes. Las vistas de apariencia, transfiguración y catálogo no están disponibles para la cuenta de lectura. El script `02-Conectar-Vistas-y-Votos.sql` queda como referencia para una futura intervención autorizada.
 
 Los usuarios `blackout_armory_web` y `blackout_vote_web` ya existen. No volver a crearlos ni cambiar su contraseña como parte de esta actualización.
 
 ## 3. Variables privadas de la web
 
 Usar `03-Variables-Privadas.example.txt` como lista. Guardar las contraseñas directamente en la configuración privada del alojamiento. Las variables de base de datos nunca llevan `NEXT_PUBLIC_`.
+
+En Vercel, comprobar específicamente el entorno **Production**, incluidas las variables compartidas enlazadas. La existencia de `.env.local` en el ordenador no configura el despliegue. Tras guardar las variables, crear un nuevo despliegue para que se apliquen. La auditoría del 12/12/2026 encontró este entorno sin variables del proyecto ni compartidas enlazadas.
 
 Falta introducir la contraseña existente de `blackout_vote_web`. La conexión de armería es solo de lectura y no sirve para guardar votos. No recuperar ni inventar puntos de clics que nunca se guardaron.
 
@@ -40,7 +36,7 @@ Comprobar el fragmento y la colección de recursos antes de recargar nginx. Su i
 
 Los jefes se leen del historial existente. Los votos empiezan al activar su conexión. PvP, criaturas y tiempo jugado empiezan cuando el módulo registra actividad. No existen datos suficientes para reconstruir los meses anteriores de esas tres categorías.
 
-Las estadísticas finales de personajes dependen también del guardado de `character_stats`. Si sigue vacío, la web indica que faltan estadísticas; no suma atributos de objetos para inventarlas. Revisar la configuración real `PlayerSave.Stats.MinLevel` y `PlayerSave.Stats.SaveOnlyOnLogout` con el administrador antes de cualquier cambio del juego.
+Las estadísticas finales dependen del guardado de `character_stats`. En ausencia de apariencia la web muestra un resumen separado de los atributos base del equipo. Las estadísticas finales solo se muestran si el servidor las proporciona.
 
 ## 6. Comprobación antes de publicar
 
@@ -55,6 +51,16 @@ npm run build
 ```
 
 `check:live` solo lee datos y escribe un informe local sin contraseñas, nombres de acceso ni IP de jugadores. Comprueba conexiones, vistas, catálogo, permisos de consulta de identidad, reloj, los cinco rankings y las tablas esenciales del visor. Detecta un seguimiento detenido. Una comprobación de lectura nunca simula un voto exitoso ni autoriza la publicación.
+
+Comprobar también el alojamiento real, no solo el ordenador de desarrollo:
+
+```text
+npm run audit:armory -- https://blackout-wow.com
+```
+
+Para validar una vista previa, sustituir el dominio por la URL de ese despliegue. Esta auditoría solo hace lecturas públicas: consulta el directorio, busca un personaje devuelto por el servidor, abre su ficha en los tres idiomas, comprueba los totales y lee las cabeceras de siete tablas del visor. Un error 503, un recurso ausente o datos de una exportación impiden que pase. Guarda el resultado en `design/armory-live-audit.json` y termina con error si detecta un bloqueo. No sustituye la comprobación visual de modelos y texturas.
+
+`test:smoke` comprueba páginas, enlaces y recursos del diseño. Que pase, o que Vercel indique «Ready», no certifica que los datos de la armería estén disponibles. No considerar finalizada su activación hasta que la comprobación contra el despliegue pase y se revise una ficha real en el navegador.
 
 Con una cuenta de prueba autorizada, comprobar: inicio de sesión; un clic suma exactamente 1 Vote Coin; bloqueo y reloj por directorio; saldo tras recargar e iniciar sesión otra vez; otra cuenta conserva su saldo; showroom privado y enlace al Discord; equipo, transmog y modelo completos. Revisar la vista previa antes de publicar.
 

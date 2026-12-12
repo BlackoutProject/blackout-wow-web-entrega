@@ -1,6 +1,7 @@
 import "server-only";
 import mysql, { type Pool } from "mysql2/promise";
 import { VoteError } from "./protocol";
+import { mysqlTransport } from "../mysql-transport";
 
 let pool: Pool | undefined;
 export function voteDatabase(mode: "verified" | "click" = "verified") {
@@ -10,9 +11,8 @@ export function voteDatabase(mode: "verified" | "click" = "verified") {
   if (!host || !user || !password) throw new VoteError("not_ready", 503);
   const port = Number(process.env.VOTE_DB_PORT || "3306");
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new VoteError("not_ready", 503);
-  pool = mysql.createPool({ host, port, user, password, database: "acore_auth", connectionLimit: 3,
+  pool = mysql.createPool({ ...mysqlTransport(host, port, ca), user, password, database: "acore_auth", connectionLimit: 3,
     waitForConnections: true, queueLimit: 20, connectTimeout: 5000,
-    supportBigNumbers: true, bigNumberStrings: true, timezone: "Z", multipleStatements: false,
-    ssl: { rejectUnauthorized: true, verifyIdentity: true, ...(ca ? { ca: ca.replace(/\\n/g, "\n") } : {}) } });
+    supportBigNumbers: true, bigNumberStrings: true, timezone: "Z", multipleStatements: false });
   return pool;
 }

@@ -1,6 +1,8 @@
 SOLO VARIABLES PRIVADAS DEL SERVIDOR WEB. NO PEGAR CONTRASENAS EN CHAT.
 No importar este ejemplo literalmente: completar los campos entre <...>.
 
+# Solo para el servidor y la autoridad de certificación verificados de Blackout.
+BLACKOUT_MYSQL_TLS_PROFILE=blackout-2026
 ARMORY_ENABLED=true
 ARMORY_DB_HOST=api.blackout-wow.com
 ARMORY_DB_PORT=3306
