@@ -1,6 +1,6 @@
 import type { RowDataPacket } from "mysql2/promise";
 import type { ReadConnection } from "../armory/database";
-import { encounterWallTime, monthBounds, monthOptions, rankedEntries, type MonthlyRanking } from "./protocol";
+import { encounterWallTime, monthBounds, monthOptions, rankedEntries, trackingWindow, type MonthlyRanking } from "./protocol";
 
 // Blackout creature_template.entry IDs. Gaps in the custom ranges are intentional.
 export const worldBossEntries = [
@@ -31,15 +31,14 @@ export async function readWorldBosses(month: string, db: ReadConnection, now: Da
   const base = { metric: "bosses" as const, month, months, fetchedAt: now.toISOString() };
 
   // Only one source per month. A kill can also appear in log_encounter.
-  if (since && Date.parse(since) < end.getTime()) {
+  const period = trackingWindow(month, since, status.latest ? String(status.latest) : null, now);
+  if (period) {
     const [rows] = await db.execute<RowDataPacket[]>(`SELECT CAST(c.guid AS CHAR) AS guid,c.name,c.class_id,CAST(SUM(w.kills) AS CHAR) AS score
       FROM ranking_world_boss_public w JOIN characters_public c ON c.source='new' AND c.guid=w.guid
       WHERE w.month_start=? AND w.npc_entry IN (${placeholders})
       GROUP BY c.guid,c.name,c.class_id HAVING SUM(w.kills)>0
       ORDER BY SUM(w.kills) DESC,c.guid ASC LIMIT 10`, [month + "-01", ...worldBossEntries]);
-    return { ...base, coverage: "tracked_activity", entries: rankedEntries(rows),
-      state: Date.parse(since) > start.getTime() ? "partial" : "ready",
-      trackingSince: since, lastRecordedAt: status.latest ? String(status.latest) : null };
+    return { ...base, coverage: "tracked_activity", entries: rankedEntries(rows), ...period };
   }
 
   // This view already deduplicates players and accepts creature credits only.
@@ -49,6 +48,6 @@ export async function readWorldBosses(month: string, db: ReadConnection, now: Da
     GROUP BY c.guid,c.name,c.class_id ORDER BY COUNT(*) DESC,c.guid ASC LIMIT 10`,
     [encounterWallTime(start), encounterWallTime(end), ...worldBossEntries]);
   return { ...base, coverage: "recorded_encounters", entries: rankedEntries(rows),
-    state: rows.length ? "partial" : since ? "before_tracking" : "tracking_pending",
+    state: rows.length ? "partial" : since && Date.parse(since) >= end.getTime() ? "before_tracking" : "tracking_pending",
     trackingSince: null, lastRecordedAt: null };
 }

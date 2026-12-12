@@ -82,9 +82,12 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
   const honor = metric === "pvp" && (archived || sampled);
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
-    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"
+    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
-  const partial = data?.state === "partial" || archived || !!(data?.trackingSince && Date.parse(data.trackingSince) > Date.parse(month + "-01T00:00:00Z"));
+  const partial = data?.state === "partial", delayed = data && trackingDelayed(data);
+  const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
+  const status = pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
+    partial ? c.partial : !data || month !== currentMonth ? c.calendar : c.current;
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={17}/>{c.back}</Link>
     <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>TOP <strong>10</strong></span></div></header>
@@ -94,16 +97,20 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         <RankingMonthPicker key={metric} language={language} value={month} current={currentMonth}
           months={months} onSelect={value => choose(metric, value)}/>
       </header>
-      <div className={styles.period}><span>{labelMonth(month)}</span><span>{partial ? c.partial : month === currentMonth ? <><i aria-hidden="true"/>{c.current}</> : c.calendar}</span></div>
+      <div className={styles.period}><span>{labelMonth(month)}</span><span>{status === c.current && <i aria-hidden="true"/>}{status}</span></div>
       {data && (archived || sampled) && data.lastRecordedAt && <div className={styles.coverage} role="status">
         <Clock size={20} weight="duotone"/>
         <div><strong>{archived ? c.snapshot : c.lastSample} <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time></strong>
           <p>{archived ? c.newOnly.replace("{count}", String(data.characterCount)) : partial && data.trackingSince ? c.samples.replace("{date}", formatUTC(data.trackingSince)) : c.cadence}</p>
         </div>
       </div>}
+      {tracked && data.trackingSince && data.lastRecordedAt && <div className={styles.coverage}>
+        <Clock size={20} weight="duotone"/>
+        <div><strong>{c.trackedPeriod}</strong><p><time dateTime={data.trackingSince}>{formatUTC(data.trackingSince)}</time> – <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time></p></div>
+      </div>}
       {data && error && <p className={styles.warning} role="status">{c.offline}</p>}
-      {data && trackingDelayed(data) && <p className={styles.warning} role="status">{c.stale}</p>}
-      {!!data?.entries.length && !login && !invalid ? <ol className={styles.entries} aria-label={`${c.categories[metric]} · ${labelMonth(month)}`}>{data.entries.map(entry => {
+      {delayed && <p className={styles.warning} role="status">{c.stale}</p>}
+      {!!data?.entries.length && !login && !invalid ? <ol className={styles.entries} data-metric={metric} aria-label={`${c.categories[metric]} · ${labelMonth(month)}`}>{data.entries.map(entry => {
         const score = metric === "playtime" ? playedTime(entry.score, language) : BigInt(entry.score).toLocaleString(language);
         const subtitle = metric === "votes" ? [c.account, entry.alias].filter(Boolean).join(" · ")
           : armoryCopy[language].classes[entry.classId || 0] || c.character;
@@ -123,9 +130,8 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
           {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}
         </time></p>}
         {sampled && partial && <p>{c.cadence}</p>}
-        {!sampled && data?.trackingSince && <p>{c.since} <time dateTime={data.trackingSince}>{formatUTC(data.trackingSince)}</time></p>}
-        {data && <div className={styles.updated}>
-          <span>{c.updated} <time dateTime={data.fetchedAt}>{new Date(data.fetchedAt).toLocaleTimeString(language)}</time></span>
+        {data && (!archived || error) && <div className={styles.updated}>
+          <span>{c.updated} <time dateTime={data.fetchedAt}>{formatUTC(data.fetchedAt)}</time></span>
           <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={15}/>{c.refresh}</button>
         </div>}
       </footer>

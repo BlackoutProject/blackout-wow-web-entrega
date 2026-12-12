@@ -2,7 +2,7 @@ import "server-only";
 import type { RowDataPacket } from "mysql2/promise";
 import { withArmoryDatabase, type ReadConnection } from "../armory/database";
 import archive from "../../data/rankings/2026-12-new.json";
-import { monthBounds, monthOptions, rankedEntries, type MonthlyRanking, type RankingMetric } from "./protocol";
+import { monthBounds, monthOptions, rankedEntries, trackingWindow, type MonthlyRanking, type RankingMetric } from "./protocol";
 import { readWorldBosses } from "./world-bosses";
 
 type Row = RowDataPacket & Record<string, unknown>;
@@ -39,8 +39,9 @@ export async function readMonthlyRanking(metric: RankingMetric, month: string, d
     coverage = "account_clicks";
     const [[range]] = await db.execute<Row[]>("SELECT DATE_FORMAT(MIN(month_start),'%Y-%m') AS first_month FROM ranking_votes_public");
     first = range.first_month == null ? null : String(range.first_month);
-    [rows] = await db.execute<Row[]>(`SELECT CAST(guid AS CHAR) AS guid,name,class_id,CAST(score AS CHAR) AS score
-      FROM ranking_votes_public WHERE month_start=? ORDER BY score DESC,account_sort ASC LIMIT 10`, [`${month}-01`]);
+    // Order by the numeric column, not the string alias used for JSON.
+    [rows] = await db.execute<Row[]>(`SELECT CAST(guid AS CHAR) AS guid,name,class_id,CAST(v.score AS CHAR) AS score
+      FROM ranking_votes_public v WHERE month_start=? ORDER BY v.score DESC,v.account_sort ASC LIMIT 10`, [`${month}-01`]);
   } else {
     const [status] = await db.execute<Row[]>(`SELECT DATE_FORMAT(started_at,'%Y-%m-%dT%H:%i:%sZ') AS started_at,
       DATE_FORMAT(last_seen_at,'%Y-%m-%dT%H:%i:%sZ') AS last_seen_at FROM ranking_status_public LIMIT 1`);
@@ -49,7 +50,8 @@ export async function readMonthlyRanking(metric: RankingMetric, month: string, d
     first = trackingSince?.slice(0, 7) ?? null;
     // The game module takes precedence. The optional MySQL collector exposes only
     // monthly differences, with no grants on character or account tables.
-    if (!trackingSince || month < trackingSince.slice(0, 7)) {
+    let periodWindow = trackingWindow(month, trackingSince, lastRecordedAt, now);
+    if (!periodWindow) {
       const [available] = await db.execute<Row[]>(`SELECT 1 FROM information_schema.TABLES
         WHERE TABLE_SCHEMA='blackout_armory' AND TABLE_NAME='ranking_samples_public' LIMIT 1`);
       if (available.length) {
@@ -58,20 +60,17 @@ export async function readMonthlyRanking(metric: RankingMetric, month: string, d
           DATE_FORMAT(MAX(IF(month_start=?,last_seen,NULL)),'%Y-%m-%dT%H:%i:%sZ') AS latest
           FROM ranking_samples_public`, [`${month}-01`, `${month}-01`]);
         if (period.first_month && (!first || String(period.first_month) < first)) first = String(period.first_month);
-        if (period.since && period.latest) {
-          coverage = "counter_samples";
-          trackingSince = String(period.since);
-          lastRecordedAt = String(period.latest);
-        }
+        periodWindow = trackingWindow(month, period.since, period.latest, now);
+        if (periodWindow) coverage = "counter_samples";
       }
     }
-    state = (first && month < first) || (trackingSince && month < trackingSince.slice(0, 7))
-      ? "before_tracking" : !trackingSince ? "tracking_pending" : "ready";
-    if (state !== "ready") {
+    if (!periodWindow) {
       const snapshot = await recovered(metric, month, db, now);
       if (snapshot) return snapshot;
-    }
-    if (state === "ready") {
+      state = first && month < first ? "before_tracking" : "tracking_pending";
+      trackingSince = lastRecordedAt = null;
+    } else {
+      ({ state, trackingSince, lastRecordedAt } = periodWindow);
       // Column names come exclusively from the closed map above, never from URL text.
       const score = columns[metric];
       const source = coverage === "counter_samples" ? "ranking_samples_public" : "ranking_activity_public";

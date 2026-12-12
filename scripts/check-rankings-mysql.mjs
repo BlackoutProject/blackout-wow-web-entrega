@@ -31,6 +31,9 @@ try {
     await db.query("INSERT INTO acore_characters_new.blackout_ranking_session VALUES(?,?,'2026-11-01',?,?,?,'2026-11-30')",[String(guid).padStart(32,'0'),guid,200+guid,300+guid,7200000*(13-guid)]);
   }
   const dec=await readMonthlyRanking('playtime','2026-12',db,now),nov=await readMonthlyRanking('playtime','2026-11',db,now);
+  assert.equal(dec.state,'ready'); assert.equal(nov.state,'partial');
+  assert.equal(nov.lastRecordedAt,'2026-12-01T00:00:00.000Z');
+  assert.equal(dec.trackingSince,'2026-12-01T00:00:00.000Z');
   assert.equal(dec.entries.length,10); assert.equal(dec.entries[0].guid,'12'); assert.equal(nov.entries[0].guid,'1'); assert.equal(dec.entries[0].score,String(3600000*12));
   assert.equal((await readMonthlyRanking('pvp','2026-12',db,now)).entries[0].guid,'1');
   assert.equal((await readMonthlyRanking('creatures','2026-12',db,now)).entries[0].guid,'1');
@@ -66,6 +69,13 @@ try {
   const votes=await readMonthlyRanking('votes','2026-12',db,now);
   assert.equal(votes.entries.length,1); assert.equal(votes.entries[0].score,'2'); assert.equal(votes.entries[0].guid,'1'); assert.ok(!JSON.stringify(votes).includes('account_sort'));
   const report={passed:true,checks:['top 10','UTC month isolation','deterministic ties','playtime monthly not lifetime','tracking states','boss DST boundaries','46 world bosses only','ordinary bosses and gaps excluded','live and legacy source isolation','creature total counted once','duplicate player dedup','spell credit excluded','account votes without character multiplication','private fields excluded'],database:'isolated local MySQL 8.0.45',at:new Date().toISOString()};
-  await writeFile('design/rankings-database-validation-2026-12-12.json',JSON.stringify(report,null,2));
+  if(standalone) {
+    await db.query('INSERT IGNORE INTO acore_auth.blackout_portal_user VALUES (2,103),(3,104)');
+    for (const [id,count] of [[2,9],[3,12]]) for(let i=0;i<count;i++)
+      await db.query("INSERT INTO acore_auth.blackout_vote_click(portal_user_id,provider_key,request_id,points,created_at) VALUES(?,'fixture',?,1,'2026-12-01')",[id,`rank-${id}-${i}`]);
+    const sorted=await readMonthlyRanking('votes','2026-12',db,now);
+    assert.deepEqual(sorted.entries.map(e=>e.score),['12','9','2']);
+    report.checks.push('numeric account scores across digit boundaries');
+  } else await writeFile('design/rankings-database-validation-2026-12-12.json',JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));
 } finally { await db.end(); }

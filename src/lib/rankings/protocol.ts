@@ -13,7 +13,7 @@ export class RankingError extends Error {
   constructor(public code: string, public status = 503) { super(code); }
 }
 export function utcMonth(date = new Date()) { return date.toISOString().slice(0, 7); }
-export function parseRankingQuery(params: URLSearchParams, now = new Date(), defaultMetric: RankingMetric = "bosses") {
+export function parseRankingQuery(params: URLSearchParams, now = new Date(), defaultMetric: RankingMetric = rankingMetrics[0]) {
   for (const key of params.keys()) if (!["category", "month"].includes(key) || params.getAll(key).length !== 1) throw new RankingError("invalid_request", 400);
   const metric = params.get("category") || defaultMetric, month = params.get("month") || utcMonth(now);
   if (!rankingMetrics.includes(metric as RankingMetric) || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(month) || month > utcMonth(now))
@@ -66,9 +66,27 @@ export function rankedEntries(rows: Record<string, unknown>[]): RankingEntry[] {
   });
 }
 export function playedTime(milliseconds: string, language: string) {
-  const minutes = BigInt(milliseconds) / BigInt(60000);
-  if (!minutes && BigInt(milliseconds) > 0) return "< 1 min";
-  return `${(minutes / BigInt(60)).toLocaleString(language)} h ${String(minutes % BigInt(60)).padStart(2, "0")} min`;
+  const total = BigInt(milliseconds), seconds = total / BigInt(1000);
+  if (!seconds && total > 0) return "< 1 s";
+  const minutes = seconds / BigInt(60);
+  const pad = (value: bigint) => String(value % BigInt(60)).padStart(2, "0");
+  return `${(minutes / BigInt(60)).toLocaleString(language)} h ${pad(minutes)} min ${pad(seconds)} s`;
+}
+
+// A global heartbeat can predate the selected month or belong to a later one.
+// Bound it to the period before exposing timestamps or claiming full coverage.
+export function trackingWindow(month: string, since: string | null, latest: string | null, now: Date) {
+  const { start, end } = monthBounds(month);
+  if (!since || !latest) return null;
+  const from = Date.parse(since), to = Date.parse(latest);
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to < from || from >= end.getTime()
+    || to < start.getTime() || from > now.getTime()) return null;
+  const partial = from > start.getTime() || (now >= end && to < end.getTime());
+  return {
+    state: partial ? "partial" as const : "ready" as const,
+    trackingSince: from < start.getTime() ? start.toISOString() : since,
+    lastRecordedAt: to > end.getTime() ? end.toISOString() : latest,
+  };
 }
 
 export function trackingDelayed(data: MonthlyRanking) {

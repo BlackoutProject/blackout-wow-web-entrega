@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {advanceRankingMonth, rankingPath, parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime, trackingDelayed} from '../src/lib/rankings/protocol.ts';
+import {advanceRankingMonth, rankingPath, parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime, trackingDelayed, trackingWindow} from '../src/lib/rankings/protocol.ts';
 const now=new Date('2026-12-12T13:00:00Z');
+test('recorded dates describe the selected month, including an incomplete end of month',()=>{
+  const jan=new Date('2027-01-03T00:00Z'), since='2026-11-30T00:00:00Z', latest='2027-01-02T00:00:00Z';
+  assert.deepEqual(trackingWindow('2026-12',since,latest,jan),{
+    state:'ready',trackingSince:'2026-12-01T00:00:00.000Z',lastRecordedAt:'2027-01-01T00:00:00.000Z'});
+  assert.equal(trackingWindow('2026-12',since,'2026-12-25T00:00:00Z',jan).state,'partial');
+  assert.equal(trackingWindow('2026-12',since,'2026-12-12T12:59:59Z',now).state,'ready');
+  assert.equal(trackingWindow('2026-12',latest,latest,jan),null);
+  assert.equal(trackingWindow('2026-12',since,since,jan),null);
+  assert.equal(trackingWindow('2026-12',since,null,jan),null);
+});
 test('only the five categories and real non-future calendar months are accepted',()=>{
   for(const category of ['pvp','creatures','bosses','votes','playtime']) assert.equal(parseRankingQuery(new URLSearchParams({category,month:'2026-11'}),now).metric,category);
   for(const query of ['category=played;DROP','month=2026-13','month=2027-01','month=2026-00','month=2026-1','month=1999-12','category=pvp&category=votes','month=2026-11&month=2026-12','account=7']) assert.throws(()=>parseRankingQuery(new URLSearchParams(query),now));
-  assert.deepEqual(parseRankingQuery(new URLSearchParams(),now),{metric:'bosses',month:'2026-12'});
+  assert.deepEqual(parseRankingQuery(new URLSearchParams(),now),{metric:'creatures',month:'2026-12'});
   assert.equal(parseRankingQuery(new URLSearchParams(),now,'creatures').metric,'creatures');
   assert.equal(parseRankingQuery(new URLSearchParams('category=bosses'),now,'creatures').metric,'bosses');
 });
@@ -44,9 +54,13 @@ test('output caps at ten, preserves big integers, excludes private source fields
   const result=rankedEntries(rows); assert.equal(result.length,10); assert.equal(result[9].rank,10); assert.equal(result[0].score,'9007199254740993'); assert.ok(!JSON.stringify(result).includes('private')); assert.ok(!('account_sort' in result[0]));
   assert.throws(()=>rankedEntries([{guid:'../bad',score:'12'}])); assert.throws(()=>rankedEntries([{guid:'1',score:'0'}]));
 });
-test('played milliseconds display hours and minutes without rounding into next hour',()=>{
-  assert.equal(playedTime('7199999','en'),'1 h 59 min'); assert.equal(playedTime('3600000','es'),'1 h 00 min');
-  assert.equal(playedTime('59999','es'),'< 1 min');
+test('total playtime keeps full days, minutes and seconds without rounding up',()=>{
+  assert.equal(playedTime('7199999','en'),'1 h 59 min 59 s');
+  assert.equal(playedTime('3600000','es'),'1 h 00 min 00 s');
+  assert.equal(playedTime('59999','es'),'0 h 00 min 59 s');
+  assert.equal(playedTime('999','pt'),'< 1 s');
+  assert.equal(playedTime('214063000','es'),'59 h 27 min 43 s');
+  assert.equal(playedTime('2678400000','es'),'744 h 00 min 00 s');
 });
 test('a five-minute sample is current, snapshots are dated and closed months never go stale',()=>{
   const sample={month:'2026-12',fetchedAt:now.toISOString(),coverage:'counter_samples',lastRecordedAt:'2026-12-12T12:55:00Z'};

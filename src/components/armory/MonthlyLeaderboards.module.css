@@ -1,5 +1,11 @@
 .coverage{display:flex;align-items:flex-start;gap:12px;padding:16px clamp(18px,3vw,30px);background:linear-gradient(100deg,#9170451f,transparent);border-bottom:1px solid #bca27b20;color:#dec399;font-size:13px;line-height:1.55}
 .coverage svg{flex:none}
+.coverage time{font-variant-numeric:tabular-nums}
+.entries[data-metric="playtime"] .score strong{white-space:nowrap;letter-spacing:-.02em}
+@media(max-width:420px){
+  .entries[data-metric="playtime"] .score strong{font-size:clamp(12px,3.55vw,15px)}
+  .entries[data-metric="playtime"]>li{column-gap:8px}
+}
 .coverage strong{font-weight:550}
 .coverage p{margin:5px 0 0;color:#c7c2ba;font-size:12px;line-height:1.65;text-wrap:pretty}
 .warning{margin:0;padding:14px 20px;font-size:13px;line-height:1.6;color:#ffdaa0;background:#9555221a;text-align:center}

@@ -18,7 +18,7 @@ test('the game and both web sources agree on the exact 46 Blackout world bosses'
   assert.doesNotMatch(core,/IsDungeonBoss|isWorldBoss/);
   for(const installed of [0,1]){
     const result=await readMonthlyRanking('bosses','2026-12',{async execute(sql,params){
-      if(sql.includes('information_schema.TABLES')) return [[{first_month:'2026-11',since:'2026-12-10T00:00:00Z',installed}]];
+      if(sql.includes('information_schema.TABLES')) return [[{first_month:'2026-11',since:'2026-12-10T00:00:00Z',latest:'2026-12-12T18:59:00Z',installed}]];
       assert.match(sql,installed?/w.npc_entry IN \(/:/e.creditEntry IN \(/);
       assert.deepEqual(params,installed?['2026-12-01',...expected]:['2026-11-30 16:00:00','2026-12-31 16:00:00',...expected]);
       return [[]];
@@ -42,13 +42,15 @@ function fixture({players=roster,module=false,samples=false}={}) {
   }};
 }
 test('only the captured month has a partial result and it is never combined with live scores',async()=>{
-  for (const [category,length,first] of [['playtime',10,'211079000'],['creatures',10,'9466'],['pvp',7,'2']]){
+  for (const [category,length] of [['playtime',10],['creatures',10],['pvp',7]]){
     const result=await readMonthlyRanking(category,'2026-12',fixture(),now);
     assert.equal(result.coverage,'new_characters');
     assert.equal(result.lastRecordedAt,archive.recordedAt);
     assert.equal(result.state,'partial');
     assert.equal(result.entries.length,length);
-    assert.equal(result.entries[0].score,first);
+    assert.deepEqual(result.entries.map(e=>[Number(e.guid),e.score]), archive[category].map(([id,value])=>
+      [id,String(value * (category==='playtime'?1000:1))]));
+    if(category==='playtime') assert.ok(result.entries.every(e=>Number(e.score)<=now-Date.parse(archive.month+'-01T00:00:00Z')));
     assert.equal(new Set(result.entries.map(row=>row.guid)).size,length);
     assert.ok(result.entries.every((e,i,a)=>i===0||BigInt(e.score)<=BigInt(a[i-1].score)));
     for (const month of ['2026-11','2027-01']) assert.equal((await readMonthlyRanking(category,month,fixture(),new Date('2027-01-03T00:00Z'))).entries.length,0);
@@ -64,12 +66,23 @@ test('active monthly counters and the game module take precedence over the snaps
   for (const module of [true,false]){
     const result=await readMonthlyRanking('creatures','2026-12',fixture({samples:true,module}),now);
     assert.equal(result.coverage,module?'tracked_activity':'counter_samples');
-    assert.equal(result.state,'ready');
+    assert.equal(result.state,'partial');
     assert.deepEqual(result.entries.map(e=>e.score),['789']);
   }
 });
 test('a database failure is not turned into a successful snapshot',async()=>{
   await assert.rejects(readMonthlyRanking('pvp','2026-12',{async execute(){throw Error('offline')}},now),/offline/);
+});
+test('a stopped collector cannot claim a later month or hide the dated December results',async()=>{
+  const db = {async execute(sql,params) {
+    if(sql.includes('ranking_status_public')) return [[{started_at:'2026-11-07T10:00:00Z',last_seen_at:'2026-11-30T23:59:00Z'}]];
+    return fixture().execute(sql,params);
+  }};
+  assert.equal((await readMonthlyRanking('playtime','2026-12',db,now)).coverage,'new_characters');
+  const empty=await readMonthlyRanking('playtime','2027-01',db,new Date('2027-01-03T00:00Z'));
+  assert.equal(empty.state,'tracking_pending');
+  assert.equal(empty.lastRecordedAt,null);
+  assert.deepEqual(empty.entries,[]);
 });
 test('a later game module does not hide an earlier month collected by MySQL',async()=>{
   const sampled = fixture({samples:true});
