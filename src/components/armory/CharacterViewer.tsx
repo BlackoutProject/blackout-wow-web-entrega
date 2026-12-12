@@ -1,0 +1,230 @@
+"use client";
+
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowClockwise, CaretLeft, CaretRight, Cube, Minus, Pause, Play, Plus, WarningCircle } from "@phosphor-icons/react";
+import type { Viewer } from "@roboto_/wotlk-viewer-core";
+import type { Object3D } from "three";
+import type { ArmoryAppearance, ArmoryTransmog } from "@/lib/armory/types";
+import { appearanceWithTransmogs } from "@/lib/armory/transmog";
+import { readDisplayInfo } from "@/lib/armory/client-assets";
+import type { AppLanguage } from "@/i18n/settings";
+import styles from "./CharacterViewer.module.css";
+
+const copy = {
+  es: { title: "Tu equipo, en 3D", subtitle: "MODELOS DEL CLIENTE DE BLACKOUT", hint: "Arrastra para girar · Rueda para acercar", loading: "Cargando modelo y texturas…", error: "No se ha podido cargar el modelo 3D.", missing: "La apariencia 3D de este personaje todavía no está disponible.", retry: "Reintentar", reset: "Centrar personaje", left: "Girar a la izquierda", right: "Girar a la derecha", zoomIn: "Acercar", zoomOut: "Alejar", pause: "Pausar animación", play: "Reproducir animación", keyboard: "Usa las flechas para girar, + y − para acercar o alejar y 0 para centrar.", warning: "Faltan algunos recursos del cliente. La vista puede estar incompleta." },
+  en: { title: "Your equipment, in 3D", subtitle: "BLACKOUT CLIENT MODELS", hint: "Drag to rotate · Scroll to zoom", loading: "Loading model and textures…", error: "The 3D model could not be loaded.", missing: "This character's 3D appearance is not available yet.", retry: "Try again", reset: "Center character", left: "Rotate left", right: "Rotate right", zoomIn: "Zoom in", zoomOut: "Zoom out", pause: "Pause animation", play: "Play animation", keyboard: "Use the arrow keys to rotate, + and − to zoom, and 0 to center.", warning: "Some client assets are missing. The view may be incomplete." },
+  pt: { title: "Seu equipamento em 3D", subtitle: "MODELOS DO CLIENTE BLACKOUT", hint: "Arraste para girar · Role para aproximar", loading: "Carregando modelo e texturas…", error: "Não foi possível carregar o modelo 3D.", missing: "A aparência 3D deste personagem ainda não está disponível.", retry: "Tentar novamente", reset: "Centralizar personagem", left: "Girar à esquerda", right: "Girar à direita", zoomIn: "Aproximar", zoomOut: "Afastar", pause: "Pausar animação", play: "Reproduzir animação", keyboard: "Use as setas para girar, + e − para aproximar ou afastar e 0 para centralizar.", warning: "Faltam alguns recursos do cliente. A visualização pode estar incompleta." },
+};
+
+const appearanceCopy = {
+  es: { transmog: "Transfiguración", original: "Equipo original", label: "Apariencia del personaje", applied: "Apariencias aplicadas", note: "Los atributos corresponden siempre al equipo real.", base: "Se muestra la apariencia del equipo original.", none: "Sin transfiguraciones aplicadas." },
+  en: { transmog: "Transmogrification", original: "Original gear", label: "Character appearance", applied: "Applied appearances", note: "Attributes always belong to the equipped items.", base: "Showing the original equipment appearance.", none: "No transmogrifications applied." },
+  pt: { transmog: "Transmogrificação", original: "Equipamento original", label: "Aparência do personagem", applied: "Aparências aplicadas", note: "Os atributos sempre correspondem ao equipamento real.", base: "Exibindo a aparência do equipamento original.", none: "Sem transmogrificações aplicadas." },
+};
+
+export default function CharacterViewer({ appearance, transmogs, name, language, appearanceNote, showroom = false }: { appearance?: ArmoryAppearance | null; transmogs?: ArmoryTransmog[] | null; name: string; language: AppLanguage; appearanceNote?: string; showroom?: boolean }) {
+  const c = copy[language];
+  const a = appearanceCopy[language];
+  const container = useRef<HTMLDivElement>(null);
+  const active = useRef<Viewer | null>(null);
+  const effectMeshes = useRef<Object3D[]>([]);
+  const effectPreference = useRef(false);
+  const [effects, setEffects] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [partial, setPartial] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [showTransmog, setShowTransmog] = useState(true);
+  const [near, setNear] = useState(false);
+  const pausePreference = useRef(false);
+  const syncAnimation = useRef<(() => void) | null>(null);
+  const hasTransmogs = !!transmogs?.length;
+  // Polling returns a new object; identical appearance must not rebuild the GPU scene.
+  const appearanceKey = appearance ? JSON.stringify(showTransmog && hasTransmogs ? appearanceWithTransmogs(appearance, transmogs!) : appearance) : "";
+
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setNear(true); observer.disconnect(); }
+    }, { rootMargin: "160px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const element = container.current;
+    if (!element || !appearanceKey || !near) return;
+    let disposed = false, inViewport = true, viewer: Viewer | null = null;
+    let frame = 0, last = 0, modelReady = false, rendering = false;
+    let resizeFrame = 0;
+    let resizeObserver: ResizeObserver | null = null;
+    const abort = new AbortController();
+    const missing = new Set<string>();
+    const textureProbes = new Map<string, { variants: Set<string>; found: boolean }>();
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    pausePreference.current = motion.matches;
+    setStatus("loading"); setPartial(false); setPaused(motion.matches);
+    const renderStill = () => {
+      if (!viewer || !modelReady || rendering || !pausePreference.current || !inViewport || document.hidden) return;
+      rendering = true;
+      try { viewer.render(0); } finally { rendering = false; }
+    };
+    const tick = (now: number) => {
+      if (disposed || !viewer) return;
+      frame = requestAnimationFrame(tick);
+      if (now - last < 1000 / 60 - .5) return;
+      const delta = last ? Math.min(now - last, 100) : 0;
+      last = now;
+      viewer.render(delta);
+    };
+    const updateVisibility = () => {
+      cancelAnimationFrame(frame); frame = 0; last = 0;
+      if (!viewer || !modelReady || document.hidden || !inViewport) return;
+      if (pausePreference.current) renderStill();
+      else frame = requestAnimationFrame(tick);
+    };
+    syncAnimation.current = updateVisibility;
+    const updateMotion = () => {
+      pausePreference.current = motion.matches; setPaused(motion.matches);
+      if (viewer) viewer.timeScale = motion.matches ? 0 : 1;
+      updateVisibility();
+    };
+    const observer = new IntersectionObserver(([entry]) => { inViewport = entry.isIntersecting; updateVisibility(); }, { rootMargin: "80px" });
+    observer.observe(element);
+    document.addEventListener("visibilitychange",updateVisibility);
+    motion.addEventListener("change", updateMotion);
+    void (async () => {
+      const { Viewer: WowViewer, AssetManager, CharacterBuilder, GameData, FileNotFoundError, AnimationId, M2Instance } = await import("@roboto_/wotlk-viewer-core");
+      if (disposed) return;
+      viewer = new WowViewer({ container: element, background: null, antialias: true });
+      viewer.stop();
+      // The library resizes its canvas but does not redraw a paused scene.
+      resizeObserver = new ResizeObserver(() => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(renderStill);
+      });
+      resizeObserver.observe(element);
+      active.current = viewer;
+      viewer.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      viewer.controls.addEventListener("change", renderStill);
+      viewer.controls.enablePan = false;
+      viewer.controls.minPolarAngle = Math.PI * .18;
+      viewer.controls.maxPolarAngle = Math.PI * .83;
+      viewer.timeScale = motion.matches ? 0 : 1;
+      const url = (file: string) => `/api/armory/assets/${file.replace(/\\/g,"/").toLowerCase().split("/").map(encodeURIComponent).join("/")}`;
+      const assets = new AssetManager({
+        async readFile(file) {
+          if (file.replace(/\\/g,"/").toLowerCase() === "dbfilesclient/itemdisplayinfo.dbc") return readDisplayInfo(abort.signal);
+          const response = await fetch(url(file),{ signal: abort.signal, cache: "default" });
+          if (response.status === 404) { missing.add(file); throw new FileNotFoundError(file); }
+          if (!response.ok) throw new Error("asset_unavailable");
+          return response.arrayBuffer();
+        },
+        async exists(file) {
+          const response = await fetch(`${url(file)}?exists`,{ method: "HEAD", signal: abort.signal, cache: "default" });
+          if (response.status !== 200 && response.status !== 204 && response.status !== 404) throw new Error("asset_unavailable");
+          const texture = file.replace(/\\/g,"/").toLowerCase().match(/^(item\/texturecomponents\/.+)_([mfu])\.blp$/);
+          if (texture) {
+            const probe = textureProbes.get(texture[1]) || { variants: new Set<string>(), found: false };
+            probe.variants.add(texture[2]); probe.found ||= response.status === 200;
+            textureProbes.set(texture[1], probe);
+          }
+          return response.status === 200;
+        },
+      });
+      const data = new GameData(assets);
+      const app = JSON.parse(appearanceKey) as ArmoryAppearance;
+      const displays = await data.itemDisplayInfo();
+      for (const item of app.items) if (![1,10,11,12,13].includes(item.slot) && !displays.has(item.displayId)) missing.add(`display:${item.displayId}`);
+      const model = await new CharacterBuilder(assets,data,viewer.lighting).build({ ...app, drawRanged: app.classId === 3 });
+      if (disposed) { model.dispose(); return; }
+      const meshes: Object3D[] = [];
+      model.traverse(node => {
+        if (node instanceof M2Instance) meshes.push(...node.particles.map(p => p.mesh), ...node.ribbons.flatMap(r => r.meshes));
+      });
+      effectMeshes.current = meshes;
+      for (const mesh of meshes) mesh.visible = effectPreference.current;
+      for (const [texture, probe] of textureProbes) if (probe.variants.size >= 2 && !probe.found) missing.add(texture);
+      viewer.add(model);
+      if (showroom && model instanceof M2Instance) viewer.pivot = model;
+      await model.playAnimation(AnimationId.Stand);
+      if (disposed) return;
+      viewer.frame(showroom ? 1.15 : 1.45);
+      viewer.controls.saveState();
+      viewer.render(0);
+      modelReady = true;
+      updateVisibility();
+      setPartial(missing.size > 0);
+      setStatus("ready");
+    })().catch(error => {
+      if (disposed) return;
+      console.error("Armory viewer:",error instanceof Error ? error.message : "model_unavailable");
+      viewer?.stop();
+      cancelAnimationFrame(frame);
+      setStatus("error");
+    });
+    return () => {
+      disposed = true; abort.abort(); observer.disconnect(); cancelAnimationFrame(frame);
+      resizeObserver?.disconnect(); cancelAnimationFrame(resizeFrame);
+      document.removeEventListener("visibilitychange",updateVisibility);
+      motion.removeEventListener("change", updateMotion);
+      viewer?.controls.removeEventListener("change", renderStill);
+      if (syncAnimation.current === updateVisibility) syncAnimation.current = null;
+      viewer?.dispose();
+      if (active.current === viewer) active.current = null;
+      effectMeshes.current = [];
+      element.replaceChildren();
+    };
+  }, [appearanceKey,attempt,showroom,near]);
+
+  function rotate(amount: number) { const v = active.current; if (v) { v.root.rotation.z += amount; v.render(0); } }
+  function zoom(scale: number) { const v = active.current; if (v) {
+    const offset = v.camera.position.clone().sub(v.controls.target);
+    const distance = Math.min(20,Math.max(1.2,offset.length()*scale));
+    v.camera.position.copy(v.controls.target).add(offset.setLength(distance)); v.controls.update(); v.render(0);
+  } }
+  function reset() { const v = active.current; if (v) { v.root.rotation.z = 0; v.controls.reset(); v.render(0); } }
+  function toggle() { const next = !paused; pausePreference.current = next; setPaused(next); if (active.current) active.current.timeScale = next ? 0 : 1; syncAnimation.current?.(); }
+  function toggleEffects(enabled: boolean) {
+    effectPreference.current = enabled; setEffects(enabled);
+    for (const mesh of effectMeshes.current) mesh.visible = enabled;
+    active.current?.render(0);
+  }
+  function keys(event: KeyboardEvent) {
+    if (event.key === "ArrowLeft") rotate(.24);
+    else if (event.key === "ArrowRight") rotate(-.24);
+    else if (["+","="].includes(event.key)) zoom(.85);
+    else if (event.key === "-") zoom(1.15);
+    else if (event.key === "0") reset();
+    else return;
+    event.preventDefault();
+  }
+  const ready = !!appearance && status === "ready";
+  return <section className={`${styles.viewer} ${showroom ? styles.showroom : ""}`} aria-label={`${c.title}: ${name}`}>
+    {!showroom && <header><span>{c.subtitle}</span><h2>{c.title}</h2></header>}
+    {hasTransmogs && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
+      <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
+      <button onClick={() => setShowTransmog(false)} aria-pressed={!showTransmog}>{a.original}</button>
+    </div>}
+    <div className={styles.stage}>
+      <div className={styles.floor} aria-hidden="true"/>
+      <div ref={container} className={styles.canvas} tabIndex={ready ? 0 : -1} role="group" aria-label={`${name}. ${c.keyboard}`} onKeyDown={keys}/>
+      {!ready && <div className={styles.state} role="status">{status === "error" ? <WarningCircle size={34}/> : <Cube size={34} weight="duotone"/>}<p>{!appearance ? c.missing : status === "error" ? c.error : c.loading}</p>{appearance && status === "error" && <button onClick={() => setAttempt(n => n+1)}>{c.retry}</button>}{appearance && status === "loading" && <span className={styles.loadingLine}/>}</div>}
+      {ready && <p className={styles.hint}>{c.hint}</p>}
+    </div>
+    <div className={styles.controls}>
+      <button disabled={!ready} onClick={() => rotate(.3)} title={c.left} aria-label={c.left}><CaretLeft size={18}/></button>
+      <button disabled={!ready} onClick={() => rotate(-.3)} title={c.right} aria-label={c.right}><CaretRight size={18}/></button>
+      <span/>
+      <button disabled={!ready} onClick={() => zoom(.85)} title={c.zoomIn} aria-label={c.zoomIn}><Plus size={18}/></button>
+      <button disabled={!ready} onClick={() => zoom(1.15)} title={c.zoomOut} aria-label={c.zoomOut}><Minus size={18}/></button>
+      <span/>
+      <button disabled={!ready} onClick={toggle} title={paused ? c.play : c.pause} aria-label={paused ? c.play : c.pause} aria-pressed={paused}>{paused ? <Play size={18}/> : <Pause size={18}/>}</button>
+      <button disabled={!ready} onClick={reset} title={c.reset} aria-label={c.reset}><ArrowClockwise size={18}/></button>
+    </div>
+    <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais" }[language]}</label>
+    {partial && <p className={styles.warning} role="status">{c.warning}</p>}
+    <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>
+  </section>;
+}

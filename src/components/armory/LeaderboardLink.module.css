@@ -1,0 +1,5 @@
+.link{display:flex;align-items:center;gap:12px;padding:18px 22px;margin-top:22px;border:1px solid #bca27b3a;border-radius:6px;background:linear-gradient(110deg,#5f4b302e,#28292c55);color:#dec6a2!important;font-size:13px;text-decoration:none!important;transition:border-color .2s,transform .2s}
+.link span{flex:1}.link:hover{border-color:#c7a46d99;transform:translateY(-2px)}
+.link:focus-visible{outline:2px solid #e8c28c;outline-offset:5px}
+@media(max-width:600px){.link{padding:16px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.link{transition:none!important}}

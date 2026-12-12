@@ -1,0 +1,28 @@
+SOLO VARIABLES PRIVADAS DEL SERVIDOR WEB. NO PEGAR CONTRASENAS EN CHAT.
+No importar este ejemplo literalmente: completar los campos entre <...>.
+
+ARMORY_ENABLED=true
+ARMORY_DB_HOST=api.blackout-wow.com
+ARMORY_DB_PORT=3306
+ARMORY_DB_USER=blackout_armory_web
+ARMORY_DB_PASSWORD=<conservar la contrasena existente>
+ARMORY_DB_CA=<contenido publico de ca.pem, nunca ca-key.pem>
+
+VOTE_CLICKS_ENABLED=true
+VOTE_DB_HOST=api.blackout-wow.com
+VOTE_DB_PORT=3306
+VOTE_DB_USER=blackout_vote_web
+VOTE_DB_PASSWORD=<contrasena existente del usuario de votos>
+VOTE_DB_CA=<contenido publico de ca.pem, nunca una clave privada>
+
+RANKINGS_ENABLED=true
+VOTING_ENABLED=false
+
+# Solo despues de preparar y verificar la coleccion de recursos 3D:
+ARMORY_ASSET_BASE_URL=https://api.blackout-wow.com/armory-assets/v1/
+
+# Alternativa para Node con disco propio, en vez de ARMORY_ASSET_BASE_URL:
+# ARMORY_ASSET_DIRECTORY=<carpeta de modelos y texturas del servidor web>
+
+# No activar en produccion:
+# ARMORY_LOCAL_SNAPSHOT, ARMORY_LOCAL_CLIENT

@@ -39,7 +39,7 @@ for (const lang of languages) {
       }
       assert.ok(html.includes('<html lang="'+lang+'"'), 'Incorrect language: '+lang+path);
       assert.ok(/<title>[^<]+<\/title>/.test(html), 'Missing title: '+lang+path);
-      const metadata = copy[path.startsWith('/tienda') ? '/cuenta' : path];
+      const metadata = copy[path.startsWith('/tienda') ? '/cuenta/showroom' : path];
       if(path==='/como-conectarme') {
         for (const url of ['https://storage.to/vhvKWq4Mr', 'https://storage.to/t02fgrgCn', 'https://storage.to/aBsjp0NA6']) {
           assert.ok(html.includes('href="' + url + '"'), 'Updated download missing in ' + lang + ': ' + url);

@@ -13,9 +13,9 @@ export function HomeFeatureShowcase({ items, labels, action, navigationLabel }: 
   items: Feature[]; labels: string[]; action: string; navigationLabel: string;
 }) {
   return <div className={`${styles.root} wc-feature-showcase`} aria-label={navigationLabel}>
-    {items.map((item, index) => <article key={item.href} className={`${styles.card} wc-home-feature`} data-feature={index}>
+    {items.map((item, index) => <article key={item.href} className={`${styles.card} wc-home-feature`} data-feature={index} data-reveal={index}>
       <div className={styles.art} aria-hidden="true">{films[index]
-        ? <AmbientVideo src={films[index]} poster={artwork[index]}/>
+        ? <AmbientVideo src={films[index]} poster={artwork[index]} sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 400px"/>
         : <Image src={artwork[index]} alt="" fill sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 400px" quality={95}/>}</div>
       <div className={styles.copy}>
         <p className={styles.eyebrow}>{labels[index]}</p>

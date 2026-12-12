@@ -1,0 +1,15 @@
+{
+  "powershell": "7.7.0",
+  "remoteModified": false,
+  "checks": [
+    "fresh certificate activation",
+    "verified loopback identity",
+    "runtime and persistent paths match",
+    "broken certificate rejected",
+    "runtime rollback",
+    "persistent rollback"
+  ],
+  "passed": true,
+  "fixture": "local MySQL 8.0.45, port 43318",
+  "checkedAt": "2026-12-12T15:06:28.7039838Z"
+}

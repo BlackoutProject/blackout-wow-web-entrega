@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 const base = process.argv[2] || 'http://localhost:4177';
-const routes=['/','/servidor','/como-conectarme','/login','/registro','/recuperar','/restablecer','/cuenta','/tienda','/tienda/puntos','/tienda/return','/dashboard/productos','/terminos-y-condiciones'];
+const routes=['/','/servidor','/armeria','/votar','/como-conectarme','/login','/registro','/recuperar','/restablecer','/cuenta','/cuenta/showroom','/tienda','/tienda/puntos','/tienda/return','/dashboard/productos','/terminos-y-condiciones'];
 const pages=new Map();
 for(let start=0;start<routes.length;start+=4){
   const results=await Promise.allSettled(routes.slice(start,start+4).map(async path=>{
@@ -13,7 +13,7 @@ for(let start=0;start<routes.length;start+=4){
   }));
   for(const result of results)if(result.status==='rejected')throw result.reason;
 }
-console.log('PASS: 13 page routes render');
+console.log('PASS: '+routes.length+' page routes render');
 const internalLinks=new Set();
 const externalLinks=new Set();
 for(const [path,html] of pages)for(const match of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)){
@@ -41,19 +41,20 @@ const community = home.match(/<section\b[^>]*\bid="comunidad"[^>]*>[\s\S]*?<\/se
 assert.ok(community.includes('href="https://discord.gg/aH7cXcUUn4"'), 'Visitors must be able to join Discord directly');
 assert.ok(community.includes('aria-controls="discord-channel-panel"') && community.includes('aria-expanded="false"'), 'Channel panel must be available on demand');
 assert.doesNotMatch(community, /<iframe\b|<canvas\b|tides-original\.jpg/, 'Scrolling to Discord must not start the embed or a fullscreen animation');
-assert.ok(home.includes('/login?next=%2Fcuenta%23donor'), 'Contributions must link to account login');
+assert.doesNotMatch(home.replace(/<script[\s\S]*?<\/script>/g,''), /donor|showroom|donaci[oó]n/i, 'Donor access and promotions belong inside the account only');
 assert.ok(!/VIP Instance|VIP Mall|50 USD|200 USD/.test(home), 'Donor details must not appear on Home');
 assert.ok(!pages.get('/cuenta').includes('id="donor"'), 'Signed-out account must not render Donor details');
-console.log('PASS: official Discord widget and contribution login link; no Donor details in signed-out views');
+assert.ok(!pages.get('/cuenta/showroom').includes('class="store-card'), 'Signed-out showroom must not render a catalog');
+console.log('PASS: official Discord widget; Donor is absent from Home and signed-out views');
 for (const [path, html] of pages) {
   const header = html.match(/<header class="site-header">([\s\S]*?)<\/header>/)?.[1] || '';
   const footer = html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1] || '';
-  assert.ok(!/href="\/tienda(?:\/puntos)?"/.test(header + footer), 'Account-only navigation leaked into the global layout: ' + path);
+  assert.ok(!/href="\/(?:tienda(?:\/puntos)?|cuenta\/showroom)"/.test(header + footer), 'Account-only navigation leaked into the global layout: ' + path);
 }
 for (const path of ['/tienda', '/tienda/puntos', '/tienda/return']) {
   const response = await fetch(base + path, { redirect: 'manual' });
   assert.equal(response.status, 307, 'Retired store route must redirect: ' + path);
-  assert.equal(response.headers.get('location'), '/cuenta#donor', 'Retired store route must lead to Donor contact: ' + path);
+  assert.equal(response.headers.get('location'), '/cuenta/showroom', 'Retired store route must lead to the account showroom: ' + path);
   assert.ok(/name="robots" content="[^"]*noindex/.test(pages.get(path)), 'Account must not be indexed: ' + path);
   assert.ok(!pages.get(path).includes('class="store-card'), 'Retired store must not render a catalog');
 }
@@ -61,7 +62,8 @@ const sitemap = await (await fetch(base + '/sitemap.xml')).text();
 assert.ok(!sitemap.includes('/tienda'), 'Shop must not appear in the public sitemap');
 assert.ok(home.match(/<header class="site-header">([\s\S]*?)<\/header>/)?.[1].includes('class="site-sound-toggle"'), 'Sound control must be visible in the header');
 assert.ok(!home.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1].includes('class="site-sound-toggle"'), 'Sound control must not be duplicated in the footer');
-console.log('PASS: retired shop routes redirect to account contact, private metadata and sound control');
+assert.ok(!sitemap.includes('/cuenta'), 'Private account routes must not appear in the public sitemap');
+console.log('PASS: retired shop routes redirect to the account showroom, private metadata and sound control');
 // Headings may split their visible text across decorative spans.
 const homeSummary = home.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 for(const fact of ['255','45 World Bosses','Evocador','Cazador de demonios','Monje','10 hechizos custom','Sistemas custom','Desata el caos.'])assert.ok(homeSummary.includes(fact),'Missing home summary fact: '+fact);
@@ -74,7 +76,7 @@ assert.ok(!/players online|jugadores conectados|playersOnline/i.test(home),'Unex
 const server=pages.get('/servidor');
 for(const fact of ['T1','T35','V1–V10','100.000','500','10 HECHIZOS CUSTOM POR CLASE','Pasivas Paragon','Battle Pass'])assert.ok(server.includes(fact),'Missing relocated server detail: '+fact);
 const homeSections = [...home.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]);
-assert.deepEqual(homeSections, ['trailer','reino','comunidad','tienda'], 'Homepage must present trailer, overview, community and support in order');
+assert.deepEqual(homeSections, ['trailer','reino','comunidad'], 'Homepage must present trailer, overview and community without Donor content');
 assert.ok(!home.includes('class="wc-class-list"') && server.includes('class="wc-class-list"'), 'Detailed class selector belongs on the server page');
 assert.ok(home.includes('https://www.youtube.com/@Blackout-WoW-255'), 'Trailer must link to the real channel');
 assert.ok(!/youtube(?:-nocookie)?\.com\/embed\//.test(home), 'Video must not load before the visitor chooses to play');
@@ -113,7 +115,7 @@ console.log('PASS: client and addon downloads appear only in the relevant instal
 assert.ok(downloads.includes('Ambas opciones requieren los parches y WoW.exe'), 'Required installation components must remain explicit');
 assert.doesNotMatch(downloads, /connection-download-pending|Enlace pendiente de publicación/);
 assert.ok(downloads.includes('Ambos ya incluyen el realmlist de Blackout y los dos addons'), 'Both official clients include both addons and the realmlist');
-assert.ok(home.includes('/warcraft/blackout-orc-poster.webp') && !home.includes('/warcraft/icecrown.mp4'), 'Blackout orc must replace the Lich King hero');
+assert.ok(home.includes('blackout-orc-poster.webp') && !home.includes('icecrown.mp4'), 'Blackout orc must replace the Lich King hero, including optimized poster URLs');
 const policyChecks = {
  es:['Está prohibido compartir cuentas.', 'sin combatir, farmear, ayudar ni participar en PvP', 'Need', 'Greed', 'Tokens', 'Pérdida de recompensas, Honor o rating.'],
  en:['Account sharing is forbidden.', 'without fighting, farming, assisting or taking part in PvP', 'Need', 'Greed', 'Tokens', 'Loss of rewards, Honor or rating.'],
@@ -156,6 +158,11 @@ for(let start=0;start<array.length;start+=8){
  for(const result of results)if(result.status==='rejected')throw result.reason;
 }
 console.log('PASS: '+assets.size+' referenced local assets respond, including all 3 videos');
-const missing=await fetch(base+'/__blackout_missing_page__');
-assert.equal(missing.status,404);
-console.log('PASS: unknown routes return 404');
+for (const [lang, heading] of Object.entries({es:'Este portal no lleva a ningún lugar.',en:'This portal leads nowhere.',pt:'Este portal não leva a lugar algum.'})) {
+  const missing=await fetch(base+'/__blackout_missing_page__',{headers:{cookie:'lang='+lang}});
+  assert.equal(missing.status,404);
+  const html=await missing.text();
+  assert.ok(html.includes(heading), '404 page must match the selected language: '+lang);
+  assert.ok(html.includes('id="recovery-title"') && html.includes('href="/"'), '404 must provide a branded recovery route');
+}
+console.log('PASS: branded 404 pages with recovery links in ES/EN/PT');

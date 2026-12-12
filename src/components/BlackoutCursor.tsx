@@ -12,7 +12,9 @@ export function BlackoutCursor() {
     const fine = matchMedia("(hover: hover) and (pointer: fine)");
     const highContrast = matchMedia("(forced-colors: active)");
     let x = -100, y = -100, present = false, pressed = false;
+    let frame = 0, target: EventTarget | null = null, scrolled = false;
     const hide = () => {
+      cancelAnimationFrame(frame); frame = 0;
       present = false; pressed = false;
       cursor.dataset.visible = "false";
       cursor.dataset.pressed = "false";
@@ -30,15 +32,23 @@ export function BlackoutCursor() {
       if (native) root.removeAttribute("data-blackout-cursor");
       else root.dataset.blackoutCursor = "painted";
     };
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (scrolled) { target = document.elementFromPoint(x, y); scrolled = false; }
+        paint(target);
+      });
+    };
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") { hide(); return; }
       x = event.clientX; y = event.clientY; present = true;
-      paint(event.target);
+      target = event.target; schedule();
     };
     const down = (event: PointerEvent) => { pressed = true; move(event); };
     const up = (event: PointerEvent) => { pressed = false; move(event); };
     const leave = (event: PointerEvent) => { if (!event.relatedTarget) hide(); };
-    const refresh = () => { if (present) paint(document.elementFromPoint(x, y)); };
+    const refresh = () => { if (present) { scrolled = true; schedule(); } };
     const visibility = () => { if (document.hidden) hide(); };
     const preventArtworkDrag = (event: DragEvent) => {
       if (event.target instanceof Element && event.target.closest('.site-shell a[href],.wc-crest,.wc-class-figure')) event.preventDefault();

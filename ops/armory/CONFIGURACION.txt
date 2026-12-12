@@ -1,0 +1,98 @@
+BLACKOUT — ARMERÍA
+
+Estado: implementación local. No publicada; conexión de producción pendiente.
+
+COMPORTAMIENTO VIGENTE — 08/12/2026
+Por indicacion posterior del propietario, directorio, busqueda y fichas muestran
+UNICAMENTE acore_characters_new (source = 'new'). Las fichas original devuelven 404.
+Los contadores generales conservan ambas bases: 1.106 cuentas y 1.525 personajes
+en la exportacion recibida a las 13:24:02 UTC; 543 personajes nuevos consultables.
+No sumar cuentas del portal a las del juego ni deduplicar personajes por GUID.
+Las vistas conjuntas se conservan para calcular correctamente los totales.
+
+Vista previa: http://127.0.0.1:4191/armeria
+Usa una exportacion real, no una conexion en directo. Requiere development y
+ARMORY_LOCAL_SNAPSHOT=true; el archivo .qa/armory-export.json no se publica.
+El transmog recibido a las 14:05:26 UTC contiene 543 filas: 399 apariencias
+aplicadas en 48 personajes. La vista 3D permite alternar con equipo original;
+atributos y encantamientos conservan los del objeto realmente equipado.
+Algunos recursos custom faltan en el cliente local; se avisa de vista incompleta.
+
+DATOS HISTORICOS COMPROBADOS EL 07/12/2026
+Juego: 1.103 cuentas. Portal: 1.078, de las que 1.064 enlazan a una cuenta del juego.
+No sumar cuentas del portal y del juego: representan identidades relacionadas.
+acore_characters: 982 personajes; última salida 17/11/2026.
+acore_characters_new: 536 personajes; última salida 07/12/2026.
+Coincide 1 registro por GUID + cuenta + nombre. No prueba que sean el mismo personaje.
+Vista pública conjunta confirmada: 1.518 registros, 24.552 piezas equipadas.
+105 piezas no tienen definición en el catálogo acore_world_new consultado.
+Se muestran como objetos identificados por su número, sin atributos inventados.
+Estadísticas guardadas: 0.
+La primera version mostraba ambas bases. La regla vigente es la indicada arriba.
+
+CONEXIÓN DE LA WEB
+06-Ambas-Bases-Juntas.sql prepara las cuatro vistas vigentes en blackout_armory.
+No es necesario volver a ejecutarlo para filtrar el directorio: la web aplica
+source = 'new' en consultas y bloquea fichas del origen anterior.
+02-Vistas-Publicas.sql es la versión inicial: no volver a ejecutarla después de 06.
+03-Usuario-Solo-Lectura.sql crea un usuario exclusivo con SELECT en esas vistas.
+No ejecutar el 03 otra vez si el usuario ya existe; no sustituir una contraseña sin necesidad.
+No usar el usuario del juego, el de votos ni el administrador en Vercel.
+
+Añadir en Vercel (servidor, nunca variables NEXT_PUBLIC_):
+ARMORY_ENABLED=true
+ARMORY_DB_HOST=<nombre del servidor que coincida con su certificado TLS>
+ARMORY_DB_PORT=3306
+ARMORY_DB_USER=blackout_armory_web
+ARMORY_DB_PASSWORD=<contraseña generada por el SQL 03>
+ARMORY_DB_CA=<certificado público CA de MySQL, si no usa una CA pública>
+
+La conexión verifica TLS y la identidad del servidor. No desactivar esa verificación.
+CA pública recibida e incorporada localmente el 08/12/2026.
+Prueba real: HANDSHAKE_SSL_ERROR por nombre de certificado incompatible.
+El certificado automático de MySQL no tiene SAN y su CN no coincide con
+api.blackout-wow.com. La firma de la CA sí se ha verificado correctamente.
+Falta emitir y configurar en el VPS un certificado con el nombre correcto.
+No se ha desactivado ninguna comprobación ni alterado el servidor.
+No publicar contraseñas ni claves privadas en el chat, el repositorio o el navegador público.
+La falta de conexión devuelve 503 y un aviso de indisponibilidad, nunca cifras inventadas.
+La web solo consulta vistas públicas; no cambia ni envía objetos al juego.
+
+ESTADÍSTICAS DE PERSONAJES
+RESTRICCION ACTUAL: el propietario solo autoriza lectura del VPS y la base de datos.
+Confirma que NO ejecuto 08-Preparar-Estadisticas.ps1. NO aplicar las opciones siguientes:
+son referencia tecnica para un futuro cambio que requeriria nueva autorizacion.
+La Armeria puede mostrar equipo y avisar de estadisticas ausentes sin activar el guardado.
+
+En el worldserver.conf REAL que ejecuta el servidor, revisar estas dos opciones:
+PlayerSave.Stats.MinLevel = 1
+PlayerSave.Stats.SaveOnlyOnLogout = 1
+
+La primera activa el guardado desde nivel 1; la segunda lo limita al cierre de sesión.
+Debe aplicarlo quien administra el servidor en el momento adecuado. No se ha modificado.
+No reiniciar el juego automáticamente ni sustituir el archivo completo.
+Las tablas se irán poblando al guardar los personajes según la configuración del núcleo.
+Comprobar el resultado cerrando sesión con un personaje de prueba y consultando:
+SELECT COUNT(*) AS personajes_con_stats FROM blackout_armory.stats_public;
+
+Documentación oficial:
+https://www.azerothcore.org/wiki/character_stats
+https://github.com/azerothcore/azerothcore-wotlk/blob/master/src/server/apps/worldserver/worldserver.conf.dist
+
+PUBLICACIÓN
+Probar primero con conexión TLS real: búsqueda, perfil, nombres de equipo custom,
+estadísticas disponibles/no disponibles y que el usuario no pueda leer datos privados.
+IDs confirmados por el usuario: 10 Monje, 12 Cazador de demonios, 13 Evocador.
+En modo conectado, las cifras proceden de consultas con cache de 60 segundos;
+no se incrustan los valores anteriores en la web. La vista previa local utiliza
+la exportacion y muestra su fecha, sin anunciar actualizaciones en directo.
+Faltan el feed seguro de apariencia/transmog y el paquete autorizado de recursos
+para llevar el visor a produccion; no asumir que las cuatro vistas lo incluyen.
+El navegador consulta cada minuto mientras la pestaña es visible, conserva los detalles
+abiertos y muestra la fecha real de consulta. No equivale a actualizaciones instantáneas:
+depende del guardado del servidor y de la caché. Los fallos temporales mantienen los
+últimos datos con un aviso y se reintentan con una espera gradual de hasta cinco minutos.
+Los datos de personajes eliminados, bolsas, banco, credenciales, correos, direcciones IP
+y notas privadas de hermandad no se incluyen en la respuesta pública.
+Los valores de los objetos son los de item_template: no se suman como si fueran
+las estadísticas finales del personaje ni se incluyen efectos no resueltos.

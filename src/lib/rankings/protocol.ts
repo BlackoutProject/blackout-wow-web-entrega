@@ -1,0 +1,51 @@
+export const rankingMetrics = ["pvp", "creatures", "bosses", "votes", "playtime"] as const;
+export type RankingMetric = typeof rankingMetrics[number];
+export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string };
+export type MonthlyRanking = {
+  metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
+  coverage: "recorded_encounters" | "account_clicks" | "tracked_activity";
+  trackingSince: string | null; lastRecordedAt: string | null; fetchedAt: string;
+  state: "ready" | "tracking_pending" | "before_tracking";
+};
+export class RankingError extends Error {
+  constructor(public code: string, public status = 503) { super(code); }
+}
+export function utcMonth(date = new Date()) { return date.toISOString().slice(0, 7); }
+export function parseRankingQuery(params: URLSearchParams, now = new Date()) {
+  for (const key of params.keys()) if (!["category", "month"].includes(key) || params.getAll(key).length !== 1) throw new RankingError("invalid_request", 400);
+  const metric = params.get("category") || "pvp", month = params.get("month") || utcMonth(now);
+  if (!rankingMetrics.includes(metric as RankingMetric) || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(month) || month > utcMonth(now))
+    throw new RankingError("invalid_request", 400);
+  return { metric: metric as RankingMetric, month };
+}
+export function monthBounds(month: string) {
+  if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) throw new RankingError("invalid_request", 400);
+  const start = new Date(`${month}-01T00:00:00.000Z`);
+  const end = new Date(start); end.setUTCMonth(end.getUTCMonth() + 1);
+  return { start, end };
+}
+// Encounter logs use the Windows server's Pacific clock; vote/game tracking uses UTC.
+// Intl uses the historical DST rules, including the November clock change.
+export function encounterWallTime(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(date);
+  const get = (type: string) => parts.find(part => part.type === type)!.value;
+  return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}:${get("second")}`;
+}
+export function monthOptions(first: string | null, selected: string, now = new Date()) {
+  const current = utcMonth(now), lower = [first || current, selected].sort()[0];
+  const months: string[] = [], date = new Date(`${current}-01T00:00:00Z`);
+  while (utcMonth(date) >= lower && months.length < 1200) { months.push(utcMonth(date)); date.setUTCMonth(date.getUTCMonth() - 1); }
+  return months;
+}
+export function rankedEntries(rows: Record<string, unknown>[]): RankingEntry[] {
+  return rows.slice(0, 10).map((row, index) => {
+    const score = String(row.score), guid = row.guid == null ? null : String(row.guid);
+    if (!/^[1-9]\d{0,29}$/.test(score) || (guid !== null && !/^[1-9]\d{0,9}$/.test(guid))) throw new RankingError("invalid_data");
+    return { rank: index + 1, name: typeof row.name === "string" && row.name ? row.name : null, guid,
+      classId: row.class_id == null ? null : Number(row.class_id), score };
+  });
+}
+export function playedTime(milliseconds: string, language: string) {
+  const minutes = BigInt(milliseconds) / BigInt(60000);
+  return `${(minutes / BigInt(60)).toLocaleString(language)} h ${String(minutes % BigInt(60)).padStart(2, "0")} min`;
+}

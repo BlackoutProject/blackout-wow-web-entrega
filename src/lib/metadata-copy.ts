@@ -1,4 +1,20 @@
 export const metadataTranslations = {
+  "/armeria/clasificaciones": {
+    en: { title: "Monthly leaderboards", description: "Blackout-WoW monthly top 10: PvP, creatures, bosses, votes and time played." },
+    pt: { title: "Classificações mensais", description: "Top 10 mensal do Blackout-WoW: PvP, criaturas, chefes, votos e horas jogadas." },
+  },
+  "/votar": {
+    en: { title: "Voting · Vote Coins", description: "Support Blackout-WoW on its voting pages and view the Vote Coins on your web account." },
+    pt: { title: "Votação · Vote Coins", description: "Apoie Blackout-WoW nas páginas de votação e consulte os Vote Coins da sua conta web." },
+  },
+  "/cuenta/showroom": {
+    en: { title: "Donor Showroom", description: "Explore Donor gear, compare attributes and try combinations on your character. Donations through Blackout's Discord." },
+    pt: { title: "Showroom Donor", description: "Explore os equipamentos Donor, compare atributos e teste combinações no seu personagem. Doações pelo Discord do Blackout." },
+  },
+  "/armeria": {
+    en: { title: "Armory", description: "Find Blackout-WoW characters and inspect their equipment, level, guild and stats saved by the server." },
+    pt: { title: "Arsenal", description: "Busque personagens de Blackout-WoW e confira equipamentos, nível, guilda e atributos salvos pelo servidor." },
+  },
   "/": {
     "en": {
       "title": "Blackout-WoW | WoW 3.3.5a Custom 255 · PvE & PvP",

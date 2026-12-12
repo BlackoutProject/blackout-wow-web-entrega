@@ -28,9 +28,11 @@ export function SceneAtmosphere({ theme = "embers", className = "" }: { theme?: 
     }));
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      width = rect.width; height = rect.height;
+      width = Math.max(1, rect.width); height = Math.max(1, rect.height);
       const ratio = Math.min(devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+      const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
+      if (canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+      canvas.width = pixelWidth; canvas.height = pixelHeight;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
     const draw = (now: number) => {
@@ -41,7 +43,8 @@ export function SceneAtmosphere({ theme = "embers", className = "" }: { theme?: 
       context.clearRect(0, 0, width, height);
       context.globalCompositeOperation = "lighter";
       const count = width < 600 ? 28 : 64;
-      particles.slice(0, count).forEach((p, i) => {
+      for (let i = 0; i < count; i++) {
+        const p = particles[i];
         const rise = theme === "frost" ? -1 : 1;
         const y = (((p.y * height - elapsed * (8 + p.depth * 23) * rise) % height) + height) % height;
         const x = p.x * width + Math.sin(elapsed * .42 + p.phase) * (12 + p.depth * 25);
@@ -53,7 +56,7 @@ export function SceneAtmosphere({ theme = "embers", className = "" }: { theme?: 
         context.beginPath(); context.ellipse(x, y, radius * 4, radius * 4, 0, 0, Math.PI * 2); context.fill();
         context.fillStyle = `rgba(${color},${alpha})`;
         context.beginPath(); context.ellipse(x, y, radius * .65, radius * (theme === "embers" ? 2 : 1), .3, 0, Math.PI * 2); context.fill();
-      });
+      }
     };
     const sync = () => {
       cancelAnimationFrame(frame); last = 0;

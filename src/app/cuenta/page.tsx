@@ -7,13 +7,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SiteShell } from "@/components/SiteShell";
 import { LogoutButton } from "@/components/LogoutButton";
-import { StoreShowcase } from "@/components/StoreShowcase";
 import { useAuth } from "@/context/AuthContext";
 import { apiJson } from "@/lib/api";
-import { AccountVotingPanel } from "@/components/AccountVotingPanel";
 import { voteCopy } from "@/lib/voting/copy";
-
-const votingVisible = process.env.NEXT_PUBLIC_VOTING_ENABLED === "true";
+import { VoteCoinsPanel } from "@/components/VoteCoinsPanel";
 
 type GameAccountSummary = {
   username: string;
@@ -149,6 +146,7 @@ export default function AccountPage() {
   const { accessToken, isAuthReady } = useAuth();
   const router = useRouter();
   const [data, setData] = useState<GameAccountSummary | null>(null);
+  const [dataToken, setDataToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -161,6 +159,9 @@ export default function AccountPage() {
 
   useEffect(() => {
     if (!isAuthReady) return;
+    let active = true;
+    setData(null);
+    setError(null);
     if (!accessToken) {
       router.replace(`/login?next=${encodeURIComponent("/cuenta" + window.location.hash)}`);
       return;
@@ -170,11 +171,12 @@ export default function AccountPage() {
         const r = await apiJson<GameAccountSummary>("/api/v1/me/game-account", {
           token: accessToken,
         });
-        setData(r);
+        if (active) { setData(r); setDataToken(accessToken); }
       } catch (e) {
-        setError(e instanceof Error ? e.message : t("common.error"));
+        if (active) setError(e instanceof Error ? e.message : t("common.error"));
       }
     })();
+    return () => { active = false; };
   }, [isAuthReady, accessToken, router, t]);
 
   async function onChangePassword(e: React.FormEvent) {
@@ -243,11 +245,13 @@ export default function AccountPage() {
 
         {accessToken && <div className="account-toolbar">
           <nav className="account-shortcuts" aria-label={t("account.navShortcuts")}>
-            {votingVisible && <a className="account-donor-link" href="#votos">{voteCopy(i18n.language).nav}<span aria-hidden="true">↓</span></a>}
-            <a className="account-donor-link" href="#donor">VIP &amp; DONOR<span aria-hidden="true">↓</span></a>
+            <Link id="votos" className="account-donor-link" href="/votar">{voteCopy(i18n.language).nav} · Vote Coins<span aria-hidden="true">↗</span></Link>
+            <Link id="donor" className="account-donor-link" href="/cuenta/showroom">SHOWROOM DONOR<span aria-hidden="true">↗</span></Link>
           </nav>
           <LogoutButton />
         </div>}
+
+        {isAuthReady && accessToken && <VoteCoinsPanel key={accessToken} accessToken={accessToken} username={dataToken === accessToken ? data?.username : undefined} />}
 
         {!isAuthReady && (
           <p className="mt-8 text-zinc-400">{t("account.loadingSession")}</p>
@@ -256,7 +260,7 @@ export default function AccountPage() {
           <p className="mt-8 text-zinc-400">{t("account.redirecting")}</p>
         )}
         {error && <p className="mt-8 text-red-400">{error}</p>}
-        {accessToken && data && (
+        {accessToken && data && dataToken === accessToken && (
           <>
             <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
               <aside className="account-navigation metal-border order-2 h-fit w-full shrink-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_28px_rgba(2,6,23,0.38)] lg:sticky lg:order-1 lg:top-24 lg:w-56 lg:self-start lg:p-5">
@@ -334,7 +338,6 @@ export default function AccountPage() {
                     </p>
                   </StatCard>
                 </div>
-                {votingVisible && <AccountVotingPanel key={accessToken} accessToken={accessToken} />}
               </div>
             </div>
 
@@ -449,7 +452,6 @@ export default function AccountPage() {
           </div>
         )}
       </div>
-      <StoreShowcase />
     </SiteShell>
   );
 }

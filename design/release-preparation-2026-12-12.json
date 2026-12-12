@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-12",
+  "scope": "Source delivery for review and activation; not deployed",
+  "checks": {
+    "automatedTests": { "passed": 59, "failed": 0 },
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "tlsActivationAndRollback": {
+      "passed": 6,
+      "environment": "isolated local MySQL 8.0.45 and PowerShell 7.7.0",
+      "vpsMysql84Tested": false
+    }
+  },
+  "liveDataReady": false,
+  "publicationPerformed": false,
+  "remoteConfigurationModified": false,
+  "pending": [
+    "Activate and verify the new MySQL certificate on the VPS",
+    "Configure the existing vote database credential privately",
+    "Install and verify the complete 3D resource collection",
+    "Build the monthly collector against the exact custom core and test it",
+    "Verify saved character statistics",
+    "Test a real authorized account, vote credit and cooldown persistence",
+    "Owner review of the preview before publication"
+  ]
+}

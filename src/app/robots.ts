@@ -14,6 +14,8 @@ export default function robots(): MetadataRoute.Robots {
           "/restablecer",
           "/dashboard",
           "/tienda",
+          "/votar",
+          "/prueba",
         ],
       },
     ],

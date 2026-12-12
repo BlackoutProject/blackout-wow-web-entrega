@@ -6,6 +6,10 @@ import styles from "./PortalBackdrop.module.css";
 
 /** Distinct artwork for each destination, with one shared Blackout material palette. */
 const scenes = [
+  { route: "/votar", art: "/warcraft/scene-boss-hd-poster.webp", video: "/warcraft/scene-boss-hd.mp4", theme: "voting" },
+  { route: "/cuenta/showroom", art: "/warcraft/steel-class-hall.webp", theme: "showroom" },
+  { route: "/prueba/tienda-donor", art: "/warcraft/steel-class-hall.webp", theme: "showroom" },
+  { route: "/armeria", art: "/warcraft/steel-class-hall.webp", theme: "armory" },
   { route: "/servidor", art: "/warcraft/illidan-poster.webp", video: "/warcraft/illidan.mp4", theme: "server" },
   { route: "/como-conectarme", art: "/warcraft/scene-connect-fixed-poster.webp", video: "/warcraft/scene-connect-fixed.mp4", theme: "connect" },
   { route: "/terminos-y-condiciones", art: "/warcraft/scene-rules-human-poster.webp", video: "/warcraft/scene-rules-human.mp4", theme: "rules" },
@@ -19,11 +23,11 @@ const scenes = [
 ] as const;
 
 export function PortalBackdrop({ path }: { path: string }) {
-  const scene = scenes.find(item => path.startsWith(item.route)) ?? scenes[2];
+  const scene = scenes.find(item => path.startsWith(item.route)) ?? scenes.find(item => item.theme === "rules")!;
   return <div className={`${styles.backdrop} ${styles[scene.theme]}`} aria-hidden="true" data-scene={scene.theme}>
     <div key={scene.theme} className={styles.art}>
       {"video" in scene ? <AmbientVideo src={scene.video} poster={scene.art} priority /> :
-        <Image src={scene.art} alt="" fill sizes="(max-width: 760px) 100vw, 80vw" quality={95} priority />}
+        <Image src={scene.art} alt="" fill sizes="(max-width: 760px) 100vw, 80vw" quality={85} priority />}
     </div>
     {!("video" in scene) && <SceneAtmosphere theme={scene.theme === "points" ? "arcane" : "embers"} className={styles.atmosphere}/>}
     <div className={styles.shade}/>

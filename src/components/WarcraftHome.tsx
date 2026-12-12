@@ -6,7 +6,7 @@ import { warcraftCopy } from "@/lib/warcraft-copy";
 import { homeOverviewCopy } from "@/lib/home-overview-copy";
 import { steelHomeCopy } from "@/lib/steel-home-copy";
 import { BlackoutHero } from "./BlackoutHero";
-import { SupportShowcase } from "./SupportShowcase";
+import { HomePortal } from "./HomePortal";
 import { DiscordCommunity } from "./DiscordCommunity";
 import { HomeTrailer } from "./HomeTrailer";
 import { ArrowRight } from "@phosphor-icons/react";
@@ -25,17 +25,17 @@ export default function WarcraftHome() {
   const highlights = overview.highlights.map((item, index) => ({ ...item, title: [steel.classesTitle,steel.systemsTitle,steel.characterTitle][index], text: [steel.classesText, steel.systemsText, steel.characterText][index] }));
   return <SiteShell>
     <BlackoutHero />
+    <HomePortal />
     <HomeTrailer />
     <section className={`${worldStyles.world} wc-section wc-home-overview`} id="reino" aria-labelledby="world-title">
       <div className="wc-wrap">
-        <header className={worldStyles.heading}><p className="wc-kicker">{overview.overviewTag}</p><h2 id="world-title"><HeadingLines text={steel.worldTitle}/></h2><p>{overview.overviewIntro}</p></header>
+        <header className={worldStyles.heading} data-reveal="0"><p className="wc-kicker">{overview.overviewTag}</p><h2 id="world-title"><HeadingLines text={steel.worldTitle}/></h2><p>{overview.overviewIntro}</p></header>
         <HomeBattles copy={overview}/>
         <HomeFeatureShowcase items={highlights} labels={[overview.serverSections[0],overview.serverSections[4],overview.serverSections[5]]} action={c.details} navigationLabel={overview.serverNavigation}/>
-        <div className={worldStyles.invitation}><div><h3>{overview.detailsTitle}</h3><p>{steel.guideText}</p></div><Link className="wc-button" href="/servidor">{overview.detailsLink}<ArrowRight size={20} aria-hidden="true"/></Link></div>
+        <div className={worldStyles.invitation} data-reveal="0"><div><h3>{overview.detailsTitle}</h3><p>{steel.guideText}</p></div><Link className="wc-button" href="/servidor">{overview.detailsLink}<ArrowRight size={20} aria-hidden="true"/></Link></div>
         <GameplayGallery topic="collection" featured/>
       </div>
     </section>
     <DiscordCommunity />
-    <SupportShowcase />
   </SiteShell>;
 }

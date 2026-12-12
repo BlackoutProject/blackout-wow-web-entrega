@@ -1,0 +1,169 @@
+"use client";
+
+import Image from "next/image";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, useTransition, type CSSProperties, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, UsersThree, WarningCircle } from "@phosphor-icons/react";
+import { resolveAppLanguage } from "@/i18n/settings";
+import { armoryCopy, classColors, refreshCopy } from "@/lib/armory/copy";
+import { startArmoryPolling } from "@/lib/armory/refresh";
+import { parseSearch } from "@/lib/armory/protocol";
+import { statKeys, type ArmoryCharacter, type ArmoryItem, type ArmoryListing, type ArmoryProfile, type ArmorySnapshot, type ArmoryTransmog } from "@/lib/armory/types";
+import styles from "./Armory.module.css";
+import { ItemIcon } from "./ItemIcon";
+import { ItemAttributes } from "./ItemAttributes";
+import { RealmOverview } from "./RealmOverview";
+import { LeaderboardLink } from "./LeaderboardLink";
+const CharacterViewer = dynamic(() => import("./CharacterViewer"), { ssr: false, loading: () => <div className={styles.viewerLoading} role="status">3D…</div> });
+
+function useCopy() {
+  const { i18n } = useTranslation();
+  const language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language);
+  return { copy: armoryCopy[language], language, number: (value: number) => value.toLocaleString(language, { maximumFractionDigits: 2 }) };
+}
+function useRemote<T>(url: string) {
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<{ url: string; data?: T; error?: string }>({ url: "" });
+  useEffect(() => {
+    return startArmoryPolling<T>(async signal => {
+      const response = await fetch(url, { signal, cache: "no-store" });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.code || "unavailable");
+      return body as T;
+    }, result => {
+      if (result.ok) setState({ url, data: result.data });
+      else setState(previous => ({ url, error: result.code,
+        ...(previous.url === url && result.code === "unavailable" ? { data: previous.data } : {}) }));
+    });
+  }, [url, attempt]);
+  return { data: state.url === url ? state.data : undefined, error: state.url === url ? state.error : undefined, retry: () => setAttempt(n => n+1) };
+}
+function RefreshStatus({ fetchedAt, stale }: { fetchedAt: string; stale: boolean }) {
+  const { copy, language } = useCopy();
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => {
+    const elapsed = Date.now() - Date.parse(fetchedAt);
+    const timer = setTimeout(() => setDelayed(true), Math.max(0, 180_000 - elapsed));
+    setDelayed(elapsed >= 180_000);
+    return () => clearTimeout(timer);
+  }, [fetchedAt]);
+  const outdated = stale || delayed;
+  return <div className={styles.refreshStatus} data-stale={outdated}>
+    <p><span aria-hidden="true"/>{refreshCopy[language].automatic}</p>
+    <p>{copy.checked}: <time dateTime={fetchedAt}>{new Date(fetchedAt).toLocaleString(language)}</time></p>
+    {outdated && <p role="status">{refreshCopy[language].stale}</p>}
+  </div>;
+}
+function SnapshotStatus({ snapshot }: { snapshot: ArmorySnapshot }) {
+  const { language } = useCopy();
+  const text = {
+    es: ["Vista previa · Datos reales", "Datos exportados; sin actualización en directo."],
+    en: ["Preview · Real data", "Exported data; not updated live."],
+    pt: ["Prévia · Dados reais", "Dados exportados; sem atualização ao vivo."],
+  }[language];
+  return <aside className={styles.snapshot}><strong>{text[0]}</strong><p>{text[1]}</p><span className={styles.snapshotDates}><time dateTime={snapshot.exportedAt}>{new Date(snapshot.exportedAt).toLocaleString(language)}</time>{snapshot.transmogExportedAt && <span>Transmog · <time dateTime={snapshot.transmogExportedAt}>{new Date(snapshot.transmogExportedAt).toLocaleString(language)}</time></span>}</span></aside>;
+}
+function Status({ error, retry }: { error?: string; retry: () => void }) {
+  const { copy } = useCopy();
+  if (!error) return <div className={styles.status} role="status"><span className={styles.spinner}/><p>{copy.loading}</p></div>;
+  const missing = error === "not_found";
+  return <div className={styles.status} role="status"><WarningCircle size={32}/><h2>{missing ? copy.notFound : copy.unavailable}</h2><p>{missing ? copy.notFoundBody : copy.unavailableBody}</p>{!missing && <button className={styles.secondary} onClick={retry}><ArrowClockwise size={18}/>{copy.retry}</button>}</div>;
+}
+export function ArmoryLoading() { return <div className={styles.page}><Status retry={() => {}}/></div>; }
+
+function CharacterIdentity({ character }: { character: ArmoryCharacter }) {
+  const { copy } = useCopy();
+  return <span className={styles.identity}><strong style={{ color: classColors[character.classId] || "#e2c29f" }}>{character.name}</strong><span>{copy.classes[character.classId] || `${copy.characterClass} #${character.classId}`} · {copy.races[character.race] || `${copy.race} #${character.race}`}</span></span>;
+}
+export function ArmoryDirectory() {
+  const { copy, language, number } = useCopy();
+  const router = useRouter(), params = useSearchParams();
+  const [navigating, startNavigation] = useTransition();
+  const search = params.get("search") || "", page = params.get("page") || "1";
+  const [invalid, setInvalid] = useState(false);
+  const url = `/api/armory?${new URLSearchParams({ search, page, lang: language })}`;
+  const { data, error, retry } = useRemote<ArmoryListing>(url);
+  function navigate(query: string, nextPage = 1) {
+    startNavigation(() => router.push(`/armeria?${new URLSearchParams({ search: query, page: String(nextPage) })}`, { scroll: false }));
+  }
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = String(new FormData(event.currentTarget).get("search") || "").trim();
+    try { parseSearch(new URLSearchParams({ search: query })); setInvalid(false); navigate(query); }
+    catch { setInvalid(true); }
+  }
+  const invalidQuery = error === "invalid_request";
+  return <div className={styles.page}>
+    <div className={styles.directoryHero}>
+    <header className={styles.hero}><p className={styles.eyebrow}>BLACKOUT-WOW</p><h1>{copy.title}</h1><p>{copy.intro}</p></header>
+    <section className={styles.totals} aria-label={copy.title}>
+      <div><UsersThree size={30} weight="duotone"/><p><strong>{data ? number(data.accounts) : "—"}</strong><span>{copy.accounts}</span></p></div>
+      <div><Sword size={30} weight="duotone"/><p><strong>{data ? number(data.characters) : "—"}</strong><span>{copy.characters}</span></p></div>
+    </section></div>
+    {data && (data.snapshot ? <SnapshotStatus snapshot={data.snapshot}/> : <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error}/>)}
+    <LeaderboardLink/>
+    {data?.demographics && <RealmOverview demographics={data.demographics} language={language}/>}
+    <section className={styles.directory}>
+      <form className={styles.search} onSubmit={submit} key={search} role="search">
+        <label htmlFor="armory-name">{copy.search}</label>
+        <div><span className={styles.inputWrap}><MagnifyingGlass size={21}/><input id="armory-name" name="search" type="search" autoComplete="off" defaultValue={search} maxLength={12} placeholder={copy.placeholder} aria-describedby="armory-search-hint" aria-invalid={invalid || invalidQuery}/></span><button className={styles.primary} type="submit">{copy.search}<ArrowRight size={18}/></button>{(search || page !== "1") && <button type="button" className={styles.secondary} onClick={() => { setInvalid(false); navigate(""); }}>{copy.clear}</button>}</div>
+        <p id="armory-search-hint" className={invalid || invalidQuery ? styles.invalid : styles.note}>{invalid || invalidQuery ? copy.invalid : copy.searchHint}</p>
+      </form>
+      {navigating ? <Status retry={retry}/> : !data ? invalidQuery ? <div className={styles.status}><p>{copy.invalid}</p></div> : <Status error={error} retry={retry}/> : <>
+        <div className={styles.sectionHeading}><h2>{search ? copy.result : copy.browse}</h2>{search && <span aria-live="polite">{number(data.matches)}</span>}</div>
+        {!!data.results.length && <div className={styles.listHeading} aria-hidden="true"><span>{copy.name}</span><span>{copy.guild}</span><span>{copy.level}</span><span>{copy.gear}</span></div>}
+        {data.results.length ? <ul className={styles.results}>{data.results.map(character => <li key={`${character.source}:${character.id}`}><Link href={`/armeria/personaje/${character.source}/${character.id}`} className={styles.characterLink}>
+          <span className={styles.characterMark} style={{ "--class-color": classColors[character.classId] || "#d2b18e" } as CSSProperties}><Shield size={25} weight="duotone"/></span>
+          <CharacterIdentity character={character}/><span className={styles.guild}>{character.guild || "—"}</span><span className={styles.level}>{copy.level}<strong>{character.level}</strong></span><span className={styles.inspect}>{copy.inspect}<ArrowRight size={19}/></span>
+        </Link></li>)}</ul> : <div className={styles.status}><MagnifyingGlass size={30}/><h3>{copy.empty}</h3><p>{copy.emptyBody}</p></div>}
+        <nav className={styles.pagination} aria-label={copy.page}><button className={styles.secondary} disabled={data.page <= 1} onClick={() => navigate(search, data.page-1)}><ArrowLeft size={17}/>{copy.previous}</button><span>{copy.page} {number(data.page)} / {number(Math.max(1, Math.ceil(data.matches/data.pageSize)))}</span><button className={styles.secondary} disabled={data.page*data.pageSize >= data.matches} onClick={() => navigate(search, data.page+1)}>{copy.next}<ArrowRight size={17}/></button></nav>
+      </>}
+    </section>
+  </div>;
+}
+
+function Item({ slot, item, transmog }: { slot: number; item?: ArmoryItem; transmog?: ArmoryTransmog }) {
+  const { copy, language } = useCopy();
+  const SlotIcon = slot >= 15 && slot <= 17 ? Sword : [1,10,11,12,13].includes(slot) ? Diamond : Shield;
+  const label = copy.slots[slot];
+  if (!item) return <div className={`${styles.item} ${styles.emptyItem}`}><SlotIcon size={25}/><span><small>{label}</small><span>{copy.emptySlot}</span></span></div>;
+  const quality = item.quality !== null && item.quality >= 0 && item.quality <= 7 ? item.quality : 1;
+  return <details className={styles.item} data-quality={quality}>
+    <summary><span className={styles.slotIcon}><ItemIcon displayId={item.displayId} size={34}/></span><span><small>{label}</small><strong>{item.name || `${copy.unknownItem} #${item.entry}`}</strong></span><CaretDown className={styles.caret} size={16}/></summary>
+    <div className={styles.itemBody}>
+      {transmog && <div className={styles.transmogDetail}><ItemIcon displayId={transmog.displayId} size={30}/><p><small>{{ es: "Transfigurado a", en: "Transmogrified to", pt: "Transmogrificado para" }[language]}</small><span>{transmog.name || `${copy.unknownItem} #${transmog.appearanceEntry}`}</span></p></div>}
+      <ItemAttributes item={item} language={language}/>
+    </div>
+  </details>;
+}
+export function ArmoryCharacterProfile({ guid, source }: { guid: string; source: "original" | "new" }) {
+  const { copy, language, number } = useCopy();
+  const { data, error, retry } = useRemote<ArmoryProfile>(`/api/armory/${source}/${guid}?lang=${language}`);
+  return <div className={styles.page}>
+    <Link href="/armeria" className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>
+    {!data ? <Status error={error} retry={retry}/> : <>
+      <header className={styles.profileHero}>
+        <div><p className={styles.eyebrow}>{copy.title} · BLACKOUT</p><h1 style={{ color: classColors[data.character.classId] || "#ecd5b9" }}>{data.character.name}</h1><p>{copy.classes[data.character.classId] || `${copy.characterClass} #${data.character.classId}`} · {copy.races[data.character.race] || `${copy.race} #${data.character.race}`} · {copy.level} {data.character.level}</p>{data.character.guild && <span className={styles.guildBadge}>{data.character.guild}</span>}</div>
+        <Image src="/warcraft/crest.webp" width={210} height={156} loading="eager" alt="" className={styles.crest}/>
+      </header>
+      {data.snapshot && <SnapshotStatus snapshot={data.snapshot}/>}
+      <section className={styles.inspection} aria-label={copy.gear}>
+        <div className={styles.sectionHeading}><h2>{copy.gear}</h2><p className={styles.note}>{copy.gearIntro}</p></div>
+        <div className={styles.paperdoll}>
+          <div className={styles.leftEquipment}>{[0,1,2,14,4,3,18,8].map(slot => <Item key={slot} slot={slot} item={data.equipment.find(item => item.slot === slot)} transmog={data.transmogs?.find(item => item.slot === slot)}/>)}</div>
+          <div className={styles.modelColumn}><CharacterViewer key={`${source}:${guid}`} appearance={data.appearance} transmogs={data.transmogs} name={data.character.name} language={language}/><div className={styles.weapons}>{[15,16,17].map(slot => <Item key={slot} slot={slot} item={data.equipment.find(item => item.slot === slot)} transmog={data.transmogs?.find(item => item.slot === slot)}/>)}</div></div>
+          <div className={styles.rightEquipment}>{[9,5,6,7,10,11,12,13].map(slot => <Item key={slot} slot={slot} item={data.equipment.find(item => item.slot === slot)} transmog={data.transmogs?.find(item => item.slot === slot)}/>)}</div>
+        </div>
+      </section>
+      <div className={styles.profileStats}>
+        <aside className={styles.stats}><div className={styles.sectionHeading}><h2>{copy.stats}</h2><Shield size={23}/></div>
+          {data.stats ? <><dl>{statKeys.map(key => <div key={key}><dt>{copy.statLabels[key]}</dt><dd>{data.stats?.[key] == null ? "—" : `${number(data.stats[key]!)}${key.endsWith("Pct") ? "%" : ""}`}</dd></div>)}</dl><p className={styles.note}>{copy.savedNote}</p></> : <div className={styles.statsEmpty}><Shield size={36} weight="duotone"/><h3>{copy.noStats}</h3><p>{copy.noStatsBody}</p></div>}
+        </aside>
+      </div>
+      {!data.snapshot && <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error}/>}
+    </>}
+  </div>;
+}

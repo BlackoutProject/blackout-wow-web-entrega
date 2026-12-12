@@ -11,8 +11,8 @@ const battleFilms = {
 
 export function HomeBattles({ copy }: { copy: typeof homeOverviewCopy.es }) {
   return <div className={styles.battles}>
-    <div className={styles.battleGrid}>{(["pve", "pvp"] as const).map(mode => <article key={mode} className={`${styles.battle} wc-battle-scene`} data-mode={mode}>
-      <div className={styles.battleArt}><AmbientVideo className={styles.film} {...battleFilms[mode]}/></div>
+    <div className={styles.battleGrid}>{(["pve", "pvp"] as const).map((mode,index) => <article key={mode} className={`${styles.battle} wc-battle-scene`} data-mode={mode} data-reveal={index}>
+      <div className={styles.battleArt}><AmbientVideo className={styles.film} {...battleFilms[mode]} sizes="(max-width: 760px) 90vw, 600px"/></div>
       <div className={styles.battleCopy}>
         <span className={styles.battleTag}><WarcraftSigil kind={mode === "pve" ? "shield" : "swords"}/>{mode.toUpperCase()}</span>
         <h3>{copy[mode === "pve" ? "pveTitle" : "pvpTitle"].split("\n").map((line,index) => <span key={index}>{line}{" "}</span>)}</h3>

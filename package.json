@@ -13,12 +13,20 @@
     "test:voting": "node --import tsx --test scripts/check-voting.mjs",
     "test:logout": "node scripts/check-logout.mjs",
     "test:sound": "node scripts/check-interface-sound.mjs",
-    "test:routes": "node scripts/check-localized-routes.mjs"
+    "test:routes": "node scripts/check-localized-routes.mjs",
+    "test:armory": "node --import tsx --test scripts/check-armory.mjs scripts/check-snapshot-file.mjs",
+    "test:donor": "node --import tsx --test scripts/check-donor.mjs",
+    "test:vote-coins": "node --import tsx --test scripts/check-vote-coins.mjs",
+    "test:account-access": "node --conditions=react-server --import tsx --test scripts/check-account-access.mjs",
+    "test:rankings": "node --import tsx --test scripts/check-rankings.mjs",
+    "test:release": "node --test scripts/check-release-readiness.mjs",
+    "check:live": "node --conditions=react-server --import tsx scripts/check-live-data.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "@phosphor-icons/react": "^2.1.10",
     "@rive-app/react-canvas": "^4.37.1",
+    "@roboto_/wotlk-viewer-core": "1.1.0",
     "@splinetool/react-spline": "^4.1.0",
     "@splinetool/runtime": "^2.0.111",
     "@vercel/analytics": "^2.0.1",

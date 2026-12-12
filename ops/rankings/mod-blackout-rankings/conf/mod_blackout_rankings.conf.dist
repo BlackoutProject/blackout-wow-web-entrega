@@ -1,0 +1,3 @@
+[worldserver]
+# Activar solo despues de probar el modulo con la revision del core de Blackout.
+BlackoutRankings.Enable = 0

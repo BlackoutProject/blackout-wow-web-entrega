@@ -65,7 +65,7 @@
 @media(min-width:1201px) {
  .portal-page:is([data-route='/registro'],[data-route='/login']) .portal-main .isolate header { max-width: 430px; }
  .site-shell .site-header { height: 78px; }
- .site-header-inner { grid-template-columns: minmax(230px,1fr) auto minmax(310px,1fr); gap: 22px; }
+ .site-header-inner { grid-template-columns: auto minmax(0,1fr) auto; gap: clamp(24px,2.5vw,40px); }
  .site-header .site-nav { gap: clamp(22px,2.2vw,35px); }
  .site-header .site-nav a { font-size: 13px; }
  .site-header .site-account { height: 42px; min-height: 42px; font-size: 9px; padding-inline: 15px; }

@@ -1,66 +1,33 @@
 "use client";
-
 import { useTranslation } from "react-i18next";
-import { DISCORD_INVITE_URL } from "@/lib/site-config";
-import { storeShowcaseCopy } from "@/lib/store-showcase-copy";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import type { DonorCatalogData } from "@/lib/donor/catalog";
+import { showroomCopy } from "@/lib/donor/showroom-copy";
+import { armoryCopy } from "@/lib/armory/copy";
+import { resolveAppLanguage } from "@/i18n/settings";
 import { useAuth } from "@/context/AuthContext";
-
+const DonorShowroom = dynamic(() => import("@/components/donor/DonorShowroom").then(module => module.DonorShowroom));
 export function StoreShowcase() {
   const { i18n } = useTranslation();
-  const { accessToken } = useAuth();
-  const c = storeShowcaseCopy[i18n.language as keyof typeof storeShowcaseCopy] ?? storeShowcaseCopy.es;
+  const language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language);
+  const { accessToken, logout } = useAuth();
+  const [catalog, setCatalog] = useState<DonorCatalogData | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!accessToken) return;
+    const controller = new AbortController();
+    setFailed(false);
+    void fetch("/api/donor/catalog", { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store", signal: controller.signal }).then(async response => {
+      if (response.status === 401 || response.status === 403) { if (!controller.signal.aborted) logout(); throw new Error("session_expired"); }
+      if (!response.ok) throw new Error("catalog_unavailable");
+      const result = await response.json();
+      if (!controller.signal.aborted) setCatalog(result);
+    }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [accessToken, retry, logout]);
   if (!accessToken) return null;
-
-  return (
-    <section className="wc-join wc-section wc-store-showcase" aria-labelledby="donor-title">
-      <div className="wc-wrap">
-        <header className="wc-join-copy" id="donor">
-          <div className="wc-store-heading">
-          <p className="wc-kicker">{c.eyebrow}</p>
-          <h2 id="donor-title">{c.title}<br /><em>{c.accent}</em></h2>
-          </div>
-          <div className="wc-store-introduction">
-          <p className="wc-section-intro">{c.intro}</p>
-          <div className="wc-actions">
-            <a className="wc-button" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{c.discord}<span aria-hidden="true">↗</span></a>
-          </div>
-          </div>
-        </header>
-
-        <div className="wc-store-plans">
-          <article className="wc-store-plan" aria-labelledby="vip-title">
-            <header><div><h3 id="vip-title">VIP</h3><p className="wc-store-price">50 <small>USD</small></p></div><span>{c.account}</span></header>
-            <p className="wc-store-plan-intro">{c.vipIntro}</p>
-            <ul>
-              <li><strong>{c.instance}</strong><p>{c.instanceText}</p></li>
-              <li className="wc-store-commands"><span><code>.vip</code>{c.vipMenu}</span><span><code>.vbuff</code>{c.vipBuff}</span></li>
-              <li><strong>{c.vipItems}</strong><p>{c.vipItemsText}</p></li>
-              <li><strong>{c.bags}</strong><p>{c.bagsText}</p></li>
-            </ul>
-          </article>
-          <article className="wc-store-plan wc-store-plan-plus" aria-labelledby="vip-plus-title">
-            <header><div><h3 id="vip-plus-title">VIP <em>PLUS</em></h3><p className="wc-store-price">200 <small>USD</small></p></div><span>{c.account}</span></header>
-            <p className="wc-store-plan-intro">{c.plusIntro}</p>
-            <ul>
-              <li><strong>{c.mall}</strong><p>{c.mallText}</p></li>
-              <li><strong>{c.gear}</strong></li>
-              <li><strong>{c.vipItems}</strong></li>
-              <li><strong>{c.bags}</strong></li>
-              <li><strong>{c.weapons}</strong></li>
-              <li><strong>{c.keys}</strong></li>
-            </ul>
-          </article>
-        </div>
-
-        <div className="wc-store-individual">
-          <h3>{c.individual}</h3>
-          <ul>{c.individualItems.map(item => <li key={item.name}><strong>{item.name}</strong><span>{item.price}</span><p>{item.description}</p></li>)}</ul>
-        </div>
-        <div className="wc-store-fair">
-          <div><h3>{c.fairTitle}</h3><p>{c.fairText}</p></div>
-        </div>
-        <p className="wc-store-help">{c.helpText}{" "}<a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{c.helpLink}<span aria-hidden="true"> ↗</span></a></p>
-      </div>
-    </section>
-  );
+  if (catalog) return <DonorShowroom key={accessToken} catalog={catalog} accessToken={accessToken}/>;
+  return <section id="donor" className="mx-auto max-w-6xl px-6 py-12" role="status"><p>{failed ? showroomCopy[language].catalogError : armoryCopy[language].loading}</p>{failed && <button className="wc-button mt-4" onClick={() => setRetry(value => value + 1)}>{armoryCopy[language].retry}</button>}</section>;
 }

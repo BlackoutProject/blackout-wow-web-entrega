@@ -1,4 +1,5 @@
 export const interfaceCopy: Record<string, [string, string]> = {
+  'Reintentar': ['Try again', 'Tentar novamente'],
   'Sonidos de interfaz': ['Interface sounds', 'Sons da interface'],
   'Sonido activado': ['Sound on', 'Som ativado'],
   'Sonido desactivado': ['Sound off', 'Som desativado'],

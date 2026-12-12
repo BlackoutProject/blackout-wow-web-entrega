@@ -3,8 +3,8 @@ import mysql, { type Pool } from "mysql2/promise";
 import { VoteError } from "./protocol";
 
 let pool: Pool | undefined;
-export function voteDatabase() {
-  if (process.env.VOTING_ENABLED !== "true") throw new VoteError("not_ready", 503);
+export function voteDatabase(mode: "verified" | "click" = "verified") {
+  if ((mode === "click" ? process.env.VOTE_CLICKS_ENABLED : process.env.VOTING_ENABLED) !== "true") throw new VoteError("not_ready", 503);
   if (pool) return pool;
   const { VOTE_DB_HOST: host, VOTE_DB_USER: user, VOTE_DB_PASSWORD: password, VOTE_DB_CA: ca } = process.env;
   if (!host || !user || !password) throw new VoteError("not_ready", 503);

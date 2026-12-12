@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checks": [
+    "top 10",
+    "UTC month isolation",
+    "deterministic ties",
+    "playtime monthly not lifetime",
+    "tracking states",
+    "boss DST boundaries",
+    "duplicate player dedup",
+    "spell credit excluded",
+    "account votes without character multiplication",
+    "private fields excluded"
+  ],
+  "database": "isolated local MySQL 8.0.45",
+  "at": "2026-12-12T14:15:44.054Z"
+}

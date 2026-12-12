@@ -1,0 +1,16 @@
+# Variables PRIVADAS del servidor web. No usar prefijo NEXT_PUBLIC_.
+# Sustituir estos valores en el panel del alojamiento; no guardar secretos aquí.
+VOTE_DB_HOST=nombre-dns-del-certificado-mysql
+VOTE_DB_PORT=3306
+VOTE_DB_USER=blackout_vote_web
+VOTE_DB_PASSWORD=guardar-directamente-en-el-panel-privado
+VOTE_DB_CA=contenido-del-certificado-publico-CA-PEM
+
+# Activar únicamente con tabla, permisos y TLS verificados.
+VOTE_CLICKS_ENABLED=true
+
+# El flujo antiguo de votos confirmados permanece desactivado.
+VOTING_ENABLED=false
+
+# No se requieren claves ni callbacks de las páginas de voto para este modo.
+# No usar las credenciales de solo lectura de la armería.

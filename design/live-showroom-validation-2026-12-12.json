@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "fixture": "isolated local MySQL 8.0.45",
+  "remoteModified": false,
+  "checks": [
+    "repeatable public views",
+    "live appearance and enchantment",
+    "original gear stats preserved with transmog",
+    "bags and wrong transmog owners excluded",
+    "missing templates remain unknown",
+    "deleted and old profiles excluded",
+    "catalog reflects actual database changes",
+    "private fields excluded"
+  ]
+}

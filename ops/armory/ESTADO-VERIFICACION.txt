@@ -1,0 +1,188 @@
+ARMERÍA — actualización 08/12/2026
+
+Implementación local en el repositorio de la web oficial. Sin commit, push ni despliegue.
+No se ha modificado la prueba horizontal.
+
+Datos confirmados por el propietario mediante SQL:
+- 1.103 cuentas del juego.
+- 1.078 cuentas web, 1.064 vinculadas al juego; no se suman como cuentas de juego.
+- 1.518 registros de personajes: 982 originales + 536 nuevos.
+- 24.552 piezas equipadas; 105 sin definición en acore_world_new.item_template.
+- 0 registros de estadísticas.
+- Clases custom: 10 Monje, 12 Cazador de demonios, 13 Evocador.
+- Usuario exclusivo blackout_armory_web creado por el propietario.
+
+Vistas vigentes: 06-Ambas-Bases-Juntas.sql. Identidad de personaje = source + guid.
+No se deduplican ni se fusionan fichas por nombre o GUID entre bases diferentes.
+El usuario de la web recibe SELECT sobre cuatro vistas, sin acceso a las tablas privadas.
+La conexión local está en .env.local, excluida de Git. No copiar a documentación ni commits.
+
+Verificado:
+- Compilación Next.js de producción completada.
+- TypeScript sin errores.
+- 12 pruebas de validación, privacidad, localización, separación entre bases y actualización: correctas.
+- Consulta automática cada 60 segundos en pestañas visibles; se pausa al ocultarlas.
+- Al volver a la pestaña o recuperar la conexión, consulta de nuevo sin recargar la página.
+- Conserva los últimos datos y avisa si un refresco falla; nunca confunde un fallo con cero.
+- Sin peticiones simultáneas; cancela al salir y aumenta la espera ante fallos persistentes.
+- ES/EN/PT: nuevas etiquetas, búsquedas, errores y navegación revisados en navegador.
+- Escritorio a 1280 px y móvil a 390 px: sin desbordamiento horizontal.
+- Validación de nombre por teclado, acceso en menú móvil y enlace del pie comprobados.
+- HTTP local: página 200; parámetros y orígenes inválidos 400; fallo de conexión 503.
+- Los fallos devuelven un código genérico, sin consultas ni credenciales.
+
+Certificados recibidos y comprobados el 08/12/2026:
+- CA y certificado de servidor recibidos como archivos públicos del propietario.
+- Firma del certificado del servidor validada con esa CA.
+- Vigencia: 30/10/2026 a 27/10/2036.
+- Certificados automáticos de MySQL 8.4.10, sin Subject Alternative Name.
+- La CA ya está incorporada en .env.local, excluida de Git.
+- Prueba real con TLS y verifyIdentity activos: HANDSHAKE_SSL_ERROR.
+  El CN MySQL_Server_8.4.10_Auto_Generated_Server_Certificate no coincide con
+  api.blackout-wow.com. No se han enviado consultas ni modificado el VPS.
+
+Diagnostico del VPS recibido por captura 08/12/2026:
+- 1 proceso worldserver.exe: C:\Users\admin\Desktop\NUEVO CORE BLACKOUT\worldserver.exe.
+- Configuracion candidata junto al ejecutable:
+  C:\Users\admin\Desktop\NUEVO CORE BLACKOUT\configs\worldserver.conf.
+- PlayerSave.Stats.MinLevel = 0; PlayerSave.Stats.SaveOnlyOnLogout = 1.
+- No se encontro OpenSSL en PATH ni en las tres rutas Git/OpenSSL probadas.
+  Esto no prueba que no exista en otras rutas.
+- Preparado anteriormente 08-Preparar-Estadisticas.ps1 para cambio manual 0 -> 1.
+  El propietario confirma que NO lo ejecuto y prohibe modificaciones del VPS/BD.
+  NO ejecutar este script ni cambios de certificados, permisos o configuracion.
+  Solo lectura hasta nueva autorizacion expresa; no reiniciar ni recargar servicios.
+- La ruta es candidata: el diagnostico corto no examino la opcion -c del proceso.
+  Confirmar antes de considerar aplicada la configuracion del proceso en vivo.
+
+Pendiente antes de publicar:
+- Emitir en el VPS un certificado de servidor con SAN api.blackout-wow.com,
+  manteniendo allí la clave privada y verificando su configuración real.
+  MySQL 8.4 permite recargar TLS; preparar la operación y la reversión antes
+  de aplicarla. No reiniciar el juego ni desactivar verificación de certificados.
+- Configurar las variables ARMORY_* en el entorno de despliegue (no NEXT_PUBLIC_*).
+- Estadisticas finales no disponibles: ambas tablas estan vacias. Mantener el aviso.
+  Habilitar su guardado exigiria un cambio del servidor, actualmente NO autorizado.
+- Revisar perfiles reales, equipo, paginación y datos ausentes con la conexión segura activa.
+- Comprobar el catálogo de los objetos originales; nunca sustituirlos por datos de Wowhead.
+- Confirmar qué hacer con las 105 definiciones ausentes si se desea recuperar sus detalles.
+
+Vista previa local: http://127.0.0.1:4189/armeria
+Proceso iniciado oculto con node / next dev --webpack. Puerto limitado a 127.0.0.1.
+En esa fase mostraba indisponibilidad de datos debido al nombre del certificado.
+
+ACTUALIZACION — VISTA PREVIA CON DATOS REALES 08/12/2026
+La vista vigente esta en http://127.0.0.1:4191/armeria
+Perfil: http://127.0.0.1:4191/armeria/personaje/new/238
+Exportacion del propietario a las 11:43:33 UTC: 1106 cuentas, 1525 registros
+de personajes. Solo el perfil Dummy esta disponible en esta muestra local.
+19 piezas equipadas con atributos originales; no se inventan estadisticas
+finales del personaje cuando no estan guardadas.
+Muestra explicita: NODE_ENV=development y ARMORY_LOCAL_SNAPSHOT=true.
+No es un fallback automatico por fallo de la conexion en vivo.
+
+Visor 3D con M2/BLP/DBC reales del cliente de Blackout, leido sin modificarlo.
+Raza 5, genero 0, piel 16, cara 9, pelo 7/20, vello facial 0; equipo completo
+del export, incluidos los dos bastones realmente equipados. Animacion Stand,
+giro, zoom, pausa, centrado y controles de teclado. Respeta movimiento reducido.
+Se pausa el render cuando no esta visible y libera recursos al salir.
+Iconos resueltos mediante display ID e ItemDisplayInfo del mismo cliente.
+Dependencia @roboto_/wotlk-viewer-core 1.1.0; licencia en
+public/licenses/wotlk-viewer-core.txt. No se usan item IDs de Wowhead.
+
+Servidor de recursos local: scripts/armory-client-assets.py, puerto 4192,
+solo 127.0.0.1. Activa ARMORY_LOCAL_CLIENT=true en Next para consultarlo.
+El cache local de recursos en .qa no se publica ni se incorpora a Git.
+Produccion requiere un directorio autorizado ARMORY_ASSET_DIRECTORY.
+Antes de publicar: optimizar/preparar el paquete de modelos/texturas/DBC,
+completar el feed seguro de apariencia y verificar morphs/transmogrificaciones.
+La consulta de metadatos de morph/transmog del SQL 09 sigue sin resultado.
+La restriccion de solo lectura y el problema de identidad TLS siguen vigentes.
+
+Verificado en navegador: busqueda por prefijo sin distinguir mayusculas,
+nombre inexistente, validacion 2-12 letras, enlace al perfil, controles 3D,
+19 iconos y fichas con atributos. Escritorio y movil sin desbordamiento.
+14 pruebas automaticas de Armeria correctas en esta version.
+Compilacion de produccion y TypeScript completados tras integrar el visor,
+iconos y catalogo Donor. ESLint dirigido sin errores. Los recursos locales
+no quedan accesibles en produccion sin ARMORY_ASSET_DIRECTORY configurado;
+se verifico respuesta 404 incluso con las variables de vista previa activadas.
+
+ACTUALIZACION — TODOS LOS PERSONAJES IMPORTADOS 08/12/2026
+Exportacion del propietario: 13:24:02 UTC (14:24:02 Europe/Madrid).
+Archivo CSV recibido como Texto pegado.txt, 27.067.261 bytes.
+SHA-256: f6b10fc3fd61feee758959b69fb6c35827678b28e72cb3e2f71bc524acdae6ec.
+Importadas las 1.525 filas completas: 543 nuevas y 982 originales.
+Totales: 1.106 cuentas; 24.674 piezas equipadas en 1.499 personajes.
+26 personajes sin equipo. 105 piezas sin definicion; 0 perfiles con estadisticas.
+Todos incluyen apariencia base valida. 443 GUID coinciden entre bases y se
+conservan separados por source + guid; no se deduplican por nombre ni por GUID.
+
+La copia local .qa/armory-export.json sustituye la muestra de Dummy.
+La anterior se conserva en .qa/armory-export-before-all-characters.json.
+Se validaron el CSV completo, cada JSON, los contadores, las claves unicas,
+las ranuras de equipo y la serializacion de los 1.525 perfiles.
+Comprobacion HTTP local: 77 paginas, 1.525 claves exactas sin perdidas ni
+duplicados; pagina posterior vacia; busquedas; 24 fichas representando ambas
+bases, las 10 razas y las 13 clases presentes. Apariencia y equipo coinciden
+con el archivo recibido. Informe: .qa/armory-all-characters-verified.json.
+
+Navegador: listado completo y busqueda Abominacion muestran ambos registros.
+Acid new/118 (paladin humano, 255) y original/118 (guerrero trol, 100)
+abren fichas distintas y renderizan sus modelos. La ficha original advierte
+de algunos recursos de cliente ausentes; su vista 3D puede ser incompleta.
+Directorio dejado disponible: http://127.0.0.1:4191/armeria.
+Sigue siendo una exportacion local, no una conexion en directo. Sin cambios
+en el VPS, bases remotas, configuraciones o certificados. Sin despliegue.
+
+ACTUALIZACION VIGENTE — DIRECTORIO NUEVO Y TRANSMOG 08/12/2026
+La indicacion posterior del propietario sustituye el comportamiento anterior:
+directorio, busquedas y fichas limitados a los 543 personajes de source = 'new'.
+Las fichas original responden 404. Totales generales conservados: 1.106 cuentas
+y 1.525 personajes, sumando los registros de ambas bases.
+Aplicado tanto a la exportacion local como a las consultas del servicio SQL.
+
+Exportacion de transmog recibida a las 14:05:26 UTC (15:05:26 Europe/Madrid).
+543 filas, 48 personajes con transmog y 399 apariencias aplicadas.
+SHA-256 del CSV: 36975c4f237b087247fd4030bfb573140cd5dbad07dc27a1ce12bf8ffb6742b7.
+Fuente: custom_transmogrification, asociada al GUID del objeto y a su propietario.
+Importacion completa sin discrepancias entre ranura + objeto equipado y el
+export de las 13:24:02 UTC. No se modifican equipo, atributos ni apariencia base.
+Copia anterior: .qa/armory-export-before-transmogs.json.
+Informe de importacion: .qa/transmog-import-report.json.
+
+Visor con transmog aplicado por defecto y selector Equipo original.
+Detalle de cada pieza con nombre e icono de su apariencia en ES/EN/PT cuando
+la traduccion existe; en caso contrario usa el nombre original recibido.
+Encantamientos conservados del objeto equipado, incluso al cambiar su apariencia.
+Control de efectos visuales para ocultar particulas y cintas que dificulten
+inspeccionar el personaje; no oculta geometria incorporada al propio modelo.
+Recursos World/ habilitados con las mismas restricciones de ruta y extensiones.
+Respuestas de recursos ausentes sin cache para permitir reintentos correctos.
+
+Comprobaciones completadas:
+- 16 pruebas automaticas de Armeria correctas, incluidos identidad de transmog,
+  duplicados, valores invalidos, ranuras, traducciones y preservacion de equipo.
+- 28 paginas HTTP: 543 claves nuevas exactas, sin duplicados; pagina 29 vacia.
+- 49 fichas HTTP: todas las 48 con transmog y otra sin apariencias aplicadas.
+- Comparacion integral con el export anterior: equipo, atributos y apariencia
+  base de los 1.525 registros permanecen iguales.
+- Busquedas verificadas y acceso original bloqueado. Informe:
+  .qa/armory-current-verified.json.
+- Navegador: Dummy cambia entre cabeza transfigurada y original; detalles de
+  atributos correctos. Pewpewpain muestra sus 12 apariencias y control de efectos.
+- Directorio a 812 px: columnas alineadas. A 390 px: busqueda Abominacion devuelve
+  solo new/86, un resultado, sin desbordamiento horizontal. Perfil movil revisado.
+- Compilacion final de produccion completada, incluido TypeScript. ESLint correcto.
+  El primer intento encontro EPERM en .next/types; repetido con acceso a la salida
+  generada por el servidor local y completado sin errores de compilacion.
+
+LIMITES ACTUALES
+Vista local: http://127.0.0.1:4191/armeria. Datos exportados, no en directo.
+Algunas texturas custom no estan disponibles en los MPQ locales consultados;
+el visor avisa que puede estar incompleto. No se ha renderizado cada uno de
+los 543 modelos; la verificacion exhaustiva anterior cubre los datos, no todos
+los recursos graficos. No se inventan texturas ni estadisticas finales ausentes.
+Produccion sigue pendiente de TLS correcto, feed seguro de apariencia/transmog
+y paquete autorizado de recursos. No se han aplicado SQL, cambios remotos,
+activaciones VIP, compras, kicks ni despliegues.

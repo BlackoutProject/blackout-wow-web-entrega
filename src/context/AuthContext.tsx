@@ -69,11 +69,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthReady, setIsAuthReady] = useState(false);
 
   useEffect(() => {
-    const s = loadStored();
-    setAccessToken(s.accessToken);
-    setRefreshToken(s.refreshToken);
-    setPortalRole(s.portalRole);
-    setIsAuthReady(true);
+    const syncSession = () => {
+      const s = loadStored();
+      setAccessToken(s.accessToken);
+      setRefreshToken(s.refreshToken);
+      setPortalRole(s.portalRole);
+      setIsAuthReady(true);
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null)) syncSession();
+    };
+    syncSession();
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const persist = useCallback((tokens: AuthState) => {

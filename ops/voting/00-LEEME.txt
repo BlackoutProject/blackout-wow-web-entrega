@@ -1,3 +1,12 @@
+AVISO: EL MODO ACTUAL ES VOTE COINS POR CLIC - 08/12/2026
+Leer primero VOTE-COINS-ESTADO.txt y los SQL 06 y 07.
+El propietario solicita 1 punto por clic elegible para toda la cuenta web,
+con espera independiente por directorio (actualizado 12/12/2026). Los 10 enlaces
+estan integrados. GamingTop100 se retiro por su destino sin voto. Para este modo NO hacen falta callbacks, claves de los
+directorios ni mas enlaces. Sigue pendiente conectar la base de datos privada.
+Las instrucciones siguientes corresponden al modo anterior de votos confirmados,
+conservado inactivo, y no deben confundirse con los requisitos del modo por clic.
+
 BLACKOUT-WOW - ENTREGA DE VOTOS - 2 DE DICIEMBRE DE 2026
 
 LO QUE FALTA, TODO JUNTO

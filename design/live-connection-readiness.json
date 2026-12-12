@@ -1,0 +1,44 @@
+{
+  "checkedAt": "2026-12-12T15:07:04.414Z",
+  "readOnly": true,
+  "publicationPerformed": false,
+  "features": {
+    "armory": true,
+    "votes": false,
+    "rankings": false
+  },
+  "armory": {
+    "connected": false,
+    "code": "HANDSHAKE_SSL_ERROR"
+  },
+  "votes": {
+    "connected": false,
+    "code": "NOT_CONFIGURED"
+  },
+  "assets": {
+    "requiredTablesAvailable": false,
+    "code": "NOT_CONFIGURED"
+  },
+  "readyForLiveFunctionalTest": false,
+  "dataReady": false,
+  "readyForPublication": false,
+  "blockers": [
+    "armory_connection",
+    "votes_connection",
+    "feature_votes_disabled",
+    "feature_rankings_disabled",
+    "ranking_pvp_pending",
+    "ranking_creatures_pending",
+    "ranking_bosses_pending",
+    "ranking_votes_pending",
+    "ranking_playtime_pending",
+    "model_assets"
+  ],
+  "pendingManualChecks": [
+    "authorized_account_login",
+    "one_coin_and_cooldown",
+    "second_account_isolation",
+    "live_3d_visual_review",
+    "owner_preview_review"
+  ]
+}

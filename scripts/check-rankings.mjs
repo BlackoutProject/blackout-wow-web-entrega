@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime} from '../src/lib/rankings/protocol.ts';
+const now=new Date('2026-12-12T13:00:00Z');
+test('only the five categories and real non-future calendar months are accepted',()=>{
+  for(const category of ['pvp','creatures','bosses','votes','playtime']) assert.equal(parseRankingQuery(new URLSearchParams({category,month:'2026-11'}),now).metric,category);
+  for(const query of ['category=played;DROP','month=2026-13','month=2027-01','month=2026-00','month=2026-1','month=1999-12','category=pvp&category=votes','month=2026-11&month=2026-12','account=7']) assert.throws(()=>parseRankingQuery(new URLSearchParams(query),now));
+  assert.deepEqual(parseRankingQuery(new URLSearchParams(),now),{metric:'pvp',month:'2026-12'});
+});
+test('UTC month boundaries include leap days and December rollover',()=>{
+  assert.equal((monthBounds('2024-02').end-monthBounds('2024-02').start)/86400000,29);
+  assert.equal(monthBounds('2026-12').end.toISOString(),'2027-01-01T00:00:00.000Z');
+});
+test('Pacific encounter logs use DST-aware boundaries rather than a fixed offset',()=>{
+  assert.equal(encounterWallTime(monthBounds('2026-11').start),'2026-10-31 17:00:00');
+  assert.equal(encounterWallTime(monthBounds('2026-11').end),'2026-11-30 16:00:00');
+  assert.equal(encounterWallTime(monthBounds('2026-07').start),'2026-06-30 17:00:00');
+});
+test('archives include selected missing months without inventing results',()=>{
+  assert.deepEqual(monthOptions('2026-11','2026-12',now),['2026-12','2026-11']);
+  assert.deepEqual(monthOptions(null,'2026-10',now),['2026-12','2026-11','2026-10']);
+});
+test('output caps at ten, preserves big integers, excludes private source fields',()=>{
+  const rows=Array.from({length:12},(_,i)=>({guid:String(i+1),name:'Fixture',class_id:1,score:'9007199254740993',email:'private',account_sort:99}));
+  const result=rankedEntries(rows); assert.equal(result.length,10); assert.equal(result[9].rank,10); assert.equal(result[0].score,'9007199254740993'); assert.ok(!JSON.stringify(result).includes('private')); assert.ok(!('account_sort' in result[0]));
+  assert.throws(()=>rankedEntries([{guid:'../bad',score:'12'}])); assert.throws(()=>rankedEntries([{guid:'1',score:'0'}]));
+});
+test('played milliseconds display hours and minutes without rounding into next hour',()=>{
+  assert.equal(playedTime('7199999','en'),'1 h 59 min'); assert.equal(playedTime('3600000','es'),'1 h 00 min');
+});

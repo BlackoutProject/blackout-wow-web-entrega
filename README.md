@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Blackout WoW — Web
 
-## Getting Started
+Portal en Next.js con armería, visor 3D, showroom Donor privado, Vote Coins por cuenta y clasificaciones mensuales de los diez primeros.
 
-First, run the development server:
+## Ejecutar y comprobar
 
-```bash
+```text
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Antes de una entrega:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+npm run typecheck
+npm run lint
+npm run test:armory
+npm run test:donor
+npm run test:vote-coins
+npm run test:account-access
+npm run test:rankings
+npm run test:release
+npm run check:live
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+La conexión a datos reales usa variables privadas de servidor y verifica TLS y la identidad de MySQL. Un build correcto no implica que las conexiones estén activas. `check:live` lee datos sin conceder puntos y deja su resultado en `design/live-connection-readiness.json`.
 
-## Learn More
+## Activación
 
-To learn more about Next.js, take a look at the following resources:
+Seguir [la guía de activación](ops/release/LEEME-PRIMERO.md). Incluye el asistente de TLS para el VPS, SQL de vistas y permisos, variables privadas, alojamiento de los recursos 3D y el módulo de registro mensual.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Solo cuentas autenticadas pueden usar votos y showroom.
+- Cada clic disponible concede un punto de voto a la cuenta web, con espera por directorio. No se verifica el voto externo.
+- La armería consulta personajes nuevos; el censo general conserva ambas bases sin sumar cuentas web y cuentas del juego.
+- Las apariencias de transmog no cambian los atributos del equipo real.
+- El showroom dirige las donaciones al Discord oficial; no procesa compras ni entrega objetos.
+- Los rankings son mensuales UTC, máximo diez puestos por categoría. No se inventan registros anteriores al inicio del seguimiento.
+- Las exportaciones de `.qa` solo funcionan en desarrollo explícito y no sustituyen datos reales en producción.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+No incluir `.env`, certificados privados, exportaciones de cuentas, `.qa`, `node_modules` o `.next` en una entrega. El empaquetador `scripts/package-release.ps1` usa una lista explícita de archivos permitidos y comprueba el ZIP.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+La publicación definitiva requiere revisar la vista previa y completar las pruebas con una cuenta autorizada.

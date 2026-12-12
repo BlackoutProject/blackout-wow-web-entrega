@@ -1,0 +1,232 @@
+BLACKOUT — SHOWROOM DONOR — 08/12/2026
+
+DECISION ACTUAL: SUSTITUYE LA PROPUESTA DE TIENDA QUE FIGURA MAS ABAJO
+El propietario cancelo la tienda online y la compra automatica de VIP / VIP Plus.
+El alcance vigente es un showroom dentro de la cuenta, con contacto por el
+Discord que ya figura en la web: https://discord.gg/aH7cXcUUn4.
+No se necesitan comandos VIP, PayPal ni codigo del backend de compras para
+terminar este showroom. El texto inferior se conserva como historial tecnico.
+
+REDISENO DEL VESTIDOR
+Ruta propia /cuenta/showroom, separada de /votar. Catalogo, personaje y atributos
+en una misma vista. Se pueden probar varias piezas juntas, quitar cada una y
+restaurar la apariencia original. Conserva el transmog del equipo no sustituido.
+Filtros por categoria, ranura, nombre e ID y vista de comparacion independiente.
+
+IMPLEMENTADO Y COMPROBADO LOCALMENTE
+- 220 objetos reales, con filtros por clase, raza, nivel, ranura y nombre.
+- Selector de personajes propios usando la API de cuenta existente.
+- Atributos, comparacion con equipo actual y prueba visual de piezas en 3D.
+- La apariencia actual conserva el transmog; la prueba no modifica el personaje.
+- Contacto para donar por Discord, sin precios ni botones de compra.
+- /api/donor/catalog ofrece los datos publicos de los objetos.
+- /prueba/tienda-donor solo esta disponible en desarrollo con snapshot activado.
+- Menu principal alineado a la izquierda, junto al logo.
+- Verificacion visual en escritorio y movil, sin desbordamiento de pagina.
+- Pruebas de catalogo y comparacion correctas. Compilacion, tipos y lint correctos.
+
+Vista previa local: http://127.0.0.1:4191/prueba/tienda-donor
+Esta version no se ha publicado. La Armeria remota sigue pendiente de su conexion
+TLS verificada; la vista previa usa los datos reales exportados por el usuario.
+No se han modificado el VPS, los saldos, los pedidos ni las tablas del juego.
+Vote Coins se documenta por separado en ../voting/VOTE-COINS-ESTADO.txt.
+
+HISTORIAL DE LA PROPUESTA ANTERIOR (NO ES EL ALCANCE VIGENTE)
+
+ALCANCE CONFIRMADO
+Integrar en la web oficial, solo dentro de la cuenta autenticada.
+Compra de puntos y posterior canje por objetos Donor, monturas o VIP.
+VIP y VIP Plus permanentes para toda la cuenta.
+Referencia solicitada: Unlimited WoW. Solo se ha consultado su parte publica.
+Su documentacion publica describe puntos de donacion y canje por objetos;
+no se ha inspeccionado el panel privado ni comprado nada.
+El propietario desea entrega/activacion automatica desde Blackout.
+Metodo propuesto previamente por el propietario: PayPal.
+Precios confirmados el 08/12/2026: VIP 50 USD; Plus 150 USD; armas/reliquias 15 USD;
+equipo 5 USD/pieza; monturas/mascotas 5 USD/1 o 10 USD/3.
+Morphs custom: 10 USD/1 o 20 USD/3.
+Equivalencia confirmada: 1 punto de donacion = 1 USD.
+VIP cuesta 50 puntos; VIP Plus cuesta 150 puntos. No mezclar con votos.
+Catalogo solicitado: todos los objetos Donor, incluidos tokens y piezas de set,
+con los precios acordados. IDs recibidos; falta la correspondencia real de cada token;
+no deducir su precio solo por el nombre ni activar el antiguo token de 15 puntos.
+Pendiente: paquetes de puntos y reglas de upgrade VIP.
+
+RESTRICCION VIGENTE DEL PROPIETARIO
+VPS y bases de datos: solo lectura. El propietario confirma que NO ejecuto
+08-Preparar-Estadisticas.ps1. No ejecutar cambios de configuracion, permisos,
+certificados, catalogo, saldos, VIP, inventario ni reinicios sin nueva autorizacion.
+La actualizacion de precios en la web es local; no se ha publicado ni cobrado.
+Las entregas y el abono automatico requieren un servicio autorizado para escribir;
+la autorizacion de lectura no permite activar ese circuito.
+
+ESTADO REAL
+/tienda y /tienda/return redirigen a /cuenta#donor.
+La seccion es informativa y remite a Discord. No procesa pagos actualmente.
+La API de cuentas esta en un backend externo; no se ha localizado su codigo.
+Existen tablas shop/reward/wallet segun los datos del propietario, pero falta
+conocer su estructura y si su backend conserva alguna integracion utilizable.
+No se han creado cobros, credenciales, tablas ni entregas. Sin publicacion.
+
+DIAGNOSTICO RECIBIDO 08/12/2026
+El archivo adjunto solo contiene el primer resultado: lista de tablas.
+Confirma account_vip en acore_world_new y acore_world_respaldo.
+Existen numerosas tablas de respaldo; no usarlas como estado VIP actual.
+Segundo resultado de columnas RECIBIDO:
+- account_vip: accountId INT UNSIGNED PRIMARY KEY, vip_level TINYINT UNSIGNED.
+  No tiene fecha de vencimiento. El propietario confirma VIP permanente.
+  Falta confirmar que niveles corresponden a VIP / Plus y como el juego
+  recarga permisos; no activar VIP por SQL sin comprobar ese mecanismo.
+- blackout_shop_product: id, active, category, description, donation_points,
+  image_url, name, price_usd DECIMAL(10,2), sku UNIQUE.
+- blackout_shop_order: id, check_attempts, created_at, credited_points,
+  last_checked_at, paypal_order_id nullable, portal_user_id, product_id, status.
+- blackout_reward_product: id, active, category, command_template nullable,
+  cost_points, delivery_type, description, image_url, item_entry nullable,
+  item_quantity nullable, name, sku UNIQUE.
+- blackout_reward_redemption: id, cost_points, created_at, delivered_at,
+  delivery_attempts, delivery_command, delivery_type, last_attempt_at,
+  last_error, points_debited, portal_user_id, reward_product_id, status.
+  No hay columna explicita de GUID/base de personaje ni idempotency_key.
+- blackout_wallet: id, balance_points BIGINT, portal_user_id UNIQUE, updated_at.
+- blackout_wallet_ledger: id, created_at, direction, points BIGINT,
+  portal_user_id, reason, reference_id, reference_type.
+  El SHOW CREATE anterior confirma unico (reference_type,reference_id,direction).
+03-Catalogo-y-Niveles.sql obtiene productos, niveles agregados e indices en
+un resultado JSON. Solo lectura, sin datos personales ni comandos completos.
+
+RESULTADO DEL CATALOGO RECIBIDO
+- 1 paquete DESACTIVADO: id 1, sku 0001, Blackout Wow Puntos,
+  5.00 USD -> 5 puntos. Es un dato antiguo, no confirmacion del nuevo catalogo.
+- 1 recompensa DESACTIVADA: id 1, sku 000002, Token de montura,
+  ITEM 70099 x1, coste 15 puntos, sin command_template.
+  No activarla ni reinterpretar como una montura concreta sin confirmar el item.
+- VIP: nivel 2 en 19 cuentas, nivel 1 en 4 cuentas. Falta confirmar significado.
+- shop_order: solo PRIMARY(id), sin unicidad en paypal_order_id.
+- reward_redemption: solo PRIMARY(id), sin clave de idempotencia.
+- wallet: PRIMARY(id) y UNIQUE(portal_user_id).
+- wallet_ledger: PRIMARY(id), UNIQUE(reference_type,reference_id,direction),
+  INDEX(portal_user_id).
+Antes de habilitar dinero real, proteger la unicidad del identificador PayPal
+y los reintentos de canje; auditar posibles duplicados antes de migrar.
+No se han activado los productos ni modificado estas tablas.
+
+CODIGO ANTERIOR Y API COMPROBADOS
+La version anterior a a1d2015 contiene la tienda desactivada posteriormente.
+No se ha restaurado tal cual ni activado ningun boton de cobro.
+Contratos encontrados en codigo, NO prueba de que la implementacion sea segura:
+GET /api/v1/shop/products -> {products:[id,sku,name,description,category,
+  imageUrl,priceUsd,donationPoints]}
+POST /api/v1/shop/orders {productId} -> {approvalUrl,paypalOrderId}
+POST /api/v1/shop/orders/capture {paypalOrderId}
+GET /api/v1/rewards/products (Bearer) -> {products,pointsBalance}
+GET /api/v1/me/characters (Bearer) -> [{id,name,level}]
+POST /api/v1/rewards/redeem {rewardProductId,characterId}
+  -> {message,pointsBalance}
+GET /api/v1/me/game-account se usaba para recentOrders.
+Dashboard actual conserva productos, pedidos, canjes y analitica con rutas
+/api/v1/admin/shop/*, /api/v1/admin/rewards/*, /api/v1/admin/analytics/overview.
+
+Prueba HTTPS real sin sesion del 08/12/2026, solo GET:
+- /api/v1/shop/products: 200, products: [] (no paquetes publicos activos).
+- /api/v1/rewards/products: 403.
+- /api/v1/me/characters: 403.
+No se han creado ni capturado pedidos. No se han canjeado puntos.
+Backend Java externo no disponible localmente; necesario revisar su codigo
+antes de reactivar dinero real. No inferir seguridad de la mera respuesta 403.
+
+REVISION NECESARIA DEL CODIGO ANTIGUO
+No presentar pago confirmado por cualquier respuesta 2xx de capture;
+comprobar estado final verificado y abono correspondiente.
+No usar approvalUrl sin validar HTTPS y host PayPal permitido.
+Identificar pedido y beneficiario en servidor, no confiar en token de retorno.
+Canjes deben conservar destino y garantias de reintento sin doble entrega.
+Saldo y calculos de puntos BIGINT no deben pasar por Number inseguro.
+La tabla de pedidos no muestra importe/moneda inmutables: revisar backend,
+snapshots y validacion real de captura antes de reutilizarla.
+Confirmar indices de paypal_order_id e idempotencia con el diagnostico 03.
+
+PREPARACION
+01-Diagnostico-Solo-Lectura.sql inspecciona estructura existente y tablas VIP.
+No consulta datos personales ni pedidos, no cambia tablas ni permisos.
+Necesario conocer como activa actualmente el nucleo VIP y VIP Plus:
+comando, modulo, script o item; permanente esta confirmado, mecanismo no.
+No equiparar VIP con privilegios GM ni modificar account_access a ciegas.
+Necesarios IDs reales de objetos/monturas y catalogo autorizado de productos.
+Armeria agrupa dos bases; tienda debe entregar UNICAMENTE a la base activa
+confirmada, validando propiedad de cuenta/personaje en el servidor.
+
+DISENO TECNICO A IMPLEMENTAR TRAS DIAGNOSTICO
+Saldo comprado separado de puntos de votos; no convertir saldos existentes.
+Precios y paquetes decididos por servidor, no importes recibidos del navegador.
+Pago creado/capturado en servidor con importe, moneda y beneficiario verificados.
+Webhooks autentificados, identificadores unicos y transacciones para impedir
+doble abono por reintentos o solicitudes simultaneas.
+Canje con validacion de saldo, titularidad, producto y estado VIP en servidor.
+Entrega con registro persistente y mecanismo idempotente del lado del juego.
+No escribir a ciegas en inventarios ni enviar comandos sin control de duplicados.
+Estados distintos: pago pendiente, puntos abonados, entrega pendiente,
+entregado y error; no mostrar entregado si el juego no lo ha confirmado.
+Las entregas pendientes deben reanudarse cuando el juego este disponible.
+Probar con PayPal Sandbox antes de habilitar dinero real.
+No publicar ni activar cobros hasta completar y verificar el circuito.
+
+FUENTES
+https://unlimited-wow.com/page/vip
+https://unlimited-wow.com/page/refundpolicy
+https://developer.paypal.com/api/rest/webhooks/
+https://developer.paypal.com/api/rest/production/
+https://www.azerothcore.org/wiki/remote-access
+
+ARMERIA
+CA recibida y guardada localmente. TLS real falla ahora por nombre incompatible;
+el certificado automatico no incluye api.blackout-wow.com. Falta corregirlo.
+Valores recibidos: MinLevel=0, SaveOnlyOnLogout=1. Cambio de MinLevel NO autorizado.
+El propietario confirma que no ejecuto el script preparado. Mantener solo lectura.
+El propietario detuvo el control del VPS; solo el ejecuta las acciones remotas.
+
+CATALOGO Y VISTA PREVIA — 08/12/2026 12:06:29 UTC
+Recibido el resultado completo de 04-Objetos-Donor-Solo-Lectura.sql:
+220 objetos unicos: 165 de equipo, 28 armas, 9 reliquias, 11 monturas,
+3 bolsas y 4 fichas. Guardado en .qa/donor-export.json, excluido de Git.
+Conserva atributos, danio, velocidad, display ID, clase/raza permitida,
+capacidad de bolsas e identificadores/disparadores de los efectos.
+No inventar nombres/descripciones de efectos custom; la ficha remite al cliente.
+
+Vista previa local: http://127.0.0.1:4191/prueba/tienda-donor
+Busqueda por nombre/ID, filtros por clase/categoria, paginacion de 24 objetos,
+iconos reales del cliente y ficha accesible con los atributos completos.
+Los filtros incluyen las clases custom 10, 12 y 13.
+Planes: VIP 50 puntos y Plus 150 puntos, permanentes para toda la cuenta.
+Equipo estandar 5; armas/reliquias 15; monturas 5 (3 por 10).
+Pendientes: fichas 60030/60031/70071/70099; bolsas 421188/421190/421191;
+escudos 421175/421176; mano secundaria 421229. No inferir precio ni canje.
+
+La misma interfaz se monta dentro de StoreShowcase solo con sesion en cuenta
+y catalogo local disponible. La ruta de revision y su API requieren NODE_ENV
+development y ARMORY_LOCAL_SNAPSHOT=true; en produccion responden 404.
+No hay enlace publico nuevo a la tienda. El catalogo no procesa compras,
+no muestra saldos inventados ni crea pedidos o entregas.
+En produccion se conserva la informacion VIP existente hasta conectar el
+catalogo autenticado al backend revisado. No se ha desplegado esta version.
+
+Verificacion: 5 pruebas de catalogo (ademas de las 14 de Armeria), filtros
+de Brujo/Evocador, busqueda vacia, atributos de Soulbinder y baston, cierre
+por Escape y diseno movil a 390 px sin desbordamiento horizontal.
+Compilacion de produccion completada; TypeScript y ESLint dirigidos correctos.
+Probado con next start y las variables locales activadas: /api/donor/preview,
+/prueba/tienda-donor y los recursos locales responden 404. /armeria responde 200.
+El servidor temporal de produccion se cerro tras esta comprobacion.
+
+SOLICITUD VIP Y VIP PLUS — 08/12/2026
+El propietario solicita compra web con activacion automatica del plan adquirido
+y desconexion del jugador para aplicar el VIP al volver a entrar.
+Pendiente de implementar: el codigo del backend de api.blackout-wow.com no esta
+en este proyecto ni se encontro en los repositorios conectados revisados.
+Se ha pedido su carpeta/repositorio y el comando o mecanismo real de ambos planes.
+La tabla account_vip y sus valores observados no bastan para asegurar que el nucleo
+actualiza su estado en memoria, ni para identificar el comando de desconexion.
+No equiparar niveles VIP con permisos GM. No cobrar ni anunciar entrega inmediata
+sin integrar y verificar el servicio real. La interfaz actual sigue siendo catalogo
+de revision local; no ejecuta compras, activaciones ni kicks.
+No se han modificado el VPS, los saldos, los pedidos ni las tablas del juego.

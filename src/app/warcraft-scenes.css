@@ -127,6 +127,7 @@
 .wc-classes:after, .server-systems:after { content: ''; position: absolute; inset: 0 0 auto; height: 7px; background: url('/warcraft/native/metal-top-trim.png') repeat-x; opacity: .55; pointer-events: none; }
 .wc-community { background: var(--wc-canvas); isolation: isolate; overflow: hidden; }
 .wc-community-backdrop { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+.wc-community-backdrop picture { position: absolute; inset: 0; }
 .wc-community-backdrop img { object-fit: cover; object-position: center 65%; filter: saturate(.95) brightness(.9); }
 .wc-community-backdrop:after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg,#211c1a,transparent 180px,transparent calc(100% - 150px),#211c1a),linear-gradient(90deg,#211c1a44,#211c1a11); }
 .wc-community-frame { border-color: #b18b555e; box-shadow: 0 25px 75px #08090b80,inset 0 0 0 4px #b7955d0d; }

@@ -4,6 +4,8 @@ import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { voteDatabase } from "./database";
 import { digest, parseProviderConfig, VoteError, voteLink } from "./protocol";
 import type { VerifiedVote, VoteProviderConfig, VoteSummary } from "./types";
+import { AccountSessionError, accountAuthorization, requireAccountSession } from "../account-session";
+import { isSameRequestOrigin } from "./request-origin";
 
 type Row = RowDataPacket & Record<string, unknown>;
 type ProviderRow = RowDataPacket & { provider_key: string; display_name: string; points_enabled: number; cooldown_seconds: number | null };
@@ -15,26 +17,18 @@ export function providerConfig(key: string) {
   return config;
 }
 
-export async function authenticatedVoteUser(request: Request): Promise<string> {
-  // Verify the existing session with the account service. Decoding a JWT alone is not authentication.
-  if (process.env.VOTING_ENABLED !== "true") throw new VoteError("not_ready", 503);
-  const authorization = request.headers.get("authorization") || "";
-  if (authorization.length > 8192 || !/^Bearer [A-Za-z0-9._~-]+$/.test(authorization)) throw new VoteError("session_expired", 401);
-  let response: Response;
+export async function authenticatedVoteUser(request: Request, mode: "verified" | "click" = "verified"): Promise<string> {
+  let account: { username: string; accountId: string };
   try {
-    response = await fetch("https://api.blackout-wow.com/api/v1/me/game-account", {
-      headers: { Authorization: authorization, Accept: "application/json" }, cache: "no-store",
-      redirect: "error", signal: AbortSignal.timeout(6000),
-    });
-  } catch { throw new VoteError("temporarily_unavailable", 503); }
-  if (response.status === 401 || response.status === 403) throw new VoteError("session_expired", 401);
-  if (!response.ok) throw new VoteError("temporarily_unavailable", 503);
-  const account = await response.json() as { username?: unknown; accountId?: unknown };
-  if (typeof account.username !== "string" || !account.username || account.username.length > 32 ||
-    (typeof account.accountId === "number" && !Number.isSafeInteger(account.accountId)) ||
-    !/^[1-9][0-9]{0,19}$/.test(String(account.accountId ?? ""))) throw new VoteError("account_unlinked", 409);
+    accountAuthorization(request);
+    if ((mode === "click" ? process.env.VOTE_CLICKS_ENABLED : process.env.VOTING_ENABLED) !== "true") throw new VoteError("not_ready", 503);
+    account = await requireAccountSession(request);
+  } catch (error) {
+    if (error instanceof AccountSessionError) throw new VoteError(error.code, error.status);
+    throw error;
+  }
   // Both fields come from the verified account service, never from browser-submitted identity.
-  const [users] = await voteDatabase().execute<Row[]>(
+  const [users] = await voteDatabase(mode).execute<Row[]>(
     "SELECT CAST(id AS CHAR) AS id FROM blackout_portal_user WHERE username = ? AND account_id = ? LIMIT 2",
     [account.username, String(account.accountId)]);
   if (users.length !== 1) throw new VoteError("account_unlinked", 409);
@@ -42,9 +36,7 @@ export async function authenticatedVoteUser(request: Request): Promise<string> {
 }
 
 export function requireSameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  const target = new URL(request.url).origin;
-  if (!origin || origin !== target) throw new VoteError("invalid_request", 403);
+  if (!isSameRequestOrigin(request, process.env.NODE_ENV === "development")) throw new VoteError("invalid_request", 403);
 }
 
 function ready(row: ProviderRow | undefined, config: VoteProviderConfig | undefined) {

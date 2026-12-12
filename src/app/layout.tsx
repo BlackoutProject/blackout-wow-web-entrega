@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/react";
 import localFont from "next/font/local";
+import { BlackoutCursor } from "@/components/BlackoutCursor";
 import { cookies } from "next/headers";
 import "./globals.css";
 import "./portal.css";
@@ -14,7 +15,7 @@ import "./information-design.css";
 import "./blackout-color.css";
 import "./blackout-steel.css";
 import "./interaction-states.css";
-import { BlackoutCursor } from "@/components/BlackoutCursor";
+import "./blackout-refinement.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { InterfaceSoundProvider } from "@/components/InterfaceSound";
 import { LanguageProvider } from "@/components/LanguageProvider";
@@ -32,8 +33,8 @@ import {
   withBaseUrl,
 } from "@/lib/seo";
 
-const geistSans = localFont({src: [{path: '../../public/fonts/inter-400.ttf', weight: '400'}, {path: '../../public/fonts/inter-500.ttf', weight: '500'}, {path: '../../public/fonts/inter-600.ttf', weight: '600'}, {path: '../../public/fonts/inter-700.ttf', weight: '700'}], variable: '--font-geist-sans', display: 'swap'});
-const cinzel = localFont({src: [{path: '../../public/fonts/cinzel-400.ttf', weight: '400'}, {path: '../../public/fonts/cinzel-600.ttf', weight: '600'}, {path: '../../public/fonts/cinzel-700.ttf', weight: '700'}], variable: '--font-cinzel', display: 'swap'});
+const geistSans = localFont({src: [{path: '../../public/fonts/inter-400.woff2', weight: '400'}, {path: '../../public/fonts/inter-500.woff2', weight: '500'}, {path: '../../public/fonts/inter-600.woff2', weight: '600'}, {path: '../../public/fonts/inter-700.woff2', weight: '700'}], variable: '--font-geist-sans', display: 'swap'});
+const cinzel = localFont({src: [{path: '../../public/fonts/cinzel-400.woff2', weight: '400'}, {path: '../../public/fonts/cinzel-600.woff2', weight: '600'}, {path: '../../public/fonts/cinzel-700.woff2', weight: '700'}], variable: '--font-cinzel', display: 'swap'});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -124,8 +125,8 @@ export default async function RootLayout({
         <LanguageProvider initialLanguage={lang}>
           <AuthProvider><InterfaceSoundProvider>{children}</InterfaceSoundProvider></AuthProvider>
         </LanguageProvider>
-        <Analytics />
         <BlackoutCursor />
+        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   );
