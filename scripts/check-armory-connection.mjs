@@ -5,6 +5,21 @@ import { mysqlTransport } from '../src/lib/mysql-transport.ts';
 import { readLiveProfile } from '../src/lib/armory/live-profile.ts';
 import { equipmentTotals } from '../src/lib/armory/protocol.ts';
 import { freshRead } from '../src/lib/fresh-read.ts';
+import { shareReads } from '../src/lib/armory/database.ts';
+
+test('one connection per overlapping batch, released after errors and before suspension', async () => {
+  let opened=0, closed=0;
+  const read=shareReads(async()=>{
+    if (++opened===1) throw Error('busy');
+    return { async end(){ ++closed; } };
+  });
+  await assert.rejects(read(async()=>1), /busy/);
+  const batch=await Promise.all(Array.from({length:20},()=>read(async db=>db)));
+  assert.equal(new Set(batch).size,1);
+  assert.deepEqual([opened,closed],[2,1]);
+  await assert.rejects(read(async()=>{throw Error('failed query');}), /failed query/);
+  assert.deepEqual([opened,closed],[3,2]);
+});
 
 test('concurrent reads share a request, expired data and failures are never reused', async t=>{
   let now=1000, reads=0;

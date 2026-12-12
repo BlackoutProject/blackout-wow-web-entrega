@@ -1,13 +1,14 @@
 import "server-only";
-import type { Pool, RowDataPacket } from "mysql2/promise";
-import { armoryDatabase } from "../armory/database";
+import type { RowDataPacket } from "mysql2/promise";
+import { withArmoryDatabase, type ReadConnection } from "../armory/database";
 import { encounterWallTime, monthBounds, monthOptions, rankedEntries, type MonthlyRanking, type RankingMetric } from "./protocol";
 
 type Row = RowDataPacket & Record<string, unknown>;
 const columns = { pvp: "pvp_kills", creatures: "creature_kills", playtime: "played_ms" } as const;
 
 // The web account only reads public views. No raw encounter log, IP, email or login name is returned.
-export async function readMonthlyRanking(metric: RankingMetric, month: string, db: Pool = armoryDatabase(), now = new Date()): Promise<MonthlyRanking> {
+export async function readMonthlyRanking(metric: RankingMetric, month: string, db?: ReadConnection, now = new Date()): Promise<MonthlyRanking> {
+  if (!db) return withArmoryDatabase(connection => readMonthlyRanking(metric, month, connection, now));
   const { start, end } = monthBounds(month);
   let rows: Row[] = [], first: string | null = null, trackingSince: string | null = null, lastRecordedAt: string | null = null;
   let state: MonthlyRanking["state"] = "ready";

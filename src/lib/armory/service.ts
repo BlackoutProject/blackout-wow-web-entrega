@@ -1,7 +1,7 @@
 import "server-only";
 import { freshRead } from "../fresh-read";
 import type { RowDataPacket } from "mysql2";
-import { armoryDatabase } from "./database";
+import { withArmoryDatabase } from "./database";
 import { ArmoryError, PAGE_SIZE, publicCharacter } from "./protocol";
 import type { ArmoryListing, ArmorySource } from "./types";
 import { readLiveProfile } from "./live-profile";
@@ -10,7 +10,7 @@ import { realmDemographics } from "./demographics";
 const characterFields = "source, guid, name, race, class_id, level, guild_name";
 async function select(sql: string, values: (string | number)[] = []) {
   // All queries read whitelisted public views. The dedicated DB user can only SELECT these views.
-  const [rows] = await armoryDatabase().query<RowDataPacket[]>({ sql, timeout: 5000 }, values);
+  const [rows] = await withArmoryDatabase(db => db.query<RowDataPacket[]>({ sql, timeout: 5000 }, values));
   return rows;
 }
 const getCensus = freshRead(async () => {

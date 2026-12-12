@@ -1,15 +1,16 @@
 import "server-only";
-import type { Pool, RowDataPacket } from "mysql2/promise";
-import { armoryDatabase } from "./database";
+import type { RowDataPacket } from "mysql2/promise";
+import { withArmoryDatabase, type ReadConnection } from "./database";
 import { publicAppearance } from "./appearance";
 import { publicTransmogs } from "./transmog";
 import { publicCharacter, publicEquipment, publicStats } from "./protocol";
 import { statKeys, type ArmoryProfile, type ArmorySource } from "./types";
 
 /** Read public views only. Transmogs never replace equipped-item attributes. */
-export async function readLiveProfile(source: ArmorySource, guid: number, language: "es" | "en" | "pt", database?: Pool): Promise<ArmoryProfile | null> {
+export async function readLiveProfile(source: ArmorySource, guid: number, language: "es" | "en" | "pt", database?: ReadConnection): Promise<ArmoryProfile | null> {
   if (source !== "new") return null;
-  const db = database ?? armoryDatabase();
+  if (!database) return withArmoryDatabase(db => readLiveProfile(source, guid, language, db));
+  const db = database;
   const select = async (sql: string) => {
     const [rows] = await db.query<RowDataPacket[]>({ sql, timeout: 5000 }, [source, guid]);
     return rows;

@@ -1,11 +1,11 @@
 import "server-only";
-import type { Pool, RowDataPacket } from "mysql2/promise";
-import { armoryDatabase } from "../armory/database";
+import type { RowDataPacket } from "mysql2/promise";
+import { withArmoryDatabase, type ReadConnection } from "../armory/database";
 import { parseDonorCatalog, type DonorCatalogData } from "./catalog";
 import { readDonorPreview } from "./preview";
 
-export async function readLiveDonorCatalog(database?: Pool): Promise<DonorCatalogData> {
-  const db = database ?? armoryDatabase();
+export async function readLiveDonorCatalog(db?: ReadConnection): Promise<DonorCatalogData> {
+  if (!db) return withArmoryDatabase(connection => readLiveDonorCatalog(connection));
   const [rows] = await db.query<RowDataPacket[]>({ sql: `SELECT entry,template_entry,name,description,quality,display_id,inventory_type,
     item_class,item_subclass,allowable_class,allowable_race,item_level,required_level,armor,delay,dmg_min1,dmg_max1,container_slots,stats_count,
     ${Array.from({ length: 10 }, (_, i) => `stat_type${i+1},stat_value${i+1}`).join(",")},
