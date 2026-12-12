@@ -8,6 +8,7 @@ import type { ArmoryAppearance, ArmoryTransmog } from "@/lib/armory/types";
 import { appearanceWithTransmogs } from "@/lib/armory/transmog";
 import { readDisplayInfo } from "@/lib/armory/client-assets";
 import { decodePreviewTexture, hasPreviewAsset, readPreviewAsset } from "@/lib/armory/preview-assets";
+import { includeFeet } from "@/lib/armory/model-parts";
 import type { AppLanguage } from "@/i18n/settings";
 import styles from "./CharacterViewer.module.css";
 
@@ -37,7 +38,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
   const [attempt, setAttempt] = useState(0);
   const [showTransmog, setShowTransmog] = useState(true);
   const [near, setNear] = useState(false);
-  const pausePreference = useRef(false);
+  const pausePreference = useRef<boolean | null>(null);
   const syncAnimation = useRef<(() => void) | null>(null);
   const hasTransmogs = !!transmogs?.length;
   // Polling returns a new object; identical appearance must not rebuild the GPU scene.
@@ -64,8 +65,8 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     const missing = new Set<string>();
     const textureProbes = new Map<string, { variants: Set<string>; found: boolean }>();
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    pausePreference.current = motion.matches;
-    setStatus("loading"); setPartial(false); setPaused(motion.matches);
+    pausePreference.current ??= motion.matches;
+    setStatus("loading"); setPartial(false); setPaused(pausePreference.current);
     const renderStill = () => {
       if (!viewer || !modelReady || rendering || !pausePreference.current || !inViewport || document.hidden) return;
       rendering = true;
@@ -112,7 +113,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       viewer.controls.enablePan = false;
       viewer.controls.minPolarAngle = Math.PI * .18;
       viewer.controls.maxPolarAngle = Math.PI * .83;
-      viewer.timeScale = motion.matches ? 0 : 1;
+      viewer.timeScale = pausePreference.current ? 0 : 1;
       const assets = new AssetManager({
         async readFile(file) {
           if (file.replace(/\\/g,"/").toLowerCase() === "dbfilesclient/itemdisplayinfo.dbc") return readDisplayInfo(abort.signal);
@@ -143,6 +144,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       for (const item of app.items) if (![1,10,11,12,13].includes(item.slot) && !displays.has(item.displayId)) missing.add(`display:${item.displayId}`);
       const model = await new CharacterBuilder(assets,data,viewer.lighting).build({ ...app, drawRanged: app.classId === 3 });
       if (disposed) { model.dispose(); return; }
+      includeFeet(model);
       const meshes: Object3D[] = [];
       model.traverse(node => {
         if (node instanceof M2Instance) meshes.push(...node.particles.map(p => p.mesh), ...node.ribbons.flatMap(r => r.meshes));
@@ -151,10 +153,11 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       for (const mesh of meshes) mesh.visible = effectPreference.current;
       for (const [texture, probe] of textureProbes) if (probe.variants.size >= 2 && !probe.found) missing.add(texture);
       viewer.add(model);
-      if (showroom && model instanceof M2Instance) viewer.pivot = model;
+      // Center the body consistently when changing outfits, even with oversized gear.
+      viewer.pivot = model;
       await model.playAnimation(AnimationId.Stand);
       if (disposed) return;
-      viewer.frame(showroom ? 1.15 : 1.45);
+      viewer.frame(showroom ? 1.15 : 1.4);
       viewer.controls.saveState();
       viewer.render(0);
       modelReady = true;
@@ -225,7 +228,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       <div className={styles.floor} aria-hidden="true"/>
       <div ref={container} className={styles.canvas} tabIndex={ready ? 0 : -1} role="group" aria-label={`${name}. ${c.keyboard}`} onKeyDown={keys}/>
       {!ready && <div className={styles.state} role="status">{status === "error" ? <WarningCircle size={34}/> : <Cube size={34} weight="duotone"/>}<p>{!appearance ? c.missing : status === "error" ? c.error : c.loading}</p>{appearance && status === "error" && <button onClick={() => setAttempt(n => n+1)}>{c.retry}</button>}{appearance && status === "loading" && <span className={styles.loadingLine}/>}</div>}
-      {ready && <p className={styles.hint}>{c.hint}</p>}
+      {ready && <p className={styles.hint}><span className={styles.mouseHint}>{c.hint}</span><span className={styles.touchHint}>{{ es: "Arrastra para girar · Ajusta el zoom con + y −", en: "Drag to rotate · Zoom with + and −", pt: "Arraste para girar · Use + e − para o zoom" }[language]}</span></p>}
     </div>
     <div className={styles.controls}>
       <button disabled={!ready} onClick={() => rotate(.3)} title={c.left} aria-label={c.left}><CaretLeft size={18}/></button>

@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { profileVisuals } from "../src/lib/armory/profile-visuals.ts";
 import { readPreviewAsset, hasPreviewAsset } from "../src/lib/armory/preview-assets.ts";
+import { includeFeet } from "../src/lib/armory/model-parts.ts";
+import { parseSkin } from "@roboto_/wotlk-viewer-core";
 
 const character = { source: "new", guid: 3, name: "Pewpewpain", race: 2, gender: 0, class_id: 6 };
 const gear = [{ slot: 0, entry: 420988, inventory_type: 1 }];
@@ -39,6 +41,7 @@ test("live visuals and an explicitly empty transmog list take precedence", () =>
 test("every indexed range resolves to an intact pack and web textures are WebP", () => {
   const index = JSON.parse(readFileSync("public/armory-v1/index.json"));
   const hashes = new Map();
+  let separateFeet = 0;
   for (const [file,[id,offset,size]] of Object.entries(index)) {
     assert.match(id, /^[a-f0-9]{20}$/);
     if (!hashes.has(id)) {
@@ -50,8 +53,20 @@ test("every indexed range resolves to an intact pack and web textures are WebP",
     assert.ok(offset>=0 && size>0 && offset+size<=pack.length,file);
     if (file.endsWith(".blp")) assert.equal(pack.toString("ascii",offset+8,offset+12),"WEBP", file);
     if (file.endsWith(".dbc")) assert.equal(pack.toString("ascii",offset,offset+4),"WDBC",file);
+    if (file.startsWith("character/") && file.endsWith(".skin")) {
+      const skin = parseSkin(pack.buffer.slice(pack.byteOffset + offset, pack.byteOffset + offset + size));
+      const materials = skin.batches.map(() => ({ visible: false }));
+      includeFeet({ model: { skin }, materials });
+      if (materials.some(material => material.visible)) separateFeet++;
+      for (const [i, batch] of skin.batches.entries()) {
+        const part = skin.submeshes[batch.submeshIndex];
+        if (part.id >= 2000) assert.equal(materials[i].visible, part.center[2] < 0.1, file);
+        else assert.equal(materials[i].visible, false, file);
+      }
+    }
   }
   assert.equal(Object.keys(index).filter(k=>/^character\/.+\.m2$/.test(k)).length,20);
+  assert.equal(separateFeet,7);
 });
 
 test("the viewer shares the table download and avoids remote probes for missing assets", async context => {
