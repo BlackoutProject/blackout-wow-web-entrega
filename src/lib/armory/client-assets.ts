@@ -1,3 +1,5 @@
+import { readPreviewAsset } from "./preview-assets";
+
 const displayInfoUrl = "/api/armory/assets/dbfilesclient/itemdisplayinfo.dbc";
 
 /** One shared read for icons and the model. The 17 MB table is immutable to consumers. */
@@ -21,4 +23,7 @@ export function createDisplayInfoReader(fetcher: typeof fetch = fetch) {
   };
 }
 
-export const readDisplayInfo = createDisplayInfoReader();
+export const readDisplayInfo = createDisplayInfoReader(async () => {
+  const table = await readPreviewAsset("dbfilesclient/itemdisplayinfo.dbc");
+  return table ? new Response(table) : new Response(null, { status: 404 });
+});

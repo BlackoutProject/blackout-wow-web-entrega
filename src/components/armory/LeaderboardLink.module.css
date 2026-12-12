@@ -1,5 +1,7 @@
-.link{display:flex;align-items:center;gap:12px;padding:18px 22px;margin-top:22px;border:1px solid #bca27b3a;border-radius:6px;background:linear-gradient(110deg,#5f4b302e,#28292c55);color:#dec6a2!important;font-size:13px;text-decoration:none!important;transition:border-color .2s,transform .2s}
+.link{display:flex;align-items:center;gap:12px;padding:16px 20px;margin-top:18px;border:1px solid #d5aa6266;border-radius:10px;background:linear-gradient(110deg,#483521dd,#1d2027eb 70%);color:#f4d8a8!important;font-size:14px;font-weight:600;line-height:1.45;text-decoration:none!important;transition:border-color .2s,transform .2s}
+.link svg{flex:none;color:#f5ca7a}
+.link b{flex:none;padding:4px 8px;border:1px solid #ddaf6380;border-radius:5px;color:#ffdd9e;background:#d6a55912;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
 .link span{flex:1}.link:hover{border-color:#c7a46d99;transform:translateY(-2px)}
 .link:focus-visible{outline:2px solid #e8c28c;outline-offset:5px}
-@media(max-width:600px){.link{padding:16px;font-size:12px}}
+@media(max-width:600px){.link{padding:13px 12px;font-size:13px;gap:9px}}
 @media(prefers-reduced-motion:reduce){.link{transition:none!important}}

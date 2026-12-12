@@ -4,13 +4,14 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Shield } from "@phosphor-icons/react";
 import { readDisplayInfo } from "@/lib/armory/client-assets";
+import { readPreviewAsset } from "@/lib/armory/preview-assets";
 
 let iconIndex: Promise<Map<number, string>> | undefined;
 const icons = new Map<number, Promise<string | null>>();
 async function loadIcon(displayId: number) {
   if (!icons.has(displayId)) icons.set(displayId, (async () => {
     try {
-      const { Dbc, parseBlp, blpToCanvas } = await import("@roboto_/wotlk-viewer-core");
+      const { Dbc } = await import("@roboto_/wotlk-viewer-core");
       iconIndex ??= (async () => {
         const dbc = new Dbc(await readDisplayInfo()), index = new Map<number, string>();
         for (let row = 0; row < dbc.recordCount; row++) {
@@ -21,10 +22,15 @@ async function loadIcon(displayId: number) {
       })().catch(error => { iconIndex = undefined; throw error; });
       const icon = (await iconIndex).get(displayId);
       if (!icon) return null;
-      const response = await fetch(`/api/armory/assets/interface/icons/${encodeURIComponent(icon)}.blp`);
-      if (!response.ok) return null;
-      return blpToCanvas(parseBlp(await response.arrayBuffer())).toDataURL();
-    } catch { return null; }
+      const bytes = await readPreviewAsset("interface/icons/" + icon + ".blp");
+      if (!bytes) return null;
+      return await new Promise<string | null>(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(new Blob([bytes], { type: "image/webp" }));
+      });
+    } catch { icons.delete(displayId); return null; }
   })());
   return icons.get(displayId)!;
 }

@@ -5,7 +5,7 @@ const now=new Date('2026-12-12T13:00:00Z');
 test('only the five categories and real non-future calendar months are accepted',()=>{
   for(const category of ['pvp','creatures','bosses','votes','playtime']) assert.equal(parseRankingQuery(new URLSearchParams({category,month:'2026-11'}),now).metric,category);
   for(const query of ['category=played;DROP','month=2026-13','month=2027-01','month=2026-00','month=2026-1','month=1999-12','category=pvp&category=votes','month=2026-11&month=2026-12','account=7']) assert.throws(()=>parseRankingQuery(new URLSearchParams(query),now));
-  assert.deepEqual(parseRankingQuery(new URLSearchParams(),now),{metric:'pvp',month:'2026-12'});
+  assert.deepEqual(parseRankingQuery(new URLSearchParams(),now),{metric:'bosses',month:'2026-12'});
 });
 test('UTC month boundaries include leap days and December rollover',()=>{
   assert.equal((monthBounds('2024-02').end-monthBounds('2024-02').start)/86400000,29);

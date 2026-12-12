@@ -7,6 +7,7 @@ import type { Object3D } from "three";
 import type { ArmoryAppearance, ArmoryTransmog } from "@/lib/armory/types";
 import { appearanceWithTransmogs } from "@/lib/armory/transmog";
 import { readDisplayInfo } from "@/lib/armory/client-assets";
+import { decodePreviewTexture, hasPreviewAsset, readPreviewAsset } from "@/lib/armory/preview-assets";
 import type { AppLanguage } from "@/i18n/settings";
 import styles from "./CharacterViewer.module.css";
 
@@ -112,27 +113,30 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       viewer.controls.minPolarAngle = Math.PI * .18;
       viewer.controls.maxPolarAngle = Math.PI * .83;
       viewer.timeScale = motion.matches ? 0 : 1;
-      const url = (file: string) => `/api/armory/assets/${file.replace(/\\/g,"/").toLowerCase().split("/").map(encodeURIComponent).join("/")}`;
       const assets = new AssetManager({
         async readFile(file) {
           if (file.replace(/\\/g,"/").toLowerCase() === "dbfilesclient/itemdisplayinfo.dbc") return readDisplayInfo(abort.signal);
-          const response = await fetch(url(file),{ signal: abort.signal, cache: "default" });
-          if (response.status === 404) { missing.add(file); throw new FileNotFoundError(file); }
-          if (!response.ok) throw new Error("asset_unavailable");
-          return response.arrayBuffer();
+          const bytes = await readPreviewAsset(file, abort.signal);
+          if (!bytes) { missing.add(file); throw new FileNotFoundError(file); }
+          return bytes;
         },
         async exists(file) {
-          const response = await fetch(`${url(file)}?exists`,{ method: "HEAD", signal: abort.signal, cache: "default" });
-          if (response.status !== 200 && response.status !== 204 && response.status !== 404) throw new Error("asset_unavailable");
+          const found = await hasPreviewAsset(file, abort.signal);
           const texture = file.replace(/\\/g,"/").toLowerCase().match(/^(item\/texturecomponents\/.+)_([mfu])\.blp$/);
           if (texture) {
             const probe = textureProbes.get(texture[1]) || { variants: new Set<string>(), found: false };
-            probe.variants.add(texture[2]); probe.found ||= response.status === 200;
+            probe.variants.add(texture[2]); probe.found ||= found;
             textureProbes.set(texture[1], probe);
           }
-          return response.status === 200;
+          return found;
         },
       });
+      const textures = new Map<string, ReturnType<typeof decodePreviewTexture>>();
+      assets.loadBlp = file => {
+        const key = file.toLowerCase().replaceAll("\\", "/");
+        if (!textures.has(key)) textures.set(key, assets.readFile(file).then(decodePreviewTexture));
+        return textures.get(key)!;
+      };
       const data = new GameData(assets);
       const app = JSON.parse(appearanceKey) as ArmoryAppearance;
       const displays = await data.itemDisplayInfo();
@@ -155,7 +159,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       viewer.render(0);
       modelReady = true;
       updateVisibility();
-      setPartial(missing.size > 0);
+      setPartial(missing.size > 0 || !!app.preview?.incomplete);
       setStatus("ready");
     })().catch(error => {
       if (disposed) return;
@@ -201,6 +205,16 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     event.preventDefault();
   }
   const ready = !!appearance && status === "ready";
+  const savedAt = appearance?.preview?.savedAt;
+  const previewNote = appearance?.preview?.base ? {
+    es: "Modelo base con el equipo actual. El rostro y el pelo pueden variar.",
+    en: "Base model with current gear. Face and hair may differ.",
+    pt: "Modelo básico com o equipamento atual. Rosto e cabelo podem variar.",
+  }[language] : savedAt ? {
+    es: "Equipo actual · Apariencia guardada el ",
+    en: "Current gear · Appearance saved on ",
+    pt: "Equipamento atual · Aparência salva em ",
+  }[language] + new Date(savedAt).toLocaleDateString(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   return <section className={`${styles.viewer} ${showroom ? styles.showroom : ""}`} aria-label={`${c.title}: ${name}`}>
     {!showroom && <header><span>{c.subtitle}</span><h2>{c.title}</h2></header>}
     {hasTransmogs && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
@@ -225,6 +239,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     </div>
     <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais" }[language]}</label>
     {partial && <p className={styles.warning} role="status">{c.warning}</p>}
+    {previewNote && <p className={styles.note}>{previewNote}</p>}
     <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>
   </section>;
 }

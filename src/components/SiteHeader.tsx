@@ -21,7 +21,9 @@ export function SiteHeader(){
   document.addEventListener('keydown',escape);document.addEventListener('pointerdown',outside);
   return()=>{document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside);};
  },[open]);
- const links=[{href:'/servidor',label:t('nav.server')},{href:'/armeria',label:t('nav.armory')},...(accessToken?[{href:'/votar',label:i18n.language.startsWith('en')?'Vote':'Votar'}]:[]),{href:'/como-conectarme',label:t('nav.connect')},{href:'/terminos-y-condiciones',label:t('nav.rules')}];
+ const rankings='/armeria/clasificaciones';
+ const current=(href:string)=>path===href || (href!== '/armeria' && path.startsWith(href+'/')) || (href==='/armeria' && path.startsWith('/armeria/personaje/'));
+ const links=[{href:'/servidor',label:t('nav.server')},{href:'/armeria',label:t('nav.armory')},{href:rankings,label:i18n.language.startsWith('en')?'Leaderboards':'Rankings'},...(accessToken?[{href:'/votar',label:i18n.language.startsWith('en')?'Vote':'Votar'}]:[]),{href:'/como-conectarme',label:t('nav.connect')},{href:'/terminos-y-condiciones',label:t('nav.rules')}];
  if(canManageDashboard)links.push({href:'/dashboard/productos',label:t('nav.dashboard')});
  const goHome=(event:MouseEvent<HTMLAnchorElement>)=>{
   if(path!=='/'||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -32,7 +34,7 @@ export function SiteHeader(){
  };
  return <header ref={header} className="site-header"><div className="site-header-inner">
   <Link href="/" onClick={goHome} className="site-brand" aria-label={t('nav.homeAria')}><Image src="/warcraft/crest.webp" width={78} height={58} sizes="78px" quality={85} loading="eager" alt=""/><span>BLACKOUT<small>CUSTOM · 255 · 3.3.5a</small></span></Link>
-  <nav className="site-nav" aria-label={ui("Principal")}>{links.map(l=><Link key={l.href} href={l.href} aria-current={(path===l.href||path.startsWith(l.href+'/'))?'page':undefined}>{l.label}</Link>)}</nav>
+  <nav className="site-nav" aria-label={ui("Principal")}>{links.map(l=><Link key={l.href} href={l.href} aria-current={current(l.href)?'page':undefined}>{l.label}</Link>)}</nav>
   <div className="site-header-actions">{accessToken?<Link href="/cuenta" className="site-account">{t('nav.account')} <span>↗</span></Link>:<><Link href="/registro" className="site-account site-register">{t('nav.register')}</Link><Link href="/login" className="site-account">{t('nav.login')} <span>↗</span></Link></>}<LanguageSwitcher/><InterfaceSoundToggle/><button ref={menuButton} type="button" className="site-menu-button" aria-controls="site-mobile-menu" aria-expanded={open} aria-label={t(open?'nav.closeMenu':'nav.openMenu')} onClick={()=>setOpen(v=>!v)}><span/ ><span/ ></button></div>
- </div><nav id="site-mobile-menu" className="site-mobile-menu" aria-label={ui("Navegación móvil")} hidden={!open}>{links.map(l=><Link key={l.href} href={l.href} onClick={()=>setOpen(false)} aria-current={(path===l.href||path.startsWith(l.href+'/'))?'page':undefined}>{l.label}<span>↗</span></Link>)}<Link href={accessToken?'/cuenta':'/registro'}>{accessToken?t('nav.account'):t('nav.register')}</Link>{accessToken&&<button onClick={()=>{logout();setOpen(false);}}>{t('nav.logout')}</button>}</nav></header>;
+ </div><nav id="site-mobile-menu" className="site-mobile-menu" aria-label={ui("Navegación móvil")} hidden={!open}>{links.map(l=><Link key={l.href} href={l.href} onClick={()=>setOpen(false)} aria-current={current(l.href)?'page':undefined}>{l.label}<span>↗</span></Link>)}<Link href={accessToken?'/cuenta':'/registro'}>{accessToken?t('nav.account'):t('nav.register')}</Link>{accessToken&&<button onClick={()=>{logout();setOpen(false);}}>{t('nav.logout')}</button>}</nav></header>;
 }

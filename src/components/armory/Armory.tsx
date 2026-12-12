@@ -161,6 +161,7 @@ export function ArmoryCharacterProfile({ guid, source }: { guid: string; source:
   const { data, error, retry } = useRemote<ArmoryProfile>(`/api/armory/${source}/${guid}?lang=${language}`);
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>
+    <LeaderboardLink/>
     {!data ? <Status error={error} retry={retry}/> : <>
       <header className={styles.profileHero}>
         <div><p className={styles.eyebrow}>{copy.title} · BLACKOUT</p><h1 style={{ color: classColors[data.character.classId] || "#ecd5b9" }}>{data.character.name}</h1><p>{copy.classes[data.character.classId] || `${copy.characterClass} #${data.character.classId}`} · {copy.races[data.character.race] || `${copy.race} #${data.character.race}`} · {copy.level} {data.character.level}</p>{data.character.guild && <span className={styles.guildBadge}>{data.character.guild}</span>}</div>
@@ -180,9 +181,10 @@ export function ArmoryCharacterProfile({ guid, source }: { guid: string; source:
           <div className={styles.rightEquipment}>{[9,5,6,7,10,11,12,13].map(slot => <Item key={slot} slot={slot} item={data.equipment.find(item => item.slot === slot)} transmog={data.transmogs?.find(item => item.slot === slot)}/>)}</div>
         </div>
       </section>
-      {(data.stats || data.appearance) && <div className={styles.profileStats}>
+      {!data.stats && data.appearance && <div className={styles.profileStats}><EquipmentSummary equipment={data.equipment}/></div>}
+      {data.stats && <div className={styles.profileStats}>
         <aside className={styles.stats}><div className={styles.sectionHeading}><h2>{copy.stats}</h2><Shield size={23}/></div>
-          {data.stats ? <><dl>{statKeys.map(key => <div key={key}><dt>{copy.statLabels[key]}</dt><dd>{data.stats?.[key] == null ? "—" : `${number(data.stats[key]!)}${key.endsWith("Pct") ? "%" : ""}`}</dd></div>)}</dl><p className={styles.note}>{copy.savedNote}</p></> : <div className={styles.statsEmpty}><Shield size={36} weight="duotone"/><h3>{copy.noStats}</h3><p>{copy.noStatsBody}</p></div>}
+          <dl>{statKeys.map(key => <div key={key}><dt>{copy.statLabels[key]}</dt><dd>{data.stats?.[key] == null ? "—" : `${number(data.stats[key]!)}${key.endsWith("Pct") ? "%" : ""}`}</dd></div>)}</dl><p className={styles.note}>{copy.savedNote}</p>
         </aside>
       </div>}
       {!data.snapshot && <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error}/>}

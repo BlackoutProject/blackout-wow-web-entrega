@@ -8,5 +8,9 @@ import styles from "./LeaderboardLink.module.css";
 
 export function LeaderboardLink({ votes = false }: { votes?: boolean }) {
   const { i18n } = useTranslation(), c = rankingCopy[resolveAppLanguage(i18n.resolvedLanguage || i18n.language)];
-  return <Link className={styles.link} href={`/armeria/clasificaciones?category=${votes ? "votes" : "bosses"}`}><Trophy size={22} weight="duotone"/><span>{c.link}</span><ArrowRight size={18}/></Link>;
+  return <Link className={styles.link} href={`/armeria/clasificaciones?category=${votes ? "votes" : "bosses"}`}>
+    <Trophy size={25} weight="duotone"/>
+    <span>{votes ? `${c.categories.votes} · ${c.link}` : c.link}</span>
+    <b>Top 10</b><ArrowRight size={18}/>
+  </Link>;
 }

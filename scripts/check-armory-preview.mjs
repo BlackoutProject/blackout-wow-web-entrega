@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { profileVisuals } from "../src/lib/armory/profile-visuals.ts";
+import { readPreviewAsset, hasPreviewAsset } from "../src/lib/armory/preview-assets.ts";
+
+const character = { source: "new", guid: 3, name: "Pewpewpain", race: 2, gender: 0, class_id: 6 };
+const gear = [{ slot: 0, entry: 420988, inventory_type: 1 }];
+
+test("saved appearance requires an exact identity and cosmetics require a matching slot and entry", () => {
+  const visual = profileVisuals(character, gear, undefined, null, "es");
+  assert.equal(visual.appearance.preview.savedAt.slice(0, 10), "2026-12-08");
+  assert.equal(visual.appearance.items[0].itemEntry, gear[0].entry);
+  assert.equal(visual.transmogs.length, 1);
+  assert.equal(visual.transmogs[0].appearanceEntry, 32235);
+  assert.notEqual(visual.appearance.items[0].displayId, visual.transmogs[0].displayId);
+  assert.ok(!("display_id" in gear[0]));
+  for (const change of [{name:"New"}, {gender:1}, {race:1}, {class_id:1}, {guid:999999}]) {
+    const other = profileVisuals({...character, ...change}, gear, undefined, null, "es");
+    assert.equal(other.appearance.preview.base, true);
+    assert.equal(other.appearance.preview.savedAt, undefined);
+    assert.equal(other.transmogs, null);
+  }
+  assert.equal(profileVisuals({...character,gender:null},gear,undefined,null,"en").appearance,null);
+  assert.deepEqual(profileVisuals(character, [{...gear[0],entry:421068}], undefined, null, "en").transmogs, []);
+});
+
+test("live visuals and an explicitly empty transmog list take precedence", () => {
+  const body = { race:2, gender:0, classId:6, skin:1, face:3, hairStyle:0, hairColor:1, facialStyle:0, showHelm:false, showCloak:true };
+  const live = profileVisuals(character, [{...gear[0],display_id:33,enchant_id:0}], body, [], "pt");
+  assert.equal(live.appearance.face, 3);
+  assert.equal(live.appearance.items[0].displayId, 33);
+  assert.equal(live.appearance.preview, undefined);
+  assert.deepEqual(live.transmogs, []);
+});
+
+test("every indexed range resolves to an intact pack and web textures are WebP", () => {
+  const index = JSON.parse(readFileSync("public/armory-v1/index.json"));
+  const hashes = new Map();
+  for (const [file,[id,offset,size]] of Object.entries(index)) {
+    assert.match(id, /^[a-f0-9]{20}$/);
+    if (!hashes.has(id)) {
+      const gzip = readFileSync("public/armory-v1/" + id + ".pack");
+      assert.equal(createHash("sha256").update(gzip).digest("hex").slice(0,20),id);
+      hashes.set(id,gunzipSync(gzip));
+    }
+    const pack = hashes.get(id);
+    assert.ok(offset>=0 && size>0 && offset+size<=pack.length,file);
+    if (file.endsWith(".blp")) assert.equal(pack.toString("ascii",offset+8,offset+12),"WEBP", file);
+    if (file.endsWith(".dbc")) assert.equal(pack.toString("ascii",offset,offset+4),"WDBC",file);
+  }
+  assert.equal(Object.keys(index).filter(k=>/^character\/.+\.m2$/.test(k)).length,20);
+});
+
+test("the viewer shares the table download and avoids remote probes for missing assets", async context => {
+  const mock = context.mock.method(globalThis, "fetch", async url => new Response(readFileSync("public" + url)));
+  const [left,right] = await Promise.all(["DBFilesClient\\ChrRaces.dbc","dbfilesclient/itemdisplayinfo.dbc"].map(p=>readPreviewAsset(p)));
+  for (const table of [left,right]) assert.equal(Buffer.from(table).toString("ascii",0,4),"WDBC");
+  assert.equal(await hasPreviewAsset("missing.blp"),false);
+  assert.equal(await readPreviewAsset("missing.blp"),null);
+  assert.equal(mock.mock.callCount(),2);
+});

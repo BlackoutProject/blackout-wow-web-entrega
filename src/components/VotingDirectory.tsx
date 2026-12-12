@@ -12,6 +12,7 @@ import { formatVoteCountdown, useVoteClock } from "@/lib/voting/use-vote-clock";
 import { voteWalletCopy, voteWalletError } from "@/lib/voting/wallet-copy";
 import { VoteCoinsHistory } from "./VoteCoinsPanel";
 import { VoteWallet } from "./VoteWallet";
+import { LeaderboardLink } from "./armory/LeaderboardLink";
 import { useAuth } from "@/context/AuthContext";
 import styles from "./VotingDirectory.module.css";
 
@@ -144,6 +145,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
           </button>;
         })}</div>
         <details className={styles.rules}><summary>{c.rules}</summary><p>{c.rulesNote}</p><ul>{voteDirectory.map(site => {const rule=voteCooldowns[site.key]; return <li key={site.key}><a href={rule.source} target="_blank" rel="noopener noreferrer">{site.name}<ArrowUpRight size={12}/></a><span>{"hours" in rule ? `${rule.hours} h` : c.monthlyNote}</span></li>;})}</ul></details>
+        <LeaderboardLink votes/>
         <VoteCoinsHistory summary={summary} language={language}/>
       </div>
     </div><p className={styles.footer}><Sparkle size={14}/>{c.foot}<Sparkle size={14}/></p>

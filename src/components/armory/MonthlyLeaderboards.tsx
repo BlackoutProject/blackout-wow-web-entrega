@@ -15,7 +15,7 @@ const icons = { pvp: Sword, creatures: PawPrint, bosses: Skull, votes: Coins, pl
 export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) {
   const { i18n } = useTranslation(), language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = rankingCopy[language];
   const { accessToken, isAuthReady, logout } = useAuth(), router = useRouter(), params = useSearchParams();
-  let metric: RankingMetric = "pvp", month = currentMonth, invalid = false;
+  let metric: RankingMetric = "bosses", month = currentMonth, invalid = false;
   try { ({ metric, month } = parseRankingQuery(params, new Date(`${currentMonth}-15T00:00:00Z`))); }
   catch { invalid = true; }
   const [attempt, setAttempt] = useState(0);
