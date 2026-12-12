@@ -6,8 +6,12 @@ const nextConfig: NextConfig = {
   headers() {
     return [
       {
-        source: "/armory-v1/:path*",
+        source: "/armory-v1/:hash.pack",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/armory-v1/index.json",
+        headers: [{ key: "Cache-Control", value: "public, no-cache, must-revalidate" }],
       },
       {
         source: "/warcraft/:path*",

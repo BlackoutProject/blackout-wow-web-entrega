@@ -53,6 +53,27 @@ test('transmog changes visuals including robe geometry, preserving stats, enchan
   assert.doesNotMatch(JSON.stringify(overlays),/Owner/);
 });
 
+test('unsupported client displays preserve the real piece and report the exact slot', () => {
+  const base = {items:[{slot:0,itemEntry:122,displayId:88,inventoryType:1,enchant:5}]};
+  const fallback = [];
+  const result = appearanceWithTransmogs(base,[{slot:0,entry:122,appearanceEntry:15,displayId:999,inventoryType:1}], id=>id===88,fallback);
+  assert.deepEqual(result,base);
+  assert.deepEqual(fallback,[0]);
+});
+
+test('read-only SQL views can return unsigned identifiers and flags as decimal strings', () => {
+  const equipment=[{slot:0,entry:421092}];
+  const visual={slot:'0',entry:'421092',appearance_entry:'181889',display_id:'185560',inventory_type:'1',name:'Ardenweald'};
+  assert.equal(publicTransmogs([visual],equipment,'es')[0].displayId,185560);
+  assert.deepEqual(publicTransmogs([visual,{...visual,slot:0}],equipment,'es'),[]);
+  for (const id of [true,'-1','1e2','0x8','4294967296',' 1']) {
+    assert.deepEqual(publicTransmogs([{...visual,display_id:id}],equipment,'es'),[]);
+  }
+  const body=publicAppearance({race:3,gender:0,classId:6,skin:0,face:2,hairStyle:1,hairColor:2,facialStyle:0,showHelm:'0',showCloak:'1'},[]);
+  assert.equal(body.showHelm,false);
+  assert.equal(body.showCloak,true);
+});
+
 test('transmog validates equipped identity and distinguishes absent feed from no applied appearances', () => {
   const equipment=[{slot:0,entry:421092}];
   const base={slot:0,entry:421092,appearance_entry:181889,display_id:185560,inventory_type:1,name:'Ardenweald',name_es:'',name_pt:null};

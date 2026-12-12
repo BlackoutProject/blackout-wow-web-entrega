@@ -8,12 +8,12 @@ import { readPreviewAsset, hasPreviewAsset } from "../src/lib/armory/preview-ass
 import { includeFeet } from "../src/lib/armory/model-parts.ts";
 import { parseSkin } from "@roboto_/wotlk-viewer-core";
 
-const character = { source: "new", guid: 3, name: "Pewpewpain", race: 2, gender: 0, class_id: 6 };
+const character = { source: "new", guid: 3, name: "Pewpewpain", race: 3, gender: 0, class_id: 6 };
 const gear = [{ slot: 0, entry: 420988, inventory_type: 1 }];
 
 test("saved appearance requires an exact identity and cosmetics require a matching slot and entry", () => {
   const visual = profileVisuals(character, gear, undefined, null, "es");
-  assert.equal(visual.appearance.preview.savedAt.slice(0, 10), "2026-12-08");
+  assert.equal(visual.appearance.preview.savedAt, JSON.parse(readFileSync("src/data/armory-visuals.json")).date);
   assert.equal(visual.appearance.items[0].itemEntry, gear[0].entry);
   assert.equal(visual.transmogs.length, 1);
   assert.equal(visual.transmogs[0].appearanceEntry, 32235);
@@ -30,7 +30,7 @@ test("saved appearance requires an exact identity and cosmetics require a matchi
 });
 
 test("live visuals and an explicitly empty transmog list take precedence", () => {
-  const body = { race:2, gender:0, classId:6, skin:1, face:3, hairStyle:0, hairColor:1, facialStyle:0, showHelm:false, showCloak:true };
+  const body = { race:3, gender:0, classId:6, skin:1, face:3, hairStyle:0, hairColor:1, facialStyle:0, showHelm:false, showCloak:true };
   const live = profileVisuals(character, [{...gear[0],display_id:33,enchant_id:0}], body, [], "pt");
   assert.equal(live.appearance.face, 3);
   assert.equal(live.appearance.items[0].displayId, 33);
@@ -76,6 +76,8 @@ test("the viewer shares the table download and avoids remote probes for missing 
   assert.equal(await hasPreviewAsset("missing.blp"),false);
   assert.equal(await readPreviewAsset("missing.blp"),null);
   assert.equal(mock.mock.callCount(),2);
+  assert.equal(mock.mock.calls[0].arguments[1].cache, "no-cache");
+  assert.equal(mock.mock.calls[1].arguments[1].cache, "default");
   const tabard = "item/texturecomponents/torsouppertexture/tabard_a_52argentcrusade_chest_tu_";
   assert.equal(await hasPreviewAsset(tabard + "f.blp"),false);
   assert.equal(await hasPreviewAsset(tabard + "u.blp"),true);

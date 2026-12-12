@@ -20,10 +20,13 @@ export async function readArmorySnapshot() {
 export async function listSnapshot(search: string, page: number): Promise<ArmoryListing | null> {
   const snapshot = await readArmorySnapshot();
   if (!snapshot) return null;
-  const query = search.normalize("NFC").toLocaleLowerCase();
+  const fold = (name: string) => name.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ø", "o");
+  const query = fold(search);
+  const rank = (name: string) => name.toLowerCase() === search.toLowerCase() ? 3 :
+    fold(name) === query ? 2 : fold(name).startsWith(query) ? 1 : 0;
   const current = snapshot.rows.filter(row => row.source === "new");
-  const results = current.map(publicCharacter).filter(c => c.name.toLocaleLowerCase().startsWith(query))
-    .sort((a,b) => Number(b.name.toLocaleLowerCase() === query)-Number(a.name.toLocaleLowerCase() === query) || a.name.localeCompare(b.name) || a.source.localeCompare(b.source) || a.id-b.id);
+  const results = current.map(publicCharacter).filter(c => fold(c.name).includes(query))
+    .sort((a,b) => rank(b.name)-rank(a.name) || a.name.localeCompare(b.name) || a.id-b.id);
   const demographics = realmDemographics(snapshot.rows.map(row => ({source: row.source, race: row.race, class_id: row.class_id, amount: 1})));
   return { ...snapshot.totals, demographics, results: results.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE), matches: results.length, page, pageSize: PAGE_SIZE, fetchedAt: snapshot.exportedAt, snapshot: { exportedAt: snapshot.exportedAt, availableCharacters: current.length } };
 }

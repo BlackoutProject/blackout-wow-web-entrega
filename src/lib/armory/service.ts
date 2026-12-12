@@ -24,19 +24,22 @@ const getCensus = freshRead(async () => {
 }, 15_000, 1);
 
 export const listArmory = freshRead(async (search: string, page: number): Promise<ArmoryListing> => {
-  const where = " WHERE source = 'new'" + (search ? " AND name LIKE ?" : "");
-  const values = search ? [`${search}%`] : [];
-  // Keep accent-insensitive prefix matches, but rank the exact spelling first.
-  const priority = search ? "(CAST(LOWER(name) AS BINARY) = CAST(LOWER(?) AS BINARY)) DESC, (name = ?) DESC, " : "";
+  // The realm view exposes a binary collation. Fold explicitly for matches,
+  // but keep the exact accent spelling first when several names fold alike.
+  const name = "CONVERT(name USING utf8mb4) COLLATE utf8mb4_0900_ai_ci";
+  const where = " WHERE source = 'new'" + (search ? ` AND ${name} LIKE ?` : "");
+  const values = search ? [`%${search}%`] : [];
+  const priority = search ? `(CAST(LOWER(name) AS BINARY) = CAST(LOWER(?) AS BINARY)) DESC,
+      (${name} = ?) DESC, (${name} LIKE ?) DESC, ` : "";
   const [{ accounts, demographics }, rows, counts] = await Promise.all([
     getCensus(),
-    select(`SELECT ${characterFields} FROM characters_public${where} ORDER BY ${priority}name, source, guid LIMIT ? OFFSET ?`, [...values, ...(search ? [search, search] : []), PAGE_SIZE, (page-1)*PAGE_SIZE]),
+    select(`SELECT ${characterFields} FROM characters_public${where} ORDER BY ${priority}name, source, guid LIMIT ? OFFSET ?`, [...values, ...(search ? [search, search, search + "%"] : []), PAGE_SIZE, (page-1)*PAGE_SIZE]),
     search ? select(`SELECT COUNT(*) AS matches FROM characters_public${where}`, values) : null,
   ]);
   const matches = counts ? Number(counts[0].matches) : demographics.current.total;
   return { accounts, characters: demographics.community.total, matches, page, pageSize: PAGE_SIZE, results: rows.map(publicCharacter), demographics, fetchedAt: new Date().toISOString() };
-}, 15_000);
+}, 2_000);
 
 export const getArmoryProfile = freshRead(
   (source: ArmorySource, guid: number, language: "es" | "en" | "pt") => readLiveProfile(source, guid, language),
-  15_000);
+  2_000);

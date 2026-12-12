@@ -3,8 +3,8 @@
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useTransition, type CSSProperties, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, UsersThree, WarningCircle } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
@@ -26,7 +26,7 @@ function useCopy() {
 }
 function useRemote<T>(url: string) {
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<{ url: string; data?: T; error?: string }>({ url: "" });
+  const [state, setState] = useState<{ url: string; data?: T; error?: string; attempt: number }>({ url: "", attempt: 0 });
   useEffect(() => {
     return startArmoryPolling<T>(async signal => {
       const response = await fetch(url, { signal, cache: "no-store" });
@@ -34,14 +34,16 @@ function useRemote<T>(url: string) {
       if (!response.ok) throw new Error(body.code || "unavailable");
       return body as T;
     }, result => {
-      if (result.ok) setState({ url, data: result.data });
-      else setState(previous => ({ url, error: result.code,
+      if (result.ok) setState({ url, attempt, data: result.data });
+      else setState(previous => ({ url, attempt, error: result.code,
         ...(previous.url === url && result.code === "unavailable" ? { data: previous.data } : {}) }));
     });
   }, [url, attempt]);
-  return { data: state.url === url ? state.data : undefined, error: state.url === url ? state.error : undefined, retry: () => setAttempt(n => n+1) };
+  return { data: state.url === url ? state.data : undefined, previous: state.data,
+    error: state.url === url ? state.error : undefined, refreshing: state.attempt !== attempt || state.url !== url,
+    retry: () => setAttempt(n => n+1) };
 }
-function RefreshStatus({ fetchedAt, stale }: { fetchedAt: string; stale: boolean }) {
+function RefreshStatus({ fetchedAt, stale, retry, refreshing }: { fetchedAt: string; stale: boolean; retry: () => void; refreshing: boolean }) {
   const { copy, language } = useCopy();
   const [delayed, setDelayed] = useState(false);
   useEffect(() => {
@@ -54,6 +56,9 @@ function RefreshStatus({ fetchedAt, stale }: { fetchedAt: string; stale: boolean
   return <div className={styles.refreshStatus} data-stale={outdated}>
     <p><span aria-hidden="true"/>{refreshCopy[language].automatic}</p>
     <p>{copy.checked}: <time dateTime={fetchedAt}>{new Date(fetchedAt).toLocaleString(language)}</time></p>
+    <button className={styles.refreshButton} type="button" onClick={retry} disabled={refreshing} aria-busy={refreshing}>
+      <ArrowClockwise size={17} aria-hidden/>{({ es: "Actualizar", en: "Refresh", pt: "Atualizar" })[language]}
+    </button>
     {outdated && <p role="status">{refreshCopy[language].stale}</p>}
   </div>;
 }
@@ -80,48 +85,92 @@ function CharacterIdentity({ character }: { character: ArmoryCharacter }) {
 }
 export function ArmoryDirectory() {
   const { copy, language, number } = useCopy();
-  const router = useRouter(), params = useSearchParams();
-  const [navigating, startNavigation] = useTransition();
+  const params = useSearchParams();
   const search = params.get("search") || "", page = params.get("page") || "1";
+  const [draft, setDraft] = useState(search);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const form = useRef<HTMLFormElement>(null);
   const [invalid, setInvalid] = useState(false);
   const url = `/api/armory?${new URLSearchParams({ search, page, lang: language })}`;
-  const { data, error, retry } = useRemote<ArmoryListing>(url);
-  function navigate(query: string, nextPage = 1) {
-    startNavigation(() => router.push(`/armeria?${new URLSearchParams({ search: query, page: String(nextPage) })}`, { scroll: false }));
+  const { data, previous, error, retry, refreshing } = useRemote<ArmoryListing>(url);
+  useEffect(() => {
+    function restore() {
+      clearTimeout(timer.current);
+      setDraft(new URLSearchParams(window.location.search).get("search") || "");
+      setInvalid(false);
+    }
+    window.addEventListener("popstate", restore);
+    return () => { clearTimeout(timer.current); window.removeEventListener("popstate", restore); };
+  }, []);
+  function navigate(query: string, nextPage = 1, replace = false) {
+    clearTimeout(timer.current);
+    if (query === search && page === String(nextPage)) {
+      if (!replace) retry();
+      return;
+    }
+    const target = new URL(window.location.href);
+    if (query) target.searchParams.set("search", query);
+    else target.searchParams.delete("search");
+    if (nextPage !== 1) target.searchParams.set("page", String(nextPage));
+    else target.searchParams.delete("page");
+    if (replace) window.history.replaceState(null, "", target);
+    else window.history.pushState(null, "", target);
+  }
+  function change(text: string) {
+    clearTimeout(timer.current);
+    setDraft(text);
+    setInvalid(false);
+    if (!text.trim()) { navigate("", 1, true); return; }
+    try {
+      const { search: query } = parseSearch(new URLSearchParams({ search: text }));
+      timer.current = setTimeout(() => navigate(query, 1, true), 320);
+    } catch { setInvalid(text.trim().length > 1); }
+  }
+  function turnPage(nextPage: number) {
+    navigate(search, nextPage);
+    form.current?.scrollIntoView({ block: "start" });
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const query = String(new FormData(event.currentTarget).get("search") || "").trim();
-    try { parseSearch(new URLSearchParams({ search: query })); setInvalid(false); navigate(query); }
+    clearTimeout(timer.current);
+    try {
+      const { search: query } = parseSearch(new URLSearchParams({ search: draft }));
+      setInvalid(false);
+      navigate(query);
+      form.current?.scrollIntoView({ block: "start" });
+    }
     catch { setInvalid(true); }
   }
-  const invalidQuery = error === "invalid_request";
+  const editing = draft.trim().normalize("NFC") !== search;
+  const invalidQuery = !editing && error === "invalid_request";
+  const overview = previous?.demographics && <RealmOverview demographics={previous.demographics} language={language}/>;
   return <div className={styles.page}>
     <div className={styles.directoryHero}>
     <header className={styles.hero}><p className={styles.eyebrow}>BLACKOUT-WOW</p><h1>{copy.title}</h1><p>{copy.intro}</p></header>
     <section className={styles.totals} aria-label={copy.title}>
-      <div><UsersThree size={30} weight="duotone"/><p><strong>{data ? number(data.accounts) : "—"}</strong><span>{copy.accounts}</span></p></div>
-      <div><Sword size={30} weight="duotone"/><p><strong>{data ? number(data.characters) : "—"}</strong><span>{copy.characters}</span></p></div>
+      <div><UsersThree size={30} weight="duotone"/><p><strong>{previous ? number(previous.accounts) : "—"}</strong><span>{copy.accounts}</span></p></div>
+      <div><Sword size={30} weight="duotone"/><p><strong>{previous ? number(previous.characters) : "—"}</strong><span>{copy.characters}</span></p></div>
     </section></div>
-    {data && (data.snapshot ? <SnapshotStatus snapshot={data.snapshot}/> : <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error}/>)}
     <LeaderboardLink/>
-    {data?.demographics && <RealmOverview demographics={data.demographics} language={language}/>}
-    <section className={styles.directory}>
-      <form className={styles.search} onSubmit={submit} key={search} role="search">
+      <form className={styles.search} onSubmit={submit} ref={form} role="search">
         <label htmlFor="armory-name">{copy.search}</label>
-        <div><span className={styles.inputWrap}><MagnifyingGlass size={21}/><input id="armory-name" name="search" type="search" autoComplete="off" defaultValue={search} maxLength={12} placeholder={copy.placeholder} aria-describedby="armory-search-hint" aria-invalid={invalid || invalidQuery}/></span><button className={styles.primary} type="submit">{copy.search}<ArrowRight size={18}/></button>{(search || page !== "1") && <button type="button" className={styles.secondary} onClick={() => { setInvalid(false); navigate(""); }}>{copy.clear}</button>}</div>
+        <div><span className={styles.inputWrap}><MagnifyingGlass size={21}/><input id="armory-name" name="search" type="search" autoComplete="off" autoCapitalize="none" spellCheck={false} value={draft} onChange={event => change(event.target.value)} maxLength={12} placeholder={copy.placeholder} aria-describedby="armory-search-hint" aria-invalid={invalid || invalidQuery}/></span><button className={styles.primary} type="submit">{copy.search}<ArrowRight size={18}/></button>{(draft || search || page !== "1") && <button type="button" className={styles.secondary} onClick={() => { change(""); document.getElementById("armory-name")?.focus(); }}>{copy.clear}</button>}</div>
         <p id="armory-search-hint" className={invalid || invalidQuery ? styles.invalid : styles.note}>{invalid || invalidQuery ? copy.invalid : copy.searchHint}</p>
       </form>
-      {navigating ? <Status retry={retry}/> : !data ? invalidQuery ? <div className={styles.status}><p>{copy.invalid}</p></div> : <Status error={error} retry={retry}/> : <>
+    {!search && !editing && page === "1" && overview}
+    <section className={styles.directory} aria-busy={refreshing}>
+      {editing ? <div role="status" className={styles.status}><p>{invalid || draft.trim().length < 2 ? copy.searchHint : copy.loading}</p></div> : !data ? invalidQuery ? <div className={styles.status}><p>{copy.invalid}</p></div> : <Status error={error} retry={retry}/> : <>
         <div className={styles.sectionHeading}><h2>{search ? copy.result : copy.browse}</h2>{search && <span aria-live="polite">{number(data.matches)}</span>}</div>
         {!!data.results.length && <div className={styles.listHeading} aria-hidden="true"><span>{copy.name}</span><span>{copy.guild}</span><span>{copy.level}</span><span>{copy.gear}</span></div>}
         {data.results.length ? <ul className={styles.results}>{data.results.map(character => <li key={`${character.source}:${character.id}`}><Link href={`/armeria/personaje/${character.source}/${character.id}`} className={styles.characterLink}>
           <span className={styles.characterMark} style={{ "--class-color": classColors[character.classId] || "#d2b18e" } as CSSProperties}><Shield size={25} weight="duotone"/></span>
           <CharacterIdentity character={character}/><span className={styles.guild}>{character.guild || "—"}</span><span className={styles.level}>{copy.level}<strong>{character.level}</strong></span><span className={styles.inspect}>{copy.inspect}<ArrowRight size={19}/></span>
         </Link></li>)}</ul> : <div className={styles.status}><MagnifyingGlass size={30}/><h3>{copy.empty}</h3><p>{copy.emptyBody}</p></div>}
-        <nav className={styles.pagination} aria-label={copy.page}><button className={styles.secondary} disabled={data.page <= 1} onClick={() => navigate(search, data.page-1)}><ArrowLeft size={17}/>{copy.previous}</button><span>{copy.page} {number(data.page)} / {number(Math.max(1, Math.ceil(data.matches/data.pageSize)))}</span><button className={styles.secondary} disabled={data.page*data.pageSize >= data.matches} onClick={() => navigate(search, data.page+1)}>{copy.next}<ArrowRight size={17}/></button></nav>
+        {(data.matches > data.pageSize || data.page > 1) && <nav className={styles.pagination} aria-label={copy.page}><button className={styles.secondary} disabled={data.page <= 1} onClick={() => turnPage(data.page-1)}><ArrowLeft size={17}/>{copy.previous}</button><span>{copy.page} {number(data.page)} / {number(Math.max(1, Math.ceil(data.matches/data.pageSize)))}</span><button className={styles.secondary} disabled={data.page*data.pageSize >= data.matches} onClick={() => turnPage(data.page+1)}>{copy.next}<ArrowRight size={17}/></button></nav>}
       </>}
     </section>
+    {data && !editing && (data.snapshot ? <SnapshotStatus snapshot={data.snapshot}/> : <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error} retry={retry} refreshing={refreshing}/>)}
+    {(search || editing || page !== "1") && overview}
   </div>;
 }
 
@@ -158,7 +207,7 @@ function EquipmentSummary({ equipment }: { equipment: ArmoryItem[] }) {
 }
 export function ArmoryCharacterProfile({ guid, source }: { guid: string; source: "original" | "new" }) {
   const { copy, language, number } = useCopy();
-  const { data, error, retry } = useRemote<ArmoryProfile>(`/api/armory/${source}/${guid}?lang=${language}`);
+  const { data, error, retry, refreshing } = useRemote<ArmoryProfile>(`/api/armory/${source}/${guid}?lang=${language}`);
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>
     <LeaderboardLink/>
@@ -167,7 +216,7 @@ export function ArmoryCharacterProfile({ guid, source }: { guid: string; source:
         <div><p className={styles.eyebrow}>{copy.title} · BLACKOUT</p><h1 style={{ color: classColors[data.character.classId] || "#ecd5b9" }}>{data.character.name}</h1><p>{copy.classes[data.character.classId] || `${copy.characterClass} #${data.character.classId}`} · {copy.races[data.character.race] || `${copy.race} #${data.character.race}`} · {copy.level} {data.character.level}</p>{data.character.guild && <span className={styles.guildBadge}>{data.character.guild}</span>}</div>
         <Image src="/warcraft/crest.webp" width={210} height={156} loading="eager" alt="" className={styles.crest}/>
       </header>
-      {data.snapshot && <SnapshotStatus snapshot={data.snapshot}/>}
+      {data.snapshot ? <SnapshotStatus snapshot={data.snapshot}/> : <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error} retry={retry} refreshing={refreshing}/>}
       <section className={styles.inspection} aria-label={copy.gear}>
         <div className={styles.sectionHeading}><h2>{copy.gear}</h2><p className={styles.note}>{copy.gearIntro}</p></div>
         <div className={styles.paperdoll}>
@@ -187,7 +236,6 @@ export function ArmoryCharacterProfile({ guid, source }: { guid: string; source:
           <dl>{statKeys.map(key => <div key={key}><dt>{copy.statLabels[key]}</dt><dd>{data.stats?.[key] == null ? "—" : `${number(data.stats[key]!)}${key.endsWith("Pct") ? "%" : ""}`}</dd></div>)}</dl><p className={styles.note}>{copy.savedNote}</p>
         </aside>
       </div>}
-      {!data.snapshot && <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error}/>}
     </>}
   </div>;
 }

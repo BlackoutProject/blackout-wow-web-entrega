@@ -11,6 +11,6 @@ export async function GET(request: Request, context: { params: Promise<{ source:
     const preview = await profileSnapshot(source,guid,language);
     const profile = preview === undefined ? await getArmoryProfile(source,guid,language) : preview;
     if (!profile) throw new ArmoryError("not_found", 404);
-    return Response.json(profile, { headers: { "Cache-Control": profile.snapshot ? "no-store" : "public, max-age=0, s-maxage=30, must-revalidate" } });
+    return Response.json(profile, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return armoryFailure(error); }
 }

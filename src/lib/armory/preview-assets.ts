@@ -8,7 +8,10 @@ const cache = new Map<string, ArrayBuffer>();
 const requests = new Map<string, Promise<ArrayBuffer>>();
 
 async function download(path: string) {
-  const response = await fetch(base + path, { signal: AbortSignal.timeout(30000) });
+  // Revalidate the manifest even for returning clients that cached it as immutable.
+  const response = await fetch(base + path, {
+    cache: path === "index.json" ? "no-cache" : "default", signal: AbortSignal.timeout(30000),
+  });
   if (!response.ok) throw new Error("preview_asset_unavailable");
   return response;
 }
