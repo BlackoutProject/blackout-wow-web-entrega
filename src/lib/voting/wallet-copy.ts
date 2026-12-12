@@ -2,7 +2,7 @@ import { resolveAppLanguage } from "@/i18n/settings";
 
 const copy = {
   es: {
-    title: "Tus Vote Coins", account: "Cuenta", total: "Saldo total", active: "Registro activo",
+    title: "Tus Vote Coins", account: "Cuenta", total: "Saldo total", active: "Registro activo", alias: "Alias del ranking",
     loading: "Consultando tu saldo…", unavailable: "No se pudo consultar el saldo", activation: "Vote Coins pendientes de activación", paused: "Pendiente de activación", history: "Historial de puntos",
     historyNote: "Últimos 20 movimientos · guardados en tu cuenta web", empty: "Todavía no tienes clics registrados.",
     refresh: "Actualizar saldo", vote: "Ir a votar", view: "Ver saldo e historial en Mi cuenta",
@@ -16,7 +16,7 @@ const copy = {
     opened: "Página abierta sin registrar puntos. Consulta el aviso de tu saldo antes de volver a votar.",
   },
   en: {
-    title: "Your Vote Coins", account: "Account", total: "Total balance", active: "Points recording active",
+    title: "Your Vote Coins", account: "Account", total: "Total balance", active: "Points recording active", alias: "Leaderboard alias",
     loading: "Loading your balance…", unavailable: "Could not load your balance", activation: "Vote Coins activation pending", paused: "Activation pending", history: "Points history",
     historyNote: "Latest 20 entries · saved to your web account", empty: "You have no recorded clicks yet.",
     refresh: "Refresh balance", vote: "Go vote", view: "View balance and history in My account",
@@ -30,7 +30,7 @@ const copy = {
     opened: "Page opened without recording points. Check the balance notice before voting again.",
   },
   pt: {
-    title: "Seus Vote Coins", account: "Conta", total: "Saldo total", active: "Registro ativo",
+    title: "Seus Vote Coins", account: "Conta", total: "Saldo total", active: "Registro ativo", alias: "Apelido no ranking",
     loading: "Consultando seu saldo…", unavailable: "Não foi possível consultar o saldo", activation: "Ativação de Vote Coins pendente", paused: "Ativação pendente", history: "Histórico de pontos",
     historyNote: "Últimos 20 movimentos · salvos na sua conta web", empty: "Você ainda não tem cliques registrados.",
     refresh: "Atualizar saldo", vote: "Ir votar", view: "Ver saldo e histórico em Minha conta",

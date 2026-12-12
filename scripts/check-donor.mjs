@@ -1,13 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { donorClassification, isClassAllowed, parseDonorCatalog } from '../src/lib/donor/catalog.ts';
-import { accountCharacters, compareItems, itemSlots, matchesCharacter, tryAppearance, tryOutfit } from '../src/lib/donor/showroom.ts';
+import { accountCharacters, compareItems, itemSlots, matchesCharacter, outfitEquipment, tryAppearance, tryOutfit } from '../src/lib/donor/showroom.ts';
 
 const row = { entry:421092,template_entry:421092,name:"Blackout-WoW Donor Soulbinder's Cowl",display_id:64224,item_class:4,item_subclass:1,inventory_type:1,allowable_class:256,allowable_race:-1,container_slots:0,quality:4,item_level:36,required_level:255,armor:0,delay:0,dmg_min1:0,dmg_max1:0,stats_count:2,
   ...Object.fromEntries(Array.from({length:10},(_,i)=>[[`stat_type${i+1}`,0],[`stat_value${i+1}`,0]]).flat()),
   ...Object.fromEntries(Array.from({length:5},(_,i)=>[[`spellid_${i+1}`,0],[`spelltrigger_${i+1}`,0]]).flat()),
   stat_type1:5,stat_value1:163296,stat_type2:1,stat_value2:39519158 };
 const catalog = items => ({version:1,exportedAt:'2026-12-08T12:06:29Z',items});
+
+test('gear trials work without a model and never mutate equipped items or add incompatible gear',()=>{
+  const [item]=parseDonorCatalog(catalog([row])).items;
+  const current={...item,entry:900,slot:0};
+  const profile={character:{classId:9,race:5,level:255},equipment:[current],appearance:null};
+  const tried=outfitEquipment(profile,[{item,slot:0},{item,slot:1}]);
+  assert.equal(tried.length,1);
+  assert.equal(tried[0].entry,item.entry);
+  assert.equal(profile.equipment[0].entry,900);
+  assert.deepEqual(outfitEquipment(profile,[{item:{...item,allowableClass:1},slot:0}]),[current]);
+});
 
 test('showroom filters actual class, race and required level',()=>{
   const [item]=parseDonorCatalog(catalog([row])).items;

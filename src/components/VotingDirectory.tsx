@@ -132,7 +132,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
         <div className={styles.coin} data-ambient-motion aria-hidden="true"><div><Coins size={64} weight="duotone"/></div></div>
         <p className={styles.kicker}>{c.wallet}</p><div className={styles.balance}><strong aria-live="polite">{summary ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong><span>Vote Coins</span></div>
         <p className={styles.walletHint}><ShieldCheck size={17}/>{c.account}</p>
-        {summary?.alias && <p className={styles.walletHint}>Top 10 · {summary.alias}</p>}
+        {summary?.alias && <p className={styles.walletHint}>{wc.alias} · {summary.alias}</p>}
         <div className={styles.rule}><b>{wallet.status === "unavailable" ? wallet.error === "not_ready" ? wc.activation : wc.unavailable : c.rule}</b>{summary && <p>{c.reward}</p>}</div>
         <div className={styles.status} role="status">{statusText}</div>
         {savedSite && <a className={styles.completeVote} href={savedSite.url} target="_blank" rel="noopener noreferrer">{c.complete} {savedSite.name}<ArrowUpRight size={16}/><small>{c.external}</small></a>}

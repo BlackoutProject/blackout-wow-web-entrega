@@ -6,6 +6,24 @@ import { readLiveProfile } from '../src/lib/armory/live-profile.ts';
 import { equipmentTotals } from '../src/lib/armory/protocol.ts';
 import { freshRead } from '../src/lib/fresh-read.ts';
 import { shareReads } from '../src/lib/armory/database.ts';
+import { readLiveDonorCatalog } from '../src/lib/donor/service.ts';
+
+test('missing catalog view restricts the showroom to recognized current donor templates',async()=>{
+  const db={async query({sql},args) {
+    if(sql.includes('information_schema.TABLES')) return [[]];
+    assert.ok(sql.includes('entry IN (?)') && sql.includes('MAX_EXECUTION_TIME'));
+    assert.ok(args[0].includes(420972));
+    const gear={entry:420972,template_entry:420972,name:'Blackout-WoW Donor Helm',stats_count:1,
+      ...Object.fromEntries(Array.from({length:10},(_,i)=>[[`stat_type${i+1}`,7],[`stat_value${i+1}`,999]]).flat())};
+    return [[gear,{...gear,entry:1,template_entry:1},{...gear,name:'non-catalog'},{...gear,template_entry:null}]];
+  }};
+  const result=await readLiveDonorCatalog(db);
+  assert.equal(result.equippedOnly,true);
+  assert.equal(result.items.length,1);
+  assert.equal(result.items[0].inventoryType,1);
+  assert.equal(result.items[0].stats[0].value,999);
+  await assert.rejects(readLiveDonorCatalog({async query(){throw Error('offline');}}), /offline/);
+});
 
 test('one connection per overlapping batch, released after errors and before suspension', async () => {
   let opened=0, closed=0;

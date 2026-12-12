@@ -22,6 +22,14 @@ export function tryAppearance(profile: ArmoryProfile, item: DonorItem, slot: num
 
 export type ComparisonRow = {key:string; statType?:number; current:number; candidate:number; delta:number};
 export type FittingPiece = { item: DonorItem; slot: number };
+export function outfitEquipment(profile: ArmoryProfile, pieces: FittingPiece[]) {
+  const slots = new Map(profile.equipment.map(item => [item.slot, item]));
+  for (const {item,slot} of pieces) {
+    if (!itemSlots(item).includes(slot) || !matchesCharacter(item, profile.character)) continue;
+    slots.set(slot, {...item,slot});
+  }
+  return [...slots.values()];
+}
 /** Preview several pieces together; equipped items and their stats remain untouched. */
 export function tryOutfit(profile: ArmoryProfile, pieces: FittingPiece[]): ArmoryAppearance | null {
   if (!profile.appearance) return null;

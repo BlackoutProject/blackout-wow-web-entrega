@@ -13,7 +13,8 @@ import { armoryCopy, classColors, itemStatLabel } from "@/lib/armory/copy";
 import type { ArmoryListing, ArmoryProfile } from "@/lib/armory/types";
 import { appearanceWithTransmogs } from "@/lib/armory/transmog";
 import { isClassAllowed, type DonorCatalogData, type DonorItem, donorCategories, type DonorCategory } from "@/lib/donor/catalog";
-import { accountCharacters, compareItems, itemSlots, matchesCharacter, tryAppearance, tryOutfit, type FittingPiece, type CharacterChoice } from "@/lib/donor/showroom";
+import { accountCharacters, compareItems, itemSlots, matchesCharacter, outfitEquipment, tryAppearance, tryOutfit, type FittingPiece, type CharacterChoice } from "@/lib/donor/showroom";
+import { equipmentTotals } from "@/lib/armory/protocol";
 import { atelierCopy } from "@/lib/donor/atelier-copy";
 import { donorCopy } from "@/lib/donor/copy";
 import { showroomCopy } from "@/lib/donor/showroom-copy";
@@ -23,6 +24,29 @@ import styles from "./DonorShowroom.module.css";
 
 const CharacterViewer = dynamic(() => import("@/components/armory/CharacterViewer"), { ssr: false });
 const visibleSlots = new Set([0,2,3,4,5,6,7,8,9,14,15,16,17,18]);
+const gearCopy = {
+  es: { catalog: "Piezas Donor equipadas en el reino", intro: "Elige un personaje y combina piezas para comparar sus atributos.", title: "Tu combinación", reset: "Restaurar equipo", action: "Probar atributos", hint: "Añade una pieza para ver cómo cambian los atributos base de tu equipo.", note: "Solo se suman los atributos base disponibles. Tu personaje no cambia en el juego." },
+  en: { catalog: "Donor gear equipped in the realm", intro: "Choose a character and combine items to compare their stats.", title: "Your loadout", reset: "Restore gear", action: "Try stats", hint: "Add an item to see how your equipment’s base stats change.", note: "Only available base stats are counted. Your character stays unchanged in game." },
+  pt: { catalog: "Peças Donor equipadas no reino", intro: "Escolha um personagem e combine peças para comparar seus atributos.", title: "Sua combinação", reset: "Restaurar equipamento", action: "Testar atributos", hint: "Adicione uma peça para ver como os atributos básicos do equipamento mudam.", note: "Somente os atributos básicos disponíveis são somados. Seu personagem não muda no jogo." },
+};
+
+function GearTrial({profile, fitting, language}: {profile: ArmoryProfile; fitting: FittingPiece[]; language: AppLanguage}) {
+  const c = gearCopy[language], a = armoryCopy[language];
+  const before = equipmentTotals(profile.equipment), after = equipmentTotals(outfitEquipment(profile, fitting));
+  const base = new Map(before.stats), trial = new Map(after.stats);
+  const rows = [...new Set([...base.keys(), ...trial.keys()])].map(id => ({
+    id, name: itemStatLabel(id, language), value: trial.get(id) ?? 0, delta: (trial.get(id) ?? 0) - (base.get(id) ?? 0),
+  }));
+  if (before.armor || after.armor) rows.unshift({id: -1, name: a.statLabels.armor, value: after.armor, delta: after.armor - before.armor});
+  rows.sort((a,b) => Number(!!b.delta) - Number(!!a.delta));
+  return <section className={styles.trial} aria-label={c.title}>
+    <p role="status">{fitting.length ? c.note : c.hint}</p>
+    <dl>{rows.map(row => <div key={row.id}><dt>{row.name}</dt>
+      <dd>{row.value.toLocaleString(language)}{row.delta !== 0 && <span className={row.delta > 0 ? styles.gain : styles.loss}>
+        {row.delta.toLocaleString(language, {signDisplay:"always"})}</span>}</dd>
+    </div>)}</dl>
+  </section>;
+}
 const shortName = (name: string | null) => (name ?? "—").replace(/^Blackout-WoW\s+(?:Donor\s+)?/i, "");
 async function publicJson<T>(url: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal, cache: "no-store" });
@@ -125,7 +149,10 @@ export function DonorShowroom({ catalog, accessToken, previewCharacter }: { cata
   const actual = useMemo(() => profile?.appearance ? appearanceWithTransmogs(profile.appearance, profile.transmogs ?? []) : null, [profile]);
   const appearance = useMemo(() => profile && fitting.length ? tryOutfit(profile, fitting) : actual, [profile, fitting, actual]);
   const trying = !!candidate && fitting.some(piece => piece.slot === selectedSlot && piece.item.entry === candidate.entry);
-  const toggleTrial = () => { if (!trial || !candidate) return; setFitting(previous => [...previous.filter(piece => piece.slot !== selectedSlot), ...(trying ? [] : [{item:candidate,slot:selectedSlot}])]); };
+  const statsOnly = profile ? !profile.appearance : !!catalog.equippedOnly;
+  const g = gearCopy[language];
+  const canTry = !!profile && !!candidate && selectedSlot >= 0 && matchesCharacter(candidate,profile.character) && (statsOnly || !!trial);
+  const toggleTrial = () => { if (!canTry || !candidate) return; setFitting(previous => [...previous.filter(piece => piece.slot !== selectedSlot), ...(trying ? [] : [{item:candidate,slot:selectedSlot}])]); };
   const number = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 2 });
   const selectItem = (item: DonorItem) => {
     setCandidate(item); setTargetSlot(itemSlots(item).includes(filterSlot) ? filterSlot : itemSlots(item)[0] ?? -1);
@@ -133,7 +160,7 @@ export function DonorShowroom({ catalog, accessToken, previewCharacter }: { cata
   };
   return <section id="donor" className={styles.showroom} aria-labelledby="showroom-title">
     <nav className={styles.breadcrumb} aria-label="Showroom"><Link href="/cuenta">{d.home}</Link><span>/</span><span>Showroom Donor</span></nav>
-    <header className={styles.heading}><div><p className={styles.kicker}><Sword size={16}/> BLACKOUT · {d.collection}</p><h1 id="showroom-title">{d.title} <em>{d.accent}</em></h1><p>{d.intro}</p></div><a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" className={styles.headerContact}><DiscordLogo size={19}/>{d.discord}<ArrowUpRight size={16}/></a></header>
+    <header className={styles.heading}><div><p className={styles.kicker}><Sword size={16}/> BLACKOUT · {d.collection}</p><h1 id="showroom-title">{d.title} <em>{d.accent}</em></h1><p>{statsOnly ? g.intro : d.intro}</p></div><a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" className={styles.headerContact}><DiscordLogo size={19}/>{d.discord}<ArrowUpRight size={16}/></a></header>
     {!accessToken && <p className={styles.preview}><Sparkle size={13}/>{c.preview}</p>}
     <div className={styles.pickerBar}><span className={styles.pickerIcon} aria-hidden="true"><UserCircle size={30}/></span><CharacterPicker accessToken={accessToken} language={language} selected={choice} onSelect={choose}/></div>
     {choice && !profile && <div className={styles.notice} role="status">{profileError ? c.profileError : a.loading}{profileError && <button className={styles.button} onClick={() => setRetry(value => value + 1)}>{a.retry}</button>}</div>}
@@ -151,10 +178,10 @@ export function DonorShowroom({ catalog, accessToken, previewCharacter }: { cata
         <div className={styles.catalogFooter}>{pages>1 ? <div className={styles.pager}><button aria-label={a.previous} disabled={currentPage===1} onClick={()=>setPage(currentPage-1)}>←</button><span>{currentPage} / {pages}</span><button aria-label={a.next} disabled={currentPage===pages} onClick={()=>setPage(currentPage+1)}>→</button></div> : <span>{filtered.length} {filtered.length === 1 ? ({es:"objeto",en:"item",pt:"item"}[language]) : c.count}</span>}<small>{profile ? c.compatible : c.all}</small></div>
       </div>
       <div className={styles.model}>
-        <div className={styles.panelHeading}><h2><Cube size={18}/>{d.preview}</h2><span className={styles.liveDot} aria-hidden="true"/></div>
-        {profile ? <><div className={styles.character}><span className={styles.kicker}>{a.level} {profile.character.level} · {a.races[profile.character.race] ?? `${c.unknownRace} ${profile.character.race}`}</span><h2 style={{color:classColors[profile.character.classId]}}>{profile.character.name}</h2><p>{a.classes[profile.character.classId]}<span>·</span><Link href={`/armeria/personaje/new/${profile.character.id}`}>{a.inspect}<ArrowUpRight size={12}/></Link></p></div><CharacterViewer showroom appearance={appearance} name={profile.character.name} language={language} appearanceNote={fitting.length ? `${fitting.length} ${fitting.length === 1 ? d.fittingOne : d.fitting} · ${d.visual}` : c.actual}/>
-          {fitting.length>0 && <div className={styles.fitting}><div>{fitting.map(piece=><button key={piece.slot} onClick={()=>setFitting(previous=>previous.filter(value=>value.slot!==piece.slot))} aria-label={`${d.remove}: ${shortName(piece.item.name)} · ${a.slots[piece.slot]}`} title={`${a.slots[piece.slot]} · ${shortName(piece.item.name)}`}><ItemIcon displayId={piece.item.displayId} size={28}/><X size={12}/></button>)}</div><button className={styles.restore} onClick={()=>setFitting([])}><ArrowsClockwise size={14}/>{d.reset}</button></div>}
-        </> : <div className={styles.placeholder}><Image src="/warcraft/crest.webp" width={200} height={133} alt=""/><h3>{d.emptyTitle}</h3><p>{d.chooseModel}</p><ol>{d.steps.map((step,index)=><li key={step}><span>{index+1}</span>{step}</li>)}</ol></div>}
+        <div className={styles.panelHeading}><h2><Cube size={18}/>{statsOnly ? g.title : d.preview}</h2><span className={styles.liveDot} aria-hidden="true"/></div>
+        {profile ? <><div className={styles.character}><span className={styles.kicker}>{a.level} {profile.character.level} · {a.races[profile.character.race] ?? `${c.unknownRace} ${profile.character.race}`}</span><h2 style={{color:classColors[profile.character.classId]}}>{profile.character.name}</h2><p>{a.classes[profile.character.classId]}<span>·</span><Link href={`/armeria/personaje/new/${profile.character.id}`}>{a.inspect}<ArrowUpRight size={12}/></Link></p></div>{statsOnly ? <GearTrial profile={profile} fitting={fitting} language={language}/> : <CharacterViewer showroom appearance={appearance} name={profile.character.name} language={language} appearanceNote={fitting.length ? `${fitting.length} ${fitting.length === 1 ? d.fittingOne : d.fitting} · ${d.visual}` : c.actual}/>}
+          {fitting.length>0 && <div className={styles.fitting}><div>{fitting.map(piece=><button key={piece.slot} onClick={()=>setFitting(previous=>previous.filter(value=>value.slot!==piece.slot))} aria-label={`${d.remove}: ${shortName(piece.item.name)} · ${a.slots[piece.slot]}`} title={`${a.slots[piece.slot]} · ${shortName(piece.item.name)}`}>{statsOnly ? a.slots[piece.slot] : <ItemIcon displayId={piece.item.displayId} size={28}/>}<X size={12}/></button>)}</div><button className={styles.restore} onClick={()=>setFitting([])}><ArrowsClockwise size={14}/>{statsOnly ? g.reset : d.reset}</button></div>}
+        </> : <div className={styles.placeholder}><Image src="/warcraft/crest.webp" width={200} height={133} alt=""/><h3>{d.emptyTitle}</h3><p>{statsOnly ? c.chooseHint : d.chooseModel}</p><ol>{d.steps.map((step,index)=><li key={step}><span>{index+1}</span>{step}</li>)}</ol></div>}
       </div>
       <div className={styles.details} ref={details}>
         <div className={styles.panelHeading}><h2><Shield size={18}/>{d.inspect}</h2><span>{candidate ? `#${candidate.entry}` : "DONOR"}</span></div>
@@ -167,8 +194,8 @@ export function DonorShowroom({ catalog, accessToken, previewCharacter }: { cata
           </div>
           <div className={styles.itemActions}>
             {selectedSlot>=0 && <label>{c.compare}<select value={selectedSlot} onChange={event=>setTargetSlot(Number(event.target.value))}>{itemSlots(candidate).map(slot=><option key={slot} value={slot}>{a.slots[slot]}</option>)}</select></label>}
-            {visibleSlots.has(selectedSlot) ? <button className={styles.primary} disabled={!trial} aria-pressed={trying} onClick={toggleTrial}>{trying?<Check size={18}/>:<Cube size={18}/>} {trying?d.remove:d.try}</button> : <p className={styles.muted}>{selectedSlot<0?c.noSlot:c.noVisible}</p>}
-            {!profile && visibleSlots.has(selectedSlot) && <p className={styles.muted}>{c.needCharacter}</p>}
+            {(statsOnly && selectedSlot>=0) || visibleSlots.has(selectedSlot) ? <button className={styles.primary} disabled={!canTry} aria-pressed={trying} onClick={toggleTrial}>{trying?<Check size={18}/>:<Cube size={18}/>} {trying?d.remove:statsOnly?g.action:d.try}</button> : <p className={styles.muted}>{selectedSlot<0?c.noSlot:c.noVisible}</p>}
+            {!profile && selectedSlot>=0 && <p className={styles.muted}>{c.needCharacter}</p>}
             <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" className={styles.itemContact}><DiscordLogo size={15}/>{d.contactItem}<ArrowUpRight size={13}/></a>
           </div>
           <a className={styles.mobileBack} href="#donor-catalog"><ArrowLeft size={14}/>{d.back}</a>
@@ -177,6 +204,6 @@ export function DonorShowroom({ catalog, accessToken, previewCharacter }: { cata
     </div>
     <p className={styles.requirementNote}><Shield size={14}/>{c.requirements}</p>
     <aside className={styles.donate}><div className={styles.discordEmblem} aria-hidden="true"><DiscordLogo size={35} weight="duotone"/></div><div><p className={styles.kicker}>{d.support}</p><h2>{d.donate}</h2><p>{d.donateBody}</p></div><a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{d.discord}<ArrowUpRight size={18}/></a></aside>
-    <p className={styles.updated}>{c.updated}: <time dateTime={catalog.exportedAt}>{new Date(catalog.exportedAt).toLocaleDateString(language,{timeZone:"UTC"})}</time></p>
+    <p className={styles.updated}>{catalog.equippedOnly ? g.catalog : c.updated} · <time dateTime={catalog.exportedAt}>{new Date(catalog.exportedAt).toLocaleDateString(language,{timeZone:"UTC"})}</time></p>
   </section>;
 }
