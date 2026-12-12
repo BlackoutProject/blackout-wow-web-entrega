@@ -22,7 +22,14 @@ async function entry(file: string, signal?: AbortSignal) {
   const index = await manifest;
   signal?.throwIfAborted();
   const key = normalize(file);
-  return Object.hasOwn(index, key) ? index[key] : undefined;
+  if (Object.hasOwn(index, key)) return index[key];
+  // The viewer checks the model-specific texture first and then asks for
+  // the neutral variant. A few tabards ship with just one torso texture.
+  if (/^item\/texturecomponents\/torso(?:upper|lower)texture\/tabard_[^/]+_u\.blp$/.test(key)) {
+    const base = key.slice(0, -5);
+    return index[base + "m.blp"] ?? index[base + "f.blp"];
+  }
+  return undefined;
 }
 
 async function unpack(id: string) {

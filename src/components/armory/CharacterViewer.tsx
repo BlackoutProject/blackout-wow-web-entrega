@@ -67,24 +67,41 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     pausePreference.current ??= motion.matches;
     setStatus("loading"); setPartial(false); setPaused(pausePreference.current);
-    const renderStill = () => {
-      if (!viewer || !modelReady || rendering || !pausePreference.current || !inViewport || document.hidden) return;
-      rendering = true;
-      try { viewer.render(0); } finally { rendering = false; }
+    let lost = false;
+    const stopScene = () => {
+      modelReady = false;
+      cancelAnimationFrame(frame);
+      if (!disposed) setStatus("error");
     };
+    const contextLost = (event: Event) => {
+      event.preventDefault();
+      lost = true;
+      stopScene();
+    };
+    const contextRestored = () => {
+      if (lost && !disposed) setAttempt(n => n + 1);
+    };
+    const draw = (delta = 0) => {
+      if (disposed || lost || !viewer || !modelReady || rendering || !inViewport || document.hidden) return;
+      rendering = true;
+      try { viewer.render(delta); }
+      catch { stopScene(); }
+      finally { rendering = false; }
+    };
+    const renderStill = () => { if (pausePreference.current) draw(); };
     const tick = (now: number) => {
-      if (disposed || !viewer) return;
+      if (disposed || !viewer || !modelReady || lost || !inViewport || document.hidden) return;
       frame = requestAnimationFrame(tick);
       if (now - last < 1000 / 60 - .5) return;
       const delta = last ? Math.min(now - last, 100) : 0;
       last = now;
-      viewer.render(delta);
+      draw(delta);
     };
     const updateVisibility = () => {
       cancelAnimationFrame(frame); frame = 0; last = 0;
-      if (!viewer || !modelReady || document.hidden || !inViewport) return;
-      if (pausePreference.current) renderStill();
-      else frame = requestAnimationFrame(tick);
+      if (disposed || !viewer || !modelReady || lost || document.hidden || !inViewport) return;
+      draw();
+      if (modelReady && !pausePreference.current) frame = requestAnimationFrame(tick);
     };
     syncAnimation.current = updateVisibility;
     const updateMotion = () => {
@@ -95,16 +112,19 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     const observer = new IntersectionObserver(([entry]) => { inViewport = entry.isIntersecting; updateVisibility(); }, { rootMargin: "80px" });
     observer.observe(element);
     document.addEventListener("visibilitychange",updateVisibility);
+    window.addEventListener("pageshow", updateVisibility);
     motion.addEventListener("change", updateMotion);
     void (async () => {
       const { Viewer: WowViewer, AssetManager, CharacterBuilder, GameData, FileNotFoundError, AnimationId, M2Instance } = await import("@roboto_/wotlk-viewer-core");
       if (disposed) return;
       viewer = new WowViewer({ container: element, background: null, antialias: true });
       viewer.stop();
-      // The library resizes its canvas but does not redraw a paused scene.
+      viewer.canvas.addEventListener("webglcontextlost", contextLost);
+      viewer.canvas.addEventListener("webglcontextrestored", contextRestored);
+      // Resizing the drawing buffer clears it, even when animations are paused.
       resizeObserver = new ResizeObserver(() => {
         cancelAnimationFrame(resizeFrame);
-        resizeFrame = requestAnimationFrame(renderStill);
+        resizeFrame = requestAnimationFrame(() => draw());
       });
       resizeObserver.observe(element);
       active.current = viewer;
@@ -156,12 +176,13 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       // Center the body consistently when changing outfits, even with oversized gear.
       viewer.pivot = model;
       await model.playAnimation(AnimationId.Stand);
-      if (disposed) return;
+      if (disposed || lost) return;
+      viewer.resize();
       viewer.frame(showroom ? 1.15 : 1.4);
       viewer.controls.saveState();
-      viewer.render(0);
       modelReady = true;
       updateVisibility();
+      if (!modelReady) return;
       setPartial(missing.size > 0 || !!app.preview?.incomplete);
       setStatus("ready");
     })().catch(error => {
@@ -175,7 +196,10 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       disposed = true; abort.abort(); observer.disconnect(); cancelAnimationFrame(frame);
       resizeObserver?.disconnect(); cancelAnimationFrame(resizeFrame);
       document.removeEventListener("visibilitychange",updateVisibility);
+      window.removeEventListener("pageshow", updateVisibility);
       motion.removeEventListener("change", updateMotion);
+      viewer?.canvas.removeEventListener("webglcontextlost", contextLost);
+      viewer?.canvas.removeEventListener("webglcontextrestored", contextRestored);
       viewer?.controls.removeEventListener("change", renderStill);
       if (syncAnimation.current === updateVisibility) syncAnimation.current = null;
       viewer?.dispose();

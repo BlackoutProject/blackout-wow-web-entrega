@@ -1,10 +1,11 @@
 export const rankingMetrics = ["bosses", "votes", "pvp", "creatures", "playtime"] as const;
 export type RankingMetric = typeof rankingMetrics[number];
-export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string };
+export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string; alias?: string };
 export type MonthlyRanking = {
   metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
   coverage: "recorded_encounters" | "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters";
   characterCount?: number;
+  voterRoster?: "live" | "2026-12-12" | "unavailable";
   trackingSince: string | null; lastRecordedAt: string | null; fetchedAt: string;
   state: "ready" | "partial" | "tracking_pending" | "before_tracking";
 };

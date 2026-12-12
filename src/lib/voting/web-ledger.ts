@@ -6,6 +6,7 @@ import { parseClick } from "./clicks";
 import { nextVoteTime } from "./cooldowns";
 import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./directory";
 import { digest, VoteError } from "./protocol";
+import type { VoterDirectory } from "../rankings/voter-characters";
 
 // Each committed event is worth one coin. Eligibility, balance, history and the
 // leaderboard all derive from this same log, with no second write to reconcile.
@@ -106,24 +107,42 @@ export function webLedger(store: Store, clock = () => new Date()) {
       }
       throw new VoteError("busy", 503);
     },
-    async ranking(month: string): Promise<MonthlyRanking> {
+    async ranking(month: string, resolve?: (keys: string[]) => Promise<VoterDirectory>): Promise<MonthlyRanking> {
       const now = clock();
       const shards = await Promise.all(votePaths.map(path => store.read(path)));
-      const rows = [];
+      const rows: { name: string; score: number; key: string }[] = [];
       let first = utcMonth(now);
       for (const { ledger } of shards) {
-        for (const { alias, events } of Object.values(ledger.accounts)) {
+        for (const [key, { alias, events }] of Object.entries(ledger.accounts)) {
           let score = 0;
           for (const [at] of events) {
             const recorded = utcMonth(new Date(at));
             if (recorded === month) score++;
             if (recorded < first) first = recorded;
           }
-          if (score) rows.push({ name: alias, score });
+          if (score) rows.push({ name: alias, score, key });
         }
       }
       rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-      return { metric: "votes", month, months: monthOptions(first, month, now), entries: rankedEntries(rows),
+      // Resolve only the winners, after sorting. A name change cannot break a tie
+      // differently, drop an account, or multiply its coins across characters.
+      const entries = rankedEntries(rows);
+      let voterRoster: MonthlyRanking["voterRoster"];
+      if (resolve && entries.length) {
+        const directory = await resolve(rows.slice(0, entries.length).map(row => row.key)).catch(() => null);
+        voterRoster = directory?.source ?? "unavailable";
+        const used = new Set<string>();
+        entries.forEach((entry, index) => {
+          const profile = directory?.profiles.get(rows[index].key);
+          if (!profile || !profile.name || !/^[1-9]\d{0,9}$/.test(profile.guid) || used.has(profile.guid)) return;
+          used.add(profile.guid);
+          entry.alias = rows[index].name;
+          entry.guid = profile.guid;
+          entry.name = profile.name;
+          entry.classId = profile.class_id;
+        });
+      }
+      return { metric: "votes", month, months: monthOptions(first, month, now), entries, voterRoster,
         coverage: "account_clicks", trackingSince: null, lastRecordedAt: null, state: "ready", fetchedAt: now.toISOString() };
     },
   };

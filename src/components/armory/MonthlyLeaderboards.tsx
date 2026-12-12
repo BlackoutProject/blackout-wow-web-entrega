@@ -3,13 +3,14 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ArrowClockwise, CalendarDots, Clock, Coins, Crown, LockKey, PawPrint, Skull, Sword, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowClockwise, Clock, Coins, Crown, LockKey, PawPrint, Skull, Sword, Trophy } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { useAuth } from "@/context/AuthContext";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
 import { parseRankingQuery, playedTime, rankingMetrics, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
+import { RankingMonthPicker } from "./RankingMonthPicker";
 import styles from "./MonthlyLeaderboards.module.css";
 const icons = { pvp: Sword, creatures: PawPrint, bosses: Skull, votes: Coins, playtime: Clock };
 export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) {
@@ -57,7 +58,10 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
     <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>TOP <strong>10</strong></span></div></header>
     <div className={styles.categories} role="group" aria-label={c.title}>{rankingMetrics.map(category => { const Icon = icons[category]; return <button key={category} type="button" aria-pressed={metric === category} onClick={() => choose(category, month)}><Icon size={23} weight="duotone"/>{c.categories[category]}</button>; })}</div>
     <section className={styles.board} aria-labelledby="ranking-heading" aria-busy={loading}>
-      <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} <span>Top 10</span></h2><p>{honor ? c.honor : c.descriptions[metric]}</p></div></div><label className={styles.month}><span><CalendarDots size={16}/>{c.month}</span><select aria-label={c.month} value={month} onChange={event => choose(metric, event.target.value)}>{(data?.months || [month]).map(value => <option key={value} value={value}>{labelMonth(value)}{value === currentMonth && !archived ? ` · ${c.current}` : ""}</option>)}</select></label></header>
+      <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} <span>Top 10</span></h2><p>{honor ? c.honor : c.descriptions[metric]}</p></div></div>
+        <RankingMonthPicker key={metric + month} language={language} value={month} current={currentMonth}
+          months={data?.months ?? Array.from(new Set([currentMonth, month]))} onSelect={value => choose(metric, value)}/>
+      </header>
       <div className={styles.period}><span>{labelMonth(month)}</span><span>{partial ? c.partial : month === currentMonth ? <><i aria-hidden="true"/>{c.current}</> : c.calendar}</span></div>
       {data && (archived || sampled) && data.lastRecordedAt && <div className={styles.coverage} role="status">
         <Clock size={20} weight="duotone"/>
@@ -69,7 +73,9 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
       {data && trackingDelayed(data) && <p className={styles.warning} role="status">{c.stale}</p>}
       {!!data?.entries.length && !login && !invalid ? <ol className={styles.entries} aria-label={`${c.categories[metric]} · ${labelMonth(month)}`}>{data.entries.map(entry => {
         const score = metric === "playtime" ? playedTime(entry.score, language) : BigInt(entry.score).toLocaleString(language);
-        const identity = <><strong>{entry.name || c.accountFallback}</strong><span>{metric === "votes" ? c.account : armoryCopy[language].classes[entry.classId || 0] || c.character}</span></>;
+        const subtitle = metric === "votes" ? [c.account, entry.alias].filter(Boolean).join(" · ")
+          : armoryCopy[language].classes[entry.classId || 0] || c.character;
+        const identity = <><strong>{entry.name || c.accountFallback}</strong><span>{subtitle}</span></>;
         const fill = Number(BigInt(entry.score) * BigInt(100) / BigInt(data.entries[0].score));
         return <li key={entry.rank} data-rank={entry.rank} style={{ "--class-color": classColors[entry.classId || 0] || "#d2ba92", "--score-fill": `${fill}%`, "--row-delay": `${(entry.rank - 1) * 30}ms` } as CSSProperties}>
           <span className={styles.rank} aria-label={`${c.position} ${entry.rank}`}>{entry.rank === 1 ? <Crown size={24} weight="duotone"/> : String(entry.rank).padStart(2, "0")}</span>
@@ -79,7 +85,11 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
       <footer className={styles.footer}>
         <p>{c.calendar} · {c.rules}</p>
         {metric === "bosses" && <p>{c.bossNote}</p>}
-        {metric === "votes" && <p>{c.voteNote}</p>}
+        {metric === "votes" && !login && <p>{c.voteNote}</p>}
+        {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}
+        {data?.voterRoster === "2026-12-12" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
+          {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}
+        </time></p>}
         {sampled && partial && <p>{c.cadence}</p>}
         {!sampled && data?.trackingSince && <p>{c.since} <time dateTime={data.trackingSince}>{formatUTC(data.trackingSince)}</time></p>}
         {data && <div className={styles.updated}>

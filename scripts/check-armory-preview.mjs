@@ -76,4 +76,9 @@ test("the viewer shares the table download and avoids remote probes for missing 
   assert.equal(await hasPreviewAsset("missing.blp"),false);
   assert.equal(await readPreviewAsset("missing.blp"),null);
   assert.equal(mock.mock.callCount(),2);
+  const tabard = "item/texturecomponents/torsouppertexture/tabard_a_52argentcrusade_chest_tu_";
+  assert.equal(await hasPreviewAsset(tabard + "f.blp"),false);
+  assert.equal(await hasPreviewAsset(tabard + "u.blp"),true);
+  assert.deepEqual(await readPreviewAsset(tabard + "u.blp"),await readPreviewAsset(tabard + "m.blp"));
+  assert.equal(await hasPreviewAsset(tabard + "missing_u.blp"),false);
 });

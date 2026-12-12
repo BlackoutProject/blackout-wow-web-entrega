@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { digest } from '../src/lib/voting/protocol.ts';
+import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
 import { webLedger, configuredWebLedger } from '../src/lib/voting/web-ledger.ts';
 import { readVoteCoinsResponse } from '../src/lib/voting/use-vote-coins.ts';
 import { GET, POST } from '../src/app/api/vote-coins/route.ts';
@@ -64,6 +66,64 @@ test('history is bounded but old retries never credit again',async()=>{
   assert.equal(result.balance,'22');
   assert.equal(result.history.length,20);
   assert.equal(result.history[0].id,'22');
+});
+
+test('only ten wallets are looked up, links keep their score and never expose account keys',async()=>{
+  const {api}=setup();
+  for(let i=1;i<=13;i++)await api.credit(String(i),click());
+  const user=await api.credit('4',click('privateserverhub'));
+  const key=digest('blackout-web-v1:4').toString('hex');
+  const aliasOnly=await api.ranking('2026-12');
+  let lookup;
+  const board=await api.ranking('2026-12',async keys=>{
+    lookup=keys;
+    return {source:'live',profiles:new Map([[key,{name:'Shàdow',guid:'142',class_id:6}]])};
+  });
+  assert.equal(lookup.length,10);
+  assert.equal(lookup[0],key);
+  assert.equal(board.voterRoster,'live');
+  assert.deepEqual(board.entries[0],{rank:1,name:'Shàdow',alias:user.alias,guid:'142',classId:6,score:'2'});
+  assert.deepEqual(board.entries.slice(1),aliasOnly.entries.slice(1));
+  assert.ok(lookup.every(k=>!JSON.stringify(board).includes(k)));
+  const offline=await api.ranking('2026-12',async()=>{throw Error('offline')});
+  assert.equal(offline.voterRoster,'unavailable');
+  assert.deepEqual(offline.entries,aliasOnly.entries);
+  assert.equal((await api.balance('4')).balance,'2');
+});
+
+test('the dated roster requires a unique exact match of wallet, server, character and Unicode name',()=>{
+  const row={guid:'142',name:'Shàdow',class_id:6},other={...row,guid:'666'};
+  const key=digest('blackout-web-v1:4').toString('hex');
+  const code=guid=>digest(`blackout-voter-v1:realm:${key}:${guid}:5368C3A0646F77`).toString('hex');
+  const codes=new Set([code('142')]);
+  const match=(roster,server='realm')=>matchFirstCharacters([key,'unrelated'],roster,server,codes);
+  assert.deepEqual(match([row,other]).get(key),row);
+  assert.equal(match([row,other]).size,1);
+  assert.equal(match([row],'other').size,0);
+  assert.equal(match([{...row,name:'Shadow'}]).size,0);
+  assert.equal(match([other]).size,0);
+  codes.add(code('666'));
+  assert.equal(match([row,other]).size,0);
+});
+
+test('a live link takes precedence, a character without a link cannot inherit a vote',async()=>{
+  const key=digest('blackout-web-v1:4').toString('hex');
+  const row={guid:'142',name:'Shàdow',class_id:6};
+  let calls=0;
+  const db={async execute(sql,params){
+    calls++;
+    assert.match(sql,/^SELECT /);
+    if(sql.includes('information_schema.TABLES')) return [[{live:1}]];
+    assert.match(sql,/ranking_first_character/);
+    assert.deepEqual(params,[key]);
+    return [[{...row,wallet_key:key}]];
+  }};
+  const {profiles,source}=await voterCharacters([key],db);
+  assert.equal(source,'live');
+  assert.deepEqual(profiles.get(key),row);
+  await assert.rejects(voterCharacters(['not-a-key'],db),/invalid_roster_lookup/);
+  await assert.rejects(voterCharacters(Array(11).fill(key),db),/invalid_roster_lookup/);
+  assert.equal(calls,2);
 });
 test('unexpected storage failures cannot claim a credit',async()=>{
   const {api,store}=setup();
