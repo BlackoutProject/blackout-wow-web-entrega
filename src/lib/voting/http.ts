@@ -1,11 +1,12 @@
 import { VoteError } from "./protocol";
+import { AccountSessionError } from "../account-session";
 
 export function voteJson(value: unknown, status = 200) {
   return Response.json(value, { status, headers: { "Cache-Control": "no-store, private", "Referrer-Policy": "no-referrer" } });
 }
 
 export function voteFailure(error: unknown) {
-  if (error instanceof VoteError) return voteJson({ code: error.code }, error.status);
+  if (error instanceof VoteError || error instanceof AccountSessionError) return voteJson({ code: error.code }, error.status);
   // Do not expose SQL, account details, callback URLs or credentials in browser errors/logs.
   return voteJson({ code: "temporarily_unavailable" }, 503);
 }

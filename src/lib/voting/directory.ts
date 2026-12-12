@@ -14,6 +14,7 @@ export const voteDirectory = [
 export type VoteDirectoryKey = typeof voteDirectory[number]["key"];
 export type VoteClickSummary = {
   balance: string;
+  alias?: string;
   history: {id:string;provider:string;at:string;points:number}[];
   serverNow: string;
   providers: {key: VoteDirectoryKey; nextVoteAt: string | null}[];
