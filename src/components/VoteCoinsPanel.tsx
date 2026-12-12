@@ -31,7 +31,7 @@ export function VoteCoinsPanel({ accessToken, username }: { accessToken: string;
     <div className={styles.overview}>
       <header className={styles.heading}><span className={styles.coin} aria-hidden="true"><Coins size={32} weight="duotone"/></span>
         <div><h2 id="account-vote-coins-title">{c.title}</h2><p>{username ? `${c.account} · ${username}` : c.total}</p></div></header>
-      <div className={styles.balance} aria-live="polite"><strong>{summary ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong><span>Vote Coins</span></div>
+      <div className={styles.balance} aria-live="polite"><strong>{summary ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong><span>{summary?.balance === "1" ? "Vote Coin" : "Vote Coins"}</span></div>
       <p className={styles.state} data-ready={status === "ready"}>{status === "loading" ? c.loading : status === "ready" ? c.active : error === "not_ready" ? c.activation : c.unavailable}</p>
       {summary?.alias && <p className={styles.note}>{c.alias} · {summary.alias}</p>}
       <p className={styles.note}>{c.note}</p>

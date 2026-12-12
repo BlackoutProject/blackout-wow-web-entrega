@@ -36,6 +36,7 @@ export function useVoteCoins(accessToken?: string, paused = false) {
   }>({ token: accessToken, summary: null, status: accessToken ? "loading" : "unavailable", error: null });
   const request = useRef<AbortController | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
+  const savedFor = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!accessToken || paused || request.current) return;
@@ -58,7 +59,12 @@ export function useVoteCoins(accessToken?: string, paused = false) {
   }, [accessToken, paused]);
 
   useEffect(() => {
-    void refresh();
+    // Resuming after a POST already has an authoritative balance and cooldowns.
+    // Avoid a redundant GET that can replace the receipt with a loading/error state.
+    if (!paused) {
+      if (savedFor.current !== accessToken) void refresh();
+      savedFor.current = null;
+    }
     let returnTimer: number | undefined;
     const onReturn = () => {
       if (document.visibilityState !== "visible") return;
@@ -80,11 +86,12 @@ export function useVoteCoins(accessToken?: string, paused = false) {
       updates?.close();
       if (channel.current === updates) channel.current = null;
     };
-  }, [refresh]);
+  }, [refresh, paused, accessToken]);
 
   const updateSummary = (summary: VoteClickSummary) => {
     request.current?.abort();
     request.current = null;
+    savedFor.current = accessToken ?? null;
     setState({ token: accessToken, summary, status: "ready", error: null });
     channel.current?.postMessage("changed");
   };

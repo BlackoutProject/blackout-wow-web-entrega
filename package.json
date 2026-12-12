@@ -19,7 +19,7 @@
     "test:armory-audit": "node --test scripts/check-armory-live-audit.mjs",
     "audit:armory": "node scripts/audit-armory-live.mjs",
     "test:donor": "node --import tsx --test scripts/check-donor.mjs",
-    "test:vote-coins": "node --conditions=react-server --import tsx --test scripts/check-vote-coins.mjs scripts/check-web-votes.mjs",
+    "test:vote-coins": "node --conditions=react-server --import tsx --test scripts/check-vote-coins.mjs scripts/check-web-votes.mjs && node --import tsx --test scripts/check-vote-wallet.mjs",
     "test:account-access": "node --conditions=react-server --import tsx --test scripts/check-account-access.mjs",
     "test:rankings": "node --import tsx --test scripts/check-rankings.mjs",
     "test:release": "node --test scripts/check-release-readiness.mjs",

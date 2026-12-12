@@ -22,6 +22,8 @@ export function useVoteClock(summary: VoteClickSummary | null) {
 }
 
 export function formatVoteCountdown(seconds: number) {
-  return [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60]
+  const days = seconds > 86400 ? Math.floor(seconds / 86400) : 0;
+  const time = [Math.floor((seconds - days * 86400) / 3600), Math.floor(seconds % 3600 / 60), seconds % 60]
     .map(value => String(value).padStart(2, "0")).join(":");
+  return days ? `${days}d ${time}` : time;
 }
