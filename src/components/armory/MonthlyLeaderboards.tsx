@@ -87,11 +87,11 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const partial = data?.state === "partial", delayed = data && trackingDelayed(data);
   const quests = missingBossHistory ? data?.questActivity : undefined;
   const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
-  const status = pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
+  const status = quests ? c.partial : pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
     partial ? c.partial : !data || month !== currentMonth ? c.calendar : c.current;
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={17}/>{c.back}</Link>
-    <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>TOP <strong>10</strong></span></div></header>
+    <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>{data?.state === "ready" && data.entries.length ? <>TOP <strong>10</strong></> : month}</span></div></header>
     <div className={styles.categories} role="group" aria-label={c.title}>{rankingMetrics.map(category => { const Icon = icons[category]; return <button key={category} type="button" aria-pressed={metric === category} onClick={() => choose(category, month)}><Icon size={23} weight="duotone"/>{c.categories[category]}</button>; })}</div>
     <section className={styles.board} aria-labelledby="ranking-heading" aria-busy={loading}>
       <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} {!!data?.entries.length && <span>{partial ? c.provisional : "Top 10"}</span>}</h2><p>{honor ? c.honor : c.descriptions[metric]}</p></div></div>
