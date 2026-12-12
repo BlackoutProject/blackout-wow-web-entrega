@@ -7,6 +7,23 @@ import {worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
 const archive = JSON.parse(await readFile('src/data/rankings/2026-12-new.json','utf8'));
 const now = new Date(archive.recordedAt);
 const roster = Object.entries(archive.names).map(([guid,name])=>({guid,name,class_id:1}));
+test('December quest evidence never supplies kills or leaks into other periods', async()=>{
+  const db = (kills=[])=>({async execute(sql) {
+    if(sql.includes('first_month')) return [[{first_month:'2026-11',installed:0}]];
+    assert.match(sql,/ranking_encounters_public/);
+    return [kills];
+  }});
+  const after=new Date('2026-12-12T21:15:00Z');
+  const summary=await readMonthlyRanking('bosses','2026-12',db(),after);
+  assert.equal(summary.state,'tracking_pending');
+  assert.deepEqual(summary.entries,[]);
+  assert.deepEqual(summary.questActivity,{characters:17,rewardedQuests:48,activeObjectives:50});
+  assert.equal((await readMonthlyRanking('bosses','2026-11',db(),after)).questActivity,undefined);
+  assert.equal((await readMonthlyRanking('bosses','2026-12',db(),new Date('2026-12-11T00:00:00Z'))).questActivity,undefined);
+  const recorded=await readMonthlyRanking('bosses','2026-12',db([{guid:10,name:'Example',class_id:1,score:'2'}]),after);
+  assert.equal(recorded.questActivity,undefined);
+  assert.equal(recorded.entries[0].score,'2');
+});
 test('the game and both web sources agree on the exact 46 Blackout world bosses',async()=>{
   const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
   const expected=[...range(50800,50807),50821,50969,2000000,...range(2000003,2000027),...range(2000104,2000113)];

@@ -85,6 +85,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
   const partial = data?.state === "partial", delayed = data && trackingDelayed(data);
+  const quests = missingBossHistory ? data?.questActivity : undefined;
   const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
   const status = pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
     partial ? c.partial : !data || month !== currentMonth ? c.calendar : c.current;
@@ -93,7 +94,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>TOP <strong>10</strong></span></div></header>
     <div className={styles.categories} role="group" aria-label={c.title}>{rankingMetrics.map(category => { const Icon = icons[category]; return <button key={category} type="button" aria-pressed={metric === category} onClick={() => choose(category, month)}><Icon size={23} weight="duotone"/>{c.categories[category]}</button>; })}</div>
     <section className={styles.board} aria-labelledby="ranking-heading" aria-busy={loading}>
-      <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} <span>Top 10</span></h2><p>{honor ? c.honor : c.descriptions[metric]}</p></div></div>
+      <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} {!!data?.entries.length && <span>{partial ? c.provisional : "Top 10"}</span>}</h2><p>{honor ? c.honor : c.descriptions[metric]}</p></div></div>
         <RankingMonthPicker key={metric} language={language} value={month} current={currentMonth}
           months={months} onSelect={value => choose(metric, value)}/>
       </header>
@@ -110,6 +111,15 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       </div>}
       {data && error && <p className={styles.warning} role="status">{c.offline}</p>}
       {delayed && <p className={styles.warning} role="status">{c.stale}</p>}
+      {quests && <section className={styles.quests} aria-labelledby="quest-summary">
+        <h3 id="quest-summary">{c.questTitle}</h3>
+        <dl>
+          <div><dt>{c.questPlayers}</dt><dd>{quests.characters}</dd></div>
+          <div><dt>{c.questRewards}</dt><dd>{quests.rewardedQuests}</dd></div>
+          <div><dt>{c.questProgress}</dt><dd>{quests.activeObjectives}</dd></div>
+        </dl>
+        <p>{c.questNote}</p>
+      </section>}
       {!!data?.entries.length && !login && !invalid ? <ol className={styles.entries} data-metric={metric} aria-label={`${c.categories[metric]} · ${labelMonth(month)}`}>{data.entries.map(entry => {
         const score = metric === "playtime" ? playedTime(entry.score, language) : BigInt(entry.score).toLocaleString(language);
         const subtitle = metric === "votes" ? [c.account, entry.alias].filter(Boolean).join(" · ")
@@ -117,7 +127,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         const identity = <><strong>{entry.name || c.accountFallback}</strong><span>{subtitle}</span></>;
         const fill = Number(BigInt(entry.score) * BigInt(100) / BigInt(data.entries[0].score));
         return <li key={entry.rank} data-rank={entry.rank} style={{ "--class-color": classColors[entry.classId || 0] || "#d2ba92", "--score-fill": `${fill}%`, "--row-delay": `${(entry.rank - 1) * 30}ms` } as CSSProperties}>
-          <span className={styles.rank} aria-label={`${c.position} ${entry.rank}`}>{entry.rank === 1 ? <Crown size={24} weight="duotone"/> : String(entry.rank).padStart(2, "0")}</span>
+          <span className={styles.rank} aria-label={`${c.position} ${entry.rank}`}>{entry.rank === 1 && !partial ? <Crown size={24} weight="duotone"/> : String(entry.rank).padStart(2, "0")}</span>
           <div className={styles.identity}>{entry.guid ? <Link href={`/armeria/personaje/new/${entry.guid}`}>{identity}</Link> : <div>{identity}</div>}<span className={styles.bar} aria-hidden="true"/></div><div className={styles.score}><strong>{score}</strong><span>{honor ? c.honorUnit : c.units[metric]}</span></div>
         </li>;
       })}</ol> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{missingBossHistory && <Link href={rankingPath("creatures", month, currentMonth)}>{c.allCreatures}<ArrowRight size={17}/></Link>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(rankingPath("votes", month, currentMonth))}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}

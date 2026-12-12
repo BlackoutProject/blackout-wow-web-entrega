@@ -5,6 +5,7 @@ export type MonthlyRanking = {
   metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
   coverage: "recorded_encounters" | "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters";
   characterCount?: number;
+  questActivity?: { characters: number; rewardedQuests: number; activeObjectives: number };
   voterRoster?: "live" | "2026-12-12" | "unavailable";
   trackingSince: string | null; lastRecordedAt: string | null; fetchedAt: string;
   state: "ready" | "partial" | "tracking_pending" | "before_tracking";
