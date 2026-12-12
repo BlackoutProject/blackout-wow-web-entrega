@@ -56,7 +56,7 @@ try {
         const board=await readMonthlyRanking(metric,month,db,new Date("2027-01-01T00:06Z"));
         assert.equal(board.entries[0].score,expected);
         assert.equal(board.coverage,"counter_samples");
-        assert.deepEqual(board.months,["2027-01","2026-12"]);
+        assert.deepEqual(board.months,["2027-01","2026-12","2026-11"]);
       }
     }
     console.log("OK · UTC midnight, final five minutes, archive, duplicate reads, staff, veteran, new player, January and December through API service");

@@ -54,7 +54,7 @@ test('month transitions keep the account balance and rank ten distinct anonymous
   assert.deepEqual(past.entries[0],{rank:1,guid:null,classId:null,score:'2',name:current.alias});
   assert.equal(now.entries.length,1);
   assert.equal(now.entries[0].score,'1');
-  assert.deepEqual(now.months,['2027-01','2026-12']);
+  assert.deepEqual(now.months,['2027-01','2026-12','2026-11']);
 });
 test('December counts only elapsed UTC clicks, preserving the cumulative wallet',async()=>{
   const {api,tick}=setup();

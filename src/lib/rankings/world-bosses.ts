@@ -15,10 +15,6 @@ export const worldBossEntries = [
 ] as const;
 const placeholders = worldBossEntries.map(() => "?").join(",");
 
-// Separate evidence from the Dec 12 audit. A rewarded (character, quest) pair
-// and active objective credit can overlap. Neither is an individual kill event.
-const decemberQuests = { characters: 17, rewardedQuests: 48, activeObjectives: 50 };
-
 export async function readWorldBosses(month: string, db: ReadConnection, now: Date): Promise<MonthlyRanking> {
   const { start, end } = monthBounds(month);
   // Keep the archive browsable for all months the realm has logged. Ordinary
@@ -54,8 +50,6 @@ export async function readWorldBosses(month: string, db: ReadConnection, now: Da
     GROUP BY c.guid,c.name,c.class_id ORDER BY COUNT(*) DESC,c.guid ASC LIMIT 10`,
     [encounterWallTime(start), encounterWallTime(until), ...worldBossEntries]);
   return { ...base, coverage: "recorded_encounters", entries: rankedEntries(rows),
-    ...(!rows.length && month === "2026-12" && now.getTime() >= Date.parse("2026-12-12T21:10:03Z")
-      ? { questActivity: decemberQuests } : {}),
     state: rows.length ? "partial" : since && Date.parse(since) >= end.getTime() ? "before_tracking" : "tracking_pending",
     trackingSince: null, lastRecordedAt: null };
 }

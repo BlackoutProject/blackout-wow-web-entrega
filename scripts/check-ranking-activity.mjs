@@ -4,6 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {readMonthlyRanking} from '../src/lib/rankings/service.ts';
 import {validNewCharacterScores} from '../src/lib/rankings/archive.ts';
 import {worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
+import {readLifetimePlaytime} from '../src/lib/rankings/lifetime.ts';
+import {rankingPrize} from '../src/lib/rankings/protocol.ts';
 
 const archive = JSON.parse(await readFile('src/data/rankings/2026-12-new.json','utf8'));
 const now = new Date(archive.recordedAt);
@@ -41,7 +43,7 @@ test('the encounter cutoff includes the current second and stops at the December
     await readMonthlyRanking('bosses','2026-12',db,new Date(when));
   }
 });
-test('December quest evidence never supplies kills or leaks into other periods', async()=>{
+test('only kill data is returned for world bosses in all months', async()=>{
   const db = (kills=[])=>({async execute(sql) {
     if(sql.includes('first_month')) return [[{first_month:'2026-11',installed:0}]];
     assert.match(sql,/ranking_encounters_public/);
@@ -51,7 +53,7 @@ test('December quest evidence never supplies kills or leaks into other periods',
   const summary=await readMonthlyRanking('bosses','2026-12',db(),after);
   assert.equal(summary.state,'tracking_pending');
   assert.deepEqual(summary.entries,[]);
-  assert.deepEqual(summary.questActivity,{characters:17,rewardedQuests:48,activeObjectives:50});
+  assert.equal('questActivity' in summary,false);
   assert.equal((await readMonthlyRanking('bosses','2026-11',db(),after)).questActivity,undefined);
   assert.equal((await readMonthlyRanking('bosses','2026-12',db(),new Date('2026-12-11T00:00:00Z'))).questActivity,undefined);
   const recorded=await readMonthlyRanking('bosses','2026-12',db([{guid:10,name:'Example',class_id:1,score:'2'}]),after);
@@ -146,6 +148,32 @@ test('a later game module does not hide an earlier month collected by MySQL',asy
   const record=await readMonthlyRanking('playtime','2026-12',db,new Date('2027-01-02T00:00Z'));
   assert.equal(record.coverage,'counter_samples');
   assert.equal(record.entries[0].score,'789');
-  assert.deepEqual(record.months,['2027-01','2026-12']);
+  assert.deepEqual(record.months,['2027-01','2026-12','2026-11']);
   assert.equal(record.lastRecordedAt,'2026-12-12T18:55:00Z');
+});
+test('the total includes veterans, never wins a monthly prize and stays visible after rollover',async()=>{
+  const source=JSON.parse(await readFile('src/data/rankings/playtime-total.json','utf8'));
+  const db={async execute(sql,params) {
+    if(sql.includes('information_schema.TABLES')) return [[]];
+    assert.match(sql,/source='new'/);
+    return [source.leaders.filter(p=>params.includes(p.guid)).map(p=>({...p,class_id:1}))];
+  }};
+  for(const time of [new Date(source.recordedAt),new Date('2027-01-02T00:00:00Z')]){
+    const total=await readLifetimePlaytime(db,time);
+    assert.equal(total.coverage,'lifetime');
+    assert.equal(total.entries.length,10);
+    assert.deepEqual(total.entries.map(e=>[e.name,+e.score]),source.leaders.map(r=>[r.name,r.seconds*1000]));
+    assert.equal(rankingPrize(total,time),null);
+    assert.ok(total.entries.every((e,i,a)=>i===0||+e.score<=+a[i-1].score));
+  }
+});
+test('a live lifetime view takes precedence and only returns the top 10',async()=>{
+  const result=await readLifetimePlaytime({async execute(sql){
+    if(sql.includes('information_schema.TABLES')) return [[{installed:1}]];
+    assert.match(sql,/ranking_lifetime_public WHERE played_seconds>0 ORDER BY played_seconds DESC,guid ASC LIMIT 10/);
+    return [[{guid:10,name:'Druidmasters',score:900000000,class_id:11}]];
+  }},now);
+  assert.equal(result.entries[0].score,'900000000');
+  assert.equal(result.coverage,'lifetime');
+  assert.equal(result.characterCount,undefined);
 });

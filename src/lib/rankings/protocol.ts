@@ -3,9 +3,9 @@ export type RankingMetric = typeof rankingMetrics[number];
 export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string; alias?: string };
 export type MonthlyRanking = {
   metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
-  coverage: "recorded_encounters" | "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters";
+  coverage: "recorded_encounters" | "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters" | "lifetime";
   characterCount?: number;
-  questActivity?: { characters: number; rewardedQuests: number; activeObjectives: number };
+  prize?: RankingPrize | null;
   voterRoster?: "live" | "2026-12-12" | "unavailable";
   trackingSince: string | null; lastRecordedAt: string | null; fetchedAt: string;
   state: "ready" | "partial" | "tracking_pending" | "before_tracking";
@@ -14,7 +14,9 @@ export class RankingError extends Error {
   constructor(public code: string, public status = 503) { super(code); }
 }
 export function utcMonth(date = new Date()) { return date.toISOString().slice(0, 7); }
-export function parseRankingQuery(params: URLSearchParams, now = new Date(), defaultMetric: RankingMetric = rankingMetrics[0]) {
+export function parseRankingQuery(params: URLSearchParams, now = new Date(), defaultMetric: RankingMetric = rankingMetrics[0]): { metric: RankingMetric; month: string; scope?: "total" } {
+  if (params.get("scope") === "total" && params.get("category") === "playtime" && params.size === 2)
+    return { metric: "playtime", month: utcMonth(now), scope: "total" };
   for (const key of params.keys()) if (!["category", "month"].includes(key) || params.getAll(key).length !== 1) throw new RankingError("invalid_request", 400);
   const metric = params.get("category") || defaultMetric, month = params.get("month") || utcMonth(now);
   if (!rankingMetrics.includes(metric as RankingMetric) || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(month) || month > utcMonth(now))
@@ -35,9 +37,8 @@ export function encounterWallTime(date: Date) {
   return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}:${get("second")}`;
 }
 export function monthOptions(first: string | null, selected: string, now = new Date()) {
-  // Keep the December launch month accessible even if a metric has no new
-  // entries yet. Earlier recorded months are still available in the archive.
-  const current = utcMonth(now), lower = [first || current, selected, "2026-12"].sort()[0];
+  // November is the first competition, with the award at the end of December.
+  const current = utcMonth(now), lower = [first || current, selected, "2026-11"].sort()[0];
   const months: string[] = [], date = new Date(`${current}-01T00:00:00Z`);
   while (utcMonth(date) >= lower && months.length < 1200) { months.push(utcMonth(date)); date.setUTCMonth(date.getUTCMonth() - 1); }
   return months;
@@ -57,6 +58,35 @@ export function rankingPath(category: RankingMetric, month: string, current: str
   const params = new URLSearchParams({ category });
   if (month !== current) params.set("month", month);
   return "/armeria/clasificaciones?" + params;
+}
+export function previousRankingMonth(month: string) {
+  return utcMonth(new Date(monthBounds(month).start.getTime() - 1));
+}
+
+export function prizeCalendar(month: string) {
+  const awardMonth = utcMonth(monthBounds(month).end);
+  const awardEnd = new Date(monthBounds(awardMonth).end.getTime() - 1);
+  return { competitionMonth: month, awardMonth, awardAt: awardEnd.toISOString() };
+}
+type RankingPrize = ReturnType<typeof prizeCalendar> & {
+  status: "open" | "unconfirmed" | "winner" | "empty";
+  winner: RankingEntry | null;
+};
+
+// The prize is based on one completed month. Never infer payment or crown
+// a lifetime leader, a running board, a stale pre-close response or a partial list.
+export function rankingPrize(data: MonthlyRanking, now: Date): RankingPrize | null {
+  if (data.coverage === "lifetime" || data.month < "2026-11") return null;
+  const plan = prizeCalendar(data.month);
+  const closedAt = monthBounds(data.month).end.getTime();
+  if (now.getTime() < closedAt) return { ...plan, status: "open", winner: null };
+  const complete = data.state === "ready" && Date.parse(data.fetchedAt) >= closedAt &&
+    (data.coverage === "account_clicks" || ((data.coverage === "tracked_activity" || data.coverage === "counter_samples") &&
+      !!data.trackingSince && Date.parse(data.trackingSince) <= monthBounds(data.month).start.getTime() &&
+      !!data.lastRecordedAt && Date.parse(data.lastRecordedAt) >= closedAt));
+  if (!complete) return { ...plan, status: "unconfirmed", winner: null };
+  const winner = data.entries[0] ?? null;
+  return { ...plan, status: winner ? "winner" : "empty", winner };
 }
 export function rankedEntries(rows: Record<string, unknown>[]): RankingEntry[] {
   return rows.slice(0, 10).map((row, index) => {
