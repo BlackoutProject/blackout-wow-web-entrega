@@ -2,7 +2,8 @@ import "server-only";
 import type { RowDataPacket } from "mysql2/promise";
 import { withArmoryDatabase, type ReadConnection } from "../armory/database";
 import archive from "../../data/rankings/2026-12-new.json";
-import { encounterWallTime, monthBounds, monthOptions, rankedEntries, type MonthlyRanking, type RankingMetric } from "./protocol";
+import { monthBounds, monthOptions, rankedEntries, type MonthlyRanking, type RankingMetric } from "./protocol";
+import { readWorldBosses } from "./world-bosses";
 
 type Row = RowDataPacket & Record<string, unknown>;
 const columns = { pvp: "pvp_kills", creatures: "creature_kills", playtime: "played_ms" } as const;
@@ -29,19 +30,12 @@ async function recovered(metric: Activity, month: string, db: ReadConnection, no
 // The web account only reads public views. No raw encounter log, IP, email or login name is returned.
 export async function readMonthlyRanking(metric: RankingMetric, month: string, db?: ReadConnection, now = new Date()): Promise<MonthlyRanking> {
   if (!db) return withArmoryDatabase(connection => readMonthlyRanking(metric, month, connection, now));
-  const { start, end } = monthBounds(month);
+  if (metric === "bosses") return readWorldBosses(month, db, now);
+  monthBounds(month);
   let rows: Row[] = [], first: string | null = null, trackingSince: string | null = null, lastRecordedAt: string | null = null;
   let state: MonthlyRanking["state"] = "ready";
   let coverage: MonthlyRanking["coverage"] = "tracked_activity";
-  if (metric === "bosses") {
-    coverage = "recorded_encounters";
-    const [[range]] = await db.execute<Row[]>("SELECT DATE_FORMAT(MIN(occurred_local),'%Y-%m') AS first_month FROM ranking_encounters_public");
-    first = range.first_month == null ? null : String(range.first_month);
-    [rows] = await db.execute<Row[]>(`SELECT CAST(c.guid AS CHAR) AS guid,c.name,c.class_id,CAST(COUNT(*) AS CHAR) AS score
-      FROM ranking_encounters_public e JOIN characters_public c ON c.source='new' AND c.guid=e.guid
-      WHERE e.occurred_local >= ? AND e.occurred_local < ?
-      GROUP BY c.guid,c.name,c.class_id ORDER BY COUNT(*) DESC,c.guid ASC LIMIT 10`, [encounterWallTime(start), encounterWallTime(end)]);
-  } else if (metric === "votes") {
+  if (metric === "votes") {
     coverage = "account_clicks";
     const [[range]] = await db.execute<Row[]>("SELECT DATE_FORMAT(MIN(month_start),'%Y-%m') AS first_month FROM ranking_votes_public");
     first = range.first_month == null ? null : String(range.first_month);
@@ -86,7 +80,6 @@ export async function readMonthlyRanking(metric: RankingMetric, month: string, d
         ORDER BY SUM(a.${score}) DESC,c.guid ASC LIMIT 10`, [`${month}-01`]);
     }
   }
-  // Query boundaries are UTC for all categories. Encounter bounds alone are translated to the source clock.
   return { metric, month, months: monthOptions(first, month, now), entries: rankedEntries(rows),
     coverage,
     trackingSince, lastRecordedAt, state, fetchedAt: now.toISOString() };

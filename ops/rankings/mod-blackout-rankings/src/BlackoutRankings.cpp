@@ -14,10 +14,25 @@
 #include <random>
 #include <sstream>
 #include <iomanip>
+#include <iterator>
 
 namespace {
 using Clock = std::chrono::system_clock;
-struct Counts { uint64 pvp=0, creatures=0, played=0; };
+struct Counts {
+    uint64 pvp=0, creatures=0, played=0;
+    std::map<uint32,uint64> worldBosses;
+};
+// Creature template IDs, independent of rank and dungeon flags.
+constexpr uint32 WorldBossEntries[] = {
+    50800, 50801, 50802, 50803, 50804, 50805,
+    50806, 50807, 50821, 50969, 2000000, 2000003,
+    2000004, 2000005, 2000006, 2000007, 2000008, 2000009,
+    2000010, 2000011, 2000012, 2000013, 2000014, 2000015,
+    2000016, 2000017, 2000018, 2000019, 2000020, 2000021,
+    2000022, 2000023, 2000024, 2000025, 2000026, 2000027,
+    2000104, 2000105, 2000106, 2000107, 2000108, 2000109,
+    2000110, 2000111, 2000112, 2000113,
+};
 struct Session {
     std::string key;
     Clock::time_point last;
@@ -73,14 +88,24 @@ void Save(uint32 guid,Session const& session) {
           "pvp_kills=GREATEST(pvp_kills,VALUES(pvp_kills)),creature_kills=GREATEST(creature_kills,VALUES(creature_kills)),"
           "played_ms=GREATEST(played_ms,VALUES(played_ms)),updated_at=UTC_TIMESTAMP(6)",
           session.key,guid,month,count.pvp,count.creatures,count.played);
+        for (auto const& [entry,kills] : count.worldBosses) {
+            CharacterDatabase.Execute("INSERT INTO blackout_world_boss_session "
+              "(session_key,guid,month_start,npc_entry,kills) VALUES('{}',{},'{}',{},{}) "
+              "ON DUPLICATE KEY UPDATE kills=GREATEST(kills,VALUES(kills))",
+              session.key,guid,month,entry,kills);
+        }
     }
 }
-void Kill(Player* player,bool pvp) {
+void Kill(Player* player,Creature* creature) {
     if (!enabled || !Eligible(player)) return;
     std::lock_guard<std::mutex> lock(guard);
     auto it=sessions.find(player->GetGUID().GetCounter()); if (it==sessions.end()) return;
     auto& count=it->second.months[Month(Clock::now())];
-    if (pvp) count.pvp++; else count.creatures++;
+    if (!creature) { ++count.pvp; return; }
+    ++count.creatures;
+    auto const entry = creature->GetEntry();
+    if (std::binary_search(std::begin(WorldBossEntries),std::end(WorldBossEntries),entry))
+        ++count.worldBosses[entry];
 }
 class RankingWorld final : public WorldScript {
     uint32 elapsed=0;
@@ -93,8 +118,8 @@ public:
             LOG_ERROR("server.loading","Blackout rankings disabled: unexpected character database."); return;
         }
         auto tables=CharacterDatabase.Query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() "
-          "AND table_name IN ('blackout_ranking_session','blackout_ranking_status')");
-        if (!tables || (*tables)[0].Get<uint64>()!=2) {
+          "AND table_name IN ('blackout_ranking_session','blackout_ranking_status','blackout_world_boss_session')");
+        if (!tables || (*tables)[0].Get<uint64>()!=3) {
             LOG_ERROR("server.loading","Blackout rankings disabled: run preparation SQL first."); return;
         }
         CharacterDatabase.DirectExecute("INSERT INTO blackout_ranking_status VALUES(1,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6)) "
@@ -133,11 +158,11 @@ public:
     }
     void OnPlayerPVPKill(Player* killer,Player* killed) override {
         if (killer==killed || !Eligible(killed) || !Eligible(killer) || killer->GetSession()->GetAccountId()==killed->GetSession()->GetAccountId()) return;
-        Kill(killer,true);
+        Kill(killer,nullptr);
     }
     void OnPlayerCreatureKillCredit(Player* player,Creature* creature) override {
-        if (!creature || creature->IsPet() || creature->IsDungeonBoss() || creature->isWorldBoss()) return;
-        Kill(player,false);
+        if (!creature || creature->IsPet()) return;
+        Kill(player,creature);
     }
 };
 }

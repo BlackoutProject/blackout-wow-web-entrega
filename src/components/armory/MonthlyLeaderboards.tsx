@@ -16,8 +16,8 @@ const icons = { pvp: Sword, creatures: PawPrint, bosses: Skull, votes: Coins, pl
 export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) {
   const { i18n } = useTranslation(), language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = rankingCopy[language];
   const { accessToken, isAuthReady, logout } = useAuth(), router = useRouter(), params = useSearchParams();
-  let metric: RankingMetric = "bosses", month = currentMonth, invalid = false;
-  try { ({ metric, month } = parseRankingQuery(params, new Date(`${currentMonth}-15T00:00:00Z`))); }
+  let metric: RankingMetric = rankingMetrics[0], month = currentMonth, invalid = false;
+  try { ({ metric, month } = parseRankingQuery(params, new Date(`${currentMonth}-15T00:00:00Z`), rankingMetrics[0])); }
   catch { invalid = true; }
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; data?: MonthlyRanking; error?: string }>({ key: "" });
@@ -45,14 +45,15 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
   const pending = error === "not_ready" || data?.state === "tracking_pending", before = data?.state === "before_tracking";
   const expired = error === "session_expired", login = locked || expired;
   const loading = !invalid && !login && !data && !error;
-  const title = invalid ? c.invalid : login ? c.login : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
-  const body = login ? c.loginBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : c.emptyBody;
+  const missingBossHistory = metric === "bosses" && data?.coverage === "recorded_encounters" && !data.entries.length;
+  const title = missingBossHistory ? c.bossEmpty : invalid ? c.invalid : login ? c.login : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
+  const body = missingBossHistory ? c.bossEmptyBody : login ? c.loginBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : c.emptyBody;
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
   const honor = metric === "pvp" && (archived || sampled);
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"
   }) + " UTC";
-  const partial = archived || !!(data?.trackingSince && Date.parse(data.trackingSince) > Date.parse(month + "-01T00:00:00Z"));
+  const partial = data?.state === "partial" || archived || !!(data?.trackingSince && Date.parse(data.trackingSince) > Date.parse(month + "-01T00:00:00Z"));
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={17}/>{c.back}</Link>
     <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>TOP <strong>10</strong></span></div></header>
@@ -81,7 +82,7 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
           <span className={styles.rank} aria-label={`${c.position} ${entry.rank}`}>{entry.rank === 1 ? <Crown size={24} weight="duotone"/> : String(entry.rank).padStart(2, "0")}</span>
           <div className={styles.identity}>{entry.guid ? <Link href={`/armeria/personaje/new/${entry.guid}`}>{identity}</Link> : <div>{identity}</div>}<span className={styles.bar} aria-hidden="true"/></div><div className={styles.score}><strong>{score}</strong><span>{honor ? c.honorUnit : c.units[metric]}</span></div>
         </li>;
-      })}</ol> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(`/armeria/clasificaciones?category=votes&month=${month}`)}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
+      })}</ol> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{missingBossHistory && <Link href={`/armeria/clasificaciones?category=creatures&month=${month}`}>{c.allCreatures}<ArrowRight size={17}/></Link>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(`/armeria/clasificaciones?category=votes&month=${month}`)}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
       <footer className={styles.footer}>
         <p>{c.calendar} · {c.rules}</p>
         {metric === "bosses" && <p>{c.bossNote}</p>}

@@ -1,4 +1,4 @@
-export const rankingMetrics = ["bosses", "votes", "pvp", "creatures", "playtime"] as const;
+export const rankingMetrics = ["creatures", "bosses", "pvp", "votes", "playtime"] as const;
 export type RankingMetric = typeof rankingMetrics[number];
 export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string; alias?: string };
 export type MonthlyRanking = {
@@ -13,9 +13,9 @@ export class RankingError extends Error {
   constructor(public code: string, public status = 503) { super(code); }
 }
 export function utcMonth(date = new Date()) { return date.toISOString().slice(0, 7); }
-export function parseRankingQuery(params: URLSearchParams, now = new Date()) {
+export function parseRankingQuery(params: URLSearchParams, now = new Date(), defaultMetric: RankingMetric = "bosses") {
   for (const key of params.keys()) if (!["category", "month"].includes(key) || params.getAll(key).length !== 1) throw new RankingError("invalid_request", 400);
-  const metric = params.get("category") || "bosses", month = params.get("month") || utcMonth(now);
+  const metric = params.get("category") || defaultMetric, month = params.get("month") || utcMonth(now);
   if (!rankingMetrics.includes(metric as RankingMetric) || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(month) || month > utcMonth(now))
     throw new RankingError("invalid_request", 400);
   return { metric: metric as RankingMetric, month };

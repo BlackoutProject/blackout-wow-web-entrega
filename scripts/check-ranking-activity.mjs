@@ -2,10 +2,32 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {readMonthlyRanking} from '../src/lib/rankings/service.ts';
+import {worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
 
 const now = new Date('2026-12-12T19:00:00Z');
 const archive = JSON.parse(await readFile('src/data/rankings/2026-12-new.json','utf8'));
 const roster = Object.entries(archive.names).map(([guid,name])=>({guid,name,class_id:1}));
+test('the game and both web sources agree on the exact 46 Blackout world bosses',async()=>{
+  const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
+  const expected=[...range(50800,50807),50821,50969,2000000,...range(2000003,2000027),...range(2000104,2000113)];
+  assert.equal(expected.length,46);
+  assert.deepEqual(worldBossEntries,expected);
+  const core=await readFile('ops/rankings/mod-blackout-rankings/src/BlackoutRankings.cpp','utf8');
+  const entries=core.match(/WorldBossEntries\[\] = \{([^}]*)\}/)[1].match(/\d+/g).map(Number);
+  assert.deepEqual(entries,expected);
+  assert.doesNotMatch(core,/IsDungeonBoss|isWorldBoss/);
+  for(const installed of [0,1]){
+    const result=await readMonthlyRanking('bosses','2026-12',{async execute(sql,params){
+      if(sql.includes('information_schema.TABLES')) return [[{first_month:'2026-11',since:'2026-12-10T00:00:00Z',installed}]];
+      assert.match(sql,installed?/w.npc_entry IN \(/:/e.creditEntry IN \(/);
+      assert.deepEqual(params,installed?['2026-12-01',...expected]:['2026-11-30 16:00:00','2026-12-31 16:00:00',...expected]);
+      return [[]];
+    }},now);
+    assert.deepEqual(result.months,['2026-12','2026-11']);
+    assert.equal(result.state,installed?'partial':'tracking_pending');
+    assert.deepEqual(result.entries,[]);
+  }
+});
 function fixture({players=roster,module=false,samples=false}={}) {
   return {async execute(sql,params) {
     assert.match(sql,/^SELECT /);
