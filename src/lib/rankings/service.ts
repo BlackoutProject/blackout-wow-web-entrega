@@ -4,6 +4,7 @@ import { withArmoryDatabase, type ReadConnection } from "../armory/database";
 import archive from "../../data/rankings/2026-12-new.json";
 import { monthBounds, monthOptions, rankedEntries, trackingWindow, type MonthlyRanking, type RankingMetric } from "./protocol";
 import { readWorldBosses } from "./world-bosses";
+import { validNewCharacterScores } from "./archive";
 
 type Row = RowDataPacket & Record<string, unknown>;
 const columns = { pvp: "pvp_kills", creatures: "creature_kills", playtime: "played_ms" } as const;
@@ -12,7 +13,7 @@ type Activity = keyof typeof columns;
 // This one-off export predates the collector. Only characters created that month
 // have known starting values. Never add a partial top ten to a live leaderboard.
 async function recovered(metric: Activity, month: string, db: ReadConnection, now: Date): Promise<MonthlyRanking | null> {
-  if (month !== archive.month || now.getTime() < Date.parse(archive.recordedAt)) return null;
+  if (!validNewCharacterScores(archive, metric, month, now)) return null;
   const scores = archive[metric];
   const [characters] = await db.execute<Row[]>(`SELECT guid,name,class_id FROM characters_public
     WHERE source='new' AND guid IN (${scores.map(() => "?").join(",")})`, scores.map(([guid]) => guid));

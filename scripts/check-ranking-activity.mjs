@@ -2,11 +2,45 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {readMonthlyRanking} from '../src/lib/rankings/service.ts';
+import {validNewCharacterScores} from '../src/lib/rankings/archive.ts';
 import {worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
 
 const archive = JSON.parse(await readFile('src/data/rankings/2026-12-new.json','utf8'));
 const now = new Date(archive.recordedAt);
 const roster = Object.entries(archive.names).map(([guid,name])=>({guid,name,class_id:1}));
+test('birth and capture dates must prove every lifetime score belongs to the requested UTC month',()=>{
+  const start = Date.parse('2026-12-01T00:00:00Z') / 1000;
+  for (const metric of ['playtime','creatures','pvp']) {
+    const [guid] = archive[metric][0];
+    const valid = (change={},at=now)=>validNewCharacterScores({...archive,...change},metric,'2026-12',at);
+    assert.ok(valid());
+    assert.ok(valid({born:{...archive.born,[guid]:start}}));
+    for (const born of [undefined, start-1, now.getTime()/1000+1]) {
+      assert.equal(valid({born:{...archive.born,[guid]:born}}),false);
+    }
+    for (const recordedAt of ['bad','2026-11-30T23:59:59Z','2027-01-01T00:00:00Z','2026-12-01T01:00:00+02:00']) {
+      assert.equal(valid({recordedAt},new Date('2027-01-02T00:00:00Z')),false);
+    }
+    assert.equal(valid({},new Date(now.getTime()-1)),false);
+    assert.equal(valid({[metric]:[[guid,10],[guid,9]]}),false);
+    assert.equal(valid({[metric]:[[guid,-1]]}),false);
+    if(metric==='playtime') assert.equal(valid({born:{...archive.born,[guid]:now.getTime()/1000-1}}),false);
+  }
+});
+test('the encounter cutoff includes the current second and stops at the December boundary',async()=>{
+  for(const [when,until] of [
+    ['2026-12-01T00:00:00.001Z','2026-11-30 16:00:01'],
+    ['2026-12-12T21:23:26Z','2026-12-12 13:23:27'],
+    ['2027-01-15T00:00:00Z','2026-12-31 16:00:00'],
+  ]){
+    const db = {async execute(sql,params){
+      if(sql.includes('first_month'))return [[{first_month:'2026-11',installed:0}]];
+      assert.deepEqual(params.slice(0,2),['2026-11-30 16:00:00',until]);
+      return [[]];
+    }};
+    await readMonthlyRanking('bosses','2026-12',db,new Date(when));
+  }
+});
 test('December quest evidence never supplies kills or leaks into other periods', async()=>{
   const db = (kills=[])=>({async execute(sql) {
     if(sql.includes('first_month')) return [[{first_month:'2026-11',installed:0}]];
@@ -39,7 +73,7 @@ test('the game and both web sources agree on the exact 46 Blackout world bosses'
       assert.match(sql,installed?/w.npc_entry IN \(/:/e.creditEntry IN \(/);
       assert.deepEqual(params,installed?['2026-12-01',...expected]:['2026-11-30 16:00:00','2026-12-31 16:00:00',...expected]);
       return [[]];
-    }},now);
+    }},new Date('2026-12-31T23:59:59Z'));
     assert.deepEqual(result.months,['2026-12','2026-11']);
     assert.equal(result.state,installed?'partial':'tracking_pending');
     assert.deepEqual(result.entries,[]);
@@ -62,6 +96,8 @@ test('only the captured month has a partial result and it is never combined with
   for (const [category,length] of [['playtime',10],['creatures',10],['pvp',7]]){
     const result=await readMonthlyRanking(category,'2026-12',fixture(),now);
     assert.equal(result.coverage,'new_characters');
+    assert.equal('born' in result,false);
+    assert.ok(result.entries.every(e=>!('born' in e)));
     assert.equal(result.lastRecordedAt,archive.recordedAt);
     assert.equal(result.state,'partial');
     assert.equal(result.entries.length,length);

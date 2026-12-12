@@ -46,11 +46,13 @@ export async function readWorldBosses(month: string, db: ReadConnection, now: Da
   }
 
   // This view already deduplicates players and accepts creature credits only.
+  // The log has second precision. Include the current second, never a later one.
+  const until = new Date(Math.min(end.getTime(), (Math.floor(now.getTime() / 1000) + 1) * 1000));
   const [rows] = await db.execute<RowDataPacket[]>(`SELECT CAST(c.guid AS CHAR) AS guid,c.name,c.class_id,CAST(COUNT(*) AS CHAR) AS score
     FROM ranking_encounters_public e JOIN characters_public c ON c.source='new' AND c.guid=e.guid
     WHERE e.occurred_local >= ? AND e.occurred_local < ? AND e.creditEntry IN (${placeholders})
     GROUP BY c.guid,c.name,c.class_id ORDER BY COUNT(*) DESC,c.guid ASC LIMIT 10`,
-    [encounterWallTime(start), encounterWallTime(end), ...worldBossEntries]);
+    [encounterWallTime(start), encounterWallTime(until), ...worldBossEntries]);
   return { ...base, coverage: "recorded_encounters", entries: rankedEntries(rows),
     ...(!rows.length && month === "2026-12" && now.getTime() >= Date.parse("2026-12-12T21:10:03Z")
       ? { questActivity: decemberQuests } : {}),

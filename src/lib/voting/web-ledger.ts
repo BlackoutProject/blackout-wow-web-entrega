@@ -116,6 +116,7 @@ export function webLedger(store: Store, clock = () => new Date()) {
         for (const [key, { alias, events }] of Object.entries(ledger.accounts)) {
           let score = 0;
           for (const [at] of events) {
+            if (at > now.getTime()) continue;
             const recorded = utcMonth(new Date(at));
             if (recorded === month) score++;
             if (recorded < first) first = recorded;

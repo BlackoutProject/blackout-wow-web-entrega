@@ -56,6 +56,21 @@ test('month transitions keep the account balance and rank ten distinct anonymous
   assert.equal(now.entries[0].score,'1');
   assert.deepEqual(now.months,['2027-01','2026-12']);
 });
+test('December counts only elapsed UTC clicks, preserving the cumulative wallet',async()=>{
+  const {api,tick}=setup();
+  tick(Date.parse('2026-11-30T23:59:59.999Z')-Date.parse('2026-12-31T23:59:00Z'));
+  await api.credit('4',click());
+  tick(1);
+  await api.credit('4',click('privateserverhub'));
+  tick(1000);
+  await api.credit('4',click('gtop100'));
+  tick(-1000);
+  assert.equal((await api.ranking('2026-11')).entries[0].score,'1');
+  assert.equal((await api.ranking('2026-12')).entries[0].score,'1');
+  tick(1000);
+  assert.equal((await api.ranking('2026-12')).entries[0].score,'2');
+  assert.equal((await api.balance('4')).balance,'3');
+});
 test('history is bounded but old retries never credit again',async()=>{
   const {api,tick}=setup(), first=click();
   await api.credit('9',first);
