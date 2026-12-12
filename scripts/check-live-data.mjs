@@ -38,7 +38,7 @@ try{
   for(const metric of rankingMetrics){
     try {
       const result=await readMonthlyRanking(metric,utcMonth(),armory);
-      rankings.push({category:metric,month:result.month,state:result.state,entries:result.entries.length,trackingSince:result.trackingSince,lastRecordedAt:result.lastRecordedAt});
+      rankings.push({category:metric,month:result.month,state:result.state,coverage:result.coverage,entries:result.entries.length,trackingSince:result.trackingSince,lastRecordedAt:result.lastRecordedAt});
     } catch (error) {
       rankings.push({category:metric,state:'unavailable',code:String(error.code||'VALIDATION_FAILED')});
     }

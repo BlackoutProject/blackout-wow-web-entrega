@@ -17,6 +17,14 @@ test('unstarted and stalled monthly collectors block data readiness',()=>{
   const result=assessReadiness(input);assert.equal(result.dataReady,false);
   assert.ok(result.blockers.includes('ranking_pvp_pending'));assert.ok(result.blockers.includes('ranking_creatures_stale'));
 });
+test('a dated partial leaderboard cannot be mistaken for an active collector',()=>{
+  const input=healthy();
+  const activity=input.armory.rankings[0];
+  Object.assign(activity,{coverage:'counter_samples',lastRecordedAt:'2026-12-12T14:55:00Z'});
+  assert.equal(assessReadiness(input).dataReady,true);
+  activity.state='partial';
+  assert.ok(assessReadiness(input).blockers.includes('ranking_pvp_pending'));
+});
 test('wrong clocks and missing login lookup permissions block readiness',()=>{
   const input=healthy();input.armory.serverUtc='2026-12-12T07:00:00Z';input.votes.identityLookupReadable=false;
   const result=assessReadiness(input);assert.ok(result.blockers.includes('database_clock'));assert.ok(result.blockers.includes('vote_account_lookup'));

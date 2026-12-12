@@ -15,7 +15,8 @@ export function assessReadiness(report, now = new Date(report.checkedAt)) {
     if (!rank || rank.state !== 'ready') blockers.push(`ranking_${metric}_pending`);
     if (['pvp', 'creatures', 'playtime'].includes(metric) && rank?.state === 'ready') {
       const last = Date.parse(rank.lastRecordedAt ?? '');
-      if (!Number.isFinite(last) || now.getTime() - last > 180000 || last - now.getTime() > 120000) blockers.push(`ranking_${metric}_stale`);
+      const maxAge = rank.coverage === 'counter_samples' ? 660000 : 180000;
+      if (!Number.isFinite(last) || now.getTime() - last > maxAge || last - now.getTime() > 120000) blockers.push(`ranking_${metric}_stale`);
     }
   }
   if (report.armory?.connected && !(report.armory.catalogItems > 0)) blockers.push('empty_showroom');

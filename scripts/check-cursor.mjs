@@ -22,8 +22,12 @@ class Element {
 let target = new Element('button');
 const fine = { matches: true, addEventListener() {}, removeEventListener() {} };
 const contrast = { ...fine, matches: false };
+let nextFrame = 0;
+const frames = new Map();
 const context = {
   exports: {}, Element,
+  requestAnimationFrame(fn) { frames.set(++nextFrame, fn); return nextFrame; },
+  cancelAnimationFrame(id) { frames.delete(id); },
   document: { documentElement: root, elementFromPoint: () => target, hidden: false, addEventListener: (name, fn) => events.set(name, fn), removeEventListener: name => events.delete(name) },
   window: { addEventListener: (name, fn) => events.set(name, fn), removeEventListener: name => events.delete(name) },
   matchMedia: query => query.includes('forced-colors') ? contrast : fine,
@@ -31,7 +35,10 @@ const context = {
 };
 vm.runInNewContext(compiled, context);
 context.exports.BlackoutCursor();
-const pointer = (type, extra = {}) => events.get(type)({ pointerType: 'mouse', clientX: 150, clientY: 100, target, ...extra });
+const pointer = (type, extra = {}) => {
+  events.get(type)({ pointerType: 'mouse', clientX: 150, clientY: 100, target, ...extra });
+  for (const [id, fn] of [...frames]) { frames.delete(id); fn(); }
+};
 pointer('pointermove');
 assert.equal(root.dataset.blackoutCursor, 'painted');
 assert.equal(cursor.dataset.visible, 'true');
@@ -62,6 +69,10 @@ pointer('pointermove', { pointerType: 'touch' });
 assert.equal(cursor.dataset.visible, 'false', 'No painted cursor on touch');
 contrast.matches = true; pointer('pointermove');
 assert.equal(root.dataset.blackoutCursor, undefined, 'Forced colors keep OS cursor');
+contrast.matches = false;
+for (let i=0; i<10; i++) events.get('pointermove')({pointerType:'mouse',clientX:i,clientY:100,target});
+assert.equal(frames.size,1,'Coalesce motion into one paint per frame');
 cleanup();
+assert.equal(frames.size,0);
 assert.equal(events.size, 0);
 console.log('PASS: 30 press/release/replacement cycles; native caret, drag prevention, window leave, touch, forced colors and cleanup.');

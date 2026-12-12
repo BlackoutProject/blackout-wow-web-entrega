@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime} from '../src/lib/rankings/protocol.ts';
+import {parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime, trackingDelayed} from '../src/lib/rankings/protocol.ts';
 const now=new Date('2026-12-12T13:00:00Z');
 test('only the five categories and real non-future calendar months are accepted',()=>{
   for(const category of ['pvp','creatures','bosses','votes','playtime']) assert.equal(parseRankingQuery(new URLSearchParams({category,month:'2026-11'}),now).metric,category);
@@ -27,4 +27,14 @@ test('output caps at ten, preserves big integers, excludes private source fields
 });
 test('played milliseconds display hours and minutes without rounding into next hour',()=>{
   assert.equal(playedTime('7199999','en'),'1 h 59 min'); assert.equal(playedTime('3600000','es'),'1 h 00 min');
+  assert.equal(playedTime('59999','es'),'< 1 min');
+});
+test('a five-minute sample is current, snapshots are dated and closed months never go stale',()=>{
+  const sample={month:'2026-12',fetchedAt:now.toISOString(),coverage:'counter_samples',lastRecordedAt:'2026-12-12T12:55:00Z'};
+  assert.equal(trackingDelayed(sample),false);
+  assert.equal(trackingDelayed({...sample,coverage:'tracked_activity'}),true);
+  sample.lastRecordedAt='2026-12-12T12:48:00Z';
+  assert.equal(trackingDelayed(sample),true);
+  assert.equal(trackingDelayed({...sample,coverage:'new_characters'}),false);
+  assert.equal(trackingDelayed({...sample,month:'2026-11'}),false);
 });

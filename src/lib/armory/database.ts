@@ -17,7 +17,8 @@ async function openConnection() {
         supportBigNumbers: true, bigNumberStrings: true, timezone: "Z" });
     } catch (error) {
       const { errno, code } = error as { errno?: number; code?: string };
-      if (attempt >= 3 || (errno !== 1226 && errno !== 1203 && code !== "ECONNRESET")) throw error;
+      // One retry on a timed-out handshake stays within the 20s browser read budget.
+      if (code === "ETIMEDOUT" ? attempt > 0 : attempt >= 3 || (errno !== 1226 && errno !== 1203 && code !== "ECONNRESET")) throw error;
       await new Promise(resolve => setTimeout(resolve, 200 * 2 ** attempt + Math.random() * 200));
     }
   }

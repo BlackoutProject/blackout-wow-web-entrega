@@ -3,9 +3,10 @@ export type RankingMetric = typeof rankingMetrics[number];
 export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string };
 export type MonthlyRanking = {
   metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
-  coverage: "recorded_encounters" | "account_clicks" | "tracked_activity";
+  coverage: "recorded_encounters" | "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters";
+  characterCount?: number;
   trackingSince: string | null; lastRecordedAt: string | null; fetchedAt: string;
-  state: "ready" | "tracking_pending" | "before_tracking";
+  state: "ready" | "partial" | "tracking_pending" | "before_tracking";
 };
 export class RankingError extends Error {
   constructor(public code: string, public status = 503) { super(code); }
@@ -47,5 +48,12 @@ export function rankedEntries(rows: Record<string, unknown>[]): RankingEntry[] {
 }
 export function playedTime(milliseconds: string, language: string) {
   const minutes = BigInt(milliseconds) / BigInt(60000);
+  if (!minutes && BigInt(milliseconds) > 0) return "< 1 min";
   return `${(minutes / BigInt(60)).toLocaleString(language)} h ${String(minutes % BigInt(60)).padStart(2, "0")} min`;
+}
+
+export function trackingDelayed(data: MonthlyRanking) {
+  if (data.coverage !== "counter_samples" && data.coverage !== "tracked_activity") return false;
+  if (data.month !== data.fetchedAt.slice(0, 7) || !data.lastRecordedAt) return false;
+  return Date.parse(data.fetchedAt) - Date.parse(data.lastRecordedAt) > (data.coverage === "counter_samples" ? 660_000 : 180_000);
 }

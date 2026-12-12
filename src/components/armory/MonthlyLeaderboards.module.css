@@ -1,3 +1,8 @@
+.coverage{display:flex;align-items:flex-start;gap:12px;padding:16px clamp(18px,3vw,30px);background:linear-gradient(100deg,#9170451f,transparent);border-bottom:1px solid #bca27b20;color:#dec399;font-size:13px;line-height:1.55}
+.coverage svg{flex:none}
+.coverage strong{font-weight:550}
+.coverage p{margin:5px 0 0;color:#c7c2ba;font-size:12px;line-height:1.65;text-wrap:pretty}
+.warning{margin:0;padding:14px 20px;font-size:13px;line-height:1.6;color:#ffdaa0;background:#9555221a;text-align:center}
 .page{max-width:1180px;margin:auto;padding:48px 28px 96px;color:#e8dfd3;font-family:var(--font-inter),sans-serif}
 .page a:focus-visible,.page button:focus-visible,.page select:focus-visible{outline:2px solid #e8c28c;outline-offset:5px}
 .back{display:inline-flex;align-items:center;gap:8px;color:#c0b7aa;font-size:13px;text-decoration:none}
