@@ -59,7 +59,7 @@ export function MonthlyLeaderboards({ currentMonth }: { currentMonth: string }) 
     <div className={styles.categories} role="group" aria-label={c.title}>{rankingMetrics.map(category => { const Icon = icons[category]; return <button key={category} type="button" aria-pressed={metric === category} onClick={() => choose(category, month)}><Icon size={23} weight="duotone"/>{c.categories[category]}</button>; })}</div>
     <section className={styles.board} aria-labelledby="ranking-heading" aria-busy={loading}>
       <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} <span>Top 10</span></h2><p>{honor ? c.honor : c.descriptions[metric]}</p></div></div>
-        <RankingMonthPicker key={metric + month} language={language} value={month} current={currentMonth}
+        <RankingMonthPicker key={metric} language={language} value={month} current={currentMonth}
           months={data?.months ?? Array.from(new Set([currentMonth, month]))} onSelect={value => choose(metric, value)}/>
       </header>
       <div className={styles.period}><span>{labelMonth(month)}</span><span>{partial ? c.partial : month === currentMonth ? <><i aria-hidden="true"/>{c.current}</> : c.calendar}</span></div>

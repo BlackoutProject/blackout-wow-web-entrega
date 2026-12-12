@@ -117,7 +117,13 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     void (async () => {
       const { Viewer: WowViewer, AssetManager, CharacterBuilder, GameData, FileNotFoundError, AnimationId, M2Instance } = await import("@roboto_/wotlk-viewer-core");
       if (disposed) return;
-      viewer = new WowViewer({ container: element, background: null, antialias: true });
+      // Retain the last frame while paused or backgrounded. The context must
+      // be configured before Three.js first opens the canvas.
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true });
+      if (!context) throw Error("webgl_unavailable");
+      element.append(canvas);
+      viewer = new WowViewer({ canvas, background: null, antialias: true });
       viewer.stop();
       viewer.canvas.addEventListener("webglcontextlost", contextLost);
       viewer.canvas.addEventListener("webglcontextrestored", contextRestored);
