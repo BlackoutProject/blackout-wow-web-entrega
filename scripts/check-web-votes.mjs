@@ -8,6 +8,7 @@ import { readVoteCoinsResponse } from '../src/lib/voting/use-vote-coins.ts';
 import { newVoteRequestId, voteDirectory } from '../src/lib/voting/directory.ts';
 import { GET, POST } from '../src/app/api/vote-coins/route.ts';
 import { GET as ranking } from '../src/app/api/rankings/route.ts';
+import { verifyVoteAccounting } from './verify-vote-accounting.mjs';
 
 const click = (provider='topg') => ({ provider, requestId:randomUUID() });
 function setup() {
@@ -25,6 +26,24 @@ function setup() {
   };
   return { api:webLedger(store,()=>new Date(time)), store, tick:ms=>{time+=ms;} };
 }
+test('prebuild checks every month without writing and catches duplicated receipts or misplaced wallets',async()=>{
+  const {api,store,tick}=setup();
+  for(let i=1;i<=13;i++)await api.credit(String(i),click());
+  tick(120000);
+  await api.credit('1',click('gtop100'));
+  const clock=()=>new Date('2027-01-03T00:00:00Z');
+  const calls=[];
+  await verifyVoteAccounting({read:async path=>{calls.push(path);return store.read(path);}},clock);
+  assert.equal(new Set(calls).size,4);
+  assert.equal(calls.length,4);
+  assert.equal((await api.balance('1')).balance,'2');
+  await assert.rejects(verifyVoteAccounting({read:async path=>{
+    const data=await store.read(path);
+    for (const wallet of Object.values(data.ledger.accounts)) wallet.events.push(wallet.events[0]);
+    return data;
+  }},clock),/Repeated vote/);
+  await assert.rejects(verifyVoteAccounting({read:path=>store.read(calls[(calls.indexOf(path)+1)%4])},clock),/Misplaced vote/);
+});
 test('all directories credit both accounts independently and return their cooldown to older browsers',async()=>{
   const {api}=setup();
   const older={getRandomValues:array=>crypto.getRandomValues(array)};

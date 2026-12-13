@@ -1,16 +1,16 @@
 {
-  "recordedAt": "2026-12-12T21:39:17Z",
-  "characters": 560,
+  "recordedAt": "2026-12-13T14:29:59Z",
+  "characters": 582,
   "leaders": [
-    {"guid":10,"name":"Druidmasters","seconds":724153},
+    {"guid":3,"name":"Pewpewpain","seconds":783918},
+    {"guid":10,"name":"Druidmasters","seconds":746452},
     {"guid":182,"name":"Crimetime","seconds":435242},
     {"guid":53,"name":"Eva","seconds":364185},
     {"guid":78,"name":"Arthax","seconds":345117},
-    {"guid":164,"name":"Troy","seconds":237797},
-    {"guid":25,"name":"Canopus","seconds":228002},
-    {"guid":659,"name":"Tatilover","seconds":217543},
-    {"guid":409,"name":"Cross","seconds":193119},
-    {"guid":30,"name":"Peluche","seconds":173474},
-    {"guid":208,"name":"Fury","seconds":161669}
+    {"guid":238,"name":"Dummy","seconds":271073},
+    {"guid":659,"name":"Tatilover","seconds":261864},
+    {"guid":229,"name":"Serdpow","seconds":255116},
+    {"guid":164,"name":"Troy","seconds":251074},
+    {"guid":25,"name":"Canopus","seconds":228002}
   ]
 }

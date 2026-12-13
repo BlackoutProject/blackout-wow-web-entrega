@@ -1,5 +1,6 @@
 import { get, put } from '@vercel/blob';
 import { privateStore, votePaths } from '../src/lib/voting/web-ledger.ts';
+import { verifyVoteAccounting } from './verify-vote-accounting.mjs';
 
 // Only bootstrap a brand new store. A partial set is a fault, never a request
 // to replace missing balances. No existing ledger is overwritten by a build.
@@ -18,8 +19,8 @@ async function prepare(storeId) {
       ...options, contentType:'application/json', addRandomSuffix:false, allowOverwrite:false,
     });
   }
-  for (const path of votePaths) await store.read(path);
-  console.log('Vote Coins: private store verified.');
+  await verifyVoteAccounting(store);
+  console.log('Vote Coins: private store and monthly rankings verified.');
 }
 
 if (process.env.VERCEL_ENV === 'production' && process.env.BLACKOUT_VOTES_STORE_ID) {

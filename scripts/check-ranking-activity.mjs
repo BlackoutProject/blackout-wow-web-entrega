@@ -242,7 +242,7 @@ test('all-time PvP keeps kill units and its original date, checks current names 
   const saved=JSON.parse(await readFile('src/data/rankings/pvp-total.json','utf8'));
   const db={async execute(sql,params){
     if(sql.includes('information_schema.TABLES')) {
-      assert.deepEqual(params,['ranking_pvp_lifetime_public']);
+      assert.match(sql,/ranking_records_public/);
       return [[]];
     }
     assert.match(sql,/source='new'/);
@@ -261,9 +261,11 @@ test('all-time PvP keeps kill units and its original date, checks current names 
     assert.ok(!prev || row.kills<prev.kills || (row.kills===prev.kills && row.guid>prev.guid));
   }
   await assert.rejects(readLifetime('pvp',db,new Date(Date.parse(saved.recordedAt)-1)),/not_ready/);
-  const live=await readLifetime('pvp',{async execute(sql){
+  const live=await readLifetime('pvp',{async execute(sql,params){
     if(sql.includes('information_schema.TABLES'))return [[{installed:1}]];
-    assert.match(sql,/ranking_pvp_lifetime_public\s+WHERE honor_kills>0 ORDER BY honor_kills DESC,guid ASC LIMIT 10/);
+    assert.match(sql,/c.source='new'/);
+    assert.deepEqual(params,['pvp']);
+    assert.match(sql,/WHERE r.metric=\? AND r.score>0 ORDER BY r.score DESC,r.guid ASC LIMIT 10/);
     return [[{guid:12,name:'Live',class_id:1,score:23}]];
   }},at);
   assert.equal(live.entries[0].score,'23');
@@ -289,12 +291,51 @@ test('the historical boss search includes past months, keeps the exact allowlist
   }
 });
 test('a live lifetime view takes precedence and only returns the top 10',async()=>{
-  const result=await readLifetimePlaytime({async execute(sql){
+  const result=await readLifetimePlaytime({async execute(sql,params){
     if(sql.includes('information_schema.TABLES')) return [[{installed:1}]];
-    assert.match(sql,/ranking_lifetime_public WHERE played_seconds>0 ORDER BY played_seconds DESC,guid ASC LIMIT 10/);
+    assert.match(sql,/ranking_records_public/);
+    assert.deepEqual(params,['playtime']);
+    assert.match(sql,/ORDER BY r.score DESC,r.guid ASC LIMIT 10/);
     return [[{guid:10,name:'Druidmasters',score:900000000,class_id:11}]];
   }},now);
   assert.equal(result.entries[0].score,'900000000');
   assert.equal(result.coverage,'lifetime');
   assert.equal(result.characterCount,undefined);
+});
+test('all record snapshots use the same public Blackout roster, regardless of monthly prize eligibility',async()=>{
+  let cut;
+  for (const metric of ['playtime','pvp','creatures']) {
+    const saved=JSON.parse(await readFile('src/data/rankings/'+metric+'-total.json','utf8'));
+    assert.match(saved.recordedAt,/Z$/);
+    cut??=[saved.recordedAt,saved.characters];
+    assert.deepEqual([saved.recordedAt,saved.characters],cut);
+    const db={async execute(sql,params){
+      if(sql.includes('information_schema.TABLES')) return [[]];
+      assert.match(sql,/source='new'/);
+      assert.doesNotMatch(sql,/original|gmlevel/);
+      assert.equal(params.length,10);
+      return [[...saved.leaders].reverse()];
+    }};
+    const at=new Date(saved.recordedAt);
+    const result=await readLifetime(metric,db,at);
+    assert.equal(result.characterCount,saved.characters);
+    assert.equal(result.entries.length,10);
+    assert.equal(rankingPrize(result,at),null);
+    const score=r=>metric==='playtime'?r.seconds*1000:r.kills;
+    const expected=[...saved.leaders].sort((a,b)=>score(b)-score(a)||a.guid-b.guid);
+    assert.deepEqual(result.entries.map(e=>[e.rank,+e.guid,e.name,+e.score]),expected.map((r,i)=>[i+1,r.guid,r.name,score(r)]));
+  }
+  const ddl=await readFile('ops/rankings/11-Historicos-Blackout.sql','utf8');
+  assert.match(ddl,/acore_characters_new\.characters/);
+  assert.match(ddl,/b\.source='new'/);
+  assert.doesNotMatch(ddl,/acore_characters\.|account_access|gmlevel|acore_auth|original/);
+  assert.match(ddl,/place_in_realm<=10/);
+});
+test('a live record cannot list the same Blackout character twice',async()=>{
+  const db={async execute(sql,params){
+    if(sql.includes('information_schema.TABLES'))return [[{installed:1}]];
+    assert.deepEqual(params,['creatures']);
+    return [[{guid:5,name:'Twin',score:40},{guid:5,name:'Twin',score:16}]];
+  }};
+  await assert.rejects(readLifetime('creatures',db),/invalid_data/);
 });

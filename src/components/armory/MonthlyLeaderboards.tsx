@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
-import { hasLifetime, previousRankingMonth, prizeCalendar } from "@/lib/rankings/protocol";
+import { hasLifetime, previousRankingMonth, prizeCalendar, type LifetimeMetric } from "@/lib/rankings/protocol";
 import { advanceRankingMonth, monthBounds, monthOptions, parseRankingQuery, playedTime, rankingMetrics, rankingPath, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
 import { RankingMonthPicker } from "./RankingMonthPicker";
 import styles from "./MonthlyLeaderboards.module.css";
@@ -81,6 +81,8 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const CategoryIcon = icons[metric];
   const labelMonth = (value: string) => new Date(`${value}-01T00:00:00Z`).toLocaleDateString(language, { month: "long", year: "numeric", timeZone: "UTC" });
   const choose = (category: RankingMetric, value: string) => window.history.replaceState(null, "", rankingPath(category, value, currentMonth));
+  const chooseRecord = (category: LifetimeMetric) =>
+    window.history.replaceState(null, "", "/armeria/clasificaciones?category=" + category + "&scope=total");
   const months = monthOptions(data?.months.at(-1) ?? null, month, new Date(currentMonth + "-01T00:00:00Z"));
   const pending = error === "not_ready" || data?.state === "tracking_pending", before = data?.state === "before_tracking";
   const expired = error === "session_expired", login = locked || expired;
@@ -91,8 +93,8 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const body = login ? c.loginBody : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : total ? c.emptyTotal : c.emptyBody;
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
   const honor = metric === "pvp" && (total || archived || sampled);
-  const totalBody = metric === "pvp" ? c.pvpTotal : c.totalBody;
-  const totalRule = metric === "pvp" ? c.pvpRule : c.totalRule;
+  const totalBody = metric === "pvp" ? c.pvpTotal : metric === "creatures" ? c.creaturesTotal : c.totalBody;
+  const totalRule = metric === "playtime" ? c.totalRule : c.pvpRule;
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
@@ -108,7 +110,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={17}/>{c.back}</Link>
     <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>{total || (data?.state === "ready" && data.entries.length) ? <>TOP <strong>10</strong></> : month}</span></div></header>
-    <div className={styles.categories} role="group" aria-label={c.title}>{rankingMetrics.map(category => { const Icon = icons[category]; return <button key={category} type="button" aria-pressed={metric === category} onClick={() => choose(category, month)}><Icon size={23} weight="duotone"/>{c.categories[category]}</button>; })}</div>
+    <div className={styles.categories} role="group" aria-label={c.title}>{rankingMetrics.map(category => { const Icon = icons[category]; return <button key={category} type="button" aria-pressed={metric === category} onClick={() => total && hasLifetime(category) ? chooseRecord(category) : choose(category, total ? returnMonth.current ?? currentMonth : month)}><Icon size={23} weight="duotone"/>{c.categories[category]}</button>; })}</div>
     <section className={styles.board} aria-labelledby="ranking-heading" aria-busy={loading}>
       <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} {!!data?.entries.length && <span>{partial ? c.provisional : "Top 10"}</span>}</h2><p>{total ? totalBody : honor ? c.honor : c.descriptions[metric]}</p></div></div>
         <div className={styles.filters}>
@@ -117,7 +119,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
             <button type="button" aria-pressed={total} onClick={() => {
               if (total) return;
               returnMonth.current = month === currentMonth ? null : month;
-              window.history.replaceState(null, "", "/armeria/clasificaciones?category=" + metric + "&scope=total");
+              chooseRecord(metric);
             }}>{metric === "pvp" ? c.record : c.total}</button>
           </div>}
           {!total && <RankingMonthPicker key={metric} language={language} value={month} current={currentMonth}

@@ -14,9 +14,9 @@ export class RankingError extends Error {
   constructor(public code: string, public status = 503) { super(code); }
 }
 export function utcMonth(date = new Date()) { return date.toISOString().slice(0, 7); }
-export type LifetimeMetric = "playtime" | "pvp";
+export type LifetimeMetric = Exclude<RankingMetric, "votes">;
 export function hasLifetime(metric: string | null): metric is LifetimeMetric {
-  return metric === "playtime" || metric === "pvp";
+  return metric === "playtime" || metric === "pvp" || metric === "creatures";
 }
 type RankingQuery = { metric: RankingMetric; month: string; scope?: undefined }
   | { metric: LifetimeMetric; month: string; scope: "total" };

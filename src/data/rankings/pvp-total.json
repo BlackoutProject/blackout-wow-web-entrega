@@ -1,16 +1,16 @@
 {
-  "recordedAt": "2026-12-13T12:49:12Z",
-  "characters": 565,
+  "recordedAt": "2026-12-13T14:29:59Z",
+  "characters": 582,
   "leaders": [
+    {"guid":3,"name":"Pewpewpain","kills":27},
     {"guid":30,"name":"Peluche","kills":16},
+    {"guid":278,"name":"Serdnhunta","kills":12},
     {"guid":208,"name":"Fury","kills":9},
     {"guid":525,"name":"Ares","kills":7},
+    {"guid":38,"name":"Megwyn","kills":6},
+    {"guid":236,"name":"Serdshadow","kills":6},
     {"guid":397,"name":"Payasoxx","kills":6},
     {"guid":55,"name":"Pruebas","kills":5},
-    {"guid":186,"name":"Lightvsdark","kills":4},
-    {"guid":283,"name":"Frozen","kills":4},
-    {"guid":619,"name":"Broly","kills":4},
-    {"guid":53,"name":"Eva","kills":3},
-    {"guid":182,"name":"Crimetime","kills":3}
+    {"guid":186,"name":"Lightvsdark","kills":4}
   ]
 }
