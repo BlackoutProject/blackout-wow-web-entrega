@@ -15,11 +15,9 @@ import {
 } from "@/components/AuthFormUi";
 import { SiteShell } from "@/components/SiteShell";
 import { useAuth } from "@/context/AuthContext";
-import { accessLink, hasLegacySpace, loginDestination, loginFields } from "@/lib/account-access";
-import { accountCopy } from "@/lib/account-status-copy";
+import { accessLink, hasLegacySpace, loginDestination, loginFields, loginProblem } from "@/lib/account-access";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { ApiError } from "@/lib/api";
-import { useInterfaceCopy } from "@/lib/use-interface-copy";
 
 
 function LoginPageLoading() {
@@ -54,16 +52,15 @@ function LoginPageLoading() {
 }
 
 function LoginPageContent() {
-  const ui = useInterfaceCopy();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { login, accessToken, isAuthReady } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const destination = loginDestination(searchParams.get("next"));
   const submitting = useRef(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [showRecovery, setShowRecovery] = useState(false);
+  const [error, setError] = useState<ReturnType<typeof loginProblem> | "required" | null>(null);
+  const showRecovery = error === "credentials";
   const [trailingSpace, setTrailingSpace] = useState(false);
   const [loading, setLoading] = useState(false);
   const fromRegistration = searchParams.get("registered") === "1";
@@ -76,12 +73,11 @@ function LoginPageContent() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current || !isAuthReady || accessToken) return;
-    setShowRecovery(false);
     const form = new FormData(e.currentTarget);
     setTrailingSpace(hasLegacySpace(String(form.get("username") ?? "")));
     const fields = loginFields(form);
     if (!fields) {
-      setError(t("auth.login.required"));
+      setError("required");
       return;
     }
     submitting.current = true;
@@ -90,29 +86,7 @@ function LoginPageContent() {
     try {
       await login(fields.username, fields.password);
     } catch (err) {
-      if (err instanceof ApiError) {
-        const rawMessage = `${err.message} ${err.detail ?? ""}`.toLowerCase();
-        const looksLikeInvalidCredentials =
-          rawMessage.includes("bad credentials") ||
-          rawMessage.includes("credenciales inválidas") ||
-          rawMessage.includes("credenciales invalidas");
-
-        const rejected = err.status === 401 || (err.status < 429 && looksLikeInvalidCredentials);
-        setShowRecovery(rejected);
-        const friendlyMessage =
-          rejected
-            ? "No pudimos iniciar sesión con esos datos. Revisa tu usuario y contraseña."
-            : err.status === 429
-              ? "Has hecho varios intentos. Espera un momento y vuelve a intentarlo."
-              : err.status >= 500
-                ? "Nuestros servidores están ocupados en este momento. Intenta de nuevo en unos minutos."
-                : err.status === 0
-                  ? "No se ha podido conectar con el servidor. Inténtalo de nuevo en unos minutos."
-                  : "No pudimos iniciar sesión por ahora. Intenta nuevamente.";
-        setError(ui(friendlyMessage));
-      } else {
-        setError(ui("No pudimos iniciar sesión por ahora. Intenta nuevamente."));
-      }
+      setError(err instanceof ApiError ? loginProblem(err) : "failed");
       submitting.current = false;
       setLoading(false);
     }
@@ -258,10 +232,10 @@ function LoginPageContent() {
                   className="rounded-xl border border-red-500/35 bg-red-950/50 px-4 py-3 text-sm leading-snug text-red-200/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
                   role="alert"
                 >
-                  {error}
+                  <p className="font-semibold">{t(`auth.login.${error}`)}</p>
                   {showRecovery && <>
                     <p className="mt-2 leading-relaxed text-zinc-200">{t("auth.login.existingHelp")}</p>
-                    <Link href={accessLink("/recuperar",destination)} className="mt-3 inline-flex min-h-11 items-center rounded-md border border-amber-200/35 bg-amber-100/10 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-100/15">{accountCopy(i18n.language).help}</Link>
+                    <Link href={accessLink("/recuperar", destination)} className="mt-3 inline-flex min-h-11 items-center rounded-md border border-amber-200/35 bg-amber-100/10 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-100/15">{t("auth.forgot.title")}</Link>
                   </>}
                   {DISCORD_INVITE_URL && <a className="mt-2 block font-semibold text-amber-200 underline underline-offset-4" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{t("auth.login.help")}</a>}
                 </div>

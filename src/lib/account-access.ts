@@ -36,6 +36,23 @@ export function hasLegacySpace(value: string) {
   return value.length > 1 && value === value.trim() + " ";
 }
 
+// The portal also wraps BadCredentialsException in a 500 with a generic
+// "Error interno" and a specific detail. Only interpret known login errors.
+export function loginProblem({ status, message, detail }: {
+  status: number; message: string; detail?: string;
+}) {
+  if (status === 429) return "rateLimited";
+  if (status === 0) return "offline";
+  if (status === 401) return "credentials";
+  if (status === 500 || (status >= 400 && status < 429)) {
+    const reason = (detail?.trim() || message.trim()).normalize("NFC");
+    if (/^(bad credentials|credenciales inv[áa]lidas|credenciais inv[áa]lidas)\.?$/i.test(reason)) {
+      return "credentials";
+    }
+  }
+  return status >= 500 ? "serviceError" : "failed";
+}
+
 // Read the form on submission, including values filled by a password manager
 // without emitting an input event. Preserve password case and spaces exactly.
 export function loginFields(form: FormData) {

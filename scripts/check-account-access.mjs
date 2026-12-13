@@ -5,6 +5,26 @@ import {GET as donorCatalog} from '../src/app/api/donor/catalog/route.ts';
 import {authenticatedVoteUser} from '../src/lib/voting/service.ts';
 import {accountStatus,readAccountStatus} from '../src/lib/account-status.ts';
 import {GET as myStatus} from '../src/app/api/account/status/route.ts';
+import {loginProblem} from '../src/lib/account-access.ts';
+
+test('portal login recognizes explicit credential rejections even inside an internal error',()=>{
+  assert.equal(loginProblem({status:500,message:'Error interno',detail:'Bad credentials'}),'credentials');
+  for (const reason of [' BAD CREDENTIALS ', 'Credenciales inválidas', 'Credenciales invalidas.', 'Credenciais inválidas']) {
+    assert.equal(loginProblem({status:500,message:reason}),'credentials');
+    assert.equal(loginProblem({status:400,message:'Error',detail:reason}),'credentials');
+  }
+  assert.equal(loginProblem({status:401,message:'Unauthorized'}),'credentials');
+});
+
+test('transport errors, service failures, and rate limits must not be blamed on the password',()=>{
+  for(const [status,problem] of [[429,'rateLimited'],[0,'offline'],[502,'serviceError'],[503,'serviceError']]) {
+    assert.equal(loginProblem({status,message:'Error',detail:'Bad credentials'}),problem);
+  }
+  for(const detail of [undefined, 'Database unavailable', 'Database error: Bad credentials', 'Bad credentials for SQL']) {
+    assert.equal(loginProblem({status:500,message:'Error interno',detail}),'serviceError');
+  }
+  assert.equal(loginProblem({status:400,message:'Validation failed'}),'failed');
+});
 
 const owner={accountId:'55',username:'Example'};
 const statusRow={account_id:55,checked_at:2000,vip_level:0,ban_start:null,ban_end:null,ban_reason:null,
