@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Coins, Clock, GlobeHemisphereWest, CheckCircle, Sparkle } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
-import { voteDirectory, type VoteClickSummary } from "@/lib/voting/directory";
+import { newVoteRequestId, voteDirectory, type VoteClickSummary } from "@/lib/voting/directory";
 import { voteCooldowns } from "@/lib/voting/cooldowns";
 import { readVoteCoinsResponse, useVoteCoins, VoteCoinsRequestError } from "@/lib/voting/use-vote-coins";
 import { formatVoteCountdown, useVoteClock } from "@/lib/voting/use-vote-clock";
@@ -14,6 +14,7 @@ import { VoteCoinsHistory } from "./VoteCoinsPanel";
 import { VoteWallet } from "./VoteWallet";
 import { LeaderboardLink } from "./armory/LeaderboardLink";
 import { useAuth } from "@/context/AuthContext";
+import { accountSignal } from "@/lib/session-renewal";
 import styles from "./VotingDirectory.module.css";
 
 const copy = {
@@ -52,11 +53,11 @@ const marks = {topg:"TG",gtop100:"G¹⁰⁰",gametop:"GT",ggserverlist:"GG",game
 type Site = typeof voteDirectory[number];
 
 export function VotingDirectory({accessToken}:{accessToken:string}) {
-  const { logout } = useAuth();
+  const { refreshSession } = useAuth();
   const {i18n} = useTranslation(), language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = copy[language];
   const [action,setAction] = useState<"idle"|"saving"|"failed">("idle");
   const [blocked,setBlocked] = useState<Site["key"]|null>(null);
-  const wallet = useVoteCoins(accessToken, action === "saving" || action === "failed");
+  const wallet = useVoteCoins(accessToken, refreshSession, action === "saving" || action === "failed");
   const {summary,refresh} = wallet, wc = voteWalletCopy(language);
   const unavailableLabel = wallet.error === "not_ready" ? wc.paused : c.unavailable;
   const remaining = useVoteClock(summary);
@@ -68,7 +69,6 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
   const checkedExpiry = useRef<VoteClickSummary|null>(null);
   const expired = !!summary?.providers.some(site => site.nextVoteAt && remaining(site.nextVoteAt) === 0);
 
-  useEffect(() => { if (wallet.error === "session_expired") logout(); }, [wallet.error, logout]);
   useEffect(() => {
     // Reaching zero requests server confirmation; a device clock never unlocks a button.
     if (expired && enabled && checkedExpiry.current !== summary) {checkedExpiry.current = summary; void refresh();}
@@ -95,7 +95,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
     } catch { popup?.close(); popup = null; }
     const controller = new AbortController(); requests.current.add(controller);
     try {
-      const response=await fetch("/api/vote-coins",{method:"POST",headers:{Authorization:`Bearer ${accessToken}`,"Content-Type":"application/json"},body:JSON.stringify(pending.current),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)]),cache:"no-store"});
+      const response=await fetch("/api/vote-coins",{method:"POST",headers:{Authorization:`Bearer ${accessToken}`,"Content-Type":"application/json"},body:JSON.stringify(pending.current),signal:accountSignal(10000,controller.signal),cache:"no-store"});
       const data = await readVoteCoinsResponse(response);
       if(!controller.signal.aborted) {
         pending.current=null; wallet.updateSummary(data); setAction("idle");
@@ -110,7 +110,10 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
       if(!controller.signal.aborted) {
         if(error instanceof VoteCoinsRequestError && error.message === "cooldown" && error.summary) {
           pending.current=null; wallet.updateSummary(error.summary); setAction("idle");
-        } else if(error instanceof Error && error.message === "session_expired") logout();
+        } else if(error instanceof Error && error.message === "session_expired") {
+          // A replacement session remounts this directory. Never replay a click across accounts.
+          if (await refreshSession(accessToken) === "unavailable" && !controller.signal.aborted) setAction("failed");
+        }
         else setAction("failed");
       }
     } finally {busy.current=false; requests.current.delete(controller); if(popup) popups.current.delete(popup);}
@@ -118,7 +121,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
   function click(site:Site) {
     const availability = summary?.providers.find(provider => provider.key === site.key);
     if(!enabled || !availability || availability.nextVoteAt || pending.current || busy.current) return;
-    pending.current={provider:site.key,requestId:crypto.randomUUID()}; void saveClick();
+    pending.current={provider:site.key,requestId:newVoteRequestId()}; void saveClick();
   }
   if (!accessToken) return null;
   const statusText = action === "saving" ? c.saving : action === "failed" ? c.failed : wallet.status === "loading" && !summary ? c.loading :

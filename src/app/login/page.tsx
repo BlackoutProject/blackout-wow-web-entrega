@@ -75,8 +75,6 @@ function LoginPageContent() {
     setLoading(true);
     try {
       await login(username, password);
-      const next = searchParams.get("next");
-      router.push(next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/cuenta");
     } catch (err) {
       if (err instanceof ApiError) {
         const rawMessage = `${err.message} ${err.detail ?? ""}`.toLowerCase();
@@ -185,6 +183,8 @@ function LoginPageContent() {
                   <IconUser className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-500" />
                   <input
                     id="login-username"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     className={`${authInputShell} pl-11`}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}

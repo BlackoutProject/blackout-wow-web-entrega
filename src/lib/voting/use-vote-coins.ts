@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { voteDirectory, type VoteClickSummary } from "./directory";
+import { accountSignal, type Recovery } from "../session-renewal";
 
 export class VoteCoinsRequestError extends Error {
   constructor(code: string, public readonly summary?: VoteClickSummary) { super(code); }
@@ -27,7 +28,7 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
 }
 
 /** Read the server ledger again when returning from a voting page; never store a balance locally. */
-export function useVoteCoins(accessToken?: string, paused = false) {
+export function useVoteCoins(accessToken: string, refreshSession: (token: string) => Promise<Recovery>, paused = false) {
   const [state, setState] = useState<{
     token?: string;
     summary: VoteClickSummary | null;
@@ -46,17 +47,22 @@ export function useVoteCoins(accessToken?: string, paused = false) {
     try {
       const response = await fetch("/api/vote-coins", {
         headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store",
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+        signal: accountSignal(10000, controller.signal),
       });
       const summary = await readVoteCoinsResponse(response);
       if (!controller.signal.aborted) setState({ token: accessToken, summary, status: "ready", error: null });
     } catch (error) {
+      if (!controller.signal.aborted && error instanceof VoteCoinsRequestError && error.message === "session_expired") {
+        if (await refreshSession(accessToken) !== "unavailable") return;
+        if (!controller.signal.aborted) setState({ token: accessToken, summary: null, status: "unavailable", error: "temporarily_unavailable" });
+        return;
+      }
       if (!controller.signal.aborted) setState({ token: accessToken, summary: null, status: "unavailable",
         error: error instanceof VoteCoinsRequestError ? error.message : "temporarily_unavailable" });
     } finally {
       if (request.current === controller) request.current = null;
     }
-  }, [accessToken, paused]);
+  }, [accessToken, paused, refreshSession]);
 
   useEffect(() => {
     // Resuming after a POST already has an authoritative balance and cooldowns.
@@ -74,7 +80,10 @@ export function useVoteCoins(accessToken?: string, paused = false) {
     window.addEventListener("focus", onReturn);
     document.addEventListener("visibilitychange", onReturn);
     // Messages carry no identity or balance; every tab re-reads its authenticated account.
-    const updates = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("blackout-vote-coins") : null;
+    let updates: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== "undefined") updates = new BroadcastChannel("blackout-vote-coins");
+    } catch { /* Cross-tab notifications can be blocked by browser privacy settings. */ }
     channel.current = updates;
     if (updates) updates.onmessage = onReturn;
     return () => {

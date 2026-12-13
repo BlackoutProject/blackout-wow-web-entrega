@@ -1,4 +1,5 @@
 "use client";
+import { accountSignal } from "@/lib/session-renewal";
 
 import {useDialogFocus} from "@/lib/use-dialog-focus";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { SiteShell } from "@/components/SiteShell";
 import { LogoutButton } from "@/components/LogoutButton";
 import { useAuth } from "@/context/AuthContext";
-import { apiJson } from "@/lib/api";
+import { apiJson, ApiError } from "@/lib/api";
 import { voteCopy } from "@/lib/voting/copy";
 import { VoteCoinsPanel } from "@/components/VoteCoinsPanel";
 
@@ -143,7 +144,7 @@ function AccountModal({
 
 export default function AccountPage() {
   const { t, i18n } = useTranslation();
-  const { accessToken, isAuthReady } = useAuth();
+  const { accessToken, isAuthReady, refreshSession } = useAuth();
   const router = useRouter();
   const [data, setData] = useState<GameAccountSummary | null>(null);
   const [dataToken, setDataToken] = useState<string | null>(null);
@@ -169,15 +170,18 @@ export default function AccountPage() {
     (async () => {
       try {
         const r = await apiJson<GameAccountSummary>("/api/v1/me/game-account", {
-          token: accessToken,
+          token: accessToken, cache: "no-store", signal: accountSignal(10000),
         });
         if (active) { setData(r); setDataToken(accessToken); }
       } catch (e) {
+        if (active && e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          if (await refreshSession(accessToken) !== "unavailable") return;
+        }
         if (active) setError(e instanceof Error ? e.message : t("common.error"));
       }
     })();
     return () => { active = false; };
-  }, [isAuthReady, accessToken, router, t]);
+  }, [isAuthReady, accessToken, refreshSession, router, t]);
 
   async function onChangePassword(e: React.FormEvent) {
     e.preventDefault();

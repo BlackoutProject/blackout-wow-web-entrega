@@ -6,9 +6,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { apiJson, type TokenBundle } from "@/lib/api";
+import { accountSignal, renewalDelay, sessionRecovery, type Recovery } from "@/lib/session-renewal";
 
 const STORAGE_KEY = "blackout_wow_auth";
 
@@ -24,25 +26,25 @@ type AuthContextValue = AuthState & {
   login: (username: string, password: string) => Promise<void>;
   register: (username: string, password: string, email: string, recaptchaToken?: string) => Promise<void>;
   logout: () => void;
-  refreshSession: () => Promise<void>;
+  refreshSession: (token: string, rejected?: boolean) => Promise<Recovery>;
   getAccessToken: () => string | null;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function loadStored(): AuthState {
+function loadStored(fallback: AuthState): AuthState {
   if (typeof window === "undefined") return { accessToken: null, refreshToken: null, portalRole: null };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { accessToken: null, refreshToken: null, portalRole: null };
     const parsed = JSON.parse(raw) as AuthState;
     return {
-      accessToken: parsed.accessToken ?? null,
-      refreshToken: parsed.refreshToken ?? null,
+      accessToken: typeof parsed.accessToken === "string" ? parsed.accessToken : null,
+      refreshToken: typeof parsed.refreshToken === "string" ? parsed.refreshToken : null,
       portalRole: parsed.portalRole ?? inferRoleFromToken(parsed.accessToken ?? null),
     };
   } catch {
-    return { accessToken: null, refreshToken: null, portalRole: null };
+    return fallback;
   }
 }
 
@@ -67,10 +69,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
   const [portalRole, setPortalRole] = useState<string | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
+  const memory = useRef<AuthState>({ accessToken: null, refreshToken: null, portalRole: null });
+  const volatile = useRef(false);
 
   useEffect(() => {
     const syncSession = () => {
-      const s = loadStored();
+      const s = loadStored(memory.current);
+      memory.current = s;
+      volatile.current = false;
       setAccessToken(s.accessToken);
       setRefreshToken(s.refreshToken);
       setPortalRole(s.portalRole);
@@ -89,15 +95,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAccessToken(tokens.accessToken);
     setRefreshToken(tokens.refreshToken);
     setPortalRole(resolvedRole);
+    memory.current = { ...tokens, portalRole: resolvedRole };
     if (typeof window !== "undefined") {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          accessToken: tokens.accessToken,
-          refreshToken: tokens.refreshToken,
-          portalRole: resolvedRole,
-        } satisfies AuthState)
-      );
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(memory.current));
+        volatile.current = false;
+      } catch {
+        // A blocked or full local store should not prevent sign-in in this tab.
+        volatile.current = true;
+        try { localStorage.removeItem(STORAGE_KEY); } catch { /* unavailable */ }
+      }
     }
   }, []);
 
@@ -105,11 +112,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (username: string, password: string) => {
       const data = await apiJson<TokenBundle>("/api/v1/auth/login", {
         method: "POST",
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username: username.trim(), password }),
+        signal: accountSignal(15000),
+        cache: "no-store",
       });
+      if (!data?.accessToken || typeof data.accessToken !== "string") throw new Error("invalid_session");
       persist({
         accessToken: data.accessToken,
-        refreshToken: data.refreshToken,
+        refreshToken: typeof data.refreshToken === "string" ? data.refreshToken : null,
         portalRole: inferRoleFromToken(data.accessToken),
       });
     },
@@ -121,9 +131,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await apiJson<{ message: string }>("/api/v1/auth/register", {
         method: "POST",
         body: JSON.stringify({
-          username,
+          username: username.trim(),
           password,
-          email,
+          email: email.trim(),
           recaptchaToken,
           recaptcha: recaptchaToken,
           "g-recaptcha-response": recaptchaToken,
@@ -137,19 +147,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     persist({ accessToken: null, refreshToken: null, portalRole: null });
   }, [persist]);
 
-  const refreshSession = useCallback(async () => {
-    const rt = refreshToken ?? loadStored().refreshToken;
-    if (!rt) return;
-    const data = await apiJson<TokenBundle>("/api/v1/auth/refresh", {
-      method: "POST",
+  const refreshSession = useMemo(() => sessionRecovery(
+    () => volatile.current ? memory.current : loadStored(memory.current),
+    rt => apiJson<TokenBundle>("/api/v1/auth/refresh", {
+      method: "POST", cache: "no-store", signal: accountSignal(10000),
       body: JSON.stringify({ refreshToken: rt }),
-    });
-    persist({
-      accessToken: data.accessToken,
-      refreshToken: data.refreshToken,
-      portalRole: inferRoleFromToken(data.accessToken),
-    });
-  }, [persist, refreshToken]);
+    }),
+    tokens => persist({ ...tokens, portalRole: inferRoleFromToken(tokens.accessToken) })
+  ), [persist]);
+
+  useEffect(() => {
+    if (!accessToken || !refreshToken) return;
+    let timer: number | undefined;
+    const check = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState === "hidden") return;
+      const wait = renewalDelay(accessToken, Date.now());
+      if (wait === null) return;
+      if (wait > 0) timer = window.setTimeout(check, Math.min(wait, 2_147_000_000));
+      else void refreshSession(accessToken, false);
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => { window.clearTimeout(timer); document.removeEventListener("visibilitychange", check); };
+  }, [accessToken, refreshToken, refreshSession]);
 
   const getAccessToken = useCallback(() => accessToken, [accessToken]);
   const canManageDashboard = portalRole === "ADMIN" || portalRole === "MANAGER";

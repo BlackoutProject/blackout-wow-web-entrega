@@ -56,9 +56,13 @@ test('only kill data is returned for world bosses in all months', async()=>{
   assert.equal('questActivity' in summary,false);
   assert.equal((await readMonthlyRanking('bosses','2026-11',db(),after)).questActivity,undefined);
   assert.equal((await readMonthlyRanking('bosses','2026-12',db(),new Date('2026-12-11T00:00:00Z'))).questActivity,undefined);
-  const recorded=await readMonthlyRanking('bosses','2026-12',db([{guid:10,name:'Example',class_id:1,score:'2'}]),after);
+  const player={guid:10,name:'Example',class_id:1,score:'2',by_boss:{50800:'1',2000113:'1'}};
+  const recorded=await readMonthlyRanking('bosses','2026-12',db([player]),after);
   assert.equal(recorded.questActivity,undefined);
   assert.equal(recorded.entries[0].score,'2');
+  assert.deepEqual(recorded.entries[0].bossKills,[{entry:50800,kills:'1'},{entry:2000113,kills:'1'}]);
+  await assert.rejects(readMonthlyRanking('bosses','2026-12',db([{...player,by_boss:{50808:'2'}}]),after),/invalid_data/);
+  await assert.rejects(readMonthlyRanking('bosses','2026-12',db([{...player,score:'3'}]),after),/invalid_data/);
 });
 test('the game and both web sources agree on the exact 46 Blackout world bosses',async()=>{
   const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);

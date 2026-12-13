@@ -24,9 +24,9 @@ export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSumm
 
 export function VoteCoinsPanel({ accessToken, username }: { accessToken: string; username?: string }) {
   const { i18n } = useTranslation();
-  const { logout } = useAuth();
+  const { logout, refreshSession } = useAuth();
   const language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = voteWalletCopy(language);
-  const { summary, status, error, refresh } = useVoteCoins(accessToken);
+  const { summary, status, error, refresh } = useVoteCoins(accessToken, refreshSession);
   return <section id="vote-coins" className={styles.panel} aria-labelledby="account-vote-coins-title">
     <div className={styles.overview}>
       <header className={styles.heading}><span className={styles.coin} aria-hidden="true"><Coins size={32} weight="duotone"/></span>

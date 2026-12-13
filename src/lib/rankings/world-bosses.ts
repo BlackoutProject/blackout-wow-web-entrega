@@ -1,19 +1,32 @@
 import type { RowDataPacket } from "mysql2/promise";
 import type { ReadConnection } from "../armory/database";
-import { encounterWallTime, monthBounds, monthOptions, rankedEntries, trackingWindow, type MonthlyRanking } from "./protocol";
+import { encounterWallTime, monthBounds, monthOptions, rankedEntries, RankingError, trackingWindow, type MonthlyRanking } from "./protocol";
 
-// Blackout creature_template.entry IDs. Gaps in the custom ranges are intentional.
-export const worldBossEntries = [
-  50800, 50801, 50802, 50803, 50804, 50805,
-  50806, 50807, 50821, 50969, 2000000, 2000003,
-  2000004, 2000005, 2000006, 2000007, 2000008, 2000009,
-  2000010, 2000011, 2000012, 2000013, 2000014, 2000015,
-  2000016, 2000017, 2000018, 2000019, 2000020, 2000021,
-  2000022, 2000023, 2000024, 2000025, 2000026, 2000027,
-  2000104, 2000105, 2000106, 2000107, 2000108, 2000109,
-  2000110, 2000111, 2000112, 2000113,
-] as const;
+import { worldBossEntries } from "./boss-catalog";
+export { worldBossEntries } from "./boss-catalog";
 const placeholders = worldBossEntries.map(() => "?").join(",");
+
+// Group each character's kills by template before selecting the top ten. The
+// breakdown and score come from the same statement, even during a live event.
+async function readScores(db: ReadConnection, source: string, params: (number | string)[]) {
+  const [rows] = await db.execute<RowDataPacket[]>(`SELECT CAST(c.guid AS CHAR) AS guid,c.name,c.class_id,
+    CAST(SUM(b.kills) AS CHAR) AS score, JSON_OBJECTAGG(CAST(b.npc_entry AS CHAR),CAST(b.kills AS CHAR)) AS by_boss
+    FROM (${source}) b JOIN characters_public c ON c.source='new' AND c.guid=b.guid
+    GROUP BY c.guid,c.name,c.class_id ORDER BY SUM(b.kills) DESC,c.guid ASC LIMIT 10`, params);
+  return rankedEntries(rows).map((player, index) => {
+    const raw = rows[index].by_boss;
+    const counts = typeof raw === "string" ? JSON.parse(raw) : raw;
+    const bossKills = worldBossEntries.flatMap(entry => {
+      const kills = counts?.[entry];
+      if (kills === undefined) return [];
+      if (typeof kills !== "string" || !/^[1-9]\d{0,29}$/.test(kills)) throw new RankingError("invalid_data");
+      return [{ entry, kills }];
+    });
+    if (bossKills.reduce((sum, boss) => sum + BigInt(boss.kills), BigInt(0)) !== BigInt(player.score))
+      throw new RankingError("invalid_data");
+    return { ...player, bossKills };
+  });
+}
 
 export async function readWorldBosses(month: string, db: ReadConnection, now: Date): Promise<MonthlyRanking> {
   const { start, end } = monthBounds(month);
@@ -33,23 +46,20 @@ export async function readWorldBosses(month: string, db: ReadConnection, now: Da
   // Only one source per month. A kill can also appear in log_encounter.
   const period = trackingWindow(month, since, status.latest ? String(status.latest) : null, now);
   if (period) {
-    const [rows] = await db.execute<RowDataPacket[]>(`SELECT CAST(c.guid AS CHAR) AS guid,c.name,c.class_id,CAST(SUM(w.kills) AS CHAR) AS score
-      FROM ranking_world_boss_public w JOIN characters_public c ON c.source='new' AND c.guid=w.guid
-      WHERE w.month_start=? AND w.npc_entry IN (${placeholders})
-      GROUP BY c.guid,c.name,c.class_id HAVING SUM(w.kills)>0
-      ORDER BY SUM(w.kills) DESC,c.guid ASC LIMIT 10`, [month + "-01", ...worldBossEntries]);
-    return { ...base, coverage: "tracked_activity", entries: rankedEntries(rows), ...period };
+    const entries = await readScores(db, `SELECT w.guid,w.npc_entry,SUM(w.kills) AS kills
+      FROM ranking_world_boss_public w WHERE w.month_start=? AND w.npc_entry IN (${placeholders})
+      GROUP BY w.guid,w.npc_entry HAVING SUM(w.kills)>0`, [month + "-01", ...worldBossEntries]);
+    return { ...base, coverage: "tracked_activity", entries, ...period };
   }
 
   // This view already deduplicates players and accepts creature credits only.
   // The log has second precision. Include the current second, never a later one.
   const until = new Date(Math.min(end.getTime(), (Math.floor(now.getTime() / 1000) + 1) * 1000));
-  const [rows] = await db.execute<RowDataPacket[]>(`SELECT CAST(c.guid AS CHAR) AS guid,c.name,c.class_id,CAST(COUNT(*) AS CHAR) AS score
-    FROM ranking_encounters_public e JOIN characters_public c ON c.source='new' AND c.guid=e.guid
+  const entries = await readScores(db, `SELECT e.guid,e.creditEntry AS npc_entry,COUNT(*) AS kills
+    FROM ranking_encounters_public e
     WHERE e.occurred_local >= ? AND e.occurred_local < ? AND e.creditEntry IN (${placeholders})
-    GROUP BY c.guid,c.name,c.class_id ORDER BY COUNT(*) DESC,c.guid ASC LIMIT 10`,
-    [encounterWallTime(start), encounterWallTime(until), ...worldBossEntries]);
-  return { ...base, coverage: "recorded_encounters", entries: rankedEntries(rows),
-    state: rows.length ? "partial" : since && Date.parse(since) >= end.getTime() ? "before_tracking" : "tracking_pending",
+    GROUP BY e.guid,e.creditEntry`, [encounterWallTime(start), encounterWallTime(until), ...worldBossEntries]);
+  return { ...base, coverage: "recorded_encounters", entries,
+    state: entries.length ? "partial" : since && Date.parse(since) >= end.getTime() ? "before_tracking" : "tracking_pending",
     trackingSince: null, lastRecordedAt: null };
 }

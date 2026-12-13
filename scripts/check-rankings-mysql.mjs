@@ -60,6 +60,8 @@ try {
   for(const kills of [3,3,2]) await db.query(save,[2,50800,kills]);
   const active=await readMonthlyRanking('bosses','2026-12',db,now);
   assert.equal(active.entries.length,10);
+  assert.deepEqual(active.entries[0].bossKills,worldBossEntries.map(entry=>({entry,kills:'1'})));
+  assert.deepEqual(active.entries[1].bossKills,[{entry:50800,kills:'3'}]);
   assert.equal(active.state,'partial'); assert.equal(active.coverage,'tracked_activity');
   assert.deepEqual(active.entries.map(e=>e.score),['46','3','1','1','1','1','1','1','1','1']);
   assert.equal(active.entries.at(-1).guid,'10');

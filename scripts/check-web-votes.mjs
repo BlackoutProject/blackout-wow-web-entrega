@@ -5,6 +5,7 @@ import { digest } from '../src/lib/voting/protocol.ts';
 import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
 import { webLedger, configuredWebLedger } from '../src/lib/voting/web-ledger.ts';
 import { readVoteCoinsResponse } from '../src/lib/voting/use-vote-coins.ts';
+import { newVoteRequestId, voteDirectory } from '../src/lib/voting/directory.ts';
 import { GET, POST } from '../src/app/api/vote-coins/route.ts';
 import { GET as ranking } from '../src/app/api/rankings/route.ts';
 
@@ -24,6 +25,23 @@ function setup() {
   };
   return { api:webLedger(store,()=>new Date(time)), store, tick:ms=>{time+=ms;} };
 }
+test('all directories credit both accounts independently and return their cooldown to older browsers',async()=>{
+  const {api}=setup();
+  const older={getRandomValues:array=>crypto.getRandomValues(array)};
+  for(const account of ['101','102']) {
+    let coins=0;
+    for (const {key:provider} of voteDirectory) {
+      const requestId=newVoteRequestId(older);
+      const result=await api.credit(account,{provider,requestId});
+      const receipt=await readVoteCoinsResponse(Response.json(result));
+      assert.equal(receipt.balance,String(++coins));
+      assert.ok(receipt.providers.find(p=>p.key===provider).nextVoteAt);
+      assert.equal((await api.credit(account,{provider,requestId})).code,'already_recorded');
+      assert.equal((await api.credit(account,click(provider))).code,'cooldown');
+    }
+    assert.equal((await api.balance(account)).balance,String(voteDirectory.length));
+  }
+});
 test('concurrent accounts, duplicate requests and provider cooldowns never double-credit', async()=>{
   const {api,store}=setup(), other=webLedger(store,()=>new Date('2026-12-31T23:59:00Z'));
   const request=click();

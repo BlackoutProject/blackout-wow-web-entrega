@@ -1,6 +1,6 @@
 export const rankingMetrics = ["creatures", "bosses", "pvp", "votes", "playtime"] as const;
 export type RankingMetric = typeof rankingMetrics[number];
-export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string; alias?: string };
+export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string; alias?: string; bossKills?: { entry: number; kills: string }[] };
 export type MonthlyRanking = {
   metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
   coverage: "recorded_encounters" | "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters" | "lifetime";

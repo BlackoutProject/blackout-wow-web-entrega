@@ -13,7 +13,7 @@ async function load(file, mocks = {}) {
   const context = {
     exports: {},
     require: name => name in mocks ? mocks[name] : name.endsWith('.module.css') ? { default: new Proxy({}, { get: (_, key) => String(key) }) } : require(name),
-    window: {}, localStorage: storage,
+    window: {}, localStorage: storage, AbortSignal, AbortController, atob,
   };
   vm.runInNewContext(compiled, context);
   return context.exports;
@@ -25,8 +25,10 @@ const memory = new Map([['blackout_wow_auth', JSON.stringify(initial)]]);
 const storage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) };
 const state = [initial.accessToken, initial.refreshToken, initial.portalRole, true];
 let index = 0;
-const { AuthProvider } = await load('src/context/AuthContext.tsx', {
+const authMocks = {
+  '@/lib/session-renewal': await load('src/lib/session-renewal.ts'),
   react: {
+    useRef: current => ({current}),
     createContext: () => ({ Provider: 'auth-provider' }),
     useState: () => {
       const slot = index++;
@@ -35,7 +37,8 @@ const { AuthProvider } = await load('src/context/AuthContext.tsx', {
     useEffect: () => {}, useCallback: callback => callback, useMemo: factory => factory(),
   },
   '@/lib/api': { apiJson: () => { throw new Error('Logout must not require an API request'); } },
-});
+};
+const { AuthProvider } = await load('src/context/AuthContext.tsx', authMocks);
 const auth = AuthProvider({ children: null }).props.value;
 const navigation = [];
 const { resources } = await load('src/i18n/resources.ts');
@@ -68,6 +71,41 @@ const { LogoutButton: GuestButton } = await load('src/components/LogoutButton.ts
 });
 assert.equal(GuestButton(), null);
 console.log('PASS: logout clears access/refresh tokens and role before returning to login; ES/EN/PT labels and guest visibility verified with a synthetic session.');
+
+// Exercise the real provider with synthetic API responses. No network calls.
+for (const blocked of [false,true]) {
+  const saved = storage.setItem;
+  if (blocked) storage.setItem=()=>{throw Error('Storage disabled')};
+  try {
+    index=0;
+    const calls=[];
+    const Provider=await load('src/context/AuthContext.tsx',{
+      ...authMocks,
+      '@/lib/api':{async apiJson(url,options){
+        calls.push(url);
+        assert.equal(options.method,'POST');
+        const body=JSON.parse(options.body);
+        if(url==='/api/v1/auth/login'){
+          assert.deepEqual(body,{username:'Test',password:' password '});
+          return initial;
+        }
+        assert.equal(url,'/api/v1/auth/refresh');
+        assert.deepEqual(body,{refreshToken:'test-refresh'});
+        return {accessToken:'renewed',refreshToken:'rotated'};
+      }},
+    });
+    const value=Provider.AuthProvider({children:null}).props.value;
+    await value.login('  Test  ',' password ');
+    assert.deepEqual(state.slice(0,2),['test-session','test-refresh']);
+    assert.equal(await value.refreshSession('test-session'),'renewed');
+    assert.deepEqual(state.slice(0,2),['renewed','rotated']);
+    value.logout();
+    assert.equal(await value.refreshSession('renewed'),'changed');
+    assert.deepEqual(state.slice(0,3),[null,null,null]);
+    assert.equal(calls.length,2);
+  } finally {storage.setItem=saved;}
+}
+console.log('PASS: sign-in, session renewal and sign-out work with both normal and blocked storage.');
 
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
@@ -120,6 +158,7 @@ const { SiteShell } = await load('src/components/SiteShell.tsx', { ...navigation
 let accountFixture = null;
 let accountStateIndex = 0;
 const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
+  '@/lib/session-renewal': await load('src/lib/session-renewal.ts'),
   ...navigationMocks,
   react: { ...React, useState: initial => { const slot=accountStateIndex++; return React.useState(slot === 0 ? accountFixture : slot === 1 && accountFixture ? 'test-session' : initial); } },
   '@/lib/use-dialog-focus': { useDialogFocus: () => {} },
