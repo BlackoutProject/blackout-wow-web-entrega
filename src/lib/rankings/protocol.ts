@@ -1,11 +1,10 @@
-export const rankingMetrics = ["creatures", "bosses", "pvp", "votes", "playtime"] as const;
+export const rankingMetrics = ["creatures", "pvp", "votes", "playtime"] as const;
 export type RankingMetric = typeof rankingMetrics[number];
-export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string; alias?: string; bossKills?: { entry: number; kills: string }[] };
+export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string; alias?: string };
 export type MonthlyRanking = {
   metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
-  coverage: "recorded_encounters" | "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters" | "lifetime";
+  coverage: "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters" | "lifetime";
   characterCount?: number;
-  bossFeedAvailable?: boolean;
   prize?: RankingPrize | null;
   voterRoster?: "live" | "2026-12-12" | "unavailable";
   trackingSince: string | null; lastRecordedAt: string | null; fetchedAt: string;
@@ -15,9 +14,9 @@ export class RankingError extends Error {
   constructor(public code: string, public status = 503) { super(code); }
 }
 export function utcMonth(date = new Date()) { return date.toISOString().slice(0, 7); }
-export type LifetimeMetric = "playtime" | "pvp" | "bosses";
+export type LifetimeMetric = "playtime" | "pvp";
 export function hasLifetime(metric: string | null): metric is LifetimeMetric {
-  return metric === "playtime" || metric === "pvp" || metric === "bosses";
+  return metric === "playtime" || metric === "pvp";
 }
 type RankingQuery = { metric: RankingMetric; month: string; scope?: undefined }
   | { metric: LifetimeMetric; month: string; scope: "total" };

@@ -10,7 +10,7 @@ export function assessReadiness(report, now = new Date(report.checkedAt)) {
   const enabled = ['armory', 'votes', 'rankings'].every(key => report.features?.[key] === true);
   const dbClock = Date.parse(report.armory?.serverUtc ?? '');
   if (report.armory?.connected && (!Number.isFinite(dbClock) || Math.abs(now.getTime() - dbClock) > 120000)) blockers.push('database_clock');
-  for (const metric of ['pvp', 'creatures', 'bosses', 'votes', 'playtime']) {
+  for (const metric of ['pvp', 'creatures', 'votes', 'playtime']) {
     const rank = report.armory?.rankings?.find(row => row.category === metric);
     if (!rank || rank.state !== 'ready') blockers.push(`ranking_${metric}_pending`);
     if (['pvp', 'creatures', 'playtime'].includes(metric) && rank?.state === 'ready') {

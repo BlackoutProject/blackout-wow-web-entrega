@@ -5,7 +5,7 @@ const now = '2026-12-12T15:00:00Z';
 function healthy() {
   return {checkedAt:now,features:{armory:true,votes:true,rankings:true},votes:{connected:true,identityLookupReadable:true},assets:{requiredTablesAvailable:true},
     armory:{connected:true,serverUtc:now,catalogItems:3,profiles:[{found:true,appearance:true}],rankings:
-      ['pvp','creatures','bosses','votes','playtime'].map(category=>({category,state:'ready',lastRecordedAt:now}))}};
+      ['pvp','creatures','votes','playtime'].map(category=>({category,state:'ready',lastRecordedAt:now}))}};
 }
 test('database success never substitutes for account and visual acceptance',()=>{
   const result=assessReadiness(healthy()); assert.equal(result.dataReady,true);assert.equal(result.readyForPublication,false);

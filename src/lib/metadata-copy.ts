@@ -1,7 +1,7 @@
 export const metadataTranslations = {
   "/armeria/clasificaciones": {
-    en: { title: "Monthly leaderboards", description: "Blackout-WoW monthly top 10: PvP, creatures, World Bosses, votes and time played." },
-    pt: { title: "Classificações mensais", description: "Top 10 mensal do Blackout-WoW: PvP, criaturas, World Bosses, votos e horas jogadas." },
+    en: { title: "Monthly leaderboards", description: "Blackout-WoW monthly top 10 for PvP, creatures, votes and time played." },
+    pt: { title: "Classificações mensais", description: "Top 10 mensal do Blackout-WoW em PvP, criaturas, votos e horas jogadas." },
   },
   "/votar": {
     en: { title: "Voting · Vote Coins", description: "Support Blackout-WoW on its voting pages and view the Vote Coins on your web account." },

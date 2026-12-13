@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {readMonthlyRanking} from '../src/lib/rankings/service.ts';
 import {validNewCharacterScores} from '../src/lib/rankings/archive.ts';
-import {readBossHistory,worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
+import {readBossHistory,readWorldBosses,worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
 import {worldBossName} from '../src/lib/rankings/boss-catalog.ts';
 import {readLifetime,readLifetimePlaytime} from '../src/lib/rankings/lifetime.ts';
 import {rankingPrize} from '../src/lib/rankings/protocol.ts';
@@ -41,7 +41,7 @@ test('the encounter cutoff includes the current second and stops at the December
       assert.deepEqual(params.slice(0,2),['2026-11-30 16:00:00',until]);
       return [[]];
     }};
-    await readMonthlyRanking('bosses','2026-12',db,new Date(when));
+    await readWorldBosses('2026-12',db,new Date(when));
   }
 });
 test('only kill data is returned for world bosses in all months', async()=>{
@@ -51,19 +51,19 @@ test('only kill data is returned for world bosses in all months', async()=>{
     return [kills];
   }});
   const after=new Date('2026-12-12T21:15:00Z');
-  const summary=await readMonthlyRanking('bosses','2026-12',db(),after);
+  const summary=await readWorldBosses('2026-12',db(),after);
   assert.equal(summary.state,'tracking_pending');
   assert.deepEqual(summary.entries,[]);
   assert.equal('questActivity' in summary,false);
-  assert.equal((await readMonthlyRanking('bosses','2026-11',db(),after)).questActivity,undefined);
-  assert.equal((await readMonthlyRanking('bosses','2026-12',db(),new Date('2026-12-11T00:00:00Z'))).questActivity,undefined);
+  assert.equal((await readWorldBosses('2026-11',db(),after)).questActivity,undefined);
+  assert.equal((await readWorldBosses('2026-12',db(),new Date('2026-12-11T00:00:00Z'))).questActivity,undefined);
   const player={guid:10,name:'Example',class_id:1,score:'2',by_boss:{50800:'1',2000113:'1'}};
-  const recorded=await readMonthlyRanking('bosses','2026-12',db([player]),after);
+  const recorded=await readWorldBosses('2026-12',db([player]),after);
   assert.equal(recorded.questActivity,undefined);
   assert.equal(recorded.entries[0].score,'2');
   assert.deepEqual(recorded.entries[0].bossKills,[{entry:50800,kills:'1'},{entry:2000113,kills:'1'}]);
-  await assert.rejects(readMonthlyRanking('bosses','2026-12',db([{...player,by_boss:{50808:'2'}}]),after),/invalid_data/);
-  await assert.rejects(readMonthlyRanking('bosses','2026-12',db([{...player,score:'3'}]),after),/invalid_data/);
+  await assert.rejects(readWorldBosses('2026-12',db([{...player,by_boss:{50808:'2'}}]),after),/invalid_data/);
+  await assert.rejects(readWorldBosses('2026-12',db([{...player,score:'3'}]),after),/invalid_data/);
 });
 test('dated boss kills survive missing tracking metadata without awarding a prize or double counting',async()=>{
   const db={async execute(sql,params){
@@ -72,7 +72,7 @@ test('dated boss kills survive missing tracking metadata without awarding a priz
     assert.deepEqual(params,['2026-12-01',...worldBossEntries]);
     return [[{guid:10,name:'Example',class_id:1,score:'1',by_boss:{2000113:'1'}}]];
   }};
-  const result=await readMonthlyRanking('bosses','2026-12',db,new Date('2027-01-02T00:00:00Z'));
+  const result=await readWorldBosses('2026-12',db,new Date('2027-01-02T00:00:00Z'));
   assert.equal(result.state,'partial');
   assert.equal(result.entries[0].score,'1');
   assert.equal(result.trackingSince,null);
@@ -93,7 +93,7 @@ test('a separate WB heartbeat is authoritative and an empty collector never mask
       return [mode==='partial'?[]:[event]];
     }};
     const date=new Date('2027-01-03T00:00:00Z');
-    const result=await readMonthlyRanking('bosses','2026-12',db,date);
+    const result=await readWorldBosses('2026-12',db,date);
     assert.equal(result.coverage,mode==='encounter'?'recorded_encounters':'tracked_activity');
     assert.equal(result.entries.length,mode==='partial'?0:1);
     assert.equal(result.state,'partial');
@@ -134,7 +134,7 @@ test('the game and both web sources agree on the exact 46 Blackout world bosses'
   assert.doesNotMatch(solo,/OnPlayerCreatureKill|OnPlayerQuest|IsDungeonBoss|isWorldBoss/);
   assert.doesNotMatch(schema,/GRANT (?!SELECT)|CREATE OR REPLACE|DROP TABLE/i);
   for(const installed of [0,1]){
-    const result=await readMonthlyRanking('bosses','2026-12',{async execute(sql,params){
+    const result=await readWorldBosses('2026-12',{async execute(sql,params){
       if(sql.includes('information_schema.TABLES')) return [[{first_month:'2026-11',since:'2026-12-10T00:00:00Z',latest:'2026-12-12T18:59:00Z',installed}]];
       if(sql.includes('FROM ranking_world_boss_public')) {
         assert.equal(installed,1);

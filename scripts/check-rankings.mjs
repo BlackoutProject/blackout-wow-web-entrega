@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {advanceRankingMonth, rankingPath, parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime, trackingDelayed, trackingWindow} from '../src/lib/rankings/protocol.ts';
+import {advanceRankingMonth, rankingMetrics, rankingPath, parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime, trackingDelayed, trackingWindow} from '../src/lib/rankings/protocol.ts';
 const now=new Date('2026-12-12T13:00:00Z');
 import {prizeCalendar,previousRankingMonth,rankingPrize} from '../src/lib/rankings/protocol.ts';
 test('an all-time request cannot be mistaken for a competition month or a private vote query',()=>{
-  assert.deepEqual(parseRankingQuery(new URLSearchParams('category=playtime&scope=total'),now),{metric:'playtime',month:'2026-12',scope:'total'});
-  for(const metric of ['pvp','bosses']) {
+  for(const metric of ['pvp','playtime']) {
     assert.deepEqual(parseRankingQuery(new URLSearchParams({category:metric,scope:'total'}),now),{metric,month:'2026-12',scope:'total'});
     for (const extra of ['&category=votes','&month=2026-11','&scope=total']) {
       assert.throws(()=>parseRankingQuery(new URLSearchParams('category='+metric+'&scope=total'+extra),now));
@@ -41,12 +40,15 @@ test('recorded dates describe the selected month, including an incomplete end of
   assert.equal(trackingWindow('2026-12',since,since,jan),null);
   assert.equal(trackingWindow('2026-12',since,null,jan),null);
 });
-test('only the five categories and real non-future calendar months are accepted',()=>{
-  for(const category of ['pvp','creatures','bosses','votes','playtime']) assert.equal(parseRankingQuery(new URLSearchParams({category,month:'2026-11'}),now).metric,category);
+test('only the four categories and real non-future calendar months are accepted',()=>{
+  for(const category of ['pvp','creatures','votes','playtime']) assert.equal(parseRankingQuery(new URLSearchParams({category,month:'2026-11'}),now).metric,category);
   for(const query of ['category=played;DROP','month=2026-13','month=2027-01','month=2026-00','month=2026-1','month=1999-12','category=pvp&category=votes','month=2026-11&month=2026-12','account=7']) assert.throws(()=>parseRankingQuery(new URLSearchParams(query),now));
   assert.deepEqual(parseRankingQuery(new URLSearchParams(),now),{metric:'creatures',month:'2026-12'});
   assert.equal(parseRankingQuery(new URLSearchParams(),now,'creatures').metric,'creatures');
-  assert.equal(parseRankingQuery(new URLSearchParams('category=bosses'),now,'creatures').metric,'bosses');
+  assert.deepEqual(rankingMetrics,['creatures','pvp','votes','playtime']);
+  for (const suffix of ['', '&month=2026-11', '&scope=total']) {
+    assert.throws(()=>parseRankingQuery(new URLSearchParams('category=bosses'+suffix),now),{code:'invalid_request', status:400});
+  }
 });
 test('UTC month boundaries include leap days and December rollover',()=>{
   assert.equal((monthBounds('2024-02').end-monthBounds('2024-02').start)/86400000,29);
@@ -64,7 +66,7 @@ test('archives include selected missing months without inventing results',()=>{
 });
 test('all live boards roll over at midnight UTC and on waking a suspended tab, preserving chosen archives',()=>{
   const before = new Date('2026-12-31T23:59:59.999Z'), midnight = new Date('2027-01-01T00:00:00Z');
-  for (const category of ['pvp','creatures','bosses','votes','playtime']) {
+  for (const category of ['pvp','creatures','votes','playtime']) {
     const live = new URL(rankingPath(category,'2026-12','2026-12'),'https://example.test');
     assert.equal(live.searchParams.has('month'),false);
     const pinned = new URL(live + '&month=2026-12#scores');

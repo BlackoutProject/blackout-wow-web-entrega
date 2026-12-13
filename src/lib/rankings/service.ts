@@ -3,7 +3,6 @@ import type { RowDataPacket } from "mysql2/promise";
 import { withArmoryDatabase, type ReadConnection } from "../armory/database";
 import archive from "../../data/rankings/2026-12-new.json";
 import { monthBounds, monthOptions, rankedEntries, trackingWindow, type MonthlyRanking, type RankingMetric } from "./protocol";
-import { readWorldBosses } from "./world-bosses";
 import { validNewCharacterScores } from "./archive";
 
 type Row = RowDataPacket & Record<string, unknown>;
@@ -31,7 +30,6 @@ async function recovered(metric: Activity, month: string, db: ReadConnection, no
 // The web account only reads public views. No raw encounter log, IP, email or login name is returned.
 export async function readMonthlyRanking(metric: RankingMetric, month: string, db?: ReadConnection, now = new Date()): Promise<MonthlyRanking> {
   if (!db) return withArmoryDatabase(connection => readMonthlyRanking(metric, month, connection, now));
-  if (metric === "bosses") return readWorldBosses(month, db, now);
   monthBounds(month);
   let rows: Row[] = [], first: string | null = null, trackingSince: string | null = null, lastRecordedAt: string | null = null;
   let state: MonthlyRanking["state"] = "ready";

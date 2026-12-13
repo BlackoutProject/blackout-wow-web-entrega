@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ArrowClockwise, Clock, Coins, Crown, LockKey, PawPrint, Skull, Sword, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowClockwise, Clock, Coins, Crown, LockKey, PawPrint, Sword, Trophy } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { useAuth } from "@/context/AuthContext";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
@@ -11,11 +11,9 @@ import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
 import { hasLifetime, previousRankingMonth, prizeCalendar } from "@/lib/rankings/protocol";
 import { advanceRankingMonth, monthBounds, monthOptions, parseRankingQuery, playedTime, rankingMetrics, rankingPath, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
-import { worldBossName } from "@/lib/rankings/boss-catalog";
-import { WorldBossRoster } from "./WorldBossRoster";
 import { RankingMonthPicker } from "./RankingMonthPicker";
 import styles from "./MonthlyLeaderboards.module.css";
-const icons = { pvp: Sword, creatures: PawPrint, bosses: Skull, votes: Coins, playtime: Clock };
+const icons = { pvp: Sword, creatures: PawPrint, votes: Coins, playtime: Clock };
 export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const { i18n } = useTranslation(), language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = rankingCopy[language];
   const { accessToken, isAuthReady, logout, refreshSession } = useAuth(), params = useSearchParams();
@@ -88,27 +86,24 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const expired = error === "session_expired", login = locked || expired;
   const loading = !invalid && !login && !data && !error;
   const delayed = !!data && trackingDelayed(data);
-  const missingBossHistory = metric === "bosses" && !!data && !data.entries.length &&
-    (data.coverage === "recorded_encounters" || data.state !== "ready" || delayed);
-  const disconnected = missingBossHistory && data.bossFeedAvailable === false;
   const missingClose = month < currentMonth && data?.prize?.status === "unconfirmed" && !data.entries.length;
-  const title = invalid ? c.invalid : login ? c.login : missingBossHistory ? c.bossEmpty : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
-  const body = login ? c.loginBody : missingBossHistory ? total ? c.bossNoHistory : c.bossEmptyBody.replace("{month}", labelMonth(month)) : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : total ? c.emptyTotal : c.emptyBody;
+  const title = invalid ? c.invalid : login ? c.login : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
+  const body = login ? c.loginBody : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : total ? c.emptyTotal : c.emptyBody;
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
   const honor = metric === "pvp" && (total || archived || sampled);
-  const totalBody = metric === "pvp" ? c.pvpTotal : metric === "bosses" ? c.bossTotal : c.totalBody;
-  const totalRule = metric === "pvp" ? c.pvpRule : metric === "bosses" ? c.bossRule : c.totalRule;
+  const totalBody = metric === "pvp" ? c.pvpTotal : c.totalBody;
+  const totalRule = metric === "pvp" ? c.pvpRule : c.totalRule;
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
   const partial = data?.state === "partial";
   const previous = previousRankingMonth(currentMonth);
-  const prize = !total && !invalid && month >= "2026-11" && !(metric === "bosses" && !data?.entries.length) ? prizeCalendar(month) : null;
+  const prize = !total && !invalid && month >= "2026-11" ? prizeCalendar(month) : null;
   const awardDate = prize ? new Date(prize.awardAt).toLocaleDateString(language, {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   }) : "";
   const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
-  const status = missingBossHistory ? c.bossPending : pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
+  const status = pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
     partial ? c.partial : !data || month !== currentMonth ? c.calendar : c.current;
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={17}/>{c.back}</Link>
@@ -123,7 +118,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
               if (total) return;
               returnMonth.current = month === currentMonth ? null : month;
               window.history.replaceState(null, "", "/armeria/clasificaciones?category=" + metric + "&scope=total");
-            }}>{metric === "pvp" ? c.record : metric === "bosses" ? c.history : c.total}</button>
+            }}>{metric === "pvp" ? c.record : c.total}</button>
           </div>}
           {!total && <RankingMonthPicker key={metric} language={language} value={month} current={currentMonth}
             months={months} onSelect={value => choose(metric, value)}/>}
@@ -136,10 +131,10 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
           {month === currentMonth ? <><ArrowLeft size={16}/>{c.previous.replace("{month}", labelMonth(previous))}</> : <>{c.returnLive}<ArrowRight size={16}/></>}
         </button>
       </div>}
-      <div className={styles.period}><span>{total ? metric === "bosses" ? c.history : data?.characterCount ? c.snapshot : c.lastSample : prize ? c.standings : labelMonth(month)}</span><span>
-        {total ? metric === "bosses" ? status : data?.lastRecordedAt && <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time> :
+      <div className={styles.period}><span>{total ? data?.characterCount ? c.snapshot : c.lastSample : prize ? c.standings : labelMonth(month)}</span><span>
+        {total ? data?.lastRecordedAt && <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time> :
           data?.prize?.status === "winner" && !error ? <><Trophy size={16} weight="duotone"/>{c.winner} · {data.prize.winner?.name || data.prize.winner?.alias || c.accountFallback}</> :
-          data?.prize?.status === "unconfirmed" && !missingBossHistory ? c.unconfirmed : <>{status === c.current && <i aria-hidden="true"/>}{status}</>}
+          data?.prize?.status === "unconfirmed" ? c.unconfirmed : <>{status === c.current && <i aria-hidden="true"/>}{status}</>}
       </span></div>
       {data && (archived || sampled) && data.lastRecordedAt && <div className={styles.coverage} role="status">
         <Clock size={20} weight="duotone"/>
@@ -162,21 +157,11 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         return <li key={entry.rank} data-rank={entry.rank} style={{ "--class-color": classColors[entry.classId || 0] || "#d2ba92", "--score-fill": `${fill}%`, "--row-delay": `${(entry.rank - 1) * 30}ms` } as CSSProperties}>
           <span className={styles.rank} aria-label={`${c.position} ${entry.rank}`}>{entry.rank === 1 && !partial ? <Crown size={24} weight="duotone"/> : String(entry.rank).padStart(2, "0")}</span>
           <div className={styles.identity}>{entry.guid ? <Link href={`/armeria/personaje/new/${entry.guid}`}>{identity}</Link> : <div>{identity}</div>}<span className={styles.bar} aria-hidden="true"/>
-            {metric === "bosses" && !!entry.bossKills?.length && <details className={styles.breakdown}>
-              <summary>{c.breakdown}</summary>
-              <ul>{entry.bossKills.map(boss => <li key={boss.entry}>{worldBossName(boss.entry)} <b>×{BigInt(boss.kills).toLocaleString(language)}</b></li>)}</ul>
-            </details>}
           </div><div className={styles.score}><strong>{score}</strong><span>{honor ? c.honorUnit : c.units[metric]}</span></div>
         </li>;
-      })}</ol> : missingBossHistory ? <div className={styles.coverage} role="status">
-        <Skull size={23} weight="duotone"/>
-        <div><strong>{disconnected ? c.bossDisconnected : title}</strong><p>{disconnected ? c.bossDisconnectedBody : body}</p>
-        </div>
-      </div> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(rankingPath("votes", month, currentMonth))}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
-      {metric === "bosses" && !invalid && <WorldBossRoster language={language} showAll={missingBossHistory}/>}
+      })}</ol> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(rankingPath("votes", month, currentMonth))}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
       <footer className={styles.footer}>
-        <p>{total || missingBossHistory ? totalRule : c.reset} {c.rules}</p>
-        {metric === "bosses" && !total && !!data?.entries.length && <p>{partial ? c.bossPartial : c.bossNote}</p>}
+        <p>{total ? totalRule : c.reset} {c.rules}</p>
         {metric === "votes" && !login && <p>{c.voteNote}</p>}
         {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}
         {data?.voterRoster === "2026-12-12" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>

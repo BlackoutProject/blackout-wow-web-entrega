@@ -2,15 +2,13 @@ import { freshRead } from "@/lib/fresh-read";
 import { AccountSessionError, requireAccountSession } from "@/lib/account-session";
 import { parseRankingQuery, rankingPrize, RankingError, type RankingMetric, type LifetimeMetric } from "@/lib/rankings/protocol";
 import { readLifetime } from "@/lib/rankings/lifetime";
-import { readBossHistory } from "@/lib/rankings/world-bosses";
 import { readMonthlyRanking } from "@/lib/rankings/service";
 import { voterCharacters } from "@/lib/rankings/voter-characters";
 import { configuredWebLedger } from "@/lib/voting/web-ledger";
 
 export const runtime = "nodejs";
 const cachedRanking = freshRead((metric: RankingMetric, month: string) => readMonthlyRanking(metric, month), 60_000);
-const cachedLifetime = freshRead((metric: LifetimeMetric) =>
-  metric === "bosses" ? readBossHistory() : readLifetime(metric), 60_000);
+const cachedLifetime = freshRead((metric: LifetimeMetric) => readLifetime(metric), 60_000);
 const cachedVotes = freshRead((month: string) =>
   configuredWebLedger()?.ranking(month, voterCharacters) ?? readMonthlyRanking("votes", month), 5_000);
 export async function GET(request: Request) {

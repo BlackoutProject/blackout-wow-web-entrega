@@ -6,6 +6,14 @@ import { worldBossEntries } from "./boss-catalog";
 export { worldBossEntries } from "./boss-catalog";
 const placeholders = worldBossEntries.map(() => "?").join(",");
 
+// For offline collector checks only. These reports are not public rankings.
+type BossReport = Omit<MonthlyRanking, "metric" | "entries" | "coverage"> & {
+  metric: "bosses";
+  entries: Awaited<ReturnType<typeof readScores>>;
+  coverage: "recorded_encounters" | "tracked_activity" | "lifetime";
+  bossFeedAvailable: boolean;
+};
+
 // Group each character's kills by template before selecting the top ten. The
 // breakdown and score come from the same statement, even during a live event.
 async function readScores(db: ReadConnection, source: string, params: (number | string)[]) {
@@ -31,7 +39,7 @@ async function readScores(db: ReadConnection, source: string, params: (number | 
 // A historical search must aggregate before taking the top ten. The server
 // stores encounter wall times in its local time zone and event months in UTC.
 // Prefer direct credits for a month with data, as on the monthly board.
-export async function readBossHistory(db?: ReadConnection, now = new Date()): Promise<MonthlyRanking> {
+export async function readBossHistory(db?: ReadConnection, now = new Date()): Promise<BossReport> {
   if (!db) return withArmoryDatabase(connection => readBossHistory(connection, now));
   const month = utcMonth(now);
   const [available] = await db.execute<RowDataPacket[]>(`SELECT 1 FROM information_schema.TABLES
@@ -63,7 +71,7 @@ export async function readBossHistory(db?: ReadConnection, now = new Date()): Pr
     fetchedAt: now.toISOString(), lastRecordedAt: null, trackingSince: null };
 }
 
-export async function readWorldBosses(month: string, db: ReadConnection, now: Date): Promise<MonthlyRanking> {
+export async function readWorldBosses(month: string, db: ReadConnection, now: Date): Promise<BossReport> {
   const { start, end } = monthBounds(month);
   // Keep the archive browsable for all months the realm has logged. Ordinary
   // encounters establish the calendar only. They never enter either score.
