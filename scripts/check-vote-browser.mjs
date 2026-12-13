@@ -1,0 +1,125 @@
+// Run with node --conditions=react-server --import tsx scripts/check-vote-browser.mjs [base URL].
+// No account, ledger or external directory traffic reaches production.
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {existsSync} from "node:fs";
+import {webLedger} from "../src/lib/voting/web-ledger.ts";
+import {voteDirectory} from "../src/lib/voting/directory.ts";
+import {verifyVoteAccounting} from "./verify-vote-accounting.mjs";
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE || "playwright-core");
+const edge = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const base = new URL(process.argv[2] || "http://127.0.0.1:4197").origin;
+const browser = await chromium.launch({executablePath:process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined),headless:true});
+const errors=[];
+try {
+  for (const [width,lang] of [[390,"es"],[1366,"en"],[320,"pt"]]) {
+    const files=new Map();
+    const store={
+      async read(k){return structuredClone(files.get(k)??{ledger:{version:1,accounts:{}},etag:"0"});},
+      async replace(k,ledger,etag){
+        if((files.get(k)?.etag??"0")!==etag)return false;
+        files.set(k,{ledger,etag:String(Number(etag)+1)});
+        return true;
+      }
+    };
+    const ledger=webLedger(store);
+    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"});
+    await context.addCookies([{name:"lang",value:lang,url:base}]);
+    await context.addInitScript(()=>{
+      if (location.pathname==="/votar") {
+        localStorage.setItem("blackout_wow_auth",JSON.stringify({accessToken:"isolated",refreshToken:null,portalRole:"PLAYER"}));
+        window.open=()=>null;
+      }
+    });
+    let mode="outage";
+    const posts=[], visits=[];
+    const postStarted=Promise.withResolvers(),firstRead=Promise.withResolvers(), delayedPost=Promise.withResolvers();
+    await context.route("**/*",async route=>{
+      const req=route.request(), url=new URL(req.url());
+      if (url.pathname==="/api/v1/me/game-account")return route.fulfill({json:{username:"test",accountId:1,portalRole:"PLAYER"}});
+      if (url.pathname==="/api/vote-coins") {
+        assert.equal(req.headers().authorization,"Bearer isolated");
+        if(req.method()==="GET"){
+          if(mode==="outage")return route.fulfill({status:503,json:{code:"temporarily_unavailable"}});
+          const data=await ledger.balance("1");
+          if(mode==="slow")await firstRead.promise;
+          return route.fulfill({json:data}).catch(()=>{});
+        }
+        const body=req.postDataJSON();
+        posts.push(body);
+        if(mode==="outage" && body.provider==="topg")
+          return route.fulfill({status:503,json:{code:"busy"}});
+        const data=await ledger.credit("1",body);
+        if(mode==="race" && body.provider==="gametop"){postStarted.resolve();await delayedPost.promise;}
+        return route.fulfill({status:data.code==="cooldown"?409:200,json:data});
+      }
+      if(voteDirectory.some(s=>s.url===url.href)){visits.push(url.href);return route.fulfill({body:"Test directory"});}
+      if(url.origin!==base||req.method()!=="GET"||url.pathname.startsWith("/api/")||req.headers().authorization)return route.abort();
+      return route.continue();
+    });
+    const page=await context.newPage();
+    page.setDefaultTimeout(14000);
+    page.on("pageerror",error=>errors.push(error.message));
+    const card=key=>page.locator('[data-provider="'+key+'"]');
+    const waitForCoin=async key=>page.locator('[data-provider="'+key+'"][data-cooldown=true]').waitFor();
+    const amount=()=>page.locator('#votos strong[aria-live="polite"]').innerText();
+    const enabled=()=>page.locator("[data-provider]:enabled").count();
+    await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
+    await card("topg").waitFor();
+    await page.locator("#votos aside [role=status] button").waitFor();
+    assert.equal(await enabled(),10,"failed balance must not prevent a first click");
+    await card("topg").click();
+    await page.locator('[data-provider=topg] ~ [role=status]').waitFor();
+    assert.equal(posts.length,2);
+    assert.deepEqual(posts[0],posts[1]);
+    assert.equal(await enabled(),10,"one failed site must not block other sites");
+    mode="slow";
+    await page.reload({waitUntil:"domcontentloaded"});
+    await card("gtop100").waitFor();
+    assert.equal(await enabled(),10,"slow GET");
+    await card("gtop100").click();
+    await waitForCoin("gtop100");
+    firstRead.resolve();
+    assert.equal(await amount(),"1");
+    assert.equal(await enabled(),9);
+    mode="normal";
+    await page.reload({waitUntil:"domcontentloaded"});
+    await waitForCoin("gtop100");
+    assert.equal(await card("gtop100").isDisabled(),true);
+    const count=posts.length;
+    const reopened=context.waitForEvent("page");
+    await page.locator("[data-provider=gtop100] ~ a").click();
+    const listing=await reopened;
+    await listing.waitForLoadState();
+    assert.equal(visits.length,1);
+    assert.equal(count,posts.length,"reopening a site must not spend another click");
+    await page.bringToFront();
+    mode="race";
+    await card("gametop").click();
+    await postStarted.promise;
+    await card("topg").click();
+    await waitForCoin("topg");
+    delayedPost.resolve();
+    await waitForCoin("gametop");
+    assert.equal(await amount(),"3");
+    assert.equal(await enabled(),7);
+    mode="normal";
+    const second=await context.newPage();
+    await second.goto(base+"/votar",{waitUntil:"domcontentloaded"});
+    await second.locator("[data-provider=topg][data-cooldown=true]").waitFor();
+    await second.locator("[data-provider=x100top]").click();
+    await second.locator("[data-provider=x100top][data-cooldown=true]").waitFor();
+    await page.bringToFront();
+    await waitForCoin("x100top");
+    assert.equal(await amount(),"4");
+    assert.equal(await enabled(),6);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    assert.equal((await ledger.balance("2")).balance,"0");
+    await verifyVoteAccounting(store);
+    assert.deepEqual(errors,[]);
+    console.log("PASS",width,lang,"first vote, unavailable/slow balance, retry, independent sites, popup fallback, cooldown, concurrent saves, two tabs, ledger");
+    if(process.env.VOTE_QA_OUTPUT)await page.locator('#votos').screenshot({path:process.env.VOTE_QA_OUTPUT+"/"+width+".png",animations:"disabled"});
+    await context.close();
+  }
+} finally {await browser.close();}

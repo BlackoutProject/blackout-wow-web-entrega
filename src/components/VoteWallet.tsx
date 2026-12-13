@@ -30,7 +30,7 @@ type Props = {
 export function VoteWallet({language,summary,remaining,busy,status,failed,onRefresh,blocked,onOpen}:Props) {
   const c = labels[language], wallet = voteWalletCopy(language);
   const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente"}[language];
-  const available = summary?.providers.filter(site => !site.nextVoteAt).length ?? 0;
+  const available = summary?.providers.filter(site => !site.nextVoteAt || !remaining(site.nextVoteAt)).length ?? 0;
   const latest = summary?.history[0];
   const site = voteDirectory.find(site => site.name === latest?.provider || site.key === latest?.provider);
   const next = summary?.providers.find(provider => provider.key === site?.key)?.nextVoteAt;
@@ -61,7 +61,7 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
     </div>}
     {status ? <div className={styles.status} role="status">{status}
       {failed && <button type="button" onClick={onRefresh} disabled={busy}>{retry}</button>}
-    </div> : site && latest && next ? <div className={styles.receipt} key={latest.id}>
+    </div> : site && latest && next && remaining(next) > 0 ? <div className={styles.receipt} key={latest.id}>
       <div role="status" className={styles.confirm}>
         <CheckCircle weight="fill" size={24}/><div><strong>{c.saved}</strong><p>{site.name}</p></div>
         <span>+1 <Coins size={17} weight="duotone" aria-label="Vote Coin"/></span>

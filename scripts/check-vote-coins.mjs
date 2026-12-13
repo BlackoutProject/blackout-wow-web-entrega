@@ -5,7 +5,65 @@ import {parseClick} from '../src/lib/voting/clicks.ts';
 import {voteDirectory} from '../src/lib/voting/directory.ts';
 import {isSameRequestOrigin} from '../src/lib/voting/request-origin.ts';
 import {nextVoteTime} from '../src/lib/voting/cooldowns.ts';
-import {readVoteCoinsResponse} from '../src/lib/voting/use-vote-coins.ts';
+import {latestSummary,readVoteCoinsResponse,recordVoteClick} from '../src/lib/voting/use-vote-coins.ts';
+import {webLedger} from '../src/lib/voting/web-ledger.ts';
+
+function isolatedWallet() {
+  let ledger = {version:1, accounts:{}};
+  return webLedger({
+    async read() { return {ledger:structuredClone(ledger), etag:"isolated"}; },
+    async replace(path, next) { ledger=next; return true; },
+  });
+}
+
+test('a failed wallet read does not gate the first click and a lost receipt cannot double credit', async t=>{
+  const ledger=isolatedWallet(), requests=[];
+  t.mock.method(globalThis,'fetch',async (path,options)=>{
+    assert.equal(path,'/api/vote-coins');
+    assert.equal(options.method,'POST');
+    assert.equal(options.headers.Authorization,'Bearer test');
+    requests.push(options.body);
+    const data=await ledger.credit("11",JSON.parse(options.body));
+    if(requests.length===1)throw new TypeError("response lost");
+    return Response.json(data);
+  });
+  const receipt=await recordVoteClick('test','topg',randomUUID(),new AbortController().signal);
+  assert.equal(receipt.balance,'1');
+  assert.equal(receipt.history.length,1);
+  assert.equal(requests.length,2);
+  assert.equal(requests[0],requests[1]);
+  assert.equal(receipt.providers.filter(p=>p.nextVoteAt).length,1);
+  assert.equal((await ledger.balance("12")).balance,'0');
+});
+
+test('a click during a slow refresh obeys the server cooldown and never retries a refused session',async t=>{
+  const ledger=isolatedWallet();
+  await ledger.credit("11",{provider:'topg',requestId:randomUUID()});
+  const fetch=t.mock.method(globalThis,'fetch',async (path,options)=>{
+    if(options.headers.Authorization!=='Bearer test')return new Response(null,{status:401});
+    const data=await ledger.credit("11",JSON.parse(options.body));
+    return Response.json(data,{status:data.code==='cooldown'?409:200});
+  });
+  const click=token=>recordVoteClick(token,'topg',randomUUID(),new AbortController().signal);
+  const receipt=await click('test');
+  assert.equal(receipt.balance,'1');
+  assert.ok(receipt.providers.find(p=>p.key==='topg').nextVoteAt);
+  await assert.rejects(click('expired'),/session_expired/);
+  assert.equal(fetch.mock.callCount(),2);
+});
+
+test('an earlier response cannot remove a coin or restore a timer after another directory responds',async()=>{
+  const ledger=isolatedWallet();
+  const empty=await ledger.balance("11");
+  const first=await ledger.credit("11",{provider:'topg',requestId:randomUUID()});
+  const second=await ledger.credit("11",{provider:'gametop',requestId:randomUUID()});
+  const reset={...second,serverNow:'2099-01-01T00:00:00Z',providers:second.providers.map(p=>({...p,nextVoteAt:null}))};
+  assert.equal(latestSummary(null,empty),empty);
+  assert.equal(latestSummary(first,second),second);
+  assert.equal(latestSummary(second,first),second);
+  assert.equal(latestSummary(second,empty),second);
+  assert.equal(latestSummary(reset,second),reset);
+});
 
 test('provider rules use elapsed hours or calendar-month resets, including leap years',()=>{
  const last=new Date('2026-12-12T10:15:30Z');

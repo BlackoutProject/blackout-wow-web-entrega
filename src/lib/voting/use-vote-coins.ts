@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { voteDirectory, type VoteClickSummary } from "./directory";
+import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./directory";
 import { accountSignal, type Recovery } from "../session-renewal";
 
 export class VoteCoinsRequestError extends Error {
@@ -9,6 +9,7 @@ export class VoteCoinsRequestError extends Error {
 }
 
 export async function readVoteCoinsResponse(response: Response): Promise<VoteClickSummary> {
+  if (response.status === 401) throw new VoteCoinsRequestError("session_expired");
   const data = await response.json();
   const cooldown = response.status === 409 && data?.code === "cooldown";
   if (!response.ok && !cooldown) throw new VoteCoinsRequestError(data?.code || "temporarily_unavailable");
@@ -27,8 +28,39 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
   return data;
 }
 
+// A wallet is an append-only ledger. Two directories can respond out of order.
+// Never undo a confirmed receipt or put back an expired timer for this session.
+export function latestSummary(previous: VoteClickSummary | null, incoming: VoteClickSummary) {
+  if (!previous) return incoming;
+  const delta = BigInt(incoming.balance) - BigInt(previous.balance);
+  return delta < BigInt(0) || (delta === BigInt(0) && Date.parse(incoming.serverNow) < Date.parse(previous.serverNow))
+    ? previous : incoming;
+}
+
+export async function recordVoteClick(accessToken: string, provider: VoteDirectoryKey, requestId: string, signal: AbortSignal) {
+  const body = JSON.stringify({ provider, requestId });
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch("/api/vote-coins", {
+        method: "POST", cache: "no-store", body, signal: accountSignal(11000, signal),
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      });
+      return await readVoteCoinsResponse(response);
+    } catch (error) {
+      if (error instanceof VoteCoinsRequestError) {
+        if (error.message === "cooldown" && error.summary) return error.summary;
+        if (!["busy", "temporarily_unavailable"].includes(error.message)) throw error;
+      }
+      if (signal.aborted || attempt) throw error;
+      // One bounded retry uses the exact same receipt, even if the first write succeeded.
+      await new Promise(resolve => setTimeout(resolve, 350));
+      signal.throwIfAborted?.();
+    }
+  }
+}
+
 /** Read the server ledger again when returning from a voting page; never store a balance locally. */
-export function useVoteCoins(accessToken: string, refreshSession: (token: string) => Promise<Recovery>, paused = false) {
+export function useVoteCoins(accessToken: string, refreshSession: (token: string) => Promise<Recovery>) {
   const [state, setState] = useState<{
     token?: string;
     summary: VoteClickSummary | null;
@@ -37,10 +69,9 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
   }>({ token: accessToken, summary: null, status: accessToken ? "loading" : "unavailable", error: null });
   const request = useRef<AbortController | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
-  const savedFor = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!accessToken || paused || request.current) return;
+    if (!accessToken || request.current) return;
     const controller = new AbortController();
     request.current = controller;
     setState(previous => ({ token: accessToken, summary: previous.token === accessToken ? previous.summary : null, status: "loading", error: null }));
@@ -50,27 +81,27 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
         signal: accountSignal(10000, controller.signal),
       });
       const summary = await readVoteCoinsResponse(response);
-      if (!controller.signal.aborted) setState({ token: accessToken, summary, status: "ready", error: null });
+      if (!controller.signal.aborted) setState(previous => ({
+        token: accessToken, summary: latestSummary(previous.token === accessToken ? previous.summary : null, summary),
+        status: "ready", error: null,
+      }));
     } catch (error) {
       if (!controller.signal.aborted && error instanceof VoteCoinsRequestError && error.message === "session_expired") {
         if (await refreshSession(accessToken) !== "unavailable") return;
         if (!controller.signal.aborted) setState({ token: accessToken, summary: null, status: "unavailable", error: "temporarily_unavailable" });
         return;
       }
-      if (!controller.signal.aborted) setState({ token: accessToken, summary: null, status: "unavailable",
-        error: error instanceof VoteCoinsRequestError ? error.message : "temporarily_unavailable" });
+      const code = error instanceof VoteCoinsRequestError ? error.message : "temporarily_unavailable";
+      if (!controller.signal.aborted) setState(previous => ({ token: accessToken,
+        summary: previous.token === accessToken && code === "temporarily_unavailable" ? previous.summary : null,
+        status: "unavailable", error: code }));
     } finally {
       if (request.current === controller) request.current = null;
     }
-  }, [accessToken, paused, refreshSession]);
+  }, [accessToken, refreshSession]);
 
   useEffect(() => {
-    // Resuming after a POST already has an authoritative balance and cooldowns.
-    // Avoid a redundant GET that can replace the receipt with a loading/error state.
-    if (!paused) {
-      if (savedFor.current !== accessToken) void refresh();
-      savedFor.current = null;
-    }
+    void refresh();
     let returnTimer: number | undefined;
     const onReturn = () => {
       if (document.visibilityState !== "visible") return;
@@ -95,14 +126,16 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
       updates?.close();
       if (channel.current === updates) channel.current = null;
     };
-  }, [refresh, paused, accessToken]);
+  }, [refresh]);
 
   const updateSummary = (summary: VoteClickSummary) => {
     request.current?.abort();
     request.current = null;
-    savedFor.current = accessToken ?? null;
-    setState({ token: accessToken, summary, status: "ready", error: null });
-    channel.current?.postMessage("changed");
+    setState(previous => ({
+      token: accessToken, summary: latestSummary(previous.token === accessToken ? previous.summary : null, summary),
+      status: "ready", error: null,
+    }));
+    try { channel.current?.postMessage("changed"); } catch { /* Notification is optional. */ }
   };
 
   // A changed session must never render the previous account's balance, even for one frame.
