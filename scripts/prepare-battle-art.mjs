@@ -8,7 +8,7 @@ for (const [name, file, widths] of [
   ['ulduar', 'ulduar-original.jpg', [960, 1920, 3840, 7680]],
   ['factions', 'faction-war-original.jpg', [960, 1920, 3840]],
 ]) {
-  const input = `${root}/high-resolution/${file}`;
+  const input = `design/warcraft/high-resolution/${file}`;
   const meta = await sharp(input).metadata();
   for (const width of widths) {
     const output = `${root}/battle-scenes/${name}-${width}.webp`;

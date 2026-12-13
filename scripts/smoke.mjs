@@ -148,7 +148,12 @@ for(const css of ['src/app/warcraft.css','src/app/portal.css','src/app/blackout.
   for(const match of text.matchAll(/url\(['"]?(\/[^'")]+)['"]?\)/g))assets.add(match[1]);
 }
 for(const path of ['/warcraft/classes/evoker.png','/warcraft/classes/demon-hunter.png','/warcraft/classes/monk.png','/warcraft/blackout-orc.mp4','/warcraft/illidan.mp4','/cinematic/scene-03-shadow-kling.mp4'])assets.add(path);
-for(const asset of JSON.parse(await readFile('design/high-resolution-art.json','utf8')).assets)assets.add('/'+asset.file.replaceAll('\\','/').replace(/^public\//,''));
+// Test the files the app serves. Keep source-only artwork outside public.
+for (const {file,bytes} of JSON.parse(await readFile('design/high-resolution-art.json','utf8')).assets) {
+  if (file.startsWith('public/')) assets.add('/'+file.slice(7));
+  else assert.equal((await readFile(file)).length,bytes,file);
+}
+for(const {output} of JSON.parse(await readFile('design/battle-art-resolutions.json','utf8')))assets.add('/'+output.slice(7));
 const array=[...assets];
 for(let start=0;start<array.length;start+=8){
  const results=await Promise.allSettled(array.slice(start,start+8).map(async path=>{

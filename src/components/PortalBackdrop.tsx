@@ -17,8 +17,7 @@ const scenes = [
   { route: "/login", art: "/warcraft/blackout-gates-poster.webp", video: "/warcraft/blackout-gates.mp4", theme: "login" },
   { route: "/recuperar", art: "/cinematic/warrior.jpg", video: "/cinematic/scene-02-fel-kling.mp4", theme: "recover" },
   { route: "/restablecer", art: "/cinematic/warrior.jpg", video: "/cinematic/scene-02-fel-kling.mp4", theme: "recover" },
-  { route: "/tienda/puntos", art: "/warcraft/high-resolution/nzoth-original.jpg", theme: "points" },
-  { route: "/tienda", art: "/warcraft/high-resolution/lordaeron-battle-original.jpg", theme: "store" },
+  { route: "/tienda", art: "/warcraft/steel-class-hall.webp", theme: "showroom" },
   { route: "/cuenta", art: "/warcraft/scene-rules-hd-poster.webp", video: "/warcraft/scene-rules-hd.mp4", theme: "account" },
 ] as const;
 
@@ -29,7 +28,7 @@ export function PortalBackdrop({ path }: { path: string }) {
       {"video" in scene ? <AmbientVideo src={scene.video} poster={scene.art} priority /> :
         <Image src={scene.art} alt="" fill sizes="(max-width: 760px) 100vw, 80vw" quality={85} priority />}
     </div>
-    {!("video" in scene) && <SceneAtmosphere theme={scene.theme === "points" ? "arcane" : "embers"} className={styles.atmosphere}/>}
+    {!("video" in scene) && <SceneAtmosphere theme="embers" className={styles.atmosphere}/>}
     <div className={styles.shade}/>
   </div>;
 }

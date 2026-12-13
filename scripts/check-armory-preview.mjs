@@ -104,3 +104,18 @@ test("the equipped shirt has textures when the cosmetic shirt is absent from the
     assert.equal(await hasShirtTextures([],gender,ITEM_TEXTURE_SLOTS),true);
   }
 });
+
+test("both equipped hands resolve with the Blackout client catalog even without live display IDs", async context => {
+  context.mock.method(globalThis, "fetch", async url => new Response(readFileSync("public" + url)));
+  const {appearance} = profileVisuals({...character, guid: 999999, race: 2, class_id: 1}, [
+    {slot: 15, entry: 421350, inventory_type: 17},
+    {slot: 16, entry: 307510, inventory_type: 17},
+  ], undefined, null, "es");
+  assert.deepEqual(appearance.items.map(item => [item.slot,item.displayId]), [[15,49356],[16,40900]]);
+  assert.equal(appearance.preview.incomplete,false);
+  const data = new GameData(new AssetManager({readFile:readPreviewAsset}));
+  const displays = await data.itemDisplayInfo();
+  for (const {displayId} of appearance.items) assert.ok(displays.has(displayId));
+  const prefix = "item/objectcomponents/weapon/axe_2h_northrend_c_01";
+  for (const suffix of [".m2","00.skin","black.blp"]) assert.ok(await hasPreviewAsset(prefix+suffix));
+});

@@ -30,13 +30,6 @@
 .armory .art { opacity:.28; }
 .armory .art > img { object-position:70% 40%; }
 .armory .shade { background:linear-gradient(90deg,#191b1fee,#191b1f66),linear-gradient(0deg,#191b1f,transparent 80%); }
-.store .art > img { object-position:70% 32%; }
-.points .art > img { object-position:70% 30%; }
-.store .shade,.points .shade { background:linear-gradient(90deg,#191b1fee,#191b1f99 55%,#191b1f55),linear-gradient(0deg,#191b1f,transparent 70%); }
-@media(prefers-reduced-motion:no-preference) {
- .backdrop.store .art,.backdrop.points .art { animation:scene-breathe 18s ease-in-out infinite alternate; }
- @keyframes scene-breathe { to { transform:scale(1.035) translateY(-5px); } }
-}
 .backdrop { inset-block-start:var(--site-bar-height,78px); }
 @media(max-width:760px) {
  .backdrop { height:690px; mask-image:linear-gradient(#000 62%,transparent); }
