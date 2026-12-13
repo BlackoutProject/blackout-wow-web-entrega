@@ -4,6 +4,15 @@ import {sessionRecovery, renewalDelay} from '../src/lib/session-renewal.ts';
 
 const old = { accessToken:'expired',refreshToken:'old' };
 const replacement = { accessToken:'next',refreshToken:'rotated' };
+test('a concurrent 401 takes priority when the scheduled renewal is refused',async()=>{
+  let fail;
+  const flow=setup(()=>new Promise((_,reject)=>{ fail=reject; }));
+  const first=flow.recover('expired',false), second=flow.recover('expired');
+  fail(Object.assign(Error(),{status:401}));
+  assert.deepEqual(await Promise.all([first,second]),['expired','expired']);
+  assert.equal(flow.count(),1);
+  assert.equal(flow.read().accessToken,null);
+});
 function setup(exchange, start=old) {
   let session = start, requests = 0;
   const save = next => { session = next; };

@@ -1,4 +1,5 @@
 import "server-only";
+import { gameIdentity } from "./account-access";
 
 export class AccountSessionError extends Error {
   constructor(public readonly code: string, public readonly status: number) { super(code); }
@@ -24,11 +25,10 @@ export async function requireAccountSession(request: Request) {
   } catch { throw new AccountSessionError("temporarily_unavailable", 503); }
   if (response.status === 401 || response.status === 403) throw new AccountSessionError("session_expired", 401);
   if (!response.ok) throw new AccountSessionError("temporarily_unavailable", 503);
-  let account: { username?: unknown; accountId?: unknown } | null;
+  let account: unknown;
   try { account = await response.json(); }
   catch { throw new AccountSessionError("temporarily_unavailable", 503); }
-  if (!account || typeof account.username !== "string" || !account.username || account.username.length > 32 ||
-    (typeof account.accountId === "number" && !Number.isSafeInteger(account.accountId)) ||
-    !/^[1-9][0-9]{0,19}$/.test(String(account.accountId ?? ""))) throw new AccountSessionError("account_unlinked", 409);
-  return { username: account.username, accountId: String(account.accountId) };
+  const identity = gameIdentity(account);
+  if (!identity) throw new AccountSessionError("account_unlinked", 409);
+  return identity;
 }

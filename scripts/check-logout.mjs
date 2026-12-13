@@ -158,6 +158,8 @@ const { SiteShell } = await load('src/components/SiteShell.tsx', { ...navigation
 let accountFixture = null;
 let accountStateIndex = 0;
 const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
+  '@/lib/account-access': await load('src/lib/account-access.ts'),
+  '@/components/AccountAccessNotice': { AccountAccessNotice: () => null },
   '@/lib/session-renewal': await load('src/lib/session-renewal.ts'),
   ...navigationMocks,
   react: { ...React, useState: initial => { const slot=accountStateIndex++; return React.useState(slot === 0 ? accountFixture : slot === 1 && accountFixture ? 'test-session' : initial); } },
@@ -171,6 +173,8 @@ const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
 for (language of ['es', 'en', 'pt']) {
   for (signedIn of [false, true]) {
     const shell = renderToStaticMarkup(React.createElement(SiteShell, null));
+    const mobile = shell.match(/<nav id="site-mobile-menu"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+    assert.ok(mobile.includes(signedIn ? 'href="/votar"' : 'href="/login"'));
     assert.ok(!/href="\/tienda(?:\/puntos)?"/.test(shell), 'Global navigation must not expose account shop links');
     if (!signedIn) assert.ok(!/href="\/votar"/.test(shell), 'Guests must not see voting links in the header or footer');
     if (signedIn) assert.ok(!/href="\/(?:login|registro)"/.test(shell), 'Signed-in navigation must lead to the account instead of repeating sign-in links');

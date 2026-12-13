@@ -6,12 +6,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { apiJson } from "@/lib/api";
+import { accessLink } from "@/lib/account-access";
+import { accountSignal } from "@/lib/session-renewal";
+import { takeRecoveryEmail } from "@/lib/recovery-email";
 import { SiteShell } from "@/components/SiteShell";
 
 function ResetPageContent() {
   const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const next = searchParams.get("next");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -19,7 +23,7 @@ function ResetPageContent() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const prefilledEmail = searchParams.get("email");
+    const prefilledEmail = takeRecoveryEmail() || searchParams.get("email");
     if (prefilledEmail) setEmail(prefilledEmail);
   }, [searchParams]);
 
@@ -30,9 +34,10 @@ function ResetPageContent() {
     try {
       await apiJson<{ message: string }>("/api/v1/auth/reset-password", {
         method: "POST",
-        body: JSON.stringify({ email, code, newPassword }),
+        body: JSON.stringify({ email: email.trim(), code: code.trim(), newPassword }),
+        signal: accountSignal(15000), cache: "no-store",
       });
-      router.push("/login");
+      router.replace(accessLink("/login", next));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
     } finally {
@@ -50,7 +55,7 @@ function ResetPageContent() {
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
           <div>
             <label htmlFor="reset-email" className="block text-sm text-zinc-400">{t("auth.reset.email")}</label>
-            <input id="reset-email"               type="email"
+            <input id="reset-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
               className="mt-1 w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-zinc-100 outline-none focus:border-amber-500/60"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -59,7 +64,7 @@ function ResetPageContent() {
           </div>
           <div>
             <label htmlFor="reset-code" className="block text-sm text-zinc-400">{t("auth.reset.otp")}</label>
-            <input id="reset-code"               className="mt-1 w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-zinc-100 outline-none focus:border-amber-500/60"
+            <input id="reset-code" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} className="mt-1 w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-zinc-100 outline-none focus:border-amber-500/60"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               autoFocus={Boolean(email)}
@@ -68,7 +73,7 @@ function ResetPageContent() {
           </div>
           <div>
             <label htmlFor="reset-password" className="block text-sm text-zinc-400">{t("auth.reset.password")}</label>
-            <input id="reset-password"               type="password"
+            <input id="reset-password" type="password" autoComplete="new-password"
               className="mt-1 w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-zinc-100 outline-none focus:border-amber-500/60"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -86,7 +91,7 @@ function ResetPageContent() {
           </button>
         </form>
         <p className="mt-6 text-center text-sm text-zinc-500">
-          <Link href="/recuperar" className="text-sky-300 hover:underline">
+          <Link href={accessLink("/recuperar", next)} className="text-sky-300 hover:underline">
             {t("auth.reset.back")}
           </Link>
         </p>

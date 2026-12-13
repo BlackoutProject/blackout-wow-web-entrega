@@ -36,10 +36,14 @@ export function sessionRecovery(
   save: (tokens: SessionTokens) => void,
   now = () => Date.now()
 ) {
-  let pending: { token: string; task: Promise<Recovery> } | undefined;
+  let pending: { token: string; rejected: boolean; task: Promise<Recovery> } | undefined;
   let last: { token: string; at: number } | undefined;
   return function recover(token: string, rejected = true): Promise<Recovery> {
-    if (pending?.token === token) return pending.task;
+    if (pending?.token === token) {
+      // An actual 401 can arrive while a scheduled renewal is in flight.
+      pending.rejected ||= rejected;
+      return pending.task;
+    }
     const start = current();
     if (!token || start.accessToken !== token) return Promise.resolve("changed");
     const stillCurrent = () => {
@@ -51,11 +55,12 @@ export function sessionRecovery(
       save({ accessToken: null, refreshToken: null });
       return "expired";
     };
+    const wasRejected = () => rejected || (pending?.token === token && pending.rejected);
     const run = async (): Promise<Recovery> => {
       if (!stillCurrent()) return "changed";
       // A replacement token that the server immediately refuses must not loop.
       if (!start.refreshToken || (last?.token === token && now() - last.at < 15_000))
-        return rejected ? expire() : "unavailable";
+        return wasRejected() ? expire() : "unavailable";
       try {
         const next = await exchange(start.refreshToken);
         if (!stillCurrent()) return "changed";
@@ -67,7 +72,7 @@ export function sessionRecovery(
       } catch (reason) {
         if (!stillCurrent()) return "changed";
         const status = (reason as { status?: number } | null)?.status;
-        if (rejected && (status === 400 || status === 401 || status === 403)) return expire();
+        if (wasRejected() && (status === 400 || status === 401 || status === 403)) return expire();
         return "unavailable";
       }
     };
@@ -79,7 +84,7 @@ export function sessionRecovery(
     const task = locked().catch((): Recovery => "unavailable").finally(() => {
       if (pending?.task === task) pending = undefined;
     });
-    pending = { token, task };
+    pending = { token, rejected, task };
     return task;
   };
 }

@@ -1,5 +1,7 @@
 "use client";
 import { accountSignal } from "@/lib/session-renewal";
+import { gameIdentity, type AccountProblem } from "@/lib/account-access";
+import { AccountAccessNotice } from "@/components/AccountAccessNotice";
 
 import {useDialogFocus} from "@/lib/use-dialog-focus";
 import Link from "next/link";
@@ -148,7 +150,8 @@ export default function AccountPage() {
   const router = useRouter();
   const [data, setData] = useState<GameAccountSummary | null>(null);
   const [dataToken, setDataToken] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AccountProblem | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -172,16 +175,20 @@ export default function AccountPage() {
         const r = await apiJson<GameAccountSummary>("/api/v1/me/game-account", {
           token: accessToken, cache: "no-store", signal: accountSignal(10000),
         });
-        if (active) { setData(r); setDataToken(accessToken); }
+        if (!active) return;
+        if (!gameIdentity(r)) { setError("unlinked"); return; }
+        setData(r);
+        setDataToken(accessToken);
       } catch (e) {
         if (active && e instanceof ApiError && (e.status === 401 || e.status === 403)) {
-          if (await refreshSession(accessToken) !== "unavailable") return;
+          if (await refreshSession(accessToken) === "unavailable" && active) setError("session");
+          return;
         }
-        if (active) setError(e instanceof Error ? e.message : t("common.error"));
+        if (active) setError("unavailable");
       }
     })();
     return () => { active = false; };
-  }, [isAuthReady, accessToken, refreshSession, router, t]);
+  }, [isAuthReady, accessToken, refreshSession, router, attempt]);
 
   async function onChangePassword(e: React.FormEvent) {
     e.preventDefault();
@@ -255,7 +262,7 @@ export default function AccountPage() {
           <LogoutButton />
         </div>}
 
-        {isAuthReady && accessToken && <VoteCoinsPanel key={accessToken} accessToken={accessToken} username={dataToken === accessToken ? data?.username : undefined} />}
+        {isAuthReady && accessToken && !error && <VoteCoinsPanel key={accessToken} accessToken={accessToken} username={dataToken === accessToken ? data?.username : undefined} />}
 
         {!isAuthReady && (
           <p className="mt-8 text-zinc-400">{t("account.loadingSession")}</p>
@@ -263,7 +270,7 @@ export default function AccountPage() {
         {isAuthReady && !accessToken && (
           <p className="mt-8 text-zinc-400">{t("account.redirecting")}</p>
         )}
-        {error && <p className="mt-8 text-red-400">{error}</p>}
+        {accessToken && error && <AccountAccessNotice problem={error} onRetry={() => setAttempt(value => value + 1)} />}
         {accessToken && data && dataToken === accessToken && (
           <>
             <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">

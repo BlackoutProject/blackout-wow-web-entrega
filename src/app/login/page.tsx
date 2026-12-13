@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   authInputShell,
@@ -15,6 +15,8 @@ import {
 } from "@/components/AuthFormUi";
 import { SiteShell } from "@/components/SiteShell";
 import { useAuth } from "@/context/AuthContext";
+import { accessLink, loginDestination, loginFields } from "@/lib/account-access";
+import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { ApiError } from "@/lib/api";
 import { useInterfaceCopy } from "@/lib/use-interface-copy";
 
@@ -56,8 +58,8 @@ function LoginPageContent() {
   const { login, accessToken, isAuthReady } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const destination = loginDestination(searchParams.get("next"));
+  const submitting = useRef(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -65,16 +67,22 @@ function LoginPageContent() {
 
   useEffect(() => {
     if (!isAuthReady || !accessToken) return;
-    const next = searchParams.get("next");
-    router.replace(next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/cuenta");
-  }, [isAuthReady, accessToken, searchParams, router]);
+    router.replace(destination);
+  }, [isAuthReady, accessToken, destination, router]);
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting.current || !isAuthReady || accessToken) return;
+    const fields = loginFields(new FormData(e.currentTarget));
+    if (!fields) {
+      setError(t("auth.login.required"));
+      return;
+    }
+    submitting.current = true;
     setError(null);
     setLoading(true);
     try {
-      await login(username, password);
+      await login(fields.username, fields.password);
     } catch (err) {
       if (err instanceof ApiError) {
         const rawMessage = `${err.message} ${err.detail ?? ""}`.toLowerCase();
@@ -97,7 +105,7 @@ function LoginPageContent() {
       } else {
         setError(ui("No pudimos iniciar sesión por ahora. Intenta nuevamente."));
       }
-    } finally {
+      submitting.current = false;
       setLoading(false);
     }
   }
@@ -171,7 +179,7 @@ function LoginPageContent() {
               </div>
             )}
 
-            <form onSubmit={onSubmit} className="relative mt-8 space-y-5">
+            <form method="post" onSubmit={onSubmit} className="relative mt-8 space-y-5" aria-busy={loading}>
               <div>
                 <label
                   htmlFor="login-username"
@@ -183,11 +191,12 @@ function LoginPageContent() {
                   <IconUser className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-500" />
                   <input
                     id="login-username"
+                    name="username"
+                    autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
                     className={`${authInputShell} pl-11`}
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    readOnly={loading}
                     autoComplete="username"
                     required
                   />
@@ -204,10 +213,13 @@ function LoginPageContent() {
                   <IconLock className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-500" />
                   <input
                     id="login-password"
+                    name="password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     type={showPassword ? "text" : "password"}
                     className={`${authInputShell} pl-11 pr-12`}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    readOnly={loading}
                     autoComplete="current-password"
                     required
                   />
@@ -234,12 +246,13 @@ function LoginPageContent() {
                   role="alert"
                 >
                   {error}
+                  {DISCORD_INVITE_URL && <a className="mt-2 block font-semibold text-amber-200 underline underline-offset-4" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{t("auth.login.help")}</a>}
                 </div>
               )}
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !isAuthReady || !!accessToken}
                 className="group relative mt-2 w-full overflow-hidden rounded-xl bg-linear-to-r from-amber-500 via-orange-500 to-amber-600 py-3.5 text-sm font-semibold text-zinc-950 shadow-[0_0_42px_-8px_rgba(251,191,36,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] transition-[transform,filter] hover:brightness-110 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-55"
               >
                 <span className="relative z-10 inline-flex w-full items-center justify-center gap-2">
@@ -266,7 +279,7 @@ function LoginPageContent() {
 
             <p className="relative mt-8 border-t border-white/[0.08] pt-6 text-center">
               <Link
-                href="/recuperar"
+                href={accessLink("/recuperar", destination)}
                 className="text-sm font-medium text-sky-300/95 underline decoration-sky-500/35 underline-offset-4 transition hover:text-sky-200 hover:decoration-sky-400/55"
               >
                 {t("auth.login.forgotPassword")}

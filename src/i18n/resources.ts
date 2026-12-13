@@ -34,7 +34,12 @@ export const resources = {
       auth: {
         login: {
           title: "Entrar",
-          subtitle: "Usa las mismas credenciales que en el cliente 3.3.5a.",
+          subtitle: "Si ya juegas en Blackout, entra con el usuario y la contraseña de tu cuenta de juego.",
+          required: "Escribe tu usuario de juego y tu contraseña.",
+          help: "Pedir ayuda en Discord",
+          unlinked: "No pudimos confirmar el vínculo con tu cuenta de juego. Pide ayuda en Discord sin compartir tu contraseña ni tus códigos.",
+          session: "No pudimos renovar la sesión. Puedes reintentar o volver a entrar.",
+          again: "Volver a entrar",
           panelKicker: "Cuenta del servidor",
           panelHeading: "Vuelve al combate",
           panelDescription:
@@ -287,7 +292,12 @@ export const resources = {
       auth: {
         login: {
           title: "Log in",
-          subtitle: "Use the same credentials as your 3.3.5a game client.",
+          subtitle: "Already playing Blackout? Sign in with your game username and password.",
+          required: "Enter your game username and password.",
+          help: "Get help on Discord",
+          unlinked: "We couldn’t confirm the link to your game account. Ask for help on Discord without sharing your password or codes.",
+          session: "We couldn’t renew your session. Try again or sign back in.",
+          again: "Sign in again",
           panelKicker: "Server account",
           panelHeading: "Return to the fight",
           panelDescription:
@@ -538,7 +548,12 @@ export const resources = {
       auth: {
         login: {
           title: "Entrar",
-          subtitle: "Use as mesmas credenciais do cliente 3.3.5a.",
+          subtitle: "Já joga no Blackout? Entre com o usuário e a senha da sua conta do jogo.",
+          required: "Digite seu usuário do jogo e sua senha.",
+          help: "Pedir ajuda no Discord",
+          unlinked: "Não conseguimos confirmar o vínculo com sua conta do jogo. Peça ajuda no Discord sem compartilhar sua senha nem seus códigos.",
+          session: "Não conseguimos renovar a sessão. Tente novamente ou entre de novo.",
+          again: "Entrar de novo",
           panelKicker: "Conta do servidor",
           panelHeading: "Volte ao combate",
           panelDescription:

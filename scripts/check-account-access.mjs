@@ -12,6 +12,41 @@ afterEach(()=>{globalThis.fetch=originalFetch;if(enabled===undefined)delete proc
  for(const [key,value] of Object.entries(originalEnv)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
 });
 
+test('existing accounts can use auto-filled credentials with an unchanged game password',async()=>{
+ const {loginFields}=await import('../src/lib/account-access.ts');
+ const form=new FormData();
+ form.set('username','  OldUser  ');form.set('password',' xY ');
+ assert.deepEqual(loginFields(form),{username:'OldUser',password:' xY '});
+ form.set('username','  ');
+ assert.equal(loginFields(form),null);
+ form.set('username','OldUser');form.delete('password');
+ assert.equal(loginFields(form),null);
+});
+test('login and password recovery preserve account, voting and monthly ranking links',async()=>{
+ const {loginDestination,accessLink}=await import('../src/lib/account-access.ts');
+ for (const target of ['/votar','/cuenta#vote-coins','/cuenta/showroom','/dashboard/productos','/armeria/clasificaciones?category=votes&month=2026-11']) {
+   let next=target;
+   for (const page of ['/recuperar','/restablecer','/login']) {
+     next=new URL(accessLink(page,next),'https://blackout-wow.com').searchParams.get('next');
+   }
+   assert.equal(loginDestination(next),target);
+ }
+ for(const route of [null,'','/login','/registro','/api/vote-coins','//example.org','https://example.org','/  /','/\\example.org']) {
+   assert.equal(loginDestination(route),'/cuenta');
+ }
+});
+test('recovery email is handed to the next screen only once',async()=>{
+ const {prepareRecovery,takeRecoveryEmail}=await import('../src/lib/recovery-email.ts');
+ prepareRecovery('  test@example.invalid ');
+ assert.equal(takeRecoveryEmail(),'test@example.invalid');
+ assert.equal(takeRecoveryEmail(),'');
+});
+test('existing accounts with zero characters use their service ID for account access',async()=>{
+ for(const accountId of [1,'2',1024]) {
+   globalThis.fetch=async()=>Response.json({username:'Existing',accountId,characterCount:0});
+   assert.deepEqual(await requireAccountSession(valid()),{username:'Existing',accountId:String(accountId)});
+ }
+});
 test('anonymous or malformed sessions are rejected before contacting any service',async()=>{
  globalThis.fetch=()=>{throw Error('Must not contact the account service');};
  for(const header of [undefined,'Basic abc','Bearer x y','Bearer '+ 'x'.repeat(8192)]) {
@@ -38,7 +73,7 @@ test('network failures and invalid account responses never grant access',async()
   globalThis.fetch=async()=>response();
   await assert.rejects(requireAccountSession(valid()),{code:'temporarily_unavailable',status:503});
  }
- for(const account of [null,{}, {username:'Test',accountId:0},{username:'Test',accountId:Number.MAX_SAFE_INTEGER+1}]){
+ for(const account of [null,{}, {username:'Test',accountId:0},{username:'Test',accountId:[2]},{username:' ',accountId:'2'},{username:'Test',accountId:Number.MAX_SAFE_INTEGER+1}]){
   globalThis.fetch=async()=>Response.json(account);
   await assert.rejects(requireAccountSession(valid()),{code:'account_unlinked',status:409});
  }
