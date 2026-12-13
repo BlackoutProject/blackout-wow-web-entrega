@@ -16,14 +16,33 @@ export async function GET(request: Request) {
   catch(error) { return voteFailure(error); }
 }
 export async function POST(request: Request) {
+  let stage = "request";
   try {
     requireSameOrigin(request);
     const body = await limitedJson(request);
     const web = configuredWebLedger();
-    const result = web ? await web.credit((await requireAccountSession(request)).accountId, body)
-      : await saveDatabaseClick(request, body);
+    let result;
+    if (web) {
+      stage = "session";
+      const { accountId } = await requireAccountSession(request);
+      stage = "ledger";
+      result = await web.credit(accountId, body);
+    } else {
+      stage = "database";
+      result = await saveDatabaseClick(request, body);
+    }
     return voteJson(result, result.code === "cooldown" ? 409 : 200);
-  } catch(error) { return voteFailure(error); }
+  } catch(error) {
+    const failure = voteFailure(error);
+    if (failure.status >= 500) {
+      // Only aggregate operational signals. Never log tokens, account identifiers or request data.
+      const kind = error instanceof Error ? error.constructor.name : "unknown";
+      const reason = error instanceof Error && ["busy","invalid_ledger","not_ready"].includes(error.message)
+        ? error.message : "unavailable";
+      console.error("Vote Coins write failed", stage, kind, reason);
+    }
+    return failure;
+  }
 }
 
 async function saveDatabaseClick(request: Request, body: unknown) {

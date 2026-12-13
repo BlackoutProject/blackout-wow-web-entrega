@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { digest } from '../src/lib/voting/protocol.ts';
 import { rankingEligibility } from '../src/lib/rankings/eligibility.ts';
 import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
-import { webLedger, configuredWebLedger } from '../src/lib/voting/web-ledger.ts';
+import { webLedger, configuredWebLedger, writeVersion } from '../src/lib/voting/web-ledger.ts';
 import { readVoteCoinsResponse } from '../src/lib/voting/use-vote-coins.ts';
 import { newVoteRequestId, voteDirectory } from '../src/lib/voting/directory.ts';
 import { GET, POST } from '../src/app/api/vote-coins/route.ts';
@@ -12,6 +12,15 @@ import { GET as ranking } from '../src/app/api/rankings/route.ts';
 import { verifyVoteAccounting } from './verify-vote-accounting.mjs';
 
 const click = (provider='topg') => ({ provider, requestId:randomUUID() });
+test('conditional writes use a matching strong version and reject stale weak reads',async()=>{
+  const unexpected = async()=>{ throw Error('unexpected metadata lookup'); };
+  assert.equal(await writeVersion('"one"',unexpected),'"one"');
+  assert.equal(await writeVersion('W/"one"',async()=>({etag:'"one"'})),'"one"');
+  assert.equal(await writeVersion('W/"one"',async()=>({etag:'"newer"'})),null);
+  assert.equal(await writeVersion('W/"one"',async()=>({etag:'W/"one"'})),null);
+  assert.equal(await writeVersion('W/"one"',async()=>({etag:''})),null);
+  await assert.rejects(writeVersion('',unexpected),{code:'invalid_ledger'});
+});
 function setup() {
   let time = Date.parse('2026-12-31T23:59:00Z');
   const files = new Map();

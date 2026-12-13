@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import { BlobPreconditionFailedError, get, head, put } from "@vercel/blob";
 import { monthOptions, rankedEntries, utcMonth, type MonthlyRanking } from "../rankings/protocol";
 import { parseClick } from "./clicks";
 import { nextVoteTime } from "./cooldowns";
@@ -34,20 +34,30 @@ function validate(ledger: Ledger) {
   return ledger;
 }
 
+// A compressed HTTP response can have a weak validator. Only use the strong
+// version for conditional writes, and never attach a newer tag to older data.
+export async function writeVersion(etag: string, metadata: () => Promise<{ etag: string }>) {
+  if (!etag) throw new VoteError("invalid_ledger", 503);
+  if (!etag.startsWith("W/")) return etag;
+  const { etag: original } = await metadata();
+  return original && !original.startsWith("W/") && etag === "W/" + original ? original : null;
+}
+
 export function privateStore(storeId: string): Store {
   const options = { access: "private" as const, storeId };
   return {
     async read(path) {
-      const result = await get(path, { ...options, useCache: false });
+      const result = await get(path, { ...options, useCache: false, headers: { "accept-encoding": "identity" } });
       // Missing data must never silently become a new zero balance.
       if (!result || result.statusCode !== 200 || !result.blob.etag) throw new VoteError("not_ready", 503);
       return { ledger: validate(await new Response(result.stream).json()), etag: result.blob.etag };
     },
     async replace(path, ledger, etag) {
-      if (!etag) throw new VoteError("invalid_ledger", 503);
+      const version = await writeVersion(etag, () => head(path, { storeId }));
+      if (!version) return false;
       try {
         await put(path, JSON.stringify(ledger), { ...options, contentType: "application/json",
-          addRandomSuffix: false, ifMatch: etag });
+          addRandomSuffix: false, allowOverwrite: true, ifMatch: version });
         return true;
       } catch (error) {
         if (error instanceof BlobPreconditionFailedError) return false;
