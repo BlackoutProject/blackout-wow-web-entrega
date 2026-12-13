@@ -8,7 +8,9 @@ export const accountStatusCopy = {
     benefits: "Ver beneficios", play: "Tiempo jugado", highest: "Nivel más alto", total: "Todos los personajes del reino actual",
     support: "Consultar en Discord", refreshed: "Consultado", refresh: "Actualizar", checking: "Consultando el reino…",
     unavailable: "No se pudo consultar el estado de tu cuenta. Pulsa Actualizar para reintentar.",
-    pending: "No podemos consultar los baneos, permisos y VIP de Blackout en este momento.",
+    linked: "Cuenta vinculada",
+    profileStale: "No se pudo actualizar el perfil. Se muestran los últimos datos recibidos.",
+    pending: "El reino aún no comparte el estado VIP, los permisos de GM, los baneos ni el tiempo jugado con la web.",
     review: "Para revisar esta sanción, contacta con el equipo de Blackout. Nunca compartas tu contraseña ni códigos.",
     stale: "No se pudo actualizar. Los datos corresponden a la última consulta.", unknown: "No disponible",
     web: "Perfil web", connection: "Conexión al juego", help: "Recuperar acceso por correo"
@@ -22,7 +24,9 @@ export const accountStatusCopy = {
     benefits: "View benefits", play: "Time played", highest: "Highest level", total: "All characters on the current realm",
     support: "Contact us on Discord", refreshed: "Checked", refresh: "Refresh", checking: "Checking the realm…",
     unavailable: "We couldn’t check your account status. Select Refresh to try again.",
-    pending: "We can’t check Blackout bans, permissions or VIP status right now.",
+    linked: "Linked account",
+    profileStale: "Couldn’t refresh your profile. Showing the last known details.",
+    pending: "The realm isn’t sharing VIP status, GM permissions, bans or playtime with the website yet.",
     review: "To review this restriction, contact the Blackout team. Never share passwords or codes.",
     stale: "Couldn’t refresh. Showing the last known status.", unknown: "Unavailable",
     web: "Web profile", connection: "Game connection", help: "Recover access by email"
@@ -36,7 +40,9 @@ export const accountStatusCopy = {
     benefits: "Ver benefícios", play: "Tempo de jogo", highest: "Nível mais alto", total: "Todos os personagens do reino atual",
     support: "Falar no Discord", refreshed: "Consultado", refresh: "Atualizar", checking: "Consultando o reino…",
     unavailable: "Não foi possível consultar o estado da sua conta. Selecione Atualizar para tentar de novo.",
-    pending: "Não foi possível consultar os banimentos, permissões e status VIP de Blackout agora.",
+    linked: "Conta vinculada",
+    profileStale: "Não foi possível atualizar o perfil. Estes são os últimos dados recebidos.",
+    pending: "O reino ainda não compartilha o status VIP, as permissões de GM, os banimentos e o tempo de jogo com o site.",
     review: "Para revisar esta restrição, entre em contato com a equipe do Blackout. Nunca compartilhe sua senha ou códigos.",
     stale: "Não foi possível atualizar. Os dados são da última consulta.", unknown: "Indisponível",
     web: "Perfil do site", connection: "Conexão com o jogo", help: "Recuperar acesso por e-mail"

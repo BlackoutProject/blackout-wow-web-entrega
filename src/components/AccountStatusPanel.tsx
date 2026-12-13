@@ -82,8 +82,9 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
 
 // Mounted with the current token as key. Logout or an account switch tears down
 // the previous view, its pending requests and its refresh timer together.
-export function AccountStatusPanel({token, language, children, renderInfo}: {
+export function AccountStatusPanel({token, language, children, renderInfo, refreshing, onRefresh}: {
   token:string; language:string; children:ReactNode;
+  refreshing: boolean; onRefresh: () => void;
   renderInfo: (rows: {label:string; value:string}[]) => ReactNode;
 }) {
   const { refreshSession } = useAuth();
@@ -149,11 +150,16 @@ export function AccountStatusPanel({token, language, children, renderInfo}: {
     {label:c.plan, value:labels.membership},
     {label:c.play, value:labels.play},
   ] : [];
+  const updating = status === "loading" || refreshing;
   return <>
-    <section className={styles.panel} aria-labelledby="my-account-state" aria-busy={status==="loading"}>
+    <section className={styles.panel} aria-labelledby="my-account-state" aria-busy={updating}>
       <header className={styles.heading}>
         <h2 id="my-account-state">{c.title}</h2>
-        <button type="button" onClick={()=>{setStatus("loading");setAttempt(v=>v+1)}} disabled={status==="loading"}>
+        <button type="button" onClick={()=>{
+          onRefresh();
+          setStatus("loading");
+          setAttempt(v=>v+1);
+        }} disabled={updating}>
           <ArrowClockwise aria-hidden="true"/>{c.refresh}
         </button>
       </header>

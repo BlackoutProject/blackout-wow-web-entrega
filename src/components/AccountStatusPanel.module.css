@@ -17,7 +17,6 @@
 .panel :is(a,button):focus-visible {outline:2px solid #f1ca85;outline-offset:3px}
 .panel :is(a,button) svg {width:17px;height:17px;flex:none}
 .profile {margin-bottom:14px}
-.profile > div > div {min-width:0}
 .profile p {overflow-wrap:anywhere;white-space:normal}
 .grid {margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
 .item {--tone:#e7e4dc;padding:18px 16px 14px;background:#090c105c;border:1px solid #ded5c521;border-radius:8px;min-width:0;overflow-wrap:anywhere}
@@ -34,4 +33,13 @@
 .panel .review {margin-top:16px;padding:12px 16px;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;background:#19191c;border-left:2px solid #e39b69}
 .panel .notice {margin:8px 0 0;padding:9px 14px;background:#101114;border-radius:5px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center}
 @media(max-width:575px){.grid{grid-template-columns:minmax(0,1fr);gap:8px}.item{padding:14px}.item dd{margin:7px 0 0 34px}.panel .heading{gap:9px;margin-bottom:13px}.panel .heading button{min-height:44px}.panel .review{display:block}.review a{display:flex}}
+@media(max-width:575px){
+  .panel .heading {flex-wrap:nowrap}
+  .panel .heading h2 {font-size:18px}
+  .panel .heading button {padding:6px 9px;font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .heading button:disabled svg {animation:spin 1s linear infinite}
+  @keyframes spin {to{transform:rotate(360deg)}}
+}
 @media(prefers-reduced-motion:reduce){.panel a,.panel button{transition:none}}

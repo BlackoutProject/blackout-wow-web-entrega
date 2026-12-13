@@ -1,0 +1,110 @@
+.layout {
+  --gold: #ecc681;
+  --muted: #bcc4cb;
+}
+
+:global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) {
+  min-height: clamp(182px, 23vh, 255px);
+  padding-block: 22px 30px;
+}
+:global(.portal-page[data-route='/cuenta']) .layout :global(.account-toolbar) {
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: linear-gradient(105deg, #24282cf5, #171b20eb);
+}
+:global(.portal-page[data-route='/cuenta']) .layout :global(.account-shortcuts) a {
+  color: #ffe1ab;
+  border-color: #b3945b65;
+  background: #d3a1520d;
+  letter-spacing: .01em;
+}
+:global(.portal-page[data-route='/cuenta']) .layout :global(.account-shortcuts) a:hover {
+  background: #d3a15222;
+  border-color: var(--gold);
+}
+
+.identity, .stats {
+  border: 1px solid #bca07042;
+  background: #17191c;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 18px 20px;
+  border-radius: 8px 8px 0 0;
+  background: radial-gradient(ellipse at 2% 5%,#ab793522,transparent 65%),
+    linear-gradient(106deg,#2c2823,#1b1e22 72%);
+}
+.emblem {
+  width: 52px;
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 20%,#443520,#1e1914);
+  border: 1px solid #d5ad6a;
+  border-radius: 50%;
+  color: #ffe3af;
+  font: 600 26px/1 var(--font-display,serif);
+  box-shadow: inset 0 0 0 3px #201c19, inset 0 0 0 4px #b08d525c, 0 4px 13px #0004;
+}
+.name { display: grid; gap: 3px; flex: 1 1 12ch; min-width: 0; }
+.name strong { font-size: clamp(19px,2vw,24px); color: #fff0d4; line-height: 1.24; letter-spacing: -.025em; }
+.name span, .stats span { color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.45; }
+.linked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #75b9d640;
+  border-radius: 5px;
+  background: #609fc513;
+  color: #b8dbf4;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 550;
+}
+.stats {
+  border-radius: 0 0 8px 8px;
+  margin: 0;
+  padding: 17px 0;
+  border-top: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1.1fr .85fr .95fr 1.2fr;
+  row-gap: 18px;
+}
+.stats li { min-width: 0; padding: 0 clamp(12px,1.3vw,20px); }
+.stats li + li { border-left: 1px solid #bca07030; }
+.stats span { display: flex; align-items: center; gap: 6px; }
+.stats svg { color: var(--gold); width: 17px; height: 17px; flex: none; }
+.stats strong { display: block; margin-top: 6px; color: #f0ece4; font-weight: 600; font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.stats [data-online='true'] { color: #96e5bf; }
+.warning { margin: 8px 0 0; font-size: 14px; color: #ecce92; }
+@media (max-width: 1199px) {
+  .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .stats li:nth-child(odd) { border-left: 0; }
+}
+@media (max-width:760px) {
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) { min-height: 172px; padding: 22px 0 18px; }
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) h1 { font-size: clamp(27px,7vw,34px); }
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) p { font-size: 14px; line-height: 1.55; text-shadow: 0 1px 5px #000; }
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-toolbar) { padding: 8px; gap: 6px; }
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-shortcuts) { gap: 6px; }
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-shortcuts) a { padding: 8px 6px; gap: 5px; text-align: center; }
+}
+@media (max-width:575px) {
+  .identity { padding: 14px; gap: 9px 12px; }
+  .emblem { width: 44px; font-size: 22px; }
+  .linked { padding: 0; border: 0; background: none; flex-basis: 100%; margin-left: 56px; }
+  .stats { padding-block: 14px; gap: 14px 0; }
+  .stats span { font-size: 12px; }
+  .stats strong { font-size: 14px; }
+}
+@media (max-width:365px) {
+  .stats svg { display: none; }
+  .stats li { padding-inline: 8px; }
+  .stats strong { font-size: 13px; }
+}

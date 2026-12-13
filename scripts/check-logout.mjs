@@ -195,6 +195,9 @@ const { SiteShell } = await load('src/components/SiteShell.tsx', { ...navigation
 let accountFixture = null;
 let accountStateIndex = 0;
 const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
+  '@phosphor-icons/react':Object.assign({},...await Promise.all(
+    ['CalendarBlank','ClockCounterClockwise','GameController','LinkSimple','UsersThree']
+      .map(icon=>import('@phosphor-icons/react/dist/ssr/'+icon)))),
   '@/lib/account-status-copy': await load('src/lib/account-status-copy.ts'),
   '@/components/AccountStatusPanel': {AccountStatusPanel: ({children}) => React.createElement('section', {id:'private-account-status'},children)},
   '@/lib/account-access': await load('src/lib/account-access.ts'),
@@ -231,12 +234,15 @@ for (language of ['es', 'en', 'pt']) {
 }
 // A loaded synthetic account must not expose historical balance/order data in the UI.
 signedIn = true;
-accountFixture = { username: 'SyntheticPlayer', email: 'test@example.invalid', accountId: 42, characterCount: 3, online: false, joinDate: null, lastLogin: null, donationPointsBalance: 123456789, recentOrders: [{ id: 'synthetic-order', productName: 'Obsolete catalog item' }] };
+accountFixture = { username: 'SyntheticPlayer', email: 'test@example.invalid', accountId: 42, characterCount: 3, online: false, joinDate: '2021-08-03', lastLogin: '2026-12-13T23:15:00-03:00', donationPointsBalance: 123456789, recentOrders: [{ id: 'synthetic-order', productName: 'Obsolete catalog item' }] };
 for (language of ['es', 'en', 'pt']) {
   accountStateIndex = 0;
   const account = renderToStaticMarkup(React.createElement(AccountPage));
   const text = account.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
   assert.ok(account.includes('SyntheticPlayer'), 'Loaded account details must still render');
+  assert.ok(text.includes(statusCopy.accountCopy(language).linked));
+  assert.ok(text.includes('2021') && text.includes('02:15 UTC'), 'Account dates preserve calendar days and explicit time zones');
+  assert.ok(!text.includes(accountFixture.email), 'Email stays in the account information dialog');
   assert.ok(account.includes('private-account-status'));
   assert.ok(!/123456789|Obsolete catalog item|href="\/tienda/.test(account), 'Commerce data and navigation must not render');
   assert.ok(!text.includes(resources[language].translation.account.navPurchases), 'Purchase history must not render');

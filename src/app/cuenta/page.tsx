@@ -3,6 +3,8 @@ import { accountSignal } from "@/lib/session-renewal";
 import { gameAccountProblem, gameIdentity, type AccountProblem } from "@/lib/account-access";
 import { AccountAccessNotice } from "@/components/AccountAccessNotice";
 import { AccountStatusPanel } from "@/components/AccountStatusPanel";
+import { CalendarBlank, ClockCounterClockwise, GameController, LinkSimple, UsersThree } from "@phosphor-icons/react";
+import profile from "./profile.module.css";
 import { accountCopy } from "@/lib/account-status-copy";
 
 import {useDialogFocus} from "@/lib/use-dialog-focus";
@@ -28,52 +30,18 @@ type GameAccountSummary = {
   characterCount: number;
 };
 
-const statAccents = {
-  amber: {
-    bar: "from-amber-400/90 to-orange-500/40",
-    glow: "bg-amber-500/30",
-  },
-  emerald: {
-    bar: "from-emerald-400/90 to-teal-600/35",
-    glow: "bg-emerald-500/25",
-  },
-  sky: {
-    bar: "from-sky-400/90 to-cyan-600/35",
-    glow: "bg-sky-500/25",
-  },
-  zinc: {
-    bar: "from-zinc-300/80 to-zinc-600/30",
-    glow: "bg-zinc-400/15",
-  },
-} as const;
-
-
-function StatCard({
-  label,
-  accent,
-  children,
-}: {
-  label: string;
-  accent: keyof typeof statAccents;
-  children: React.ReactNode;
-}) {
-  const a = statAccents[accent];
-  return (
-    <div className="account-stat metal-border group relative w-full shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/75 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_28px_rgba(2,6,23,0.42)] transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_36px_rgba(2,6,23,0.5)] motion-reduce:hover:translate-y-0 sm:p-3.5">
-      <div
-        className={`pointer-events-none absolute left-5 right-5 top-0 h-[2px] rounded-full bg-linear-to-r ${a.bar}`}
-        aria-hidden
-      />
-      <div
-        className={`pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full ${a.glow} blur-3xl opacity-80 transition-opacity duration-500 group-hover:opacity-100`}
-        aria-hidden
-      />
-      <p className="relative text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500">
-        {label}
-      </p>
-      <div className="relative mt-1">{children}</div>
-    </div>
-  );
+// Keep calendar dates and SQL timestamps in their original day when no zone was supplied.
+function profileDate(value: string | null, language: string, withTime = false) {
+  if (!value || typeof value !== "string" || value.startsWith("0000-")) return "—";
+  const match = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/.exec(value);
+  if (!match) return value;
+  const stamp = new Date(match[1] + "T" + (match[2] || "00:00") + (match[3] || "Z"));
+  if (!Number.isFinite(stamp.getTime())) return "—";
+  const showTime = withTime && Boolean(match[2]);
+  return stamp.toLocaleString(language, {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+    ...(showTime ? {hour:"2-digit", minute:"2-digit", hourCycle:"h23" as const} : {}),
+  }) + (showTime && match[3] ? " UTC" : "");
 }
 
 type AccountModalId = "info" | "security";
@@ -153,8 +121,11 @@ export default function AccountPage() {
   const router = useRouter();
   const [data, setData] = useState<GameAccountSummary | null>(null);
   const [dataToken, setDataToken] = useState<string | null>(null);
+  const loadedToken = useRef<string | null>(null);
   const [error, setError] = useState<AccountProblem | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [profileStale, setProfileStale] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -167,30 +138,41 @@ export default function AccountPage() {
   useEffect(() => {
     if (!isAuthReady) return;
     let active = true;
-    setData(null);
+    const request = new AbortController();
     setError(null);
     if (!accessToken) {
+      setData(null);
+      setDataToken(null);
+      loadedToken.current = null;
       router.replace(`/login?next=${encodeURIComponent("/cuenta" + window.location.hash)}`);
       return;
     }
+    setRefreshing(true);
     (async () => {
       try {
         const r = await apiJson<GameAccountSummary>("/api/v1/me/game-account", {
-          token: accessToken, cache: "no-store", signal: accountSignal(10000),
+          token: accessToken, cache: "no-store", signal: accountSignal(10000, request.signal),
         });
         if (!active) return;
         if (!gameIdentity(r)) { setError("unlinked"); return; }
+        setProfileStale(false);
         setData(r);
         setDataToken(accessToken);
+        loadedToken.current = accessToken;
       } catch (e) {
         if (active && e instanceof ApiError && (e.status === 401 || e.status === 403)) {
           if (await refreshSession(accessToken) === "unavailable" && active) setError("session");
           return;
         }
-        if (active) setError(e instanceof ApiError ? gameAccountProblem(e.status) : "unavailable");
+        if (!active) return;
+        const problem = e instanceof ApiError ? gameAccountProblem(e.status) : "unavailable";
+        if (problem === "unavailable" && loadedToken.current === accessToken) setProfileStale(true);
+        else setError(problem);
+      } finally {
+        if (active) setRefreshing(false);
       }
     })();
-    return () => { active = false; };
+    return () => { active = false; request.abort(); };
   }, [isAuthReady, accessToken, refreshSession, router, attempt]);
 
   async function onChangePassword(e: React.FormEvent) {
@@ -261,11 +243,11 @@ export default function AccountPage() {
           { label: t("account.statChars"), value: data.characterCount },
           {
             label: t("account.infoCreated"),
-            value: data.joinDate ?? t("common.dash"),
+            value: profileDate(data.joinDate, i18n.language),
           },
           {
             label: t("account.infoLastAccess"),
-            value: data.lastLogin ?? t("common.dash"),
+            value: profileDate(data.lastLogin, i18n.language, true),
           },
         ].map((row) => (
           <div
@@ -286,7 +268,7 @@ export default function AccountPage() {
 
   return (
     <SiteShell>
-      <div className="account-content mx-auto max-w-6xl px-4 py-10 md:py-12">
+      <div className={`account-content mx-auto max-w-6xl px-4 py-10 md:py-12 ${profile.layout}`}>
         {/* Sin `home-card`: su regla "> * { z-index:1 }" anulaba z-20 y `absolute`, tapando texto y vídeo */}
         <div className="account-introduction relative isolate flex flex-col">
 
@@ -302,8 +284,8 @@ export default function AccountPage() {
 
         {accessToken && <div className="account-toolbar">
           <nav className="account-shortcuts" aria-label={t("account.navShortcuts")}>
-            <Link id="votos" className="account-donor-link" href="/votar">{voteCopy(i18n.language).nav} · Vote Coins<span aria-hidden="true">↗</span></Link>
-            <Link id="donor" className="account-donor-link" href="/cuenta/showroom">SHOWROOM DONOR<span aria-hidden="true">↗</span></Link>
+            <Link id="votos" className="account-donor-link" href="/votar">{voteCopy(i18n.language).nav}<span aria-hidden="true">↗</span></Link>
+            <Link id="donor" className="account-donor-link" href="/cuenta/showroom">Showroom<span aria-hidden="true">↗</span></Link>
           </nav>
           <LogoutButton />
         </div>}
@@ -317,7 +299,7 @@ export default function AccountPage() {
         {accessToken && error && <AccountAccessNotice problem={error} onRetry={() => setAttempt(value => value + 1)} />}
         {isAuthReady && accessToken && !error && data && dataToken === accessToken && (
           <>
-            <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+            <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
               <aside className="account-navigation metal-border order-2 h-fit w-full shrink-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_28px_rgba(2,6,23,0.38)] lg:sticky lg:order-1 lg:top-24 lg:w-56 lg:self-start lg:p-5">
                 <p className="mb-3 font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
                   {t("account.panelNavHint")}
@@ -359,41 +341,26 @@ export default function AccountPage() {
               </aside>
 
               <div className="order-1 min-w-0 flex-1 space-y-6 lg:order-2">
-                <AccountStatusPanel key={accessToken} token={accessToken} language={i18n.language} renderInfo={renderAccountInfo}>
-                <div className="grid grid-cols-2 items-stretch gap-3 xl:grid-cols-4">
-                  <StatCard label={t("account.statUser")} accent="amber">
-                    <p className="text-sm font-semibold text-amber-100 sm:text-base">
-                      {data.username}
-                    </p>
-                  </StatCard>
-                  <StatCard label={copy.connection} accent="emerald">
-                    <p
-                      className={
-                        data.online
-                          ? "inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-300"
-                          : "text-sm font-medium text-zinc-300"
-                      }
-                    >
-                      {data.online && (
-                        <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/50 opacity-75 motion-reduce:hidden" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                        </span>
-                      )}
-                      {data.online ? t("account.online") : t("account.offline")}
-                    </p>
-                  </StatCard>
-                  <StatCard label={t("account.statChars")} accent="sky">
-                    <p className="font-display text-lg font-bold tabular-nums text-sky-100 sm:text-xl">
-                      {data.characterCount}
-                    </p>
-                  </StatCard>
-                  <StatCard label={t("account.statAccountId")} accent="zinc">
-                    <p className="font-mono text-sm font-medium text-zinc-200 sm:text-base">
-                      #{data.accountId}
-                    </p>
-                  </StatCard>
-                </div>
+                <AccountStatusPanel key={accessToken + ":" + data.accountId} token={accessToken}
+                  language={i18n.language} renderInfo={renderAccountInfo} refreshing={refreshing}
+                  onRefresh={() => setAttempt(value => value + 1)}>
+                  <div className={profile.identity}>
+                    <span className={profile.emblem} aria-hidden="true">{Array.from(data.username.trim())[0]?.toUpperCase()}</span>
+                    <div className={profile.name}>
+                      <strong><bdi>{data.username}</bdi></strong>
+                      <span>{t("account.statAccountId")} #{data.accountId}</span>
+                    </div>
+                    <span className={profile.linked}><LinkSimple aria-hidden="true" size={17} weight="bold"/>{copy.linked}</span>
+                  </div>
+                  <ul className={profile.stats}>
+                    <li><span><GameController/>{copy.connection}</span>
+                      <strong data-online={data.online}>{typeof data.online === "boolean" ?
+                        data.online ? t("account.online") : t("account.offline") : t("common.dash")}</strong></li>
+                    <li><span><UsersThree/>{t("account.statChars")}</span><strong>{data.characterCount ?? t("common.dash")}</strong></li>
+                    <li><span><CalendarBlank/>{t("account.infoCreated")}</span><strong>{profileDate(data.joinDate,i18n.language)}</strong></li>
+                    <li><span><ClockCounterClockwise/>{t("account.infoLastAccess")}</span><strong>{profileDate(data.lastLogin,i18n.language,true)}</strong></li>
+                  </ul>
+                  {profileStale && <p className={profile.warning} role="status">{copy.profileStale}</p>}
                 </AccountStatusPanel>
               </div>
             </div>
