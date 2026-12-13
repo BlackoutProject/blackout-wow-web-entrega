@@ -362,7 +362,7 @@ export default function AccountPage() {
                 <AccountStatusPanel key={accessToken} token={accessToken} language={i18n.language} renderInfo={renderAccountInfo}>
                 <div className="grid grid-cols-2 items-stretch gap-3 xl:grid-cols-4">
                   <StatCard label={t("account.statUser")} accent="amber">
-                    <p className="truncate font-display text-xs font-medium tracking-tight text-amber-100 sm:text-sm">
+                    <p className="text-sm font-semibold text-amber-100 sm:text-base">
                       {data.username}
                     </p>
                   </StatCard>
@@ -370,8 +370,8 @@ export default function AccountPage() {
                     <p
                       className={
                         data.online
-                          ? "inline-flex items-center gap-1.5 font-display text-xs font-semibold tracking-tight text-emerald-300 sm:text-sm"
-                          : "font-display text-xs font-semibold tracking-tight text-zinc-400 sm:text-sm"
+                          ? "inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-300"
+                          : "text-sm font-medium text-zinc-300"
                       }
                     >
                       {data.online && (

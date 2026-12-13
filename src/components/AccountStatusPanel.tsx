@@ -156,6 +156,13 @@ export function AccountStatusPanel({token, language, children, renderInfo}: {
   },[token,attempt,refreshSession]);
   const labels = data && status === "ready" ? statusLabels(data,language) : null;
   const fallback = status === "loading" ? c.checking : c.unknown;
+  const rows = [
+    {label:c.access, value:labels?.access ?? fallback, icon:ShieldCheck},
+    {label:c.gm, value:labels ? [labels.gm, labels.role].filter(Boolean).join(" · ") : fallback, icon:IdentificationBadge},
+    {label:c.plan, value:labels?.membership ?? fallback, icon:Crown},
+    {label:c.chat, value:labels?.chat ?? fallback, icon:ChatCircleText},
+    {label:c.play, value:labels?.play ?? fallback, icon:Clock},
+  ];
   return <>
     <section className={styles.panel} aria-labelledby="my-account-state" aria-busy={status==="loading"}>
       <header className={styles.heading}>
@@ -165,19 +172,18 @@ export function AccountStatusPanel({token, language, children, renderInfo}: {
         </button>
       </header>
       <div className={styles.profile}>{children}</div>
-      {status==="loading" && !data && <p className={styles.notice} role="status">{c.checking}</p>}
+      {!data && <div className={styles.awaiting}>
+        <strong>{fallback}</strong>
+        <ul>{rows.map(({label,icon:Icon}) =>
+          <li key={label}><Icon weight="duotone" aria-hidden="true"/>{label}</li>
+        )}</ul>
+      </div>}
       {(status==="failed" || status==="pending") && <div className={styles.notice} role="status">
         {status==="pending" ? c.pending : data ? c.stale : c.unavailable}
         {!data && DISCORD_INVITE_URL && <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{c.support}<ArrowUpRight/></a>}
       </div>}
       {data && <AccountStatusDetails language={language} data={data}/>}
     </section>
-    {renderInfo([
-      {label:c.access, value:labels?.access ?? fallback},
-      {label:c.gm, value:labels ? [labels.gm, labels.role].filter(Boolean).join(" · ") : fallback},
-      {label:c.plan, value:labels?.membership ?? fallback},
-      {label:c.chat, value:labels?.chat ?? fallback},
-      {label:c.play, value:labels?.play ?? fallback},
-    ])}
+    {renderInfo(rows)}
   </>;
 }

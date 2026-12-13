@@ -25,6 +25,20 @@ const appearanceCopy = {
   pt: { transmog: "Transmogrificação", original: "Equipamento original", label: "Aparência do personagem", applied: "Aparências aplicadas", note: "Os atributos sempre correspondem ao equipamento real.", base: "Exibindo a aparência do equipamento original.", none: "Sem transmogrificações aplicadas." },
 };
 
+// The viewer frames the body, excluding the equipment. Leave horizontal room
+// to rotate bulky outfits in portrait layouts, keeping the player's zoom.
+function fitPortrait(viewer: Viewer, previousScale: number) {
+  const scale = Math.max(1, Math.min(1.38, 1 / viewer.camera.aspect));
+  if (scale !== previousScale) {
+    const { controls, camera } = viewer;
+    const ratio = scale / previousScale;
+    camera.position.sub(controls.target).multiplyScalar(ratio).add(controls.target);
+    controls.position0.sub(controls.target0).multiplyScalar(ratio).add(controls.target0);
+    controls.update();
+  }
+  return scale;
+}
+
 export default function CharacterViewer({ appearance, transmogs, name, language, appearanceNote, showroom = false }: { appearance?: ArmoryAppearance | null; transmogs?: ArmoryTransmog[] | null; name: string; language: AppLanguage; appearanceNote?: string; showroom?: boolean }) {
   const c = copy[language];
   const a = appearanceCopy[language];
@@ -61,7 +75,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     if (!element || !appearanceKey || !near) return;
     let disposed = false, inViewport = true, viewer: Viewer | null = null;
     let frame = 0, last = 0, modelReady = false, rendering = false;
-    let resizeFrame = 0;
+    let resizeFrame = 0, portraitScale = 1;
     let resizeObserver: ResizeObserver | null = null;
     const abort = new AbortController();
     const missing = new Set<string>();
@@ -132,7 +146,11 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       // Resizing the drawing buffer clears it, even when animations are paused.
       resizeObserver = new ResizeObserver(() => {
         cancelAnimationFrame(resizeFrame);
-        resizeFrame = requestAnimationFrame(() => draw());
+        resizeFrame = requestAnimationFrame(() => {
+          if (!viewer || disposed || !modelReady || lost) return;
+          portraitScale = fitPortrait(viewer, portraitScale);
+          draw();
+        });
       });
       resizeObserver.observe(element);
       active.current = viewer;
@@ -192,6 +210,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       viewer.resize();
       viewer.frame(showroom ? 1.15 : 1.4);
       viewer.controls.saveState();
+      portraitScale = fitPortrait(viewer, 1);
       modelReady = true;
       updateVisibility();
       if (!modelReady) return;
@@ -246,9 +265,9 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
   const ready = !!appearance && status === "ready";
   const savedAt = appearance?.preview?.savedAt;
   const previewNote = appearance?.preview?.base ? {
-    es: "Modelo base con el equipo actual. El rostro y el pelo pueden variar.",
-    en: "Base model with current gear. Face and hair may differ.",
-    pt: "Modelo básico com o equipamento atual. Rosto e cabelo podem variar.",
+    es: "Modelo base con el equipo actual. El rostro, el pelo y las transfiguraciones pueden variar.",
+    en: "Base model with current gear. Face, hair and transmogs may differ.",
+    pt: "Modelo básico com o equipamento atual. Rosto, cabelo e transmogrificações podem variar.",
   }[language] : savedAt ? {
     es: "Equipo actual · Apariencia guardada el ",
     en: "Current gear · Appearance saved on ",

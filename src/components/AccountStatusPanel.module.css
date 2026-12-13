@@ -19,6 +19,12 @@
 .profile {margin-bottom:14px}
 .profile > div > div {min-width:0}
 .profile p {overflow-wrap:anywhere;white-space:normal}
+.awaiting {padding:16px;background:#1013169c;border:1px solid #d6b98530;border-radius:8px}
+.awaiting strong {display:block;font-size:16px;color:#edca89}
+.awaiting ul {display:flex;flex-wrap:wrap;gap:12px 20px;margin:12px 0 0;padding:0;list-style:none}
+.awaiting li {display:flex;align-items:center;gap:8px;color:#d9dadc;font-size:14px;line-height:1.45}
+.awaiting svg {width:20px;height:20px;flex:none;color:#b1bac1}
+@media(max-width:575px){.awaiting ul{flex-direction:column}}
 .grid {margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:stretch}
 .item {--tone:#e7e4dc;grid-column:span 2;padding:18px 16px 14px;background:#090c105c;border:1px solid #ded5c521;border-radius:8px;min-width:0}
 .item:nth-last-child(-n+2) {grid-column:span 3}
