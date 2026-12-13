@@ -5,12 +5,25 @@ import { readLifetime } from "@/lib/rankings/lifetime";
 import { readMonthlyRanking } from "@/lib/rankings/service";
 import { voterCharacters } from "@/lib/rankings/voter-characters";
 import { configuredWebLedger } from "@/lib/voting/web-ledger";
+import { withArmoryDatabase } from "@/lib/armory/database";
+import { readEligibility } from "@/lib/rankings/eligibility";
 
 export const runtime = "nodejs";
 const cachedRanking = freshRead((metric: RankingMetric, month: string) => readMonthlyRanking(metric, month), 60_000);
 const cachedLifetime = freshRead((metric: LifetimeMetric) => readLifetime(metric), 60_000);
-const cachedVotes = freshRead((month: string) =>
-  configuredWebLedger()?.ranking(month, voterCharacters) ?? readMonthlyRanking("votes", month), 5_000);
+const cachedVotes = freshRead(async (month: string) => {
+  const ledger = configuredWebLedger();
+  if (!ledger) return readMonthlyRanking("votes", month);
+  const allowed = await withArmoryDatabase(readEligibility);
+  if (!allowed) throw new RankingError("not_ready");
+  return ledger.ranking(month, async keys => {
+    const directory = await voterCharacters(keys);
+    for (const [key, profile] of directory.profiles) {
+      if (!allowed.player(profile.guid)) directory.profiles.delete(key);
+    }
+    return directory;
+  }, allowed.wallet);
+}, 5_000);
 export async function GET(request: Request) {
   try {
     const now = new Date();

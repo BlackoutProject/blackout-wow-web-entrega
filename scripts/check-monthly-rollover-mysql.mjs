@@ -22,6 +22,10 @@ try {
   const clock = async iso => run("SET TIMESTAMP="+Date.parse(iso+"Z")/1000);
   await run("USE blackout_armory; SET time_zone='+00:00'; DROP EVENT IF EXISTS blackout_sample_activity; DROP TABLE IF EXISTS blackout_monthly_counters;");
   await run("CREATE TABLE IF NOT EXISTS acore_auth.account_access(id INT,gmlevel INT); DELETE FROM acore_auth.account_access; INSERT INTO acore_auth.account_access VALUES(713,3);");
+  await run("DROP PROCEDURE IF EXISTS blackout_armory.read_ranking_exclusions");
+  await run(`CREATE PROCEDURE blackout_armory.read_ranking_exclusions()
+    SELECT LEFT(SHA2(CONCAT('blackout-omit-v1:',@@server_uuid,':check'),256),24) AS code
+    UNION ALL SELECT LEFT(SHA2(CONCAT('blackout-omit-v1:',@@server_uuid,':player:713'),256),24)`);
   await run("DELETE FROM acore_characters_new.blackout_ranking_status; RENAME TABLE acore_characters_new.characters TO acore_characters_new.saved_fixture_chars;");
   try {
     await run("CREATE TABLE acore_characters_new.characters("+cols+"); CREATE TABLE IF NOT EXISTS acore_characters_new.character_achievement_progress(guid INT,criteria INT,counter INT, date INT, PRIMARY KEY(guid,criteria)); DELETE FROM acore_characters_new.character_achievement_progress;");

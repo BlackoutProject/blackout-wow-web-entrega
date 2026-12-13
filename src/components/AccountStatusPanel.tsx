@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowClockwise, ArrowUpRight, ChatCircleText, Clock, Crown, IdentificationBadge, ShieldCheck, ShieldWarning } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowUpRight, Clock, Crown, IdentificationBadge, ShieldCheck, ShieldWarning } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { accountSignal } from "@/lib/session-renewal";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
@@ -18,21 +18,20 @@ function duration(seconds: number, language: string) {
 
 function statusLabels(data: MyAccountStatus, language: string) {
   const c = accountCopy(language);
-  const {ban, mute, vipLevel, gmLevel} = data;
+  const {ban, vipLevel, gmLevel} = data;
   const roles = [c.player, c.moderator, c.master, c.admin];
   return {
     access: ban ? ban.until === null ? c.permanent : c.temporary : c.normal,
     membership: vipLevel === 0 ? c.standard : vipLevel === 1 ? c.vip : vipLevel === 2 ? c.plus : "VIP · " + c.level + " " + vipLevel,
     gm: gmLevel == null ? c.unknown : gmLevel >= 2 ? c.yes : c.no,
     role: gmLevel == null ? null : gmLevel === 0 ? c.player : [roles[gmLevel], c.level + " " + gmLevel].filter(Boolean).join(" · "),
-    chat: mute ? c.muted : c.open,
     play: duration(data.playedSeconds, language),
   };
 }
 
 export function AccountStatusDetails({data, language}: {data: MyAccountStatus; language: string}) {
   const c = accountCopy(language);
-  const {ban, mute, vipLevel} = data;
+  const {ban, vipLevel} = data;
   const labels = statusLabels(data,language);
   const stamp = (seconds: number) => {
     const date = new Date(seconds * 1000);
@@ -53,7 +52,7 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
           </>}
         </dd>
       </div>
-      <div className={styles.item} data-tone={data.gmLevel != null && data.gmLevel >= 2 ? "staff" : "neutral"}>
+      <div className={styles.item} data-tone={data.gmLevel != null && data.gmLevel > 0 ? "staff" : "neutral"}>
         <dt><IdentificationBadge weight="duotone"/>{c.gm}</dt>
         <dd><strong>{labels.gm}</strong>
           {labels.role && <span>{labels.role}</span>}
@@ -62,18 +61,8 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
       <div className={styles.item} data-tone={vipLevel ? "gold" : "neutral"}>
         <dt><Crown weight="duotone"/>{c.plan}</dt>
         <dd><strong>{labels.membership}</strong>
-          <span>{vipLevel === 0 ? c.standardInfo : vipLevel <= 2 ? c.lifetime : c.unknown}</span>
+          <span>{vipLevel === 0 ? c.standardInfo : c.accountWide}</span>
           <Link href="/cuenta/showroom">{c.benefits}<ArrowUpRight/></Link>
-        </dd>
-      </div>
-      <div className={styles.item} data-tone={mute ? "danger" : "good"}>
-        <dt><ChatCircleText weight="duotone"/>{c.chat}</dt>
-        <dd><strong>{labels.chat}</strong>
-          {mute && <>
-            {mute.until !== null && <span>{c.until} {stamp(mute.until)}</span>}
-            {mute.onLoginSeconds !== null && <span>{c.nextLogin} · {duration(mute.onLoginSeconds,language)}</span>}
-            {mute.reason && <span><b>{c.reason}</b> · {mute.reason}</span>}
-          </>}
         </dd>
       </div>
       <div className={styles.item} data-tone="neutral">
@@ -84,7 +73,7 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
         </dd>
       </div>
     </dl>
-    {(ban || mute) && <div className={styles.review}>{c.review}
+    {ban && <div className={styles.review}>{c.review}
       {DISCORD_INVITE_URL && <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{c.support}<ArrowUpRight/></a>}
     </div>}
     <p className={styles.stamp}>{c.refreshed} · {stamp(data.checkedAt)}</p>
@@ -130,9 +119,8 @@ export function AccountStatusPanel({token, language, children, renderInfo}: {
         if (controller.signal.aborted) return;
         setData(result);
         setStatus("ready");
-        for (const end of [result.ban?.until,result.mute?.until]) {
-          if (end && end > result.checkedAt) delay = Math.min(delay,(end-result.checkedAt+1)*1000);
-        }
+        const end = result.ban?.until;
+        if (end && end > result.checkedAt) delay = Math.min(delay,(end-result.checkedAt+1)*1000);
       } catch {
         if (!controller.signal.aborted) setStatus("failed");
       } finally {
@@ -155,14 +143,12 @@ export function AccountStatusPanel({token, language, children, renderInfo}: {
     };
   },[token,attempt,refreshSession]);
   const labels = data && status === "ready" ? statusLabels(data,language) : null;
-  const fallback = status === "loading" ? c.checking : c.unknown;
-  const rows = [
-    {label:c.access, value:labels?.access ?? fallback, icon:ShieldCheck},
-    {label:c.gm, value:labels ? [labels.gm, labels.role].filter(Boolean).join(" · ") : fallback, icon:IdentificationBadge},
-    {label:c.plan, value:labels?.membership ?? fallback, icon:Crown},
-    {label:c.chat, value:labels?.chat ?? fallback, icon:ChatCircleText},
-    {label:c.play, value:labels?.play ?? fallback, icon:Clock},
-  ];
+  const rows = labels ? [
+    {label:c.access, value:labels.access},
+    {label:c.gm, value:[labels.gm, labels.role].filter(Boolean).join(" · ")},
+    {label:c.plan, value:labels.membership},
+    {label:c.play, value:labels.play},
+  ] : [];
   return <>
     <section className={styles.panel} aria-labelledby="my-account-state" aria-busy={status==="loading"}>
       <header className={styles.heading}>
@@ -172,12 +158,7 @@ export function AccountStatusPanel({token, language, children, renderInfo}: {
         </button>
       </header>
       <div className={styles.profile}>{children}</div>
-      {!data && <div className={styles.awaiting}>
-        <strong>{fallback}</strong>
-        <ul>{rows.map(({label,icon:Icon}) =>
-          <li key={label}><Icon weight="duotone" aria-hidden="true"/>{label}</li>
-        )}</ul>
-      </div>}
+      {status==="loading" && !data && <div className={styles.notice} role="status">{c.checking}</div>}
       {(status==="failed" || status==="pending") && <div className={styles.notice} role="status">
         {status==="pending" ? c.pending : data ? c.stale : c.unavailable}
         {!data && DISCORD_INVITE_URL && <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{c.support}<ArrowUpRight/></a>}

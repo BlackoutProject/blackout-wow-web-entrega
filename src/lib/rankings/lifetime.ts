@@ -1,6 +1,7 @@
 import "server-only";
 import type { RowDataPacket } from "mysql2/promise";
 import { withArmoryDatabase, type ReadConnection } from "../armory/database";
+import { readEligibility } from "./eligibility";
 import creatures from "../../data/rankings/creatures-total.json";
 import playtime from "../../data/rankings/playtime-total.json";
 import pvp from "../../data/rankings/pvp-total.json";
@@ -16,14 +17,14 @@ export async function readLifetime(metric: LifetimeMetric, db?: ReadConnection, 
   const month = utcMonth(now);
   const base = { metric, month, months: monthOptions(null, month, now), coverage: "lifetime" as const,
     trackingSince: null, fetchedAt: now.toISOString(), state: "ready" as const };
-  // The legacy views filter staff for monthly prizes. The all-time top ten
-  // covers every public Blackout character, independent of prize eligibility.
+  const allowed = await readEligibility(db);
   const [available] = await db.execute<RowDataPacket[]>(`SELECT 1 FROM information_schema.TABLES
     WHERE TABLE_SCHEMA='blackout_armory' AND TABLE_NAME='ranking_records_public' LIMIT 1`);
-  if (available.length) {
+  if (available.length && allowed) {
+    const { clause, params } = allowed.sql("c.guid");
     const [rows] = await db.execute<RowDataPacket[]>(`SELECT r.guid,c.name,c.class_id,r.score
       FROM ranking_records_public r JOIN characters_public c ON c.source='new' AND c.guid=r.guid
-      WHERE r.metric=? AND r.score>0 ORDER BY r.score DESC,r.guid ASC LIMIT 10`, [metric]);
+      WHERE r.metric=? AND r.score>0${clause} ORDER BY r.score DESC,r.guid ASC LIMIT 10`, [metric,...params]);
     if (new Set(rows.map(r => String(r.guid))).size !== rows.length) throw new RankingError("invalid_data");
     return { ...base, entries: rankedEntries(rows), lastRecordedAt: base.fetchedAt };
   }
@@ -34,6 +35,8 @@ export async function readLifetime(metric: LifetimeMetric, db?: ReadConnection, 
   const [characters] = await db.execute<RowDataPacket[]>(`SELECT guid,name,class_id FROM characters_public
     WHERE source='new' AND guid IN (${ids.map(() => "?").join(",")})`, ids);
   const rows = saved.leaders.flatMap(leader => {
+    // The audited export already excludes staff. Recheck promotions when connected.
+    if (allowed && !allowed.player(leader.guid)) return [];
     const character = characters.find(row => Number(row.guid) === leader.guid && row.name === leader.name);
     const score = "kills" in leader ? leader.kills : leader.seconds * 1000;
     if (!Number.isSafeInteger(score) || score <= 0) throw new RankingError("invalid_data");

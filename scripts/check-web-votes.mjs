@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { digest } from '../src/lib/voting/protocol.ts';
+import { rankingEligibility } from '../src/lib/rankings/eligibility.ts';
 import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
 import { webLedger, configuredWebLedger } from '../src/lib/voting/web-ledger.ts';
 import { readVoteCoinsResponse } from '../src/lib/voting/use-vote-coins.ts';
@@ -120,6 +121,24 @@ test('history is bounded but old retries never credit again',async()=>{
   assert.equal(result.history[0].id,'22');
 });
 
+test('omitting a staff wallet promotes the next player without losing personal votes or cooldown',async()=>{
+  const {api}=setup();
+  for(let i=1;i<=11;i++)await api.credit(String(i),click());
+  const owner=await api.credit('4',click('privateserverhub'));
+  const key=digest('blackout-web-v1:4').toString('hex');
+  const codes=['check','wallet:'+key].map(t=>digest('blackout-omit-v1:test:'+t).toString('hex').slice(0,24));
+  const allowed=rankingEligibility('test',codes);
+  const board=await api.ranking('2026-12',async keys=>{
+    assert.equal(keys.length,10);
+    assert.ok(!keys.includes(key));
+    throw Error('offline');
+  },allowed.wallet);
+  assert.equal(board.entries.length,10);
+  assert.ok(board.entries.every((e,i)=>e.score==='1' && e.rank===i+1 && e.name!==owner.alias));
+  assert.equal((await api.balance('4')).balance,'2');
+  assert.equal((await api.credit('4',click())).code,'cooldown');
+  assert.ok(!JSON.stringify(board).includes(key));
+});
 test('only ten wallets are looked up, links keep their score and never expose account keys',async()=>{
   const {api}=setup();
   for(let i=1;i<=13;i++)await api.credit(String(i),click());

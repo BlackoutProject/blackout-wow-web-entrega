@@ -107,13 +107,17 @@ export function webLedger(store: Store, clock = () => new Date()) {
       }
       throw new VoteError("busy", 503);
     },
-    async ranking(month: string, resolve?: (keys: string[]) => Promise<VoterDirectory>): Promise<MonthlyRanking> {
+    async ranking(month: string, resolve?: (keys: string[]) => Promise<VoterDirectory>,
+      eligible?: (key: string) => boolean): Promise<MonthlyRanking> {
       const now = clock();
       const shards = await Promise.all(votePaths.map(path => store.read(path)));
       const rows: { name: string; score: number; key: string }[] = [];
       let first = utcMonth(now);
       for (const { ledger } of shards) {
         for (const [key, { alias, events }] of Object.entries(ledger.accounts)) {
+          // The private accounting audit includes all receipts. The published board
+          // excludes staff before calculating months, aliases, prizes or positions.
+          if (eligible && !eligible(key)) continue;
           let score = 0;
           for (const [at] of events) {
             if (at > now.getTime()) continue;

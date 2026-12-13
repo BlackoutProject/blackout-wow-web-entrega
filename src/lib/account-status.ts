@@ -29,7 +29,6 @@ export function accountStatus(row: Row, account: GameIdentity) {
   const end = row.ban_end === null ? null : integer(row.ban_end,0,4294967295);
   if ((start === null) !== (end === null) || (start !== null && end !== null && end < start))
     throw new Error("invalid_ban");
-  const mute = integer(row.mute_time,-4294967295,4294967295);
   return {
     checkedAt: now,
     // Older versions of the procedure didn't return realm permissions.
@@ -37,8 +36,6 @@ export function accountStatus(row: Row, account: GameIdentity) {
     vipLevel: integer(row.vip_level,0,255),
     ban: start !== null && end !== null && start <= now && (end === start || end > now)
       ? { start, until: start === end ? null : end, reason: publicReason(row.ban_reason) } : null,
-    mute: mute < 0 || mute > now
-      ? { until: mute > 0 ? mute : null, onLoginSeconds: mute < 0 ? -mute : null, reason: publicReason(row.mute_reason) } : null,
     playedSeconds: integer(row.played_seconds),
     highestLevel: integer(row.highest_level,0,255),
   };

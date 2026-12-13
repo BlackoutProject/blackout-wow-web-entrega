@@ -19,6 +19,13 @@ try {
     CREATE USER IF NOT EXISTS 'blackout_armory_web'@'%' ACCOUNT LOCK;`);
   await db.query(await readFile('ops/rankings/03-Preparar-Votos-y-Clasificaciones.sql','utf8'));
   await db.query('USE blackout_armory');
+  // This disposable database uses only synthetic eligibility codes.
+  await db.query(`DROP PROCEDURE IF EXISTS blackout_armory.read_ranking_exclusions;
+    CREATE PROCEDURE blackout_armory.read_ranking_exclusions()
+    SELECT LEFT(SHA2(CONCAT('blackout-omit-v1:',@@server_uuid,':check'),256),24) AS code
+    UNION ALL SELECT LEFT(SHA2(CONCAT('blackout-omit-v1:',@@server_uuid,':portal:',id),256),24)
+      FROM (SELECT 1 id UNION ALL SELECT 3) mock_accounts WHERE @omit_fixture_staff=1`);
+  await db.query('SET @omit_fixture_staff=0');
   await db.query(`DELETE FROM acore_characters_new.characters; DELETE FROM acore_characters_new.log_encounter;
     DELETE FROM acore_characters_new.blackout_ranking_session; DELETE FROM acore_characters_new.blackout_ranking_status;
     DELETE FROM acore_auth.blackout_vote_click;`);
@@ -77,6 +84,12 @@ try {
       await db.query("INSERT INTO acore_auth.blackout_vote_click(portal_user_id,provider_key,request_id,points,created_at) VALUES(?,'fixture',?,1,'2026-12-01')",[id,`rank-${id}-${i}`]);
     const sorted=await readMonthlyRanking('votes','2026-12',db,now);
     assert.deepEqual(sorted.entries.map(e=>e.score),['12','9','2']);
+    await db.query('SET @omit_fixture_staff=1');
+    const filtered=await readMonthlyRanking('votes','2026-12',db,now);
+    assert.deepEqual(filtered.entries.map(e=>e.score),['9']);
+    assert.equal(filtered.entries[0].rank,1);
+    await db.query('SET @omit_fixture_staff=0');
+    report.checks.push('excluded test voters leave no gaps');
     report.checks.push('numeric account scores across digit boundaries');
   } else await writeFile('design/rankings-database-validation-2026-12-12.json',JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));

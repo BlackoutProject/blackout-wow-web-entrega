@@ -90,7 +90,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const delayed = !!data && trackingDelayed(data);
   const missingClose = month < currentMonth && data?.prize?.status === "unconfirmed" && !data.entries.length;
   const title = invalid ? c.invalid : login ? c.login : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
-  const body = login ? c.loginBody : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : total ? c.emptyTotal : c.emptyBody;
+  const body = login ? c.loginBody : missingClose ? c.closeBody : pending && metric === "votes" ? c.votePending : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : total ? c.emptyTotal : c.emptyBody;
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
   const honor = metric === "pvp" && (total || archived || sampled);
   const totalBody = metric === "pvp" ? c.pvpTotal : metric === "creatures" ? c.creaturesTotal : c.totalBody;

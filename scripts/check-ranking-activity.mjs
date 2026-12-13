@@ -6,6 +6,8 @@ import {validNewCharacterScores} from '../src/lib/rankings/archive.ts';
 import {readBossHistory,readWorldBosses,worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
 import {worldBossName} from '../src/lib/rankings/boss-catalog.ts';
 import {readLifetime,readLifetimePlaytime} from '../src/lib/rankings/lifetime.ts';
+import {createHash} from 'node:crypto';
+import {rankingEligibility,readEligibility} from '../src/lib/rankings/eligibility.ts';
 import {rankingPrize} from '../src/lib/rankings/protocol.ts';
 
 const archive = JSON.parse(await readFile('src/data/rankings/2026-12-new.json','utf8'));
@@ -152,8 +154,53 @@ test('the game and both web sources agree on the exact 46 Blackout world bosses'
     assert.deepEqual(result.entries,[]);
   }
 });
+const codeFor = tag => createHash('sha256').update('blackout-omit-v1:fixture:'+tag).digest('hex').slice(0,24);
+function rosterQuery(sql,hidden=[]) {
+  if(sql.includes('@@server_uuid AS server_id')) return [[{server_id:'fixture',live:1}]];
+  if(sql==='CALL blackout_armory.read_ranking_exclusions()') return [[['check',...hidden].map(tag=>({code:codeFor(tag)})),{}]];
+}
+test('missing or foreign exclusions cannot yield an unfiltered board',async()=>{
+  assert.throws(()=>rankingEligibility('other',[codeFor('check')]),/not_ready/);
+  assert.throws(()=>rankingEligibility('fixture',[]),/not_ready/);
+  assert.equal(await readEligibility({execute:async()=>[[{server_id:'foreign',live:0}]]}),null);
+  const missing={execute:async(sql,params)=>sql.includes('@@server_uuid AS server_id')
+    ? [[{server_id:'fixture',live:0}]] : fixture({module:true}).execute(sql,params)};
+  await assert.rejects(readMonthlyRanking('votes',archive.month,missing,now),/not_ready/);
+  const dated=await readMonthlyRanking('pvp',archive.month,missing,now);
+  assert.equal(dated.coverage,'new_characters');
+  assert.equal(dated.state,'partial');
+});
+test('a change in permissions excludes all affected characters from earlier records',async()=>{
+  const past=JSON.parse(await readFile('src/data/rankings/pvp-total.json','utf8'));
+  const hidden=[...past.leaders.slice(0,2).map(p=>p.guid),archive.pvp[0][0]].map(g=>'player:'+g);
+  const db={async execute(sql,params) {
+    return rosterQuery(sql,hidden) ?? fixture({players:[...roster,...past.leaders]}).execute(sql,params);
+  }};
+  const history=await readLifetime('pvp',db,new Date(past.recordedAt));
+  assert.equal(history.entries.length,8);
+  assert.equal(history.entries[0].name,past.leaders[2].name);
+  const month=await readMonthlyRanking('pvp',archive.month,db,now);
+  assert.equal(month.entries[0].guid,String(archive.pvp[1][0]));
+  assert.equal(month.entries[0].rank,1);
+});
+test('SQL votes exclude staff portal identifiers before the period and top ten are calculated',async()=>{
+  let filters=0;
+  const db={async execute(sql,params) {
+    const setup=rosterQuery(sql,['portal:201']);
+    if(setup)return setup;
+    assert.match(sql,/:portal:',v\.account_sort/);
+    assert.equal(params.at(-1),codeFor('portal:201'));
+    filters++;
+    if(sql.includes('MIN(month_start)'))return [[{first_month:null}]];
+    assert.match(sql,/NOT IN \(\?\)\s+ORDER BY .* LIMIT 10/);
+    return [[]];
+  }};
+  assert.deepEqual((await readMonthlyRanking('votes',archive.month,db,now)).entries,[]);
+  assert.equal(filters,2);
+});
 function fixture({players=roster,module=false,samples=false}={}) {
   return {async execute(sql,params) {
+    const setup=rosterQuery(sql); if(setup) return setup;
     assert.match(sql,/^SELECT /);
     if(sql.includes('ranking_status_public')) return [module?[{started_at:'2026-12-12T18:45:00Z',last_seen_at:'2026-12-12T18:59:00Z'}]:[]];
     if(sql.includes('information_schema.TABLES')) return [samples?[{exists:1}]:[]];
@@ -201,6 +248,7 @@ test('a database failure is not turned into a successful snapshot',async()=>{
 });
 test('a stopped collector cannot claim a later month or hide the dated December results',async()=>{
   const db = {async execute(sql,params) {
+    const setup=rosterQuery(sql); if(setup) return setup;
     if(sql.includes('ranking_status_public')) return [[{started_at:'2026-11-07T10:00:00Z',last_seen_at:'2026-11-30T23:59:00Z'}]];
     return fixture().execute(sql,params);
   }};
@@ -213,6 +261,7 @@ test('a stopped collector cannot claim a later month or hide the dated December 
 test('a later game module does not hide an earlier month collected by MySQL',async()=>{
   const sampled = fixture({samples:true});
   const db = {async execute(sql,params) {
+    const setup=rosterQuery(sql); if(setup) return setup;
     if (sql.includes('ranking_status_public')) return [[{started_at:'2027-01-01T00:00:00Z',last_seen_at:'2027-01-02T00:00:00Z'}]];
     return sampled.execute(sql,params);
   }};
@@ -225,6 +274,7 @@ test('a later game module does not hide an earlier month collected by MySQL',asy
 test('the total includes veterans, never wins a monthly prize and stays visible after rollover',async()=>{
   const source=JSON.parse(await readFile('src/data/rankings/playtime-total.json','utf8'));
   const db={async execute(sql,params) {
+    const setup=rosterQuery(sql); if(setup) return setup;
     if(sql.includes('information_schema.TABLES')) return [[]];
     assert.match(sql,/source='new'/);
     return [source.leaders.filter(p=>params.includes(p.guid)).map(p=>({...p,class_id:1}))];
@@ -241,6 +291,7 @@ test('the total includes veterans, never wins a monthly prize and stays visible 
 test('all-time PvP keeps kill units and its original date, checks current names and never awards prizes',async()=>{
   const saved=JSON.parse(await readFile('src/data/rankings/pvp-total.json','utf8'));
   const db={async execute(sql,params){
+    const setup=rosterQuery(sql); if(setup) return setup;
     if(sql.includes('information_schema.TABLES')) {
       assert.match(sql,/ranking_records_public/);
       return [[]];
@@ -262,6 +313,7 @@ test('all-time PvP keeps kill units and its original date, checks current names 
   }
   await assert.rejects(readLifetime('pvp',db,new Date(Date.parse(saved.recordedAt)-1)),/not_ready/);
   const live=await readLifetime('pvp',{async execute(sql,params){
+    const setup=rosterQuery(sql); if(setup) return setup;
     if(sql.includes('information_schema.TABLES'))return [[{installed:1}]];
     assert.match(sql,/c.source='new'/);
     assert.deepEqual(params,['pvp']);
@@ -274,6 +326,7 @@ test('all-time PvP keeps kill units and its original date, checks current names 
 test('the historical boss search includes past months, keeps the exact allowlist and stays outside monthly prizes',async()=>{
   for (const installed of [false,true]) {
     const db={async execute(sql,params){
+      const setup=rosterQuery(sql); if(setup) return setup;
       if(sql.includes('information_schema.TABLES'))return [installed?[{installed:1}]:[]];
       assert.match(sql,/FROM ranking_encounters_public/);
       assert.doesNotMatch(sql,/occurred_local >=|quest/i);
@@ -292,6 +345,7 @@ test('the historical boss search includes past months, keeps the exact allowlist
 });
 test('a live lifetime view takes precedence and only returns the top 10',async()=>{
   const result=await readLifetimePlaytime({async execute(sql,params){
+    const setup=rosterQuery(sql); if(setup) return setup;
     if(sql.includes('information_schema.TABLES')) return [[{installed:1}]];
     assert.match(sql,/ranking_records_public/);
     assert.deepEqual(params,['playtime']);
@@ -302,7 +356,7 @@ test('a live lifetime view takes precedence and only returns the top 10',async()
   assert.equal(result.coverage,'lifetime');
   assert.equal(result.characterCount,undefined);
 });
-test('all record snapshots use the same public Blackout roster, regardless of monthly prize eligibility',async()=>{
+test('records use the same eligible Blackout roster, including the live top ten',async()=>{
   let cut;
   for (const metric of ['playtime','pvp','creatures']) {
     const saved=JSON.parse(await readFile('src/data/rankings/'+metric+'-total.json','utf8'));
@@ -310,6 +364,7 @@ test('all record snapshots use the same public Blackout roster, regardless of mo
     cut??=[saved.recordedAt,saved.characters];
     assert.deepEqual([saved.recordedAt,saved.characters],cut);
     const db={async execute(sql,params){
+      const setup=rosterQuery(sql); if(setup) return setup;
       if(sql.includes('information_schema.TABLES')) return [[]];
       assert.match(sql,/source='new'/);
       assert.doesNotMatch(sql,/original|gmlevel/);
@@ -328,11 +383,12 @@ test('all record snapshots use the same public Blackout roster, regardless of mo
   const ddl=await readFile('ops/rankings/11-Historicos-Blackout.sql','utf8');
   assert.match(ddl,/acore_characters_new\.characters/);
   assert.match(ddl,/b\.source='new'/);
-  assert.doesNotMatch(ddl,/acore_characters\.|account_access|gmlevel|acore_auth|original/);
+  assert.doesNotMatch(ddl,/acore_characters\.|original/);
   assert.match(ddl,/place_in_realm<=10/);
 });
 test('a live record cannot list the same Blackout character twice',async()=>{
   const db={async execute(sql,params){
+    const setup=rosterQuery(sql); if(setup) return setup;
     if(sql.includes('information_schema.TABLES'))return [[{installed:1}]];
     assert.deepEqual(params,['creatures']);
     return [[{guid:5,name:'Twin',score:40},{guid:5,name:'Twin',score:16}]];

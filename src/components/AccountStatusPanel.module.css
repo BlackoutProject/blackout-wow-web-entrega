@@ -19,15 +19,8 @@
 .profile {margin-bottom:14px}
 .profile > div > div {min-width:0}
 .profile p {overflow-wrap:anywhere;white-space:normal}
-.awaiting {padding:16px;background:#1013169c;border:1px solid #d6b98530;border-radius:8px}
-.awaiting strong {display:block;font-size:16px;color:#edca89}
-.awaiting ul {display:flex;flex-wrap:wrap;gap:12px 20px;margin:12px 0 0;padding:0;list-style:none}
-.awaiting li {display:flex;align-items:center;gap:8px;color:#d9dadc;font-size:14px;line-height:1.45}
-.awaiting svg {width:20px;height:20px;flex:none;color:#b1bac1}
-@media(max-width:575px){.awaiting ul{flex-direction:column}}
-.grid {margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:stretch}
-.item {--tone:#e7e4dc;grid-column:span 2;padding:18px 16px 14px;background:#090c105c;border:1px solid #ded5c521;border-radius:8px;min-width:0}
-.item:nth-last-child(-n+2) {grid-column:span 3}
+.grid {margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.item {--tone:#e7e4dc;padding:18px 16px 14px;background:#090c105c;border:1px solid #ded5c521;border-radius:8px;min-width:0;overflow-wrap:anywhere}
 .item[data-tone="danger"] {--tone:#ffb5a7;background:#8b2e232b;border-color:#f38d724d}
 .item[data-tone="good"] {--tone:#98dfc3;background:linear-gradient(130deg,#25594330,#121a1a66);border-color:#76d6af36}
 .item[data-tone="staff"] {--tone:#a8d7ff;background:linear-gradient(130deg,#21496855,#151c2766);border-color:#88c2f64d}
@@ -40,6 +33,5 @@
 .panel .stamp {margin:16px 0 0;font-size:13px;line-height:1.5;color:#b5bbbf;font-variant-numeric:tabular-nums}
 .panel .review {margin-top:16px;padding:12px 16px;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;background:#19191c;border-left:2px solid #e39b69}
 .panel .notice {margin:8px 0 0;padding:9px 14px;background:#101114;border-radius:5px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center}
-@media(max-width:740px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .item{grid-column:span 1}.grid .item:first-child{grid-column:1/-1}}
 @media(max-width:575px){.grid{grid-template-columns:minmax(0,1fr);gap:8px}.item{padding:14px}.item dd{margin:7px 0 0 34px}.panel .heading{gap:9px;margin-bottom:13px}.panel .heading button{min-height:44px}.panel .review{display:block}.review a{display:flex}}
 @media(prefers-reduced-motion:reduce){.panel a,.panel button{transition:none}}
