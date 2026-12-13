@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowClockwise, ArrowUpRight, ChatCircleText, Clock, Crown, ShieldCheck, ShieldWarning } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowUpRight, ChatCircleText, Clock, Crown, IdentificationBadge, ShieldCheck, ShieldWarning } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { accountSignal } from "@/lib/session-renewal";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
@@ -12,24 +12,40 @@ import styles from "./AccountStatusPanel.module.css";
 
 function duration(seconds: number, language: string) {
   const hours = Math.floor(seconds/3600), minutes = Math.floor(seconds/60)%60;
-  return hours || minutes ? hours.toLocaleString(language) + " h " + String(minutes).padStart(2,"0") + " min" : seconds + " s";
+  if (!hours) return minutes ? minutes + " min" : seconds + " s";
+  return hours.toLocaleString(language) + " h " + String(minutes).padStart(2,"0") + " min";
+}
+
+function statusLabels(data: MyAccountStatus, language: string) {
+  const c = accountCopy(language);
+  const {ban, mute, vipLevel, gmLevel} = data;
+  const roles = [c.player, c.moderator, c.master, c.admin];
+  return {
+    access: ban ? ban.until === null ? c.permanent : c.temporary : c.normal,
+    membership: vipLevel === 0 ? c.standard : vipLevel === 1 ? c.vip : vipLevel === 2 ? c.plus : "VIP · " + c.level + " " + vipLevel,
+    gm: gmLevel == null ? c.unknown : gmLevel >= 2 ? c.yes : c.no,
+    role: gmLevel == null ? null : gmLevel === 0 ? c.player : [roles[gmLevel], c.level + " " + gmLevel].filter(Boolean).join(" · "),
+    chat: mute ? c.muted : c.open,
+    play: duration(data.playedSeconds, language),
+  };
 }
 
 export function AccountStatusDetails({data, language}: {data: MyAccountStatus; language: string}) {
   const c = accountCopy(language);
   const {ban, mute, vipLevel} = data;
+  const labels = statusLabels(data,language);
   const stamp = (seconds: number) => {
     const date = new Date(seconds * 1000);
     return <time dateTime={date.toISOString()}>{date.toLocaleString(language, {
       day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"UTC",hourCycle:"h23"
     })} UTC</time>;
   };
-  const membership = vipLevel === 0 ? c.standard : vipLevel === 1 ? c.vip : vipLevel === 2 ? c.plus : "VIP · " + c.level + " " + vipLevel;
   return <>
     <dl className={styles.grid}>
       <div className={styles.item} data-tone={ban ? "danger" : "good"}>
         <dt>{ban ? <ShieldWarning weight="duotone"/> : <ShieldCheck weight="duotone"/>}{c.access}</dt>
-        <dd><strong>{ban ? ban.until === null ? c.permanent : c.temporary : c.normal}</strong>
+        <dd><strong>{labels.access}</strong>
+          {!ban && <span>{c.clear}</span>}
           {ban && <>
             <span>{c.since} {stamp(ban.start)}</span>
             {ban.until !== null && <span>{c.until} {stamp(ban.until)}</span>}
@@ -37,16 +53,22 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
           </>}
         </dd>
       </div>
+      <div className={styles.item} data-tone={data.gmLevel != null && data.gmLevel >= 2 ? "staff" : "neutral"}>
+        <dt><IdentificationBadge weight="duotone"/>{c.gm}</dt>
+        <dd><strong>{labels.gm}</strong>
+          {labels.role && <span>{labels.role}</span>}
+        </dd>
+      </div>
       <div className={styles.item} data-tone={vipLevel ? "gold" : "neutral"}>
         <dt><Crown weight="duotone"/>{c.plan}</dt>
-        <dd><strong>{membership}</strong>
+        <dd><strong>{labels.membership}</strong>
           <span>{vipLevel === 0 ? c.standardInfo : vipLevel <= 2 ? c.lifetime : c.unknown}</span>
           <Link href="/cuenta/showroom">{c.benefits}<ArrowUpRight/></Link>
         </dd>
       </div>
       <div className={styles.item} data-tone={mute ? "danger" : "good"}>
         <dt><ChatCircleText weight="duotone"/>{c.chat}</dt>
-        <dd><strong>{mute ? c.muted : c.open}</strong>
+        <dd><strong>{labels.chat}</strong>
           {mute && <>
             {mute.until !== null && <span>{c.until} {stamp(mute.until)}</span>}
             {mute.onLoginSeconds !== null && <span>{c.nextLogin} · {duration(mute.onLoginSeconds,language)}</span>}
@@ -56,7 +78,7 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
       </div>
       <div className={styles.item} data-tone="neutral">
         <dt><Clock weight="duotone"/>{c.play}</dt>
-        <dd><strong>{duration(data.playedSeconds,language)}</strong>
+        <dd><strong>{labels.play}</strong>
           {data.highestLevel > 0 && <span>{c.highest} · {data.highestLevel}</span>}
           <span>{c.total}</span>
         </dd>
@@ -71,7 +93,10 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
 
 // Mounted with the current token as key. Logout or an account switch tears down
 // the previous view, its pending requests and its refresh timer together.
-export function AccountStatusPanel({token, language, children}: {token:string; language:string; children:ReactNode}) {
+export function AccountStatusPanel({token, language, children, renderInfo}: {
+  token:string; language:string; children:ReactNode;
+  renderInfo: (rows: {label:string; value:string}[]) => ReactNode;
+}) {
   const { refreshSession } = useAuth();
   const c = accountCopy(language);
   const [attempt, setAttempt] = useState(0);
@@ -129,19 +154,30 @@ export function AccountStatusPanel({token, language, children}: {token:string; l
       document.removeEventListener("visibilitychange",onReturn);
     };
   },[token,attempt,refreshSession]);
-  return <section className={styles.panel} aria-labelledby="my-account-state" aria-busy={status==="loading"}>
-    <header className={styles.heading}>
-      <h2 id="my-account-state">{c.title}</h2>
-      <button type="button" onClick={()=>{setStatus("loading");setAttempt(v=>v+1)}} disabled={status==="loading"}>
-        <ArrowClockwise aria-hidden="true"/>{c.refresh}
-      </button>
-    </header>
-    <div className={styles.profile}>{children}</div>
-    {status==="loading" && !data && <p className={styles.notice} role="status">{c.checking}</p>}
-    {(status==="failed" || status==="pending") && <div className={styles.notice} role="status">
-      {status==="pending" ? c.pending : data ? c.stale : c.unavailable}
-      {!data && DISCORD_INVITE_URL && <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{c.support}<ArrowUpRight/></a>}
-    </div>}
-    {data && <AccountStatusDetails language={language} data={data}/>}
-  </section>;
+  const labels = data && status === "ready" ? statusLabels(data,language) : null;
+  const fallback = status === "loading" ? c.checking : c.unknown;
+  return <>
+    <section className={styles.panel} aria-labelledby="my-account-state" aria-busy={status==="loading"}>
+      <header className={styles.heading}>
+        <h2 id="my-account-state">{c.title}</h2>
+        <button type="button" onClick={()=>{setStatus("loading");setAttempt(v=>v+1)}} disabled={status==="loading"}>
+          <ArrowClockwise aria-hidden="true"/>{c.refresh}
+        </button>
+      </header>
+      <div className={styles.profile}>{children}</div>
+      {status==="loading" && !data && <p className={styles.notice} role="status">{c.checking}</p>}
+      {(status==="failed" || status==="pending") && <div className={styles.notice} role="status">
+        {status==="pending" ? c.pending : data ? c.stale : c.unavailable}
+        {!data && DISCORD_INVITE_URL && <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{c.support}<ArrowUpRight/></a>}
+      </div>}
+      {data && <AccountStatusDetails language={language} data={data}/>}
+    </section>
+    {renderInfo([
+      {label:c.access, value:labels?.access ?? fallback},
+      {label:c.gm, value:labels ? [labels.gm, labels.role].filter(Boolean).join(" · ") : fallback},
+      {label:c.plan, value:labels?.membership ?? fallback},
+      {label:c.chat, value:labels?.chat ?? fallback},
+      {label:c.play, value:labels?.play ?? fallback},
+    ])}
+  </>;
 }

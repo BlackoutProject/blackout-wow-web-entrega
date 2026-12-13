@@ -7,6 +7,9 @@ CREATE PROCEDURE blackout_armory.read_my_account_status(
 )
 READS SQL DATA SQL SECURITY DEFINER
 SELECT a.id AS account_id, UNIX_TIMESTAMP() AS checked_at,
+       COALESCE((SELECT aa.gmlevel FROM acore_auth.account_access aa
+                 WHERE aa.id = a.id AND aa.RealmID IN (-1, 1)
+                 ORDER BY aa.RealmID DESC LIMIT 1), 0) AS gm_level,
        COALESCE(v.vip_level, 0) AS vip_level,
        b.bandate AS ban_start, b.unbandate AS ban_end, LEFT(b.banreason, 180) AS ban_reason,
        COALESCE(a.mutetime, 0) AS mute_time,

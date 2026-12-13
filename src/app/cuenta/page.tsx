@@ -241,6 +241,49 @@ export default function AccountPage() {
         : "border-white/10 bg-zinc-950/65 text-zinc-200 hover:border-white/18 hover:bg-zinc-900/75",
     ].join(" ");
 
+  const renderAccountInfo = (statusRows: {label: string; value: string}[]) => data && (
+    <AccountModal
+      open={openModal === "info"}
+      titleId={`${modalTitleId}-info`}
+      title={t("account.navAccountInfo")}
+      subtitle={t("account.modalInfoSubtitle")}
+      closeLabel={t("account.closeModal")}
+      onClose={() => setOpenModal(null)}
+    >
+      <dl className="space-y-2.5 text-sm">
+        {[
+          { label: t("account.statUser"), value: data.username },
+          { label: t("account.statAccountId"), value: "#" + data.accountId },
+          { label: t("account.infoEmail"), value: data.email },
+          ...statusRows,
+          { label: copy.web, value: data.portalRole || t("common.dash") },
+          { label: copy.connection, value: data.online ? t("account.online") : t("account.offline") },
+          { label: t("account.statChars"), value: data.characterCount },
+          {
+            label: t("account.infoCreated"),
+            value: data.joinDate ?? t("common.dash"),
+          },
+          {
+            label: t("account.infoLastAccess"),
+            value: data.lastLogin ?? t("common.dash"),
+          },
+        ].map((row) => (
+          <div
+            key={row.label}
+            className="flex flex-col gap-0.5 rounded-xl border border-white/6 bg-black/30 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+          >
+            <dt className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+              {row.label}
+            </dt>
+            <dd className="min-w-0 wrap-anywhere text-zinc-200 sm:text-right">
+              {row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </AccountModal>
+  );
+
   return (
     <SiteShell>
       <div className="account-content mx-auto max-w-6xl px-4 py-10 md:py-12">
@@ -316,7 +359,7 @@ export default function AccountPage() {
               </aside>
 
               <div className="order-1 min-w-0 flex-1 space-y-6 lg:order-2">
-                <AccountStatusPanel key={accessToken} token={accessToken} language={i18n.language}>
+                <AccountStatusPanel key={accessToken} token={accessToken} language={i18n.language} renderInfo={renderAccountInfo}>
                 <div className="grid grid-cols-2 items-stretch gap-3 xl:grid-cols-4">
                   <StatCard label={t("account.statUser")} accent="amber">
                     <p className="truncate font-display text-xs font-medium tracking-tight text-amber-100 sm:text-sm">
@@ -354,46 +397,6 @@ export default function AccountPage() {
                 </AccountStatusPanel>
               </div>
             </div>
-
-            <AccountModal
-              open={openModal === "info"}
-              titleId={`${modalTitleId}-info`}
-              title={t("account.navAccountInfo")}
-              subtitle={t("account.modalInfoSubtitle")}
-              closeLabel={t("account.closeModal")}
-              onClose={() => setOpenModal(null)}
-            >
-              <dl className="space-y-2.5 text-sm">
-                {[
-                  { label: t("account.statUser"), value: data.username },
-                  { label: t("account.statAccountId"), value: "#" + data.accountId },
-                  { label: t("account.infoEmail"), value: data.email },
-                  { label: copy.web, value: data.portalRole || t("common.dash") },
-                  { label: copy.connection, value: data.online ? t("account.online") : t("account.offline") },
-                  { label: t("account.statChars"), value: data.characterCount },
-                  {
-                    label: t("account.infoCreated"),
-                    value: data.joinDate ?? t("common.dash"),
-                  },
-                  {
-                    label: t("account.infoLastAccess"),
-                    value: data.lastLogin ?? t("common.dash"),
-                  },
-                ].map((row) => (
-                  <div
-                    key={row.label}
-                    className="flex flex-col gap-0.5 rounded-xl border border-white/6 bg-black/30 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                  >
-                    <dt className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-                      {row.label}
-                    </dt>
-                    <dd className="min-w-0 wrap-anywhere text-zinc-200 sm:text-right">
-                      {row.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </AccountModal>
 
             <AccountModal
               open={openModal === "security"}

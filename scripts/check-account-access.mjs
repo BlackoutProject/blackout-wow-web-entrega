@@ -86,12 +86,21 @@ test('temporary, permanent, pending, expired and absent restrictions remain dist
   assert.equal(read({mute_time:2001}).mute.until,2001);
   for (const level of [0,1,2,9]) assert.equal(read({vip_level:level}).vipLevel,level);
 });
-test('private status does not return staff, email, IP, token or account identifiers',()=>{
+test('realm access comes from the linked account, separately from membership and website roles',()=>{
+  const read=changes=>accountStatus({...statusRow,...changes},owner);
+  for (const gmLevel of [0,1,2,3,5]) {
+    assert.equal(read({gm_level:String(gmLevel),vip_level:2}).gmLevel,gmLevel);
+  }
+  assert.equal(read({portalRole:'ADMIN',vip_level:2}).gmLevel,null);
+  assert.equal(read({gm_level:null}).gmLevel,null);
+  for(const gm_level of [-1,256,'admin',false]) assert.throws(()=>read({gm_level}));
+});
+test('private status does not return moderator names, email, IP, token or account identifiers',()=>{
   const result=accountStatus({...statusRow,email:'hidden@example.invalid',bannedby:'internal staff',ban_start:1,ban_end:1,
     ban_reason:'address 192.0.2.1',mute_time:2400,mute_reason:'hidden@example.invalid',token:'fake'},owner);
   assert.equal(result.ban.reason,null);
   assert.equal(result.mute.reason,null);
-  assert.deepEqual(Object.keys(result).sort(),['ban','checkedAt','highestLevel','mute','playedSeconds','vipLevel']);
+  assert.deepEqual(Object.keys(result).sort(),['ban','checkedAt','gmLevel','highestLevel','mute','playedSeconds','vipLevel']);
 });
 
 const originalFetch=globalThis.fetch, enabled=process.env.VOTE_CLICKS_ENABLED;

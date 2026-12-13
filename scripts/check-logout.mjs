@@ -150,17 +150,21 @@ const statusCopy = await load('src/lib/account-status-copy.ts');
 const {AccountStatusDetails} = await load('src/components/AccountStatusPanel.tsx',{
   ...componentMocks,
   '@phosphor-icons/react':Object.assign({},...await Promise.all(
-    ['ArrowClockwise','ArrowUpRight','ChatCircleText','Clock','Crown','ShieldCheck','ShieldWarning']
+    ['ArrowClockwise','ArrowUpRight','ChatCircleText','Clock','Crown','IdentificationBadge','ShieldCheck','ShieldWarning']
       .map(icon=>import('@phosphor-icons/react/dist/ssr/'+icon)))),
   '@/lib/account-status-copy':statusCopy,
   '@/lib/session-renewal':authMocks['@/lib/session-renewal'],
 });
-const statusSample={checkedAt:1797161000,playedSeconds:912300,highestLevel:255,vipLevel:0,ban:null,mute:null};
+const statusSample={checkedAt:1797161000,playedSeconds:912300,highestLevel:255,vipLevel:0,gmLevel:0,ban:null,mute:null};
 for (const lang of ['es','pt','en']) {
   const c=statusCopy.accountCopy(lang);
   const htmlFor=data=>renderToStaticMarkup(React.createElement(AccountStatusDetails,{data:{...statusSample,...data},language:lang}));
   const plain=htmlFor({});
   assert.ok(plain.includes(c.normal) && plain.includes(c.standard) && plain.includes(c.open));
+  assert.ok(plain.includes(c.gm) && plain.includes(c.player) && plain.includes('<strong>'+c.no+'</strong>'));
+  assert.ok(htmlFor({gmLevel:null}).includes(c.unknown));
+  assert.ok(htmlFor({gmLevel:1}).includes(c.moderator));
+  for(const gmLevel of [2,3,5]) assert.ok(htmlFor({gmLevel}).includes('<strong>'+c.yes+'</strong>'));
   const vip=htmlFor({vipLevel:1,mute:{until:null,onLoginSeconds:600,reason:'Chat'}});
   assert.ok(vip.includes(c.vip) && vip.includes(c.nextLogin) && vip.includes('10 min'));
   const banned=htmlFor({vipLevel:2,ban:{start:1797160000,until:null,reason:'<script>test</script>'}});

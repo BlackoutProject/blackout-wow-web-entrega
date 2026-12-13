@@ -32,6 +32,8 @@ export function accountStatus(row: Row, account: GameIdentity) {
   const mute = integer(row.mute_time,-4294967295,4294967295);
   return {
     checkedAt: now,
+    // Older versions of the procedure didn't return realm permissions.
+    gmLevel: row.gm_level == null ? null : integer(row.gm_level,0,255),
     vipLevel: integer(row.vip_level,0,255),
     ban: start !== null && end !== null && start <= now && (end === start || end > now)
       ? { start, until: start === end ? null : end, reason: publicReason(row.ban_reason) } : null,
