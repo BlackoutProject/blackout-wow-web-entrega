@@ -15,7 +15,7 @@ import {
 } from "@/components/AuthFormUi";
 import { SiteShell } from "@/components/SiteShell";
 import { useAuth } from "@/context/AuthContext";
-import { accessLink, loginDestination, loginFields } from "@/lib/account-access";
+import { accessLink, hasLegacySpace, loginDestination, loginFields } from "@/lib/account-access";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { ApiError } from "@/lib/api";
 import { useInterfaceCopy } from "@/lib/use-interface-copy";
@@ -62,6 +62,8 @@ function LoginPageContent() {
   const submitting = useRef(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showRecovery, setShowRecovery] = useState(false);
+  const [trailingSpace, setTrailingSpace] = useState(false);
   const [loading, setLoading] = useState(false);
   const fromRegistration = searchParams.get("registered") === "1";
 
@@ -73,7 +75,10 @@ function LoginPageContent() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current || !isAuthReady || accessToken) return;
-    const fields = loginFields(new FormData(e.currentTarget));
+    setShowRecovery(false);
+    const form = new FormData(e.currentTarget);
+    setTrailingSpace(hasLegacySpace(String(form.get("username") ?? "")));
+    const fields = loginFields(form);
     if (!fields) {
       setError(t("auth.login.required"));
       return;
@@ -91,8 +96,10 @@ function LoginPageContent() {
           rawMessage.includes("credenciales inválidas") ||
           rawMessage.includes("credenciales invalidas");
 
+        const rejected = err.status === 401 || looksLikeInvalidCredentials;
+        setShowRecovery(rejected);
         const friendlyMessage =
-          err.status === 401 || looksLikeInvalidCredentials
+          rejected
             ? "No pudimos iniciar sesión con esos datos. Revisa tu usuario y contraseña."
             : err.status === 429
               ? "Has hecho varios intentos. Espera un momento y vuelve a intentarlo."
@@ -192,6 +199,7 @@ function LoginPageContent() {
                   <input
                     id="login-username"
                     name="username"
+                    onInput={e => setTrailingSpace(hasLegacySpace(e.currentTarget.value))}
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
@@ -201,6 +209,10 @@ function LoginPageContent() {
                     required
                   />
                 </div>
+                {trailingSpace && <label className="mt-2 flex items-start gap-2 text-sm leading-5 text-zinc-300">
+                  <input type="checkbox" name="keepSpace" className="mt-1 accent-amber-400" disabled={loading}/>
+                  {t("auth.login.keepSpace")}
+                </label>}
               </div>
               <div>
                 <label
@@ -246,6 +258,7 @@ function LoginPageContent() {
                   role="alert"
                 >
                   {error}
+                  {showRecovery && <p className="mt-2 leading-relaxed text-zinc-200">{t("auth.login.existingHelp")}</p>}
                   {DISCORD_INVITE_URL && <a className="mt-2 block font-semibold text-amber-200 underline underline-offset-4" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{t("auth.login.help")}</a>}
                 </div>
               )}

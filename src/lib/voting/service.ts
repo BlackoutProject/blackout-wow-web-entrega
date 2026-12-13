@@ -29,7 +29,7 @@ export async function authenticatedVoteUser(request: Request, mode: "verified" |
   }
   // Both fields come from the verified account service, never from browser-submitted identity.
   const [users] = await voteDatabase(mode).execute<Row[]>(
-    "SELECT CAST(id AS CHAR) AS id FROM blackout_portal_user WHERE username = ? AND account_id = ? LIMIT 2",
+    "SELECT CAST(id AS CHAR) AS id FROM blackout_portal_user WHERE RTRIM(username) = RTRIM(?) AND account_id = ? LIMIT 2",
     [account.username, String(account.accountId)]);
   if (users.length !== 1) throw new VoteError("account_unlinked", 409);
   return String(users[0].id);

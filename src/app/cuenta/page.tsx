@@ -1,6 +1,6 @@
 "use client";
 import { accountSignal } from "@/lib/session-renewal";
-import { gameIdentity, type AccountProblem } from "@/lib/account-access";
+import { gameAccountProblem, gameIdentity, type AccountProblem } from "@/lib/account-access";
 import { AccountAccessNotice } from "@/components/AccountAccessNotice";
 
 import {useDialogFocus} from "@/lib/use-dialog-focus";
@@ -184,7 +184,7 @@ export default function AccountPage() {
           if (await refreshSession(accessToken) === "unavailable" && active) setError("session");
           return;
         }
-        if (active) setError("unavailable");
+        if (active) setError(e instanceof ApiError ? gameAccountProblem(e.status) : "unavailable");
       }
     })();
     return () => { active = false; };

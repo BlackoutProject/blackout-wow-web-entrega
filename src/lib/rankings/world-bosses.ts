@@ -45,11 +45,15 @@ export async function readWorldBosses(month: string, db: ReadConnection, now: Da
 
   // Only one source per month. A kill can also appear in log_encounter.
   const period = trackingWindow(month, since, status.latest ? String(status.latest) : null, now);
-  if (period) {
+  if (Number(status.installed)) {
     const entries = await readScores(db, `SELECT w.guid,w.npc_entry,SUM(w.kills) AS kills
       FROM ranking_world_boss_public w WHERE w.month_start=? AND w.npc_entry IN (${placeholders})
       GROUP BY w.guid,w.npc_entry HAVING SUM(w.kills)>0`, [month + "-01", ...worldBossEntries]);
-    return { ...base, coverage: "tracked_activity", entries, ...period };
+    if (period) return { ...base, coverage: "tracked_activity", entries, ...period };
+    // Historical kill rows can survive a restart or a missing heartbeat.
+    // They prove individual kills, never full coverage for a prize.
+    if (entries.length) return { ...base, coverage: "tracked_activity", entries, state: "partial",
+      trackingSince: null, lastRecordedAt: null };
   }
 
   // This view already deduplicates players and accepts creature credits only.

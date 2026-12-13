@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { apiJson } from "@/lib/api";
 import { accessLink } from "@/lib/account-access";
@@ -15,21 +15,24 @@ function ForgotContent() {
   const router = useRouter();
   const next = useSearchParams().get("next");
   const reset = accessLink("/restablecer", next);
-  const [email, setEmail] = useState("");
+  const submitting = useRef(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting.current) return;
+    const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+    submitting.current = true;
     setError(null);
     setMsg(null);
     setLoading(true);
     try {
       const r = await apiJson<{ message: string }>("/api/v1/auth/forgot-password", {
         method: "POST",
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email }),
         signal: accountSignal(15000), cache: "no-store",
       });
       setMsg(r?.message || "");
@@ -37,6 +40,7 @@ function ForgotContent() {
       prepareRecovery(email);
       router.push(reset);
     } catch (err) {
+      submitting.current = false;
       setError(err instanceof Error ? err.message : "Error");
     } finally {
       setLoading(false);
@@ -50,13 +54,12 @@ function ForgotContent() {
         <p className="mt-2 text-sm text-zinc-500">
           {t("auth.forgot.subtitle")}
         </p>
-        <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <form method="post" onSubmit={onSubmit} className="mt-8 space-y-4" aria-busy={loading}>
           <div>
             <label htmlFor="recover-email" className="block text-sm text-zinc-400">{t("auth.forgot.email")}</label>
             <input id="recover-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
               className="mt-1 w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-zinc-100 outline-none focus:border-sky-500/60"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              name="email" readOnly={loading || redirecting}
               required
             />
           </div>
@@ -65,7 +68,7 @@ function ForgotContent() {
               {msg} {redirecting ? t("auth.forgot.redirectingHint") : ""}
             </p>
           )}
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <button
             type="submit"
             disabled={loading || redirecting}

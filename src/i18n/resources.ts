@@ -34,7 +34,9 @@ export const resources = {
       auth: {
         login: {
           title: "Entrar",
-          subtitle: "Si ya juegas en Blackout, entra con el usuario y la contraseña de tu cuenta de juego.",
+          subtitle: "Usa tu nombre de usuario de Blackout y la contraseña que registraste en la web. Respeta las mayúsculas y minúsculas.",
+          existingHelp: "Si puedes entrar al juego, recupera el acceso con el correo que registraste en la web. Si nunca vinculaste tu cuenta, pide ayuda en Discord antes de crear otra.",
+          keepSpace: "Conservar el espacio final que escribí. Mi usuario se registró así.",
           required: "Escribe tu usuario de juego y tu contraseña.",
           help: "Pedir ayuda en Discord",
           unlinked: "No pudimos confirmar el vínculo con tu cuenta de juego. Pide ayuda en Discord sin compartir tu contraseña ni tus códigos.",
@@ -292,7 +294,9 @@ export const resources = {
       auth: {
         login: {
           title: "Log in",
-          subtitle: "Already playing Blackout? Sign in with your game username and password.",
+          subtitle: "Use your Blackout username and the password you set on the website. Passwords are case-sensitive.",
+          keepSpace: "Keep the space I typed at the end. My username was registered this way.",
+          existingHelp: "If you can sign in to the game, recover access with the email you registered on the website. If you never linked your account, ask for help on Discord before creating another one.",
           required: "Enter your game username and password.",
           help: "Get help on Discord",
           unlinked: "We couldn’t confirm the link to your game account. Ask for help on Discord without sharing your password or codes.",
@@ -548,7 +552,9 @@ export const resources = {
       auth: {
         login: {
           title: "Entrar",
-          subtitle: "Já joga no Blackout? Entre com o usuário e a senha da sua conta do jogo.",
+          subtitle: "Use seu nome de usuário do Blackout e a senha que cadastrou no site. A senha diferencia maiúsculas de minúsculas.",
+          keepSpace: "Manter o espaço que digitei no final. Meu usuário foi cadastrado assim.",
+          existingHelp: "Se você consegue entrar no jogo, recupere o acesso com o e-mail que cadastrou no site. Se nunca vinculou a conta, peça ajuda no Discord antes de criar outra.",
           required: "Digite seu usuário do jogo e sua senha.",
           help: "Pedir ajuda no Discord",
           unlinked: "Não conseguimos confirmar o vínculo com sua conta do jogo. Peça ajuda no Discord sem compartilhar sua senha nem seus códigos.",

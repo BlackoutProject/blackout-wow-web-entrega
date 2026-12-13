@@ -10,15 +10,16 @@ export const worldBossEntries = [
   2000110, 2000111, 2000112, 2000113,
 ] as const;
 
-// Names from the realm's creature_template export. Keep the ID when no label is available.
-const names: Partial<Record<typeof worldBossEntries[number], string>> = {
-  50800: "Goku",
+// Blackout's World_bosses_46_ID_y_nombre.txt (2026-12-12), cross-checked
+// against Bosses_y_tiers_de_loot_20261207.txt. Require a name for every ID.
+const names: Record<typeof worldBossEntries[number], string> = {
+  50800: "Vegito",
   50801: "Vegeta",
   50802: "Gohan",
-  50803: "Goku Super Saiyan Blue",
+  50803: "Vegito Super Saiyan Blue",
   50804: "Vegeta Super Saiyan Blue",
   50805: "Son Goku",
-  50806: "Goku Super Saiyan Red",
+  50806: "Vegito Super Saiyan Red",
   50807: "Gohan Super Saiyan",
   50821: "Shrek",
   50969: "Anakin Skywalker",
@@ -48,8 +49,18 @@ const names: Partial<Record<typeof worldBossEntries[number], string>> = {
   2000025: "Apocalypse Herald",
   2000026: "Oblivion Prime",
   2000027: "Final Eclipse Titan",
+  2000104: "Astral Ruinbringer",
+  2000105: "Voidborn Colossus",
+  2000106: "Eclipse Devastator",
+  2000107: "Celestial Doomlord",
+  2000108: "Oblivion Worldbreaker",
+  2000109: "Netherstorm Tyrant",
+  2000110: "Starforged Annihilator",
+  2000111: "Cosmic Apocalypse",
+  2000112: "Astral Extinction Lord",
+  2000113: "Omega Eclipse Prime",
 };
 
 export function worldBossName(entry: number) {
-  return names[entry as typeof worldBossEntries[number]] ?? `World Boss #${entry}`;
+  return names[entry as typeof worldBossEntries[number]];
 }

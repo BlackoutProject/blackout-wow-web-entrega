@@ -73,7 +73,8 @@ assert.equal(GuestButton(), null);
 console.log('PASS: logout clears access/refresh tokens and role before returning to login; ES/EN/PT labels and guest visibility verified with a synthetic session.');
 
 // Exercise the real provider with synthetic API responses. No network calls.
-for (const blocked of [false,true]) {
+const {loginFields}=await load('src/lib/account-access.ts');
+for (const blocked of [false,true]) for (const keepSpace of [false,true]) {
   const saved = storage.setItem;
   if (blocked) storage.setItem=()=>{throw Error('Storage disabled')};
   try {
@@ -86,7 +87,7 @@ for (const blocked of [false,true]) {
         assert.equal(options.method,'POST');
         const body=JSON.parse(options.body);
         if(url==='/api/v1/auth/login'){
-          assert.deepEqual(body,{username:'Test',password:' password '});
+          assert.deepEqual(body,{username:keepSpace?'Test ':'Test',password:' password '});
           return initial;
         }
         assert.equal(url,'/api/v1/auth/refresh');
@@ -95,7 +96,12 @@ for (const blocked of [false,true]) {
       }},
     });
     const value=Provider.AuthProvider({children:null}).props.value;
-    await value.login('  Test  ',' password ');
+    const form=new FormData();
+    form.set('username',keepSpace?'Test ':'  Test  ');
+    form.set('password',' password ');
+    if(keepSpace)form.set('keepSpace','on');
+    const credentials=loginFields(form);
+    await value.login(credentials.username,credentials.password);
     assert.deepEqual(state.slice(0,2),['test-session','test-refresh']);
     assert.equal(await value.refreshSession('test-session'),'renewed');
     assert.deepEqual(state.slice(0,2),['renewed','rotated']);

@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {readMonthlyRanking} from '../src/lib/rankings/service.ts';
 import {validNewCharacterScores} from '../src/lib/rankings/archive.ts';
 import {worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
+import {worldBossName} from '../src/lib/rankings/boss-catalog.ts';
 import {readLifetimePlaytime} from '../src/lib/rankings/lifetime.ts';
 import {rankingPrize} from '../src/lib/rankings/protocol.ts';
 
@@ -63,6 +64,34 @@ test('only kill data is returned for world bosses in all months', async()=>{
   assert.deepEqual(recorded.entries[0].bossKills,[{entry:50800,kills:'1'},{entry:2000113,kills:'1'}]);
   await assert.rejects(readMonthlyRanking('bosses','2026-12',db([{...player,by_boss:{50808:'2'}}]),after),/invalid_data/);
   await assert.rejects(readMonthlyRanking('bosses','2026-12',db([{...player,score:'3'}]),after),/invalid_data/);
+});
+test('dated boss kills survive missing tracking metadata without awarding a prize or double counting',async()=>{
+  const db={async execute(sql,params){
+    if(sql.includes('information_schema.TABLES')) return [[{first_month:'2026-11',since:null,latest:null,installed:1}]];
+    assert.match(sql,/FROM ranking_world_boss_public/);
+    assert.deepEqual(params,['2026-12-01',...worldBossEntries]);
+    return [[{guid:10,name:'Example',class_id:1,score:'1',by_boss:{2000113:'1'}}]];
+  }};
+  const result=await readMonthlyRanking('bosses','2026-12',db,new Date('2027-01-02T00:00:00Z'));
+  assert.equal(result.state,'partial');
+  assert.equal(result.entries[0].score,'1');
+  assert.equal(result.trackingSince,null);
+});
+test('all 46 bosses have real labels in the catalog and player breakdowns',()=>{
+  const names = worldBossEntries.map(worldBossName);
+  assert.equal(new Set(names).size,46);
+  for (const name of names) {
+    assert.equal(typeof name,'string');
+    assert.match(name,/^[A-Za-z]/);
+    assert.doesNotMatch(name,/#\d/);
+  }
+  assert.deepEqual([50800,50803,50805,50806].map(worldBossName),
+    ['Vegito','Vegito Super Saiyan Blue','Son Goku','Vegito Super Saiyan Red']);
+  assert.deepEqual(names.slice(-10),[
+    'Astral Ruinbringer','Voidborn Colossus','Eclipse Devastator','Celestial Doomlord',
+    'Oblivion Worldbreaker','Netherstorm Tyrant','Starforged Annihilator',
+    'Cosmic Apocalypse','Astral Extinction Lord','Omega Eclipse Prime'
+  ]);
 });
 test('the game and both web sources agree on the exact 46 Blackout world bosses',async()=>{
   const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);

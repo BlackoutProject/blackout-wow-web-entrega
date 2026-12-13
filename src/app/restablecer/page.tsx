@@ -3,7 +3,7 @@ import {useInterfaceCopy} from "@/lib/use-interface-copy";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { apiJson } from "@/lib/api";
 import { accessLink } from "@/lib/account-access";
@@ -16,31 +16,38 @@ function ResetPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [newPassword, setNewPassword] = useState("");
+  const emailInput = useRef<HTMLInputElement>(null);
+  const submitting = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const prefilledEmail = takeRecoveryEmail() || searchParams.get("email");
-    if (prefilledEmail) setEmail(prefilledEmail);
+    if (prefilledEmail && emailInput.current && !emailInput.current.value) {
+      emailInput.current.value = prefilledEmail;
+    }
   }, [searchParams]);
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting.current) return;
+    const fields = new FormData(e.currentTarget);
+    const email = String(fields.get("email") ?? "").trim();
+    const code = String(fields.get("code") ?? "").trim();
+    const newPassword = String(fields.get("newPassword") ?? "");
+    submitting.current = true;
     setError(null);
     setLoading(true);
     try {
       await apiJson<{ message: string }>("/api/v1/auth/reset-password", {
         method: "POST",
-        body: JSON.stringify({ email: email.trim(), code: code.trim(), newPassword }),
+        body: JSON.stringify({ email, code, newPassword }),
         signal: accountSignal(15000), cache: "no-store",
       });
       router.replace(accessLink("/login", next));
     } catch (err) {
+      submitting.current = false;
       setError(err instanceof Error ? err.message : "Error");
-    } finally {
       setLoading(false);
     }
   }
@@ -52,22 +59,19 @@ function ResetPageContent() {
         <p className="mt-2 text-sm text-zinc-500">
           {t("auth.reset.subtitle")}
         </p>
-        <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <form method="post" onSubmit={onSubmit} className="mt-8 space-y-4" aria-busy={loading}>
           <div>
             <label htmlFor="reset-email" className="block text-sm text-zinc-400">{t("auth.reset.email")}</label>
             <input id="reset-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
               className="mt-1 w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-zinc-100 outline-none focus:border-amber-500/60"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              name="email" ref={emailInput} readOnly={loading}
               required
             />
           </div>
           <div>
             <label htmlFor="reset-code" className="block text-sm text-zinc-400">{t("auth.reset.otp")}</label>
             <input id="reset-code" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} className="mt-1 w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-zinc-100 outline-none focus:border-amber-500/60"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              autoFocus={Boolean(email)}
+              name="code" readOnly={loading}
               required
             />
           </div>
@@ -75,13 +79,12 @@ function ResetPageContent() {
             <label htmlFor="reset-password" className="block text-sm text-zinc-400">{t("auth.reset.password")}</label>
             <input id="reset-password" type="password" autoComplete="new-password"
               className="mt-1 w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-zinc-100 outline-none focus:border-amber-500/60"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              name="newPassword" readOnly={loading}
               minLength={8}
               required
             />
           </div>
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <button
             type="submit"
             disabled={loading}

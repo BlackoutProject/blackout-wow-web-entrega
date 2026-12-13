@@ -112,7 +112,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (username: string, password: string) => {
       const data = await apiJson<TokenBundle>("/api/v1/auth/login", {
         method: "POST",
-        body: JSON.stringify({ username: username.trim(), password }),
+        // loginFields has already normalized the submitted name, including any
+        // trailing space explicitly kept by a legacy account holder.
+        body: JSON.stringify({ username, password }),
         signal: accountSignal(15000),
         cache: "no-store",
       });

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import { accountSignal } from "@/lib/session-renewal";
 import { apiJson, ApiError } from "@/lib/api";
-import { gameIdentity, type AccountProblem } from "@/lib/account-access";
+import { gameAccountProblem, gameIdentity, type AccountProblem } from "@/lib/account-access";
 import { AccountAccessNotice } from "./AccountAccessNotice";
 
 /** Do not mount account-only content until the account service confirms the session. */
@@ -35,7 +35,7 @@ export function RequireAccount({ children, returnTo }: { children: ReactNode; re
       if (reason instanceof ApiError && (reason.status === 401 || reason.status === 403)) {
         const status = await refreshSession(accessToken);
         if (status === "unavailable" && !controller.signal.aborted) setError("session");
-      } else setError("unavailable");
+      } else setError(reason instanceof ApiError ? gameAccountProblem(reason.status) : "unavailable");
     });
     return () => controller.abort();
   }, [accessToken, isAuthReady, refreshSession, router, returnTo, attempt]);

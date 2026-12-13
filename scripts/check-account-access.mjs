@@ -22,6 +22,20 @@ test('existing accounts can use auto-filled credentials with an unchanged game p
  form.set('username','OldUser');form.delete('password');
  assert.equal(loginFields(form),null);
 });
+test('only an explicitly supplied and selected legacy username space is preserved',async()=>{
+ const {loginFields}=await import('../src/lib/account-access.ts');
+ const form=new FormData();
+ form.set('username','Legacy ');form.set('password',' xY ');
+ assert.equal(loginFields(form).username,'Legacy');
+ form.set('keepSpace','on');
+ assert.deepEqual(loginFields(form),{username:'Legacy ',password:' xY '});
+ for(const name of ['Legacy',' Legacy ','Legacy  ','Legacy\t']){
+  form.set('username',name);
+  assert.equal(loginFields(form).username,'Legacy');
+ }
+ form.set('username','  ');
+ assert.equal(loginFields(form),null);
+});
 test('login and password recovery preserve account, voting and monthly ranking links',async()=>{
  const {loginDestination,accessLink}=await import('../src/lib/account-access.ts');
  for (const target of ['/votar','/cuenta#vote-coins','/cuenta/showroom','/dashboard/productos','/armeria/clasificaciones?category=votes&month=2026-11']) {
@@ -66,6 +80,15 @@ test('a present token cannot bypass an expired or rejected session',async()=>{
  for(const status of [401,403]){
   globalThis.fetch=async()=>Response.json({username:'Test',accountId:7},{status});
   await assert.rejects(requireAccountSession(valid()),{code:'session_expired',status:401});
+ }
+});
+test('a missing or conflicting account link returns a support error and never grants access',async()=>{
+ for(const status of [404,409]){
+  globalThis.fetch=async()=>Response.json({username:'Test',accountId:7},{status});
+  await assert.rejects(requireAccountSession(valid()),{code:'account_unlinked',status:409});
+  const res=await donorCatalog(valid());
+  assert.equal(res.status,409);
+  assert.deepEqual(await res.json(),{code:'account_unlinked'});
  }
 });
 test('network failures and invalid account responses never grant access',async()=>{

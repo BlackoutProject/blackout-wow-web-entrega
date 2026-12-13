@@ -87,10 +87,9 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const expired = error === "session_expired", login = locked || expired;
   const loading = !invalid && !login && !data && !error;
   const missingBossHistory = metric === "bosses" && data?.coverage === "recorded_encounters" && !data.entries.length;
-  const inactiveBosses = missingBossHistory && month === currentMonth;
   const missingClose = month < currentMonth && data?.prize?.status === "unconfirmed" && !data.entries.length;
-  const title = invalid ? c.invalid : login ? c.login : inactiveBosses ? c.bossInactive : missingBossHistory ? c.bossEmpty : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
-  const body = login ? c.loginBody : inactiveBosses ? c.bossInactiveBody : missingBossHistory ? c.bossEmptyBody : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : c.emptyBody;
+  const title = invalid ? c.invalid : login ? c.login : missingBossHistory ? c.bossEmpty : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
+  const body = login ? c.loginBody : missingBossHistory ? c.bossEmptyBody.replace("{month}", labelMonth(month)) : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : c.emptyBody;
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
   const honor = metric === "pvp" && (archived || sampled);
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
@@ -103,7 +102,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   }) : "";
   const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
-  const status = pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
+  const status = missingBossHistory ? c.partial : pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
     partial ? c.partial : !data || month !== currentMonth ? c.calendar : c.current;
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={17}/>{c.back}</Link>

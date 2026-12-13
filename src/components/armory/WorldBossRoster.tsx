@@ -12,7 +12,7 @@ export function WorldBossRoster({ language }: { language: keyof typeof rankingCo
   const c = rankingCopy[language];
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
-  const search = query.trim().replace(/^#/, "").toLowerCase();
+  const search = query.trim().replace(/^#\s*/, "").toLowerCase();
   const matches = search ? bosses.filter(boss => String(boss.entry).includes(search) ||
     boss.name.toLowerCase().includes(search)) : bosses;
   const visible = expanded || search ? matches : matches.slice(0, 6);
@@ -23,7 +23,7 @@ export function WorldBossRoster({ language }: { language: keyof typeof rankingCo
         placeholder={c.searchBoss} onChange={event => setQuery(event.target.value)}/></label>
     </div>
     <ul id="boss-list">{visible.map(({ entry, name }) => <li key={entry}>
-      <Skull weight="duotone" size={23}/><div>{name}{!name.endsWith("#" + entry) && <small>#{entry}</small>}</div>
+      <Skull weight="duotone" size={23}/><div>{name}<small>#{entry}</small></div>
     </li>)}</ul>
     {!matches.length && <p role="status">{c.noBoss}</p>}
     {!search && <button type="button" aria-expanded={expanded} aria-controls="boss-list" onClick={() => setExpanded(!expanded)}>
