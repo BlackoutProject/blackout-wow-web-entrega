@@ -77,6 +77,30 @@ test('dated boss kills survive missing tracking metadata without awarding a priz
   assert.equal(result.entries[0].score,'1');
   assert.equal(result.trackingSince,null);
 });
+test('a separate WB heartbeat is authoritative and an empty collector never masks credited encounters',async()=>{
+  const event={guid:9,name:'Player',class_id:1,score:'1',by_boss:{50800:'1'}};
+  for(const mode of ['encounter','new','missing','partial']) {
+    let encounters=0;
+    const db={async execute(sql,params){
+      if(sql.includes('information_schema.TABLES')) return [[{first_month:'2026-11',since:'2026-11-01T00:00:00Z',latest:'2027-01-01T00:00:00Z',installed:1,dedicated:1}]];
+      if(sql.includes('FROM ranking_world_boss_status_public')) return [mode==='missing'?[]:[{since:'2026-12-13T10:00:00Z',latest:'2027-01-01T00:00:00Z'}]];
+      if(sql.includes('FROM ranking_world_boss_public')) {
+        assert.deepEqual(params,['2026-12-01',...worldBossEntries]);
+        return [mode==='new'||mode==='missing'?[event]:[]];
+      }
+      assert.match(sql,/FROM ranking_encounters_public/);
+      encounters++;
+      return [mode==='partial'?[]:[event]];
+    }};
+    const date=new Date('2027-01-03T00:00:00Z');
+    const result=await readMonthlyRanking('bosses','2026-12',db,date);
+    assert.equal(result.coverage,mode==='encounter'?'recorded_encounters':'tracked_activity');
+    assert.equal(result.entries.length,mode==='partial'?0:1);
+    assert.equal(result.state,'partial');
+    assert.equal(rankingPrize(result,date).status,'unconfirmed');
+    assert.equal(encounters,mode==='new'||mode==='missing'?0:1);
+  }
+});
 test('all 46 bosses have real labels in the catalog and player breakdowns',()=>{
   const names = worldBossEntries.map(worldBossName);
   assert.equal(new Set(names).size,46);
@@ -105,8 +129,14 @@ test('the game and both web sources agree on the exact 46 Blackout world bosses'
   for(const installed of [0,1]){
     const result=await readMonthlyRanking('bosses','2026-12',{async execute(sql,params){
       if(sql.includes('information_schema.TABLES')) return [[{first_month:'2026-11',since:'2026-12-10T00:00:00Z',latest:'2026-12-12T18:59:00Z',installed}]];
-      assert.match(sql,installed?/w.npc_entry IN \(/:/e.creditEntry IN \(/);
-      assert.deepEqual(params,installed?['2026-12-01',...expected]:['2026-11-30 16:00:00','2026-12-31 16:00:00',...expected]);
+      if(sql.includes('FROM ranking_world_boss_public')) {
+        assert.equal(installed,1);
+        assert.match(sql,/w.npc_entry IN \(/);
+        assert.deepEqual(params,['2026-12-01',...expected]);
+      } else {
+        assert.match(sql,/e.creditEntry IN \(/);
+        assert.deepEqual(params,['2026-11-30 16:00:00','2026-12-31 16:00:00',...expected]);
+      }
       return [[]];
     }},new Date('2026-12-31T23:59:59Z'));
     assert.deepEqual(result.months,['2026-12','2026-11']);

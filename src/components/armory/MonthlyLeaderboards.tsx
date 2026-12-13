@@ -86,7 +86,9 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const pending = error === "not_ready" || data?.state === "tracking_pending", before = data?.state === "before_tracking";
   const expired = error === "session_expired", login = locked || expired;
   const loading = !invalid && !login && !data && !error;
-  const missingBossHistory = metric === "bosses" && data?.coverage === "recorded_encounters" && !data.entries.length;
+  const delayed = data && trackingDelayed(data);
+  const missingBossHistory = metric === "bosses" && !!data && !data.entries.length &&
+    (data.coverage === "recorded_encounters" || data.state !== "ready" || delayed);
   const missingClose = month < currentMonth && data?.prize?.status === "unconfirmed" && !data.entries.length;
   const title = invalid ? c.invalid : login ? c.login : missingBossHistory ? c.bossEmpty : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
   const body = login ? c.loginBody : missingBossHistory ? c.bossEmptyBody.replace("{month}", labelMonth(month)) : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : c.emptyBody;
@@ -95,14 +97,14 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
-  const partial = data?.state === "partial", delayed = data && trackingDelayed(data);
+  const partial = data?.state === "partial";
   const previous = previousRankingMonth(currentMonth);
   const prize = !total && !invalid && month >= "2026-11" ? prizeCalendar(month) : null;
   const awardDate = prize ? new Date(prize.awardAt).toLocaleDateString(language, {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   }) : "";
   const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
-  const status = missingBossHistory ? c.partial : pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
+  const status = missingBossHistory ? c.bossPending : pending || before ? c.noHistory : delayed || (data && error) ? c.paused :
     partial ? c.partial : !data || month !== currentMonth ? c.calendar : c.current;
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={17}/>{c.back}</Link>
@@ -129,7 +131,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       <div className={styles.period}><span>{total ? c.lastSample : prize ? c.standings : labelMonth(month)}</span><span>
         {total ? data?.lastRecordedAt && <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time> :
           data?.prize?.status === "winner" && !error ? <><Trophy size={16} weight="duotone"/>{c.winner} · {data.prize.winner?.name || data.prize.winner?.alias || c.accountFallback}</> :
-          data?.prize?.status === "unconfirmed" ? c.unconfirmed : <>{status === c.current && <i aria-hidden="true"/>}{status}</>}
+          data?.prize?.status === "unconfirmed" && !missingBossHistory ? c.unconfirmed : <>{status === c.current && <i aria-hidden="true"/>}{status}</>}
       </span></div>
       {data && (archived || sampled) && data.lastRecordedAt && <div className={styles.coverage} role="status">
         <Clock size={20} weight="duotone"/>
@@ -167,7 +169,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       {metric === "bosses" && !invalid && <WorldBossRoster language={language}/>}
       <footer className={styles.footer}>
         <p>{total ? c.totalRule : c.reset} {c.rules}</p>
-        {metric === "bosses" && <p>{c.bossNote}</p>}
+        {metric === "bosses" && !!data?.entries.length && <p>{partial ? c.bossPartial : c.bossNote}</p>}
         {metric === "votes" && !login && <p>{c.voteNote}</p>}
         {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}
         {data?.voterRoster === "2026-12-12" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>

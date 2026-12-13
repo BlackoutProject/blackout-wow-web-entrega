@@ -187,7 +187,7 @@ function LoginPageContent() {
               </div>
             )}
 
-            <form method="post" onSubmit={onSubmit} className="relative mt-8 space-y-5" aria-busy={loading}>
+            <form method="post" onSubmit={onSubmit} className="relative mt-8 space-y-5" aria-busy={loading || !isAuthReady}>
               <div>
                 <label
                   htmlFor="login-username"
@@ -289,9 +289,13 @@ function LoginPageContent() {
                       />
                     </svg>
                   )}
-                  {loading ? t("auth.login.loading") : t("auth.login.submit")}
+                  {loading || accessToken ? t("auth.login.loading") : !isAuthReady ? t("auth.login.loadingPage") : t("auth.login.submit")}
                 </span>
               </button>
+              {!isAuthReady && <div className="login-startup-help text-sm leading-relaxed text-zinc-200" role="status">
+                {t("auth.login.slowStart")}{" "}
+                <a className="font-semibold underline underline-offset-4" href={accessLink("/login",destination)}>{t("auth.login.retryStart")}</a>
+              </div>}
             </form>
 
             {!showRecovery && <p className="relative mt-8 border-t border-white/[0.08] pt-6 text-center">

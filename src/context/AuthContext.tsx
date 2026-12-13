@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { apiJson, type TokenBundle } from "@/lib/api";
 import { accountSignal, renewalDelay, sessionRecovery, type Recovery } from "@/lib/session-renewal";
@@ -208,8 +209,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// A Suspense boundary can hydrate after the provider has read storage. Give
+// each consumer the same first render as the server, then publish the current
+// session. Otherwise React may leave the server's disabled attribute in place.
+const subscribeToHydration = () => () => {};
+const onClient = () => true;
+const onServer = () => false;
+
 export function useAuth() {
   const ctx = useContext(AuthContext);
+  const hydrated = useSyncExternalStore(subscribeToHydration, onClient, onServer);
   if (!ctx) throw new Error("useAuth dentro de AuthProvider");
-  return ctx;
+  if (hydrated || !ctx.isAuthReady) return ctx;
+  return {
+    ...ctx, isAuthReady: false, accessToken: null, refreshToken: null,
+    portalRole: null, canManageDashboard: false,
+  };
 }

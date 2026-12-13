@@ -68,6 +68,14 @@
   transform: translateY(0);
   box-shadow: inset 0 2px 5px #09090c55;
 }
+/* Show recovery even when the application bundle itself cannot load. */
+@keyframes reveal-login-help { to { visibility: visible; max-height: 18rem; } }
+.site-shell .auth-form-panel .login-startup-help {
+  max-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  animation: reveal-login-help 1ms 7s forwards;
+}
 .site-shell button:disabled,
 .site-shell .blackout-action:disabled,
 .site-shell .wc-button[aria-disabled="true"],

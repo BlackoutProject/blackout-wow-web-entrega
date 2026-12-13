@@ -59,6 +59,8 @@ export const resources = {
           submit: "Entrar",
           forgotPassword: "¿Olvidaste tu contraseña?",
           loadingPage: "Cargando acceso…",
+          slowStart: "Si el acceso no termina de cargar, comprueba que JavaScript esté activo.",
+          retryStart: "Volver a cargar",
         },
         register: {
           title: "Crear cuenta",
@@ -319,6 +321,8 @@ export const resources = {
           submit: "Log in",
           forgotPassword: "Forgot your password?",
           loadingPage: "Loading login...",
+          slowStart: "If sign-in is still loading, check that JavaScript is enabled.",
+          retryStart: "Reload sign-in",
         },
         register: {
           title: "Create account",
@@ -577,6 +581,8 @@ export const resources = {
           submit: "Entrar",
           forgotPassword: "Esqueceu sua senha?",
           loadingPage: "Carregando login...",
+          slowStart: "Se o login continuar carregando, verifique se o JavaScript está ativado.",
+          retryStart: "Recarregar",
         },
         register: {
           title: "Criar conta",
