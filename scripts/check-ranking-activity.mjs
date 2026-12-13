@@ -126,6 +126,13 @@ test('the game and both web sources agree on the exact 46 Blackout world bosses'
   const entries=core.match(/WorldBossEntries\[\] = \{([^}]*)\}/)[1].match(/\d+/g).map(Number);
   assert.deepEqual(entries,expected);
   assert.doesNotMatch(core,/IsDungeonBoss|isWorldBoss/);
+  const solo=await readFile('ops/rankings/eventos-wb/mod-blackout-world-bosses/src/BlackoutWorldBosses.cpp','utf8');
+  const schema=await readFile('ops/rankings/eventos-wb/01-Registro-de-eventos.sql','utf8');
+  assert.deepEqual(solo.match(/BossEntries\[\] = \{([^}]*)\}/)[1].match(/\d+/g).map(Number),expected);
+  assert.deepEqual(schema.match(/CHECK \(npc_entry IN \(([^)]+)\)/)[1].match(/\d+/g).map(Number),expected);
+  assert.match(solo,/OnPlayerRewardKillRewarder\(/);
+  assert.doesNotMatch(solo,/OnPlayerCreatureKill|OnPlayerQuest|IsDungeonBoss|isWorldBoss/);
+  assert.doesNotMatch(schema,/GRANT (?!SELECT)|CREATE OR REPLACE|DROP TABLE/i);
   for(const installed of [0,1]){
     const result=await readMonthlyRanking('bosses','2026-12',{async execute(sql,params){
       if(sql.includes('information_schema.TABLES')) return [[{first_month:'2026-11',since:'2026-12-10T00:00:00Z',latest:'2026-12-12T18:59:00Z',installed}]];

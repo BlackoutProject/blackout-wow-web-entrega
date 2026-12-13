@@ -1,0 +1,3 @@
+[worldserver]
+# Probar en una copia del reino. No combinar con BlackoutRankings.Enable.
+BlackoutWorldBosses.Enable = 0

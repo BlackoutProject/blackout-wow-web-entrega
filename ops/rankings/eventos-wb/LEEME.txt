@@ -1,0 +1,57 @@
+BLACKOUT • REGISTRO DE WORLD BOSSES POR PERSONAJE
+Versión del 13 de diciembre de 2026 para validar en una copia del reino.
+
+Qué hay aquí
+Este módulo solo registra los 46 jefes elegidos. Es independiente del muestreo
+de horas, criaturas y PvP. El contador general continúa incluyendo a los jefes.
+El objetivo de esta versión es poder activar los World Bosses sin cambiar el
+sistema de las otras categorías. No se ha compilado contra el core de Blackout.
+
+Antes de instalar
+1. Usar una copia de pruebas de acore_characters_new y la revisión exacta de
+   AzerothCore de Blackout. Requiere las vistas de armería del paso 03.
+   La ruta es alternativa al paso 07 y a mod-blackout-rankings. Si ya hay
+   tablas o vistas de WB, detenerse y revisar el origen. No borrar el historial.
+2. En la copia, revisar 01-Registro-de-eventos.sql y ejecutarlo por sentencias.
+   Crea dos tablas, dos vistas y permisos de solo lectura para la web.
+   No reemplaza vistas existentes. Parar ante cualquier error. El proceso
+   del reino necesita escribir en ambas tablas. La web no debe poder hacerlo.
+3. Copiar mod-blackout-world-bosses a modules del árbol de fuentes. Verificar
+   que PlayerScript ofrece OnPlayerRewardKillRewarder y que KillRewarder
+   dispone de GetVictim y GetKiller. Regenerar CMake y compilar en pruebas.
+   Copiar el .conf.dist a configs/modules/mod_blackout_world_bosses.conf y
+   habilitar BlackoutWorldBosses.Enable = 1 únicamente en pruebas.
+4. Verificar el reloj del reino y MySQL. Arrancar el reino de pruebas.
+   Ejecutar 02-Comprobar-solo-lectura.sql. Revisar la primera señal y que se
+   renueve tras un minuto. Una señal reciente por sí sola no prueba una baja.
+
+Prueba en el juego
+Acreditar a un jugador una baja de 50800 y otra de 2000113, luego repetir
+50800 tras una reaparición. El resultado debe ser 3 créditos para ese jugador.
+Agrupar a dos personajes normales dentro del radio de recompensa, con otro fuera
+de rango, y derrotar juntos a 2000000. Comprobar un crédito por participante
+elegible y ninguno para el tercero. Verificar también una muerte por mascota,
+un jugador que ha liberado el espíritu, un GM, un jefe fuera de catálogo,
+una misión entregada sin baja y la aparición de un jefe sin derrotarlo.
+Comprobar específicamente el controlador personalizado de los 26 jefes.
+Si el evento del core custom no usa KillRewarder, integrar en su función real
+de reparto de crédito en lugar de sumar una segunda fuente para la misma muerte.
+Antes de publicar una clasificación, comprobar los resultados con el juego.
+No activar dos colectores simultáneos. Para detener el registro, desactivar
+la opción en la siguiente parada planificada. Se conservan las filas existentes.
+
+Qué se cuenta
+Se registra cada crédito de combate del personaje con hora UTC, identificador
+del personaje, identificador del jefe y GUID de la criatura. Se excluyen
+mascotas como víctimas, personal y campos de batalla. El mes se calcula con
+el instante de la baja. Repetir exactamente la misma escritura es idempotente.
+Una derrota en grupo puede producir varios créditos. No se debe sumar el total
+de créditos como si fueran muertes únicas del jefe. Las escrituras son asíncronas.
+Ante un error SQL o una caída, contrastar el historial antes de conceder premios.
+La activación a mitad de mes produce una clasificación parcial. No recupera
+eventos previos. Para reconstruirlos hace falta el historial de créditos por
+personaje, jefe y fecha, con un identificador del evento para evitar duplicados.
+
+Referencias del core consultado
+https://github.com/azerothcore/azerothcore-wotlk/blob/master/src/server/game/Entities/Player/KillRewarder.cpp
+https://github.com/azerothcore/azerothcore-wotlk/blob/master/src/server/game/Scripting/ScriptDefines/PlayerScript.h

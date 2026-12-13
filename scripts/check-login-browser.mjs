@@ -41,7 +41,12 @@ try {
       await page.goto(base+path,{waitUntil:"domcontentloaded",timeout:35000});
       const submit=page.locator(".auth-form-panel button[type=submit]");
       await page.locator(".auth-form-panel button[type=submit]:enabled").waitFor({timeout:15000});
-      assert.equal(await page.locator(".login-startup-help").count(),0);
+      // Next can briefly keep a second copy of the streamed form inside a
+      // hidden container. Check the visible form, then wait for that copy to go.
+      assert.equal(await page.locator(".auth-form-panel form:visible .login-startup-help").count(),0);
+      await page.locator(".login-startup-help").waitFor({state:"detached",timeout:5000});
+      assert.equal(await submit.count(),1);
+      assert.equal(await submit.isEnabled(),true);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       // Emulate password managers which do not dispatch an input/change event.
       await page.evaluate(()=>{
