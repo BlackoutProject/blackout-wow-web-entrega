@@ -13,7 +13,7 @@ const base = new URL(process.argv[2] || "http://127.0.0.1:4197").origin;
 const browser = await chromium.launch({executablePath:process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined),headless:true});
 const errors=[];
 try {
-  for (const [width,lang] of [[390,"es"],[1366,"en"],[320,"pt"]]) {
+  for (const [width,lang,popups] of [[1280,"es",true],[390,"es"],[1366,"en"],[320,"pt"]]) {
     const files=new Map();
     const store={
       async read(k){return structuredClone(files.get(k)??{ledger:{version:1,accounts:{}},etag:"0"});},
@@ -26,13 +26,14 @@ try {
     const ledger=webLedger(store);
     const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"});
     await context.addCookies([{name:"lang",value:lang,url:base}]);
-    await context.addInitScript(()=>{
+    await context.addInitScript(allowPopups=>{
       if (location.pathname==="/votar") {
         localStorage.setItem("blackout_wow_auth",JSON.stringify({accessToken:"isolated",refreshToken:null,portalRole:"PLAYER"}));
-        window.open=()=>null;
+        if(!allowPopups)window.open=()=>null;
       }
-    });
-    let mode="outage";
+    },!!popups);
+    let mode=popups?"normal":"outage";
+    const stalled=Promise.withResolvers();
     const posts=[], visits=[];
     const postStarted=Promise.withResolvers(),firstRead=Promise.withResolvers(), delayedPost=Promise.withResolvers();
     await context.route("**/*",async route=>{
@@ -54,7 +55,13 @@ try {
         if(mode==="race" && body.provider==="gametop"){postStarted.resolve();await delayedPost.promise;}
         return route.fulfill({status:data.code==="cooldown"?409:200,json:data});
       }
-      if(voteDirectory.some(s=>s.url===url.href)){visits.push(url.href);return route.fulfill({body:"Test directory"});}
+      // Fragments such as #vote only reach the browser. Never contact the real directories.
+      if(voteDirectory.some(s=>[s.url.split("#")[0],s.listing].includes(url.href))){
+        visits.push(url.href);
+        assert.equal(req.headers().authorization,undefined);
+        if(mode==="stall"){await stalled.promise;return route.abort().catch(()=>{});}
+        return route.fulfill({contentType:"text/html",body:"Test directory"});
+      }
       if(url.origin!==base||req.method()!=="GET"||url.pathname.startsWith("/api/")||req.headers().authorization)return route.abort();
       return route.continue();
     });
@@ -67,6 +74,45 @@ try {
     const enabled=()=>page.locator("[data-provider]:enabled").count();
     await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
     await card("topg").waitFor();
+    if(popups) {
+      assert.deepEqual(await page.locator("section[aria-labelledby=slow-directories] [data-provider]")
+        .evaluateAll(nodes=>nodes.map(n=>n.dataset.provider)),["epictop100","x100top","privateserverindex"]);
+      for (const site of voteDirectory) {
+        const slow=site.key==="privateserverindex";
+        if(slow)mode="stall";
+        const opened=context.waitForEvent("page",{timeout:15000});
+        await card(site.key).click();
+        const tab=await opened;
+        tab.setDefaultTimeout(15500);
+        await waitForCoin(site.key);
+        if(slow) {
+          await tab.getByText("La página tarda en responder").waitFor();
+          assert.equal(await tab.getByRole("link",{name:"Reintentar"}).getAttribute("href"),site.url);
+          mode="normal";
+          stalled.resolve();
+          await tab.getByRole("link",{name:"Reintentar"}).click();
+        }
+        await tab.getByText("Test directory").waitFor();
+        assert.equal(tab.url(),site.url);
+        assert.equal(await tab.evaluate(()=>window.opener),null);
+        await tab.close();
+        if(site.url!==site.listing) {
+          const fallback=context.waitForEvent("page");
+          await page.locator('[data-provider="'+site.key+'"] ~ a[href="'+site.listing+'"]').click();
+          const profile=await fallback;
+          await profile.getByText("Test directory").waitFor();
+          assert.equal(profile.url(),site.listing);
+          await profile.close();
+        }
+      }
+      assert.equal(posts.length,10);
+      assert.equal(await amount(),"10");
+      assert.equal(await enabled(),0);
+      assert.deepEqual(errors,[]);
+      console.log("PASS 10 destinations, slow connection, retry, listing fallbacks, exactly 10 credits");
+      await context.close();
+      continue;
+    }
     await page.locator("#votos aside [role=status] button").waitFor();
     assert.equal(await enabled(),10,"failed balance must not prevent a first click");
     await card("topg").click();

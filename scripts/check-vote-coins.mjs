@@ -87,6 +87,15 @@ test('every configured directory has a unique key and an HTTPS destination',()=>
   assert.throws(()=>parseClick({provider:'gamingtop100',requestId:randomUUID()}));
   for(const provider of voteDirectory){const parsed=parseClick({provider:provider.key,requestId:randomUUID()});assert.equal(parsed.provider.url,provider.url);const url=new URL(provider.url);assert.equal(url.protocol,'https:');assert.equal(url.username,'');}
 });
+test('direct voting routes keep a same-site fallback and never carry account parameters',()=>{
+  const suffixes={topg:'#vote',ggserverlist:'/vote',gamestop200:'/vote',topserver:'/vote',privateserverhub:'#vote',privateserverindex:'/vote'};
+  for(const {key,url,listing} of voteDirectory){
+    assert.equal(url,listing+(suffixes[key]??''));
+    assert.equal(new URL(url).origin,new URL(listing).origin);
+    assert.equal(new URL(url).search,'');
+    assert.equal(new URL(listing).hash,'');
+  }
+});
 test('the browser cannot select an owner, a coin amount or an arbitrary destination',()=>{
   const valid={provider:'gtop100',requestId:randomUUID()};
   for(const invalid of [null,[],{}, {...valid,provider:'constructor'},{...valid,provider:'__proto__'},{...valid,provider:'https://example.com'},{...valid,points:100},{...valid,portal_user_id:1},{...valid,accountId:1},{...valid,requestId:'same-click'}])assert.throws(()=>parseClick(invalid));
