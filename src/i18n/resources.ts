@@ -34,9 +34,9 @@ export const resources = {
       auth: {
         login: {
           title: "Entrar",
-          subtitle: "Usa tu nombre de usuario de Blackout y la contraseña que registraste en la web. Respeta las mayúsculas y minúsculas.",
+          subtitle: "Usa tu nombre de usuario de Blackout y la contraseña de la web.",
           credentials: "No pudimos validar tu usuario y contraseña.",
-          existingHelp: "Revisa las mayúsculas de la contraseña. Si solo puedes entrar al juego, recupera el acceso con el correo que registraste en la web.",
+          existingHelp: "Si puedes entrar al juego, recupera el acceso con tu correo registrado. Si ya lo hiciste y el problema continúa, indica en Discord la hora del intento. No compartas tu contraseña ni códigos.",
           rateLimited: "Demasiados intentos. Espera unos minutos antes de volver a entrar.",
           offline: "No se pudo conectar con el servidor. Comprueba tu conexión y vuelve a intentarlo.",
           serviceError: "El servicio de cuentas no pudo completar el acceso. Vuelve a intentarlo en unos minutos.",
@@ -301,10 +301,10 @@ export const resources = {
       auth: {
         login: {
           title: "Log in",
-          subtitle: "Use your Blackout username and the password you set on the website. Passwords are case-sensitive.",
+          subtitle: "Use your Blackout username and website password.",
           keepSpace: "Keep the space I typed at the end. My username was registered this way.",
           credentials: "We couldn't verify your username and password.",
-          existingHelp: "Check the capitalization of your password. If you can only sign in to the game, recover access with the email you registered on the website.",
+          existingHelp: "If you can sign in to the game, recover access with your registered email. If you already tried this, tell Discord support when you tried to sign in. Never share passwords or codes.",
           rateLimited: "Too many attempts. Wait a few minutes before signing in again.",
           offline: "Couldn't reach the server. Check your connection and try again.",
           serviceError: "The account service couldn't complete sign-in. Try again in a few minutes.",
@@ -566,10 +566,10 @@ export const resources = {
       auth: {
         login: {
           title: "Entrar",
-          subtitle: "Use seu nome de usuário do Blackout e a senha que cadastrou no site. A senha diferencia maiúsculas de minúsculas.",
+          subtitle: "Use seu nome de usuário do Blackout e a senha do site.",
           keepSpace: "Manter o espaço que digitei no final. Meu usuário foi cadastrado assim.",
           credentials: "Não foi possível validar seu usuário e sua senha.",
-          existingHelp: "Confira as letras maiúsculas e minúsculas da senha. Se só consegue entrar no jogo, recupere o acesso com o e-mail que cadastrou no site.",
+          existingHelp: "Se consegue entrar no jogo, recupere o acesso com o e-mail cadastrado. Se já tentou, informe no Discord o horário da tentativa. Nunca compartilhe senhas ou códigos.",
           rateLimited: "Muitas tentativas. Aguarde alguns minutos antes de tentar entrar novamente.",
           offline: "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.",
           serviceError: "O serviço de contas não conseguiu concluir o acesso. Tente novamente em alguns minutos.",

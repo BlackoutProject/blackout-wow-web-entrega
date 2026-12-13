@@ -5,6 +5,12 @@ const now=new Date('2026-12-12T13:00:00Z');
 import {prizeCalendar,previousRankingMonth,rankingPrize} from '../src/lib/rankings/protocol.ts';
 test('an all-time request cannot be mistaken for a competition month or a private vote query',()=>{
   assert.deepEqual(parseRankingQuery(new URLSearchParams('category=playtime&scope=total'),now),{metric:'playtime',month:'2026-12',scope:'total'});
+  for(const metric of ['pvp','bosses']) {
+    assert.deepEqual(parseRankingQuery(new URLSearchParams({category:metric,scope:'total'}),now),{metric,month:'2026-12',scope:'total'});
+    for (const extra of ['&category=votes','&month=2026-11','&scope=total']) {
+      assert.throws(()=>parseRankingQuery(new URLSearchParams('category='+metric+'&scope=total'+extra),now));
+    }
+  }
   for(const q of ['category=playtime&scope=total&month=2026-12','category=votes&scope=total','category=playtime&scope=total&scope=total','category=creatures&scope=total','scope=total'])
     assert.throws(()=>parseRankingQuery(new URLSearchParams(q),now));
 });

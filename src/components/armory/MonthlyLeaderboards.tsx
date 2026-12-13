@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
-import { previousRankingMonth, prizeCalendar } from "@/lib/rankings/protocol";
+import { hasLifetime, previousRankingMonth, prizeCalendar } from "@/lib/rankings/protocol";
 import { advanceRankingMonth, monthBounds, monthOptions, parseRankingQuery, playedTime, rankingMetrics, rankingPath, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
 import { worldBossName } from "@/lib/rankings/boss-catalog";
 import { WorldBossRoster } from "./WorldBossRoster";
@@ -51,6 +51,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   try { ({ metric, month, scope } = parseRankingQuery(params, new Date(`${currentMonth}-15T00:00:00Z`), rankingMetrics[0])); }
   catch { invalid = true; }
   const total = scope === "total";
+  const returnMonth = useRef<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; data?: MonthlyRanking; error?: string }>({ key: "" });
   const token = metric === "votes" ? accessToken : null;
@@ -58,7 +59,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   useEffect(() => {
     if (invalid || locked) return;
     return startArmoryPolling<MonthlyRanking>(async signal => {
-      const query = total ? "category=playtime&scope=total" : new URLSearchParams({ category: metric, month });
+      const query = new URLSearchParams(total ? { category: metric, scope: "total" } : { category: metric, month });
       const response = await fetch(`/api/rankings?${query}`, { signal, cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : {} });
       const date = Date.parse(response.headers.get("date") || "");
       if (!signal.aborted && Number.isFinite(date)) offset.current = date - Date.now();
@@ -91,9 +92,11 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     (data.coverage === "recorded_encounters" || data.state !== "ready" || delayed);
   const missingClose = month < currentMonth && data?.prize?.status === "unconfirmed" && !data.entries.length;
   const title = invalid ? c.invalid : login ? c.login : missingBossHistory ? c.bossEmpty : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
-  const body = login ? c.loginBody : missingBossHistory ? c.bossEmptyBody.replace("{month}", labelMonth(month)) : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : c.emptyBody;
+  const body = login ? c.loginBody : missingBossHistory ? total ? c.bossNoHistory : c.bossEmptyBody.replace("{month}", labelMonth(month)) : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : total ? c.emptyTotal : c.emptyBody;
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
-  const honor = metric === "pvp" && (archived || sampled);
+  const honor = metric === "pvp" && (total || archived || sampled);
+  const totalBody = metric === "pvp" ? c.pvpTotal : metric === "bosses" ? c.bossTotal : c.totalBody;
+  const totalRule = metric === "pvp" ? c.pvpRule : metric === "bosses" ? c.bossRule : c.totalRule;
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
@@ -108,14 +111,18 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     partial ? c.partial : !data || month !== currentMonth ? c.calendar : c.current;
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={17}/>{c.back}</Link>
-    <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>{data?.state === "ready" && data.entries.length ? <>TOP <strong>10</strong></> : month}</span></div></header>
+    <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>{total || (data?.state === "ready" && data.entries.length) ? <>TOP <strong>10</strong></> : month}</span></div></header>
     <div className={styles.categories} role="group" aria-label={c.title}>{rankingMetrics.map(category => { const Icon = icons[category]; return <button key={category} type="button" aria-pressed={metric === category} onClick={() => choose(category, month)}><Icon size={23} weight="duotone"/>{c.categories[category]}</button>; })}</div>
     <section className={styles.board} aria-labelledby="ranking-heading" aria-busy={loading}>
-      <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} {!!data?.entries.length && <span>{partial ? c.provisional : "Top 10"}</span>}</h2><p>{total ? c.totalBody : honor ? c.honor : c.descriptions[metric]}</p></div></div>
+      <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} {!!data?.entries.length && <span>{partial ? c.provisional : "Top 10"}</span>}</h2><p>{total ? totalBody : honor ? c.honor : c.descriptions[metric]}</p></div></div>
         <div className={styles.filters}>
-          {metric === "playtime" && <div role="group" aria-label={c.categories.playtime} className={styles.switcher}>
-            <button type="button" aria-pressed={!total} onClick={() => choose("playtime", month)}>{c.monthly}</button>
-            <button type="button" aria-pressed={total} onClick={() => window.history.replaceState(null, "", "/armeria/clasificaciones?category=playtime&scope=total")}>{c.total}</button>
+          {hasLifetime(metric) && <div role="group" aria-label={c.categories[metric]} className={styles.switcher}>
+            <button type="button" aria-pressed={!total} onClick={() => total && choose(metric, returnMonth.current ?? currentMonth)}>{c.monthly}</button>
+            <button type="button" aria-pressed={total} onClick={() => {
+              if (total) return;
+              returnMonth.current = month === currentMonth ? null : month;
+              window.history.replaceState(null, "", "/armeria/clasificaciones?category=" + metric + "&scope=total");
+            }}>{metric === "pvp" ? c.record : metric === "bosses" ? c.history : c.total}</button>
           </div>}
           {!total && <RankingMonthPicker key={metric} language={language} value={month} current={currentMonth}
             months={months} onSelect={value => choose(metric, value)}/>}
@@ -128,8 +135,8 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
           {month === currentMonth ? <><ArrowLeft size={16}/>{c.previous.replace("{month}", labelMonth(previous))}</> : <>{c.returnLive}<ArrowRight size={16}/></>}
         </button>
       </div>}
-      <div className={styles.period}><span>{total ? c.lastSample : prize ? c.standings : labelMonth(month)}</span><span>
-        {total ? data?.lastRecordedAt && <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time> :
+      <div className={styles.period}><span>{total ? metric === "bosses" ? c.history : data?.characterCount ? c.snapshot : c.lastSample : prize ? c.standings : labelMonth(month)}</span><span>
+        {total ? metric === "bosses" ? status : data?.lastRecordedAt && <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time> :
           data?.prize?.status === "winner" && !error ? <><Trophy size={16} weight="duotone"/>{c.winner} · {data.prize.winner?.name || data.prize.winner?.alias || c.accountFallback}</> :
           data?.prize?.status === "unconfirmed" && !missingBossHistory ? c.unconfirmed : <>{status === c.current && <i aria-hidden="true"/>}{status}</>}
       </span></div>
@@ -168,15 +175,15 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       </div> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(rankingPath("votes", month, currentMonth))}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
       {metric === "bosses" && !invalid && <WorldBossRoster language={language}/>}
       <footer className={styles.footer}>
-        <p>{total ? c.totalRule : c.reset} {c.rules}</p>
-        {metric === "bosses" && !!data?.entries.length && <p>{partial ? c.bossPartial : c.bossNote}</p>}
+        <p>{total ? totalRule : c.reset} {c.rules}</p>
+        {metric === "bosses" && !total && !!data?.entries.length && <p>{partial ? c.bossPartial : c.bossNote}</p>}
         {metric === "votes" && !login && <p>{c.voteNote}</p>}
         {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}
         {data?.voterRoster === "2026-12-12" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
           {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}
         </time></p>}
         {sampled && partial && <p>{c.cadence}</p>}
-        {data && ((!archived && !total) || error) && <div className={styles.updated}>
+        {data && ((!archived && !data.characterCount) || error) && <div className={styles.updated}>
           <span>{c.updated} <time dateTime={data.fetchedAt}>{formatUTC(data.fetchedAt)}</time></span>
           <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={15}/>{c.refresh}</button>
         </div>}

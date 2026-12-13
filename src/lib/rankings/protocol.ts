@@ -14,9 +14,16 @@ export class RankingError extends Error {
   constructor(public code: string, public status = 503) { super(code); }
 }
 export function utcMonth(date = new Date()) { return date.toISOString().slice(0, 7); }
-export function parseRankingQuery(params: URLSearchParams, now = new Date(), defaultMetric: RankingMetric = rankingMetrics[0]): { metric: RankingMetric; month: string; scope?: "total" } {
-  if (params.get("scope") === "total" && params.get("category") === "playtime" && params.size === 2)
-    return { metric: "playtime", month: utcMonth(now), scope: "total" };
+export type LifetimeMetric = "playtime" | "pvp" | "bosses";
+export function hasLifetime(metric: string | null): metric is LifetimeMetric {
+  return metric === "playtime" || metric === "pvp" || metric === "bosses";
+}
+type RankingQuery = { metric: RankingMetric; month: string; scope?: undefined }
+  | { metric: LifetimeMetric; month: string; scope: "total" };
+export function parseRankingQuery(params: URLSearchParams, now = new Date(), defaultMetric: RankingMetric = rankingMetrics[0]): RankingQuery {
+  const category = params.get("category");
+  if (params.get("scope") === "total" && hasLifetime(category) && params.size === 2)
+    return { metric: category, month: utcMonth(now), scope: "total" };
   for (const key of params.keys()) if (!["category", "month"].includes(key) || params.getAll(key).length !== 1) throw new RankingError("invalid_request", 400);
   const metric = params.get("category") || defaultMetric, month = params.get("month") || utcMonth(now);
   if (!rankingMetrics.includes(metric as RankingMetric) || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(month) || month > utcMonth(now))

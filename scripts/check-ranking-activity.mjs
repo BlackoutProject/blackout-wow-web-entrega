@@ -3,9 +3,9 @@ import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {readMonthlyRanking} from '../src/lib/rankings/service.ts';
 import {validNewCharacterScores} from '../src/lib/rankings/archive.ts';
-import {worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
+import {readBossHistory,worldBossEntries} from '../src/lib/rankings/world-bosses.ts';
 import {worldBossName} from '../src/lib/rankings/boss-catalog.ts';
-import {readLifetimePlaytime} from '../src/lib/rankings/lifetime.ts';
+import {readLifetime,readLifetimePlaytime} from '../src/lib/rankings/lifetime.ts';
 import {rankingPrize} from '../src/lib/rankings/protocol.ts';
 
 const archive = JSON.parse(await readFile('src/data/rankings/2026-12-new.json','utf8'));
@@ -235,6 +235,55 @@ test('the total includes veterans, never wins a monthly prize and stays visible 
     assert.deepEqual(total.entries.map(e=>[e.name,+e.score]),source.leaders.map(r=>[r.name,r.seconds*1000]));
     assert.equal(rankingPrize(total,time),null);
     assert.ok(total.entries.every((e,i,a)=>i===0||+e.score<=+a[i-1].score));
+  }
+});
+test('all-time PvP keeps kill units and its original date, checks current names and never awards prizes',async()=>{
+  const saved=JSON.parse(await readFile('src/data/rankings/pvp-total.json','utf8'));
+  const db={async execute(sql,params){
+    if(sql.includes('information_schema.TABLES')) {
+      assert.deepEqual(params,['ranking_pvp_lifetime_public']);
+      return [[]];
+    }
+    assert.match(sql,/source='new'/);
+    return [saved.leaders.map(({guid,name})=>({guid,name,class_id:1})).reverse()];
+  }};
+  const at=new Date('2027-01-02T00:00:00Z');
+  const total=await readLifetime('pvp',db,at);
+  assert.equal(total.lastRecordedAt,saved.recordedAt);
+  assert.equal(total.metric,'pvp');
+  assert.equal(total.coverage,'lifetime');
+  assert.deepEqual(total.entries.map(e=>[e.name,+e.score]),saved.leaders.map(l=>[l.name,l.kills]));
+  assert.equal(total.entries.length,10);
+  assert.equal(rankingPrize(total,at),null);
+  for (const [i,row] of saved.leaders.entries()) {
+    const prev=saved.leaders[i-1];
+    assert.ok(!prev || row.kills<prev.kills || (row.kills===prev.kills && row.guid>prev.guid));
+  }
+  await assert.rejects(readLifetime('pvp',db,new Date(Date.parse(saved.recordedAt)-1)),/not_ready/);
+  const live=await readLifetime('pvp',{async execute(sql){
+    if(sql.includes('information_schema.TABLES'))return [[{installed:1}]];
+    assert.match(sql,/ranking_pvp_lifetime_public\s+WHERE honor_kills>0 ORDER BY honor_kills DESC,guid ASC LIMIT 10/);
+    return [[{guid:12,name:'Live',class_id:1,score:23}]];
+  }},at);
+  assert.equal(live.entries[0].score,'23');
+  assert.equal(live.lastRecordedAt,at.toISOString());
+});
+test('the historical boss search includes past months, keeps the exact allowlist and stays outside monthly prizes',async()=>{
+  for (const installed of [false,true]) {
+    const db={async execute(sql,params){
+      if(sql.includes('information_schema.TABLES'))return [installed?[{installed:1}]:[]];
+      assert.match(sql,/FROM ranking_encounters_public/);
+      assert.doesNotMatch(sql,/occurred_local >=|quest/i);
+      assert.equal(sql.includes('NOT EXISTS'),installed);
+      assert.equal(sql.includes('FROM ranking_world_boss_public'),installed);
+      assert.deepEqual(params.slice(-46),worldBossEntries);
+      if(installed)assert.deepEqual(params.slice(1,47),worldBossEntries);
+      return [[{guid:1,name:'Example',class_id:1,score:'32',by_boss:{50800:'12',2000113:'20'}}]];
+    }};
+    const data=await readBossHistory(db,now);
+    assert.equal(data.entries[0].score,'32');
+    assert.equal(data.state,'partial');
+    assert.equal(rankingPrize(data,now),null);
   }
 });
 test('a live lifetime view takes precedence and only returns the top 10',async()=>{

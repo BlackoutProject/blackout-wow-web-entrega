@@ -1,6 +1,6 @@
 import type { RowDataPacket } from "mysql2/promise";
-import type { ReadConnection } from "../armory/database";
-import { encounterWallTime, monthBounds, monthOptions, rankedEntries, RankingError, trackingWindow, type MonthlyRanking } from "./protocol";
+import { withArmoryDatabase, type ReadConnection } from "../armory/database";
+import { encounterWallTime, monthBounds, monthOptions, rankedEntries, RankingError, trackingWindow, utcMonth, type MonthlyRanking } from "./protocol";
 
 import { worldBossEntries } from "./boss-catalog";
 export { worldBossEntries } from "./boss-catalog";
@@ -26,6 +26,40 @@ async function readScores(db: ReadConnection, source: string, params: (number | 
       throw new RankingError("invalid_data");
     return { ...player, bossKills };
   });
+}
+
+// A historical search must aggregate before taking the top ten. The server
+// stores encounter wall times in its local time zone and event months in UTC.
+// Prefer direct credits for a month with data, as on the monthly board.
+export async function readBossHistory(db?: ReadConnection, now = new Date()): Promise<MonthlyRanking> {
+  if (!db) return withArmoryDatabase(connection => readBossHistory(connection, now));
+  const month = utcMonth(now);
+  const [available] = await db.execute<RowDataPacket[]>(`SELECT 1 FROM information_schema.TABLES
+    WHERE TABLE_SCHEMA='blackout_armory' AND TABLE_NAME='ranking_world_boss_public' LIMIT 1`);
+  const until = encounterWallTime(new Date(now.getTime() + 1000));
+  const logged = `SELECT e.guid,e.creditEntry AS npc_entry,COUNT(*) AS kills
+    FROM ranking_encounters_public e
+    WHERE e.occurred_local < ? AND e.creditEntry IN (${placeholders})`;
+  const params = [until, ...worldBossEntries];
+  // Only direct credits for eligible, existing characters supersede the log.
+  const source = available.length ? `WITH direct_credits AS (
+      SELECT w.guid,w.month_start,w.npc_entry,w.kills
+      FROM ranking_world_boss_public w JOIN characters_public p ON p.source='new' AND p.guid=w.guid
+      WHERE w.month_start<=? AND w.kills>0 AND w.npc_entry IN (${placeholders})
+    )
+    SELECT guid,npc_entry,SUM(kills) AS kills FROM (
+      SELECT guid,npc_entry,kills FROM direct_credits
+      UNION ALL
+      ${logged} AND NOT EXISTS (
+        SELECT 1 FROM direct_credits d WHERE d.month_start=DATE_FORMAT(
+          TIMESTAMPADD(SECOND,UNIX_TIMESTAMP(e.occurred_local),'1970-01-01 00:00:00'),'%Y-%m-01')
+      ) GROUP BY e.guid,e.creditEntry
+    ) combined GROUP BY guid,npc_entry` : logged + " GROUP BY e.guid,e.creditEntry";
+  const entries = await readScores(db, source, available.length
+    ? [month + "-01", ...worldBossEntries, ...params] : params);
+  return { metric: "bosses", month, months: monthOptions(null, month, now), coverage: "lifetime",
+    entries, state: entries.length ? "partial" : "tracking_pending",
+    fetchedAt: now.toISOString(), lastRecordedAt: null, trackingSince: null };
 }
 
 export async function readWorldBosses(month: string, db: ReadConnection, now: Date): Promise<MonthlyRanking> {
