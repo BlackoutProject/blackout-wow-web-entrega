@@ -123,7 +123,7 @@ let signedIn = false;
 let language = 'es';
 const componentMocks = {
   'next/link': { default: ({ href, children, ...props }) => React.createElement('a', { ...props, href }, children) },
-  'next/image': { default: ({ priority, quality, fill, ...props }) => React.createElement('img', props) },
+  'next/image': { default: ({ src, alt, width, height, className }) => React.createElement('img', { src, alt, width, height, className }) },
   'react-i18next': { useTranslation: () => ({ i18n: { language } }) },
   '@/context/AuthContext': { useAuth: () => ({ accessToken: signedIn ? 'test-session' : null }) },
   '@/lib/site-config': { DISCORD_INVITE_URL: 'https://discord.gg/aH7cXcUUn4' },
@@ -216,7 +216,9 @@ for (language of ['es', 'en', 'pt']) {
   for (signedIn of [false, true]) {
     const shell = renderToStaticMarkup(React.createElement(SiteShell, null));
     const mobile = shell.match(/<nav id="site-mobile-menu"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
-    assert.ok(mobile.includes(signedIn ? 'href="/votar"' : 'href="/login"'));
+    assert.ok(mobile.includes(signedIn ? 'href="/votar"' : 'href="/registro"'));
+    const actions = shell.split('class="site-header-actions"')[1].split('</header>')[0].split('<nav')[0];
+    assert.ok(actions.includes(signedIn ? 'href="/cuenta"' : 'href="/login"'));
     assert.ok(!/href="\/tienda(?:\/puntos)?"/.test(shell), 'Global navigation must not expose account shop links');
     if (!signedIn) assert.ok(!/href="\/votar"/.test(shell), 'Guests must not see voting links in the header or footer');
     if (signedIn) assert.ok(!/href="\/(?:login|registro)"/.test(shell), 'Signed-in navigation must lead to the account instead of repeating sign-in links');

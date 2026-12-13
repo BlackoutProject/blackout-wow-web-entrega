@@ -13,7 +13,7 @@ function Flag({language}:{language:AppLanguage}) {
      <><path fill="#009739" d="M0 0h24v16H0z"/><path fill="#ffdf00" d="m12 2 10 6-10 6L2 8z"/><circle cx="12" cy="8" r="3.7" fill="#002776"/><path d="M8.5 6.8c2.3-.2 4.7.7 6.7 2.2" stroke="white" strokeWidth=".8" fill="none"/></>}
   </svg>;
 }
-export function LanguageSwitcher() {
+export function LanguageSwitcher({menuId="language-options"}:{menuId?:string}) {
   const router=useRouter();
   const {i18n}=useTranslation();
   const language=isSupportedLanguage(i18n.language)?i18n.language:"es";
@@ -37,12 +37,12 @@ export function LanguageSwitcher() {
   };
   const focusItem=(index:number)=>root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')[index]?.focus();
   return <div className="site-language language-picker" ref={root} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOpen(false);}} onKeyDown={e=>{
-    if(e.key==="Escape"){setOpen(false);trigger.current?.focus({preventScroll:true});}
+    if(e.key==="Escape" && open){e.preventDefault();setOpen(false);trigger.current?.focus({preventScroll:true});}
   }}>
-    <button ref={trigger} type="button" className="language-trigger" aria-label={label} aria-expanded={open} aria-haspopup="menu" aria-controls="language-options" onClick={()=>setOpen(value=>!value)} onKeyDown={e=>{
+    <button ref={trigger} type="button" className="language-trigger" aria-label={label} aria-expanded={open} aria-haspopup="menu" aria-controls={menuId} onClick={()=>setOpen(value=>!value)} onKeyDown={e=>{
       if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();setOpen(true);requestAnimationFrame(()=>focusItem(e.key==="ArrowUp"?2:0));}
     }}><Flag language={language}/><span>{language.toUpperCase()}</span><span className="language-chevron" aria-hidden="true">⌄</span></button>
-    <div className="language-options" id="language-options" role="menu" aria-label={label} hidden={!open}>
+    <div className="language-options" id={menuId} role="menu" aria-label={label} hidden={!open}>
       {languages.map((item,index)=><button type="button" role="menuitemradio" aria-checked={language===item.code} key={item.code} onClick={()=>choose(item.code)} onKeyDown={e=>{
         const next=e.key==="ArrowDown"?(index+1)%3:e.key==="ArrowUp"?(index+2)%3:e.key==="Home"?0:e.key==="End"?2:null;
         if(next!==null){e.preventDefault();focusItem(next);}

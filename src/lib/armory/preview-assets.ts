@@ -50,6 +50,19 @@ export async function hasPreviewAsset(file: string, signal?: AbortSignal) {
   return !!await entry(file, signal);
 }
 
+// Shirts use the two arm and two torso layers. A valid display record can
+// still refer to entirely absent artwork. Empty layers are intentionally blank.
+export async function hasShirtTextures(textures: readonly string[], gender: 0 | 1,
+  slots: readonly {folder: string}[], signal?: AbortSignal) {
+  const layers = [0, 1, 3, 4].filter(i => textures[i]);
+  const available = await Promise.all(layers.map(async i => {
+    const path = `item/texturecomponents/${slots[i].folder}/${textures[i]}_`;
+    return await hasPreviewAsset(path + (gender ? "f" : "m") + ".blp", signal)
+      || await hasPreviewAsset(path + "u.blp", signal);
+  }));
+  return available.every(Boolean);
+}
+
 // Share in-flight reads between icons and viewers, even if one of them unmounts.
 // A missing texture variant is a local lookup, never a network round trip.
 export async function readPreviewAsset(file: string, signal?: AbortSignal) {

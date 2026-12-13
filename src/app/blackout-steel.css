@@ -64,7 +64,6 @@
 .portal-page .lore-customization li { background: #382c26; }
 @media(min-width:1201px) {
  .portal-page:is([data-route='/registro'],[data-route='/login']) .portal-main .isolate header { max-width: 430px; }
- .site-shell .site-header { height: 78px; }
  .site-header-inner { grid-template-columns: auto minmax(0,1fr) auto; gap: clamp(24px,2.5vw,40px); }
  .site-header .site-nav { gap: clamp(22px,2.2vw,35px); }
  .site-header .site-nav a { font-size: 13px; }
@@ -361,8 +360,6 @@
  .portal-page .rules-body { padding:6px 23px 24px; }
  .portal-page .rules-card h3 { font-size:22px; }
  .portal-page:is([data-route='/registro'],[data-route='/login']) .portal-main header { padding-top:0; }
- .portal-page:is([data-route='/registro'],[data-route='/login']) .portal-main .isolate > .relative.z-10 { padding-top:220px; }
- .portal-page:is([data-route='/registro'],[data-route='/login']) .portal-main header h1 { font-size:36px; }
  .portal-page:is([data-route='/registro'],[data-route='/login']) .portal-main header li { text-align:left; }
  .portal-page[data-route='/cuenta'] .account-introduction { padding:230px 0 35px; min-height:0; }
  .portal-page[data-route='/cuenta'] .account-introduction h1 { font-size:36px; }
@@ -394,8 +391,6 @@
  @keyframes blackout-form-arrive { from { opacity:.65; translate:0 12px; } to { opacity:1; translate:0 0; } }
 }
 @media(max-width:1023px) {
- .portal-page .auth-page .auth-layout { max-width:680px; padding-top:230px; }
- .portal-page .auth-page .auth-grid { gap:30px; }
  .portal-page:is([data-route='/registro'],[data-route='/login']) .portal-main .auth-introduction { display:flex; padding-top:0; align-items:center; text-align:center; }
  .portal-page .auth-page .auth-introduction ul { display:none; }
 }
@@ -406,10 +401,6 @@
  .portal-page[data-route='/cuenta'] .account-toolbar .account-logout { width:100%; margin:0; }
  .portal-page[data-route='/cuenta'] .account-stat { padding:15px; min-height:94px; }
  .portal-page[data-route='/cuenta'] .account-navigation nav { display:grid; grid-template-columns:1fr; overflow:visible; }
- .portal-page .auth-page .auth-form-panel { padding:26px 22px; }
- .portal-page .auth-page .auth-introduction h1 { font-size:34px; }
- .portal-page .auth-page .auth-introduction p { font-size:14px; }
- .portal-page .auth-page .auth-grid { gap:26px; }
 }
 /* Shared components: one material system, independent of illustration colour. */
 .site-shell .site-header {

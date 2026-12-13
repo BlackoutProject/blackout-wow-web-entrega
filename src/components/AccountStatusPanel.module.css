@@ -35,8 +35,12 @@
 @media(max-width:575px){.grid{grid-template-columns:minmax(0,1fr);gap:8px}.item{padding:14px}.item dd{margin:7px 0 0 34px}.panel .heading{gap:9px;margin-bottom:13px}.panel .heading button{min-height:44px}.panel .review{display:block}.review a{display:flex}}
 @media(max-width:575px){
   .panel .heading {flex-wrap:nowrap}
-  .panel .heading h2 {font-size:18px}
-  .panel .heading button {padding:6px 9px;font-size:13px}
+  .panel .heading h2 {font-size:18px;overflow-wrap:normal;text-wrap:balance}
+  .panel .heading button {padding:6px 9px;font-size:13px;flex-shrink:0;white-space:nowrap}
+}
+@media(max-width:350px){
+  .panel .heading {align-items:stretch;flex-direction:column}
+  .panel .heading button {justify-content:center}
 }
 @media(prefers-reduced-motion:no-preference){
   .heading button:disabled svg {animation:spin 1s linear infinite}

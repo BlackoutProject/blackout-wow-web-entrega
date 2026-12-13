@@ -4,9 +4,9 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { profileVisuals } from "../src/lib/armory/profile-visuals.ts";
-import { readPreviewAsset, hasPreviewAsset } from "../src/lib/armory/preview-assets.ts";
+import { readPreviewAsset, hasPreviewAsset, hasShirtTextures } from "../src/lib/armory/preview-assets.ts";
 import { includeFeet } from "../src/lib/armory/model-parts.ts";
-import { parseSkin } from "@roboto_/wotlk-viewer-core";
+import { parseSkin, AssetManager, GameData, ITEM_TEXTURE_SLOTS } from "@roboto_/wotlk-viewer-core";
 
 const character = { source: "new", guid: 3, name: "Pewpewpain", race: 3, gender: 0, class_id: 6 };
 const gear = [{ slot: 0, entry: 420988, inventory_type: 1 }];
@@ -55,6 +55,15 @@ test("every indexed range resolves to an intact pack and web textures are WebP",
     if (file.endsWith(".dbc")) assert.equal(pack.toString("ascii",offset,offset+4),"WDBC",file);
     if (file.startsWith("character/") && file.endsWith(".skin")) {
       const skin = parseSkin(pack.buffer.slice(pack.byteOffset + offset, pack.byteOffset + offset + size));
+      // The old human and orc files parse successfully but lose the face
+      // with Blackout's HD texture layout. Validate the matching client pair.
+      if (/^character\/(human|orc)\/male\//.test(file)) {
+        const model = file.replace(/00\.skin$/, ".m2");
+        assert.equal(index[model][0], id);
+        assert.ok(index[file.replace(/[^/]+$/, "deathknighteyeglow.blp")]);
+        const body = skin.submeshes.filter(part => part.id === 0);
+        assert.ok(body.length >= 4 && body.reduce((n,part)=>n+part.vertexCount,0) > 2500, file);
+      }
       const materials = skin.batches.map(() => ({ visible: false }));
       includeFeet({ model: { skin }, materials });
       if (materials.some(material => material.visible)) separateFeet++;
@@ -66,7 +75,7 @@ test("every indexed range resolves to an intact pack and web textures are WebP",
     }
   }
   assert.equal(Object.keys(index).filter(k=>/^character\/.+\.m2$/.test(k)).length,20);
-  assert.equal(separateFeet,7);
+  assert.equal(separateFeet,9);
 });
 
 test("the viewer shares the table download and avoids remote probes for missing assets", async context => {
@@ -83,4 +92,15 @@ test("the viewer shares the table download and avoids remote probes for missing 
   assert.equal(await hasPreviewAsset(tabard + "u.blp"),true);
   assert.deepEqual(await readPreviewAsset(tabard + "u.blp"),await readPreviewAsset(tabard + "m.blp"));
   assert.equal(await hasPreviewAsset(tabard + "missing_u.blp"),false);
+});
+
+test("the equipped shirt has textures when the cosmetic shirt is absent from the client", async context => {
+  context.mock.method(globalThis, "fetch", async url => new Response(readFileSync("public" + url)));
+  const data = new GameData(new AssetManager({readFile:readPreviewAsset}));
+  const displays = await data.itemDisplayInfo();
+  for(const gender of [0,1]){
+    assert.equal(await hasShirtTextures(displays.get(3291).textures,gender,ITEM_TEXTURE_SLOTS),false);
+    assert.equal(await hasShirtTextures(displays.get(21842).textures,gender,ITEM_TEXTURE_SLOTS),true);
+    assert.equal(await hasShirtTextures([],gender,ITEM_TEXTURE_SLOTS),true);
+  }
 });

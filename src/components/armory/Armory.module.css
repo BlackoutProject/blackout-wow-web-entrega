@@ -55,6 +55,12 @@
 @keyframes checking{to{transform:rotate(360deg)}}
 @media(max-width:700px){
   .refreshStatus{gap:6px 12px}
-  .refreshButton{min-height:42px}
+  .refreshButton{min-height:44px}
   .page>.search{scroll-margin-top:84px}
+}
+@media(max-width:480px){
+  .paperdoll {grid-template-columns:minmax(0,1fr)}
+  .paperdoll .rightEquipment {grid-column:1}
+  .paperdoll .item summary {min-height:70px;gap:12px;padding:12px}
+  .paperdoll .item summary strong {font-size:13px;line-height:1.45}
 }

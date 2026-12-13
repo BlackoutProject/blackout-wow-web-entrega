@@ -37,9 +37,9 @@
  .backdrop.store .art,.backdrop.points .art { animation:scene-breathe 18s ease-in-out infinite alternate; }
  @keyframes scene-breathe { to { transform:scale(1.035) translateY(-5px); } }
 }
-@media(max-width:1000px) { .backdrop { inset-block-start:76px; } }
+.backdrop { inset-block-start:var(--site-bar-height,78px); }
 @media(max-width:760px) {
- .backdrop { inset-block-start:108px; height:690px; mask-image:linear-gradient(#000 62%,transparent); }
+ .backdrop { height:690px; mask-image:linear-gradient(#000 62%,transparent); }
  .backdrop .art { inset:0; }
  .server .art { mask-image:none; }
  .backdrop .art :is(img,video) { object-position:72% top; }
@@ -58,11 +58,12 @@
  .account .art { inset:0; mask-image:none; }
  .account .art :is(img,video) { object-position:50% 25%; }
  .register .shade,.login .shade { background:linear-gradient(0deg,#191b1f 8%,#191b1fed 50%,#191b1f33 100%); }
- .login .shade { background:linear-gradient(180deg,transparent 0,transparent 160px,#191b1f 295px); }
+ .login .shade { background:linear-gradient(180deg,transparent 0,#191b1f33 80px,#191b1f 275px); }
  /* Keep the moving subject in the mobile frame, not a magnified fragment of scenery. */
  .rules .art,.connect .art,.register .art { height:340px; }
  .rules .art :is(img,video) { object-position:78% top; }
  .connect .art :is(img,video) { object-position:66% top; }
  .register .art :is(img,video) { object-position:50% top; }
- .rules .shade,.connect .shade,.register .shade { background:linear-gradient(180deg,transparent 0,transparent 140px,#191b1fdd 270px,#191b1f 340px); }
+ .rules .shade,.connect .shade { background:linear-gradient(180deg,transparent 0,transparent 140px,#191b1fdd 270px,#191b1f 340px); }
+ .register .shade { background:linear-gradient(180deg,#1314160d,#11141a9c min(15svh,148px),#191b1f 310px); }
 }

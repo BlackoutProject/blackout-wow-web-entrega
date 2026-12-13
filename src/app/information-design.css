@@ -127,7 +127,7 @@ html:has(.page-section-nav) { scroll-padding-top: calc(var(--section-header-heig
   .page-section-links { display: none; }
   .page-section-inner { padding: 9px 6%; gap: 14px; }
   .page-section-mobile { display: block; position: relative; flex: 1; min-width: 0; }
-  .page-section-mobile select { width: 100%; appearance: none; padding: 8px 36px 8px 13px; font-size: 12px; line-height: 1.6; }
+  .page-section-mobile select { width: 100%; min-width:0; min-height:44px; appearance: none; padding: 8px 36px 8px 13px; font-size: 16px; line-height: 1.5; text-overflow:ellipsis; }
   .page-section-mobile > span { position: absolute; top: 10px; right: 14px; pointer-events: none; color: #d7b681; }
   .page-section-nav:not([data-enhanced=true]) .page-section-links { display: flex; flex-wrap: wrap; }
   .page-section-nav:not([data-enhanced=true]) .page-section-mobile { display: none; }
@@ -138,15 +138,15 @@ html:has(.page-section-nav) { scroll-padding-top: calc(var(--section-header-heig
 }
 @media (max-width: 600px) {
   .portal-main .lore-heading p { font-size: 13px; }
-  .portal-backdrop { inset-block-start: var(--section-header-height,112px); height: 640px; }
+  .portal-backdrop { inset-block-start: var(--section-header-height,68px); height: 640px; }
   .portal-backdrop .wc-ambient { opacity: .62; }
   .portal-shade { background: linear-gradient(90deg,#211c1ae6,#211c1a66),linear-gradient(0deg,#211c1a,transparent 65%); }
   .connection-guided-downloads h2 { font-size: 24px; }
   .connection-guided-downloads .connection-path-intro,.connection-guided-downloads li p { font-size: 13px; }
   .server-systems { padding-block: 48px; }
   .server-overview { padding-bottom: 22px; }
-  .page-section-nav { top: var(--section-header-height,112px); }
-  html:has(.page-section-nav) { scroll-padding-top: calc(var(--section-header-height,112px) + var(--section-nav-height,68px) + 20px); }
+  .page-section-nav { top: var(--section-header-height,68px); }
+  html:has(.page-section-nav) { scroll-padding-top: calc(var(--section-header-height,68px) + var(--section-nav-height,68px) + 20px); }
   .server-collections { grid-template-columns: 1fr; margin-top: 28px; }
   .server-collections > div { grid-template-columns: 45px minmax(0,1fr); padding: 24px 22px; gap: 6px 22px; }
   .server-collections > div + div { border-left: 0; border-top: 1px solid #c9ac7133; }

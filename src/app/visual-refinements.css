@@ -365,7 +365,7 @@
 /* Let the root clear the header once, rather than doubling anchor offsets. */
 :is(#trailer, #reino, #comunidad, #experiencia, #clases, #pve, #pvp, #hechizos-custom, #sistemas, #progresion, #razas-y-morphs) { scroll-margin-top: 0; }
 @media (max-width: 700px) {
-  html { scroll-padding-top: 136px; }
+  html { scroll-padding-top: 84px; }
 }
 
 /* Content hierarchy: compact pending media and clear, readable server information. */

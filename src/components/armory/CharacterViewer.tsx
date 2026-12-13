@@ -8,7 +8,7 @@ import type { ArmoryAppearance, ArmoryTransmog } from "@/lib/armory/types";
 import { appearanceWithTransmogs } from "@/lib/armory/transmog";
 import { armoryCopy } from "@/lib/armory/copy";
 import { readDisplayInfo } from "@/lib/armory/client-assets";
-import { decodePreviewTexture, hasPreviewAsset, readPreviewAsset } from "@/lib/armory/preview-assets";
+import { decodePreviewTexture, hasPreviewAsset, hasShirtTextures, readPreviewAsset } from "@/lib/armory/preview-assets";
 import { includeFeet } from "@/lib/armory/model-parts";
 import type { AppLanguage } from "@/i18n/settings";
 import styles from "./CharacterViewer.module.css";
@@ -131,7 +131,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     window.addEventListener("pageshow", updateVisibility);
     motion.addEventListener("change", updateMotion);
     void (async () => {
-      const { Viewer: WowViewer, AssetManager, CharacterBuilder, GameData, FileNotFoundError, AnimationId, M2Instance } = await import("@roboto_/wotlk-viewer-core");
+      const { Viewer: WowViewer, AssetManager, CharacterBuilder, GameData, FileNotFoundError, AnimationId, M2Instance, ITEM_TEXTURE_SLOTS, EquipmentSlot } = await import("@roboto_/wotlk-viewer-core");
       if (disposed) return;
       // Retain the last frame while paused or backgrounded. The context must
       // be configured before Three.js first opens the canvas.
@@ -189,7 +189,16 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       const displays = await data.itemDisplayInfo();
       if (disposed) return;
       const fallback: number[] = [];
-      const app = appearanceWithTransmogs(original, changes, displayId => displays.has(displayId), fallback);
+      const shirt = changes.find(change => change.slot === EquipmentSlot.Shirt);
+      const cosmetic = shirt && displays.get(shirt.displayId);
+      let missingShirt: number | undefined;
+      if (cosmetic && !await hasShirtTextures(cosmetic.textures, original.gender, ITEM_TEXTURE_SLOTS, abort.signal)) {
+        const equipped = original.items.find(item => item.slot === EquipmentSlot.Shirt);
+        const base = equipped && displays.get(equipped.displayId);
+        if (base && await hasShirtTextures(base.textures, original.gender, ITEM_TEXTURE_SLOTS, abort.signal)) missingShirt = cosmetic.id;
+      }
+      if (disposed) return;
+      const app = appearanceWithTransmogs(original, changes, displayId => displays.has(displayId) && displayId !== missingShirt, fallback);
       setOriginalSlots(fallback);
       for (const item of app.items) if (![1,10,11,12,13].includes(item.slot) && !displays.has(item.displayId)) missing.add(`display:${item.displayId}`);
       const model = await new CharacterBuilder(assets,data,viewer.lighting).build({ ...app, drawRanged: app.classId === 3 });
@@ -208,7 +217,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       await model.playAnimation(AnimationId.Stand);
       if (disposed || lost) return;
       viewer.resize();
-      viewer.frame(showroom ? 1.15 : 1.4);
+      viewer.frame(showroom ? 1.3 : 1.4);
       viewer.controls.saveState();
       portraitScale = fitPortrait(viewer, 1);
       modelReady = true;
@@ -275,7 +284,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
   }[language] + new Date(savedAt).toLocaleString(language, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "";
   return <section className={`${styles.viewer} ${showroom ? styles.showroom : ""}`} aria-label={`${c.title}: ${name}`}>
     {!showroom && <header><span>{c.subtitle}</span><h2>{c.title}</h2></header>}
-    {hasTransmogs && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
+    {hasTransmogs && !showroom && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
       <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
       <button onClick={() => setShowTransmog(false)} aria-pressed={!showTransmog}>{a.original}</button>
     </div>}
@@ -298,7 +307,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais" }[language]}</label>
     {partial && <p className={styles.warning} role="status">{c.warning}</p>}
     {ready && originalSlots.length > 0 && <p className={styles.warning} role="status">
-      {({ es: "Falta el modelo de transfiguración. Se muestra el equipo original en", en: "Transmog model missing. Showing original gear for", pt: "Modelo de transmog ausente. Equipamento original exibido em" })[language]} {originalSlots.map(slot => armoryCopy[language].slots[slot]).join(", ")}.
+      {({ es: "La vista 3D usa la apariencia original de estas piezas", en: "The 3D preview uses the original appearance for", pt: "O modelo 3D usa a aparência original destas peças" })[language]} · {originalSlots.map(slot => armoryCopy[language].slots[slot]).join(", ")}
     </p>}
     {previewNote && <p className={styles.note}>{previewNote}</p>}
     <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>

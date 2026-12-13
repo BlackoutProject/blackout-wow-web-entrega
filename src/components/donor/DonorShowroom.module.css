@@ -20,3 +20,11 @@
 .trial dt { color:#bfc8cd; }
 .trial dd { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 9px; color:#ead3a6; font-weight:600; margin:0 0 0 auto; font-variant-numeric:tabular-nums; }
 .trial dd span { font-size:12px; }
+@media (pointer:coarse),(max-width:1023px) {
+ .showroom .categories button,.showroom .pager button,.showroom .detailTabs button,.showroom .button { min-height:44px; }
+ .showroom :is(input[type=search],select),.showroom .filters select,.showroom .itemActions select { font-size:16px; min-height:46px; min-width:0; }
+}
+@media(max-width:520px) {
+ .showroom .categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+ .showroom .categories button { padding:7px 4px; font-size:13px; line-height:1.35; }
+}

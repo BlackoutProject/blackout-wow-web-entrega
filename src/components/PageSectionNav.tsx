@@ -36,17 +36,20 @@ export function PageSectionNav({ items, label }: {
       const navHeight = element.getBoundingClientRect().height;
       root.style.setProperty("--section-header-height", `${headerHeight}px`);
       root.style.setProperty("--section-nav-height", `${navHeight}px`);
-      offset = headerHeight + navHeight;
+      offset = getComputedStyle(element).position === "sticky" ? headerHeight + navHeight : 0;
       schedule();
     };
     const resize = new ResizeObserver(measure);
     resize.observe(header);
     resize.observe(element);
+    const landscape = window.matchMedia("(max-height:470px)");
+    landscape.addEventListener("change", measure);
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("hashchange", schedule);
     return () => {
       resize.disconnect();
+      landscape.removeEventListener("change", measure);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("hashchange", schedule);

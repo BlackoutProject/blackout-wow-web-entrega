@@ -16,10 +16,20 @@ export function SiteHeader(){
  useEffect(()=>setOpen(false),[path]);
  useEffect(()=>{
   if(!open)return;
-  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);menuButton.current?.focus({preventScroll:true});}};
-  const outside=(event:PointerEvent)=>{if(!header.current?.contains(event.target as Node))setOpen(false);};
-  document.addEventListener('keydown',escape);document.addEventListener('pointerdown',outside);
-  return()=>{document.removeEventListener('keydown',escape);document.removeEventListener('pointerdown',outside);};
+  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented){setOpen(false);menuButton.current?.focus({preventScroll:true});}};
+  const outside=(event:Event)=>{if(!header.current?.contains(event.target as Node))setOpen(false);};
+  const desktop=window.matchMedia('(min-width:1181px)');
+  const close=()=>setOpen(false);
+  desktop.addEventListener('change',close);
+  document.addEventListener('keydown',escape);
+  document.addEventListener('pointerdown',outside);
+  document.addEventListener('focusin',outside);
+  return()=>{
+   desktop.removeEventListener('change',close);
+   document.removeEventListener('keydown',escape);
+   document.removeEventListener('pointerdown',outside);
+   document.removeEventListener('focusin',outside);
+  };
  },[open]);
  const rankings='/armeria/clasificaciones';
  const current=(href:string)=>path===href || (href!== '/armeria' && path.startsWith(href+'/')) || (href==='/armeria' && path.startsWith('/armeria/personaje/'));
@@ -35,15 +45,20 @@ export function SiteHeader(){
  return <header ref={header} className="site-header"><div className="site-header-inner">
   <Link href="/" onClick={goHome} className="site-brand" aria-label={t('nav.homeAria')}><Image src="/warcraft/crest.webp" width={78} height={58} sizes="78px" quality={85} loading="eager" alt=""/><span>BLACKOUT<small>CUSTOM · 255 · 3.3.5a</small></span></Link>
   <nav className="site-nav" aria-label={ui("Principal")}>{links.map(l=><Link key={l.href} href={l.href} aria-current={current(l.href)?'page':undefined}>{l.label}</Link>)}</nav>
-  <div className="site-header-actions">{accessToken?<Link href="/cuenta" className="site-account">{t('nav.account')} <span>↗</span></Link>:<><Link href="/registro" className="site-account site-register">{t('nav.register')}</Link><Link href="/login" className="site-account">{t('nav.login')} <span>↗</span></Link></>}<LanguageSwitcher/><InterfaceSoundToggle/><button ref={menuButton} type="button" className="site-menu-button" aria-controls="site-mobile-menu" aria-expanded={open} aria-label={t(open?'nav.closeMenu':'nav.openMenu')} onClick={()=>setOpen(v=>!v)}><span/ ><span/ ></button></div>
+  <div className="site-header-actions">
+   {!accessToken && <Link href="/registro" className="site-account site-register" onClick={()=>setOpen(false)}>{t('nav.register')}</Link>}
+   <Link href={accessToken?'/cuenta':'/login'} className="site-account" onClick={()=>setOpen(false)}>
+    {t(accessToken?'nav.account':'nav.login')} <span>↗</span>
+   </Link>
+   <LanguageSwitcher/><InterfaceSoundToggle/>
+   <button ref={menuButton} type="button" className="site-menu-button" aria-controls="site-mobile-menu" aria-expanded={open} aria-label={t(open?'nav.closeMenu':'nav.openMenu')} onClick={()=>setOpen(v=>!v)}><span/><span/></button>
+  </div>
  </div><nav id="site-mobile-menu" className="site-mobile-menu" aria-label={ui("Navegación móvil")} hidden={!open}>
+  <div className={accessToken?"site-mobile-tools signed-in":"site-mobile-tools"}>
+    {accessToken ? <button type="button" onClick={()=>{logout();setOpen(false);}}>{t('nav.logout')}</button>
+      : <Link className="site-register" href="/registro" onClick={()=>setOpen(false)}>{t('nav.register')}</Link>}
+    {open && <><LanguageSwitcher menuId="mobile-language-options"/><InterfaceSoundToggle/></>}
+  </div>
   {links.map(l=><Link key={l.href} href={l.href} onClick={()=>setOpen(false)} aria-current={current(l.href)?'page':undefined}>{l.label}<span>↗</span></Link>)}
-  {accessToken ? <>
-    <Link href="/cuenta" onClick={()=>setOpen(false)}>{t('nav.account')}</Link>
-    <button onClick={()=>{logout();setOpen(false);}}>{t('nav.logout')}</button>
-  </> : <>
-    <Link href="/login" onClick={()=>setOpen(false)}>{t('nav.login')}<span>↗</span></Link>
-    <Link href="/registro" onClick={()=>setOpen(false)}>{t('nav.register')}</Link>
-  </>}
  </nav></header>;
 }

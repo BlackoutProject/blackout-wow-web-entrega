@@ -11,7 +11,6 @@ import { apiJson } from "@/lib/api";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { armoryCopy, classColors, itemStatLabel } from "@/lib/armory/copy";
 import type { ArmoryListing, ArmoryProfile } from "@/lib/armory/types";
-import { appearanceWithTransmogs } from "@/lib/armory/transmog";
 import { isClassAllowed, type DonorCatalogData, type DonorItem, donorCategories, type DonorCategory } from "@/lib/donor/catalog";
 import { accountCharacters, compareItems, itemSlots, matchesCharacter, outfitEquipment, tryAppearance, tryOutfit, type FittingPiece, type CharacterChoice } from "@/lib/donor/showroom";
 import { equipmentTotals } from "@/lib/armory/protocol";
@@ -146,8 +145,10 @@ export function DonorShowroom({ catalog, accessToken, previewCharacter }: { cata
   const equipped = profile?.equipment.find(item => item.slot === selectedSlot);
   const comparison = candidate ? compareItems(equipped, candidate) : null;
   const trial = useMemo(() => profile && candidate ? tryAppearance(profile, candidate, selectedSlot) : null, [profile, candidate, selectedSlot]);
-  const actual = useMemo(() => profile?.appearance ? appearanceWithTransmogs(profile.appearance, profile.transmogs ?? []) : null, [profile]);
-  const appearance = useMemo(() => profile && fitting.length ? tryOutfit(profile, fitting) : actual, [profile, fitting, actual]);
+  // Keep the original gear available to the viewer for missing cosmetic assets.
+  const appearance = useMemo(() => profile && fitting.length
+    ? tryOutfit({ ...profile, transmogs: null }, fitting) : profile?.appearance, [profile, fitting]);
+  const transmogs = profile?.transmogs?.filter(change => !fitting.some(piece => piece.slot === change.slot));
   const trying = !!candidate && fitting.some(piece => piece.slot === selectedSlot && piece.item.entry === candidate.entry);
   const statsOnly = profile ? !profile.appearance : !!catalog.equippedOnly;
   const g = gearCopy[language];
@@ -179,7 +180,7 @@ export function DonorShowroom({ catalog, accessToken, previewCharacter }: { cata
       </div>
       <div className={styles.model}>
         <div className={styles.panelHeading}><h2><Cube size={18}/>{statsOnly ? g.title : d.preview}</h2><span className={styles.liveDot} aria-hidden="true"/></div>
-        {profile ? <><div className={styles.character}><span className={styles.kicker}>{a.level} {profile.character.level} · {a.races[profile.character.race] ?? `${c.unknownRace} ${profile.character.race}`}</span><h2 style={{color:classColors[profile.character.classId]}}>{profile.character.name}</h2><p>{a.classes[profile.character.classId]}<span>·</span><Link href={`/armeria/personaje/new/${profile.character.id}`}>{a.inspect}<ArrowUpRight size={12}/></Link></p></div>{statsOnly ? <GearTrial profile={profile} fitting={fitting} language={language}/> : <CharacterViewer showroom appearance={appearance} name={profile.character.name} language={language} appearanceNote={fitting.length ? `${fitting.length} ${fitting.length === 1 ? d.fittingOne : d.fitting} · ${d.visual}` : c.actual}/>}
+        {profile ? <><div className={styles.character}><span className={styles.kicker}>{a.level} {profile.character.level} · {a.races[profile.character.race] ?? `${c.unknownRace} ${profile.character.race}`}</span><h2 style={{color:classColors[profile.character.classId]}}>{profile.character.name}</h2><p>{a.classes[profile.character.classId]}<span>·</span><Link href={`/armeria/personaje/new/${profile.character.id}`}>{a.inspect}<ArrowUpRight size={12}/></Link></p></div>{statsOnly ? <GearTrial profile={profile} fitting={fitting} language={language}/> : <CharacterViewer showroom transmogs={transmogs} appearance={appearance} name={profile.character.name} language={language} appearanceNote={fitting.length ? `${fitting.length} ${fitting.length === 1 ? d.fittingOne : d.fitting} · ${d.visual}` : c.actual}/>}
           {fitting.length>0 && <div className={styles.fitting}><div>{fitting.map(piece=><button key={piece.slot} onClick={()=>setFitting(previous=>previous.filter(value=>value.slot!==piece.slot))} aria-label={`${d.remove}: ${shortName(piece.item.name)} · ${a.slots[piece.slot]}`} title={`${a.slots[piece.slot]} · ${shortName(piece.item.name)}`}>{statsOnly ? a.slots[piece.slot] : <ItemIcon displayId={piece.item.displayId} size={28}/>}<X size={12}/></button>)}</div><button className={styles.restore} onClick={()=>setFitting([])}><ArrowsClockwise size={14}/>{statsOnly ? g.reset : d.reset}</button></div>}
         </> : <div className={styles.placeholder}><Image src="/warcraft/crest.webp" width={200} height={133} alt=""/><h3>{d.emptyTitle}</h3><p>{statsOnly ? c.chooseHint : d.chooseModel}</p><ol>{d.steps.map((step,index)=><li key={step}><span>{index+1}</span>{step}</li>)}</ol></div>}
       </div>

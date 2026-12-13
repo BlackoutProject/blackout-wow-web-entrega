@@ -57,3 +57,12 @@
 .profile { display:flex; align-items:center; gap:6px; min-height:44px; font-size:13px; color:#e2c594; }
 .profile:hover { background:#272827; text-decoration:underline; }
 .tile>a:focus-visible { outline:2px solid #e4c890; outline-offset:2px; }
+.rules summary { min-height:44px; align-content:center; }
+.tile>button:after { pointer-events:none; }
+@media(max-width:600px) {
+  .directory .heading { padding-block:16px 22px; }
+  .directory .heading h1 { margin-block:12px; font-size:clamp(30px,8.4vw,42px); }
+  .directory .intro { font-size:14px; line-height:1.6; }
+  .directory .heroMeta { margin-top:16px; }
+  .directory .provider small,.directory .reopen small { font-size:12px; }
+}
