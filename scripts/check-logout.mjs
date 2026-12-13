@@ -146,6 +146,31 @@ for (language of ['es', 'en', 'pt']) {
 console.log('PASS: showroom content stays hidden from guests and has a translated loading state for authenticated accounts.');
 
 // Account navigation must remain accessible even while the account API is loading.
+const statusCopy = await load('src/lib/account-status-copy.ts');
+const {AccountStatusDetails} = await load('src/components/AccountStatusPanel.tsx',{
+  ...componentMocks,
+  '@phosphor-icons/react':Object.assign({},...await Promise.all(
+    ['ArrowClockwise','ArrowUpRight','ChatCircleText','Clock','Crown','ShieldCheck','ShieldWarning']
+      .map(icon=>import('@phosphor-icons/react/dist/ssr/'+icon)))),
+  '@/lib/account-status-copy':statusCopy,
+  '@/lib/session-renewal':authMocks['@/lib/session-renewal'],
+});
+const statusSample={checkedAt:1797161000,playedSeconds:912300,highestLevel:255,vipLevel:0,ban:null,mute:null};
+for (const lang of ['es','pt','en']) {
+  const c=statusCopy.accountCopy(lang);
+  const htmlFor=data=>renderToStaticMarkup(React.createElement(AccountStatusDetails,{data:{...statusSample,...data},language:lang}));
+  const plain=htmlFor({});
+  assert.ok(plain.includes(c.normal) && plain.includes(c.standard) && plain.includes(c.open));
+  const vip=htmlFor({vipLevel:1,mute:{until:null,onLoginSeconds:600,reason:'Chat'}});
+  assert.ok(vip.includes(c.vip) && vip.includes(c.nextLogin) && vip.includes('10 min'));
+  const banned=htmlFor({vipLevel:2,ban:{start:1797160000,until:null,reason:'<script>test</script>'}});
+  assert.ok(banned.includes(c.plus) && banned.includes(c.permanent) && banned.includes(c.support));
+  assert.ok(!banned.includes(c.normal) && !banned.includes('<script>'));
+  const temp=htmlFor({ban:{start:1797160000,until:1797164000,reason:null}});
+  assert.ok(temp.includes(c.temporary) && temp.includes(c.until) && temp.includes('UTC'));
+  assert.ok(!htmlFor({vipLevel:3}).includes(c.plus));
+}
+console.log('PASS: membership, bans, mutes and private account details in ES/EN/PT.');
 const navigationMocks = {
   ...componentMocks,
   '@/lib/use-interface-copy': { useInterfaceCopy: () => text => text },
@@ -164,6 +189,8 @@ const { SiteShell } = await load('src/components/SiteShell.tsx', { ...navigation
 let accountFixture = null;
 let accountStateIndex = 0;
 const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
+  '@/lib/account-status-copy': await load('src/lib/account-status-copy.ts'),
+  '@/components/AccountStatusPanel': {AccountStatusPanel: ({children}) => React.createElement('section', {id:'private-account-status'},children)},
   '@/lib/account-access': await load('src/lib/account-access.ts'),
   '@/components/AccountAccessNotice': { AccountAccessNotice: () => null },
   '@/lib/session-renewal': await load('src/lib/session-renewal.ts'),
@@ -204,6 +231,7 @@ for (language of ['es', 'en', 'pt']) {
   const account = renderToStaticMarkup(React.createElement(AccountPage));
   const text = account.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
   assert.ok(account.includes('SyntheticPlayer'), 'Loaded account details must still render');
+  assert.ok(account.includes('private-account-status'));
   assert.ok(!/123456789|Obsolete catalog item|href="\/tienda/.test(account), 'Commerce data and navigation must not render');
   assert.ok(!text.includes(resources[language].translation.account.navPurchases), 'Purchase history must not render');
   assert.ok(text.includes(resources[language].translation.account.navAccountInfo) && text.includes(resources[language].translation.account.navSecurity.replaceAll('&', '&amp;')), 'Account information and security remain available');

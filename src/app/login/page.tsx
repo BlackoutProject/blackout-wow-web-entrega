@@ -16,6 +16,7 @@ import {
 import { SiteShell } from "@/components/SiteShell";
 import { useAuth } from "@/context/AuthContext";
 import { accessLink, hasLegacySpace, loginDestination, loginFields } from "@/lib/account-access";
+import { accountCopy } from "@/lib/account-status-copy";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { ApiError } from "@/lib/api";
 import { useInterfaceCopy } from "@/lib/use-interface-copy";
@@ -54,7 +55,7 @@ function LoginPageLoading() {
 
 function LoginPageContent() {
   const ui = useInterfaceCopy();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { login, accessToken, isAuthReady } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -96,7 +97,7 @@ function LoginPageContent() {
           rawMessage.includes("credenciales inválidas") ||
           rawMessage.includes("credenciales invalidas");
 
-        const rejected = err.status === 401 || looksLikeInvalidCredentials;
+        const rejected = err.status === 401 || (err.status < 429 && looksLikeInvalidCredentials);
         setShowRecovery(rejected);
         const friendlyMessage =
           rejected
@@ -258,7 +259,10 @@ function LoginPageContent() {
                   role="alert"
                 >
                   {error}
-                  {showRecovery && <p className="mt-2 leading-relaxed text-zinc-200">{t("auth.login.existingHelp")}</p>}
+                  {showRecovery && <>
+                    <p className="mt-2 leading-relaxed text-zinc-200">{t("auth.login.existingHelp")}</p>
+                    <Link href={accessLink("/recuperar",destination)} className="mt-3 inline-flex min-h-11 items-center rounded-md border border-amber-200/35 bg-amber-100/10 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-100/15">{accountCopy(i18n.language).help}</Link>
+                  </>}
                   {DISCORD_INVITE_URL && <a className="mt-2 block font-semibold text-amber-200 underline underline-offset-4" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{t("auth.login.help")}</a>}
                 </div>
               )}
@@ -290,14 +294,14 @@ function LoginPageContent() {
               </button>
             </form>
 
-            <p className="relative mt-8 border-t border-white/[0.08] pt-6 text-center">
+            {!showRecovery && <p className="relative mt-8 border-t border-white/[0.08] pt-6 text-center">
               <Link
                 href={accessLink("/recuperar", destination)}
                 className="text-sm font-medium text-sky-300/95 underline decoration-sky-500/35 underline-offset-4 transition hover:text-sky-200 hover:decoration-sky-400/55"
               >
                 {t("auth.login.forgotPassword")}
               </Link>
-            </p>
+            </p>}
           </div>
         </div>
       </div>

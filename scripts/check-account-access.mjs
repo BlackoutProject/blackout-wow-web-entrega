@@ -3,6 +3,62 @@ import {test,afterEach} from 'node:test';
 import {requireAccountSession} from '../src/lib/account-session.ts';
 import {GET as donorCatalog} from '../src/app/api/donor/catalog/route.ts';
 import {authenticatedVoteUser} from '../src/lib/voting/service.ts';
+import {accountStatus,readAccountStatus} from '../src/lib/account-status.ts';
+import {GET as myStatus} from '../src/app/api/account/status/route.ts';
+
+const owner={accountId:'55',username:'Example'};
+const statusRow={account_id:55,checked_at:2000,vip_level:0,ban_start:null,ban_end:null,ban_reason:null,
+  mute_time:'0',mute_reason:null,played_seconds:'3601',highest_level:255};
+
+test('private panel only accepts the game identity verified by the service',async()=>{
+  for (const code of [401,403,404,409]) {
+    globalThis.fetch=async()=>Response.json(owner,{status:code});
+    const result=await myStatus(valid());
+    assert.equal(result.status,code===401 || code===403 ? 401 : 409);
+    assert.equal(result.headers.get('Cache-Control'),'private, no-store');
+    assert.equal(result.headers.get('Vary'),'Authorization');
+    assert.deepEqual(Object.keys(await result.json()),['code']);
+  }
+  assert.equal((await myStatus(request())).status,401);
+  assert.equal((await myStatus(new Request('https://blackout.example/api/account/status?accountId=55'))).status,400);
+  const db={execute:async(sql,params)=>{
+    assert.equal(sql,'CALL blackout_armory.read_my_account_status(?,?)');
+    assert.deepEqual(params,['55','Example']);
+    return [[[statusRow],{}]];
+  }};
+  const result=await readAccountStatus(db,owner);
+  assert.equal(result.playedSeconds,3601);
+  assert.equal(result.highestLevel,255);
+  assert.equal(result.ban,null);
+  assert.equal(result.mute,null);
+  assert.equal(result.vipLevel,0);
+  for (const rows of [[],[statusRow,statusRow],[{...statusRow,account_id:99}]]) {
+    await assert.rejects(readAccountStatus({execute:async()=>[[rows,{}]]},owner),{code:'account_unlinked'});
+  }
+});
+
+test('missing or malformed SQL data cannot imply a clean account or standard membership',()=>{
+  for(const bad of [{vip_level:null},{ban_start:1},{ban_end:0},{ban_start:10,ban_end:1},{mute_time:undefined},{played_seconds:'not available'},{highest_level:-1}])
+    assert.throws(()=>accountStatus({...statusRow,...bad},owner));
+});
+test('temporary, permanent, pending, expired and absent restrictions remain distinct',()=>{
+  const read=changes=>accountStatus({...statusRow,...changes},owner);
+  assert.deepEqual(read({ban_start:12,ban_end:12,ban_reason:'Repeated spam'}).ban,{start:12,until:null,reason:'Repeated spam'});
+  assert.equal(read({ban_start:1,ban_end:2001}).ban.until,2001);
+  assert.equal(read({ban_start:1,ban_end:2000}).ban,null);
+  assert.equal(read({ban_start:2001,ban_end:3000}).ban,null);
+  assert.deepEqual(read({mute_time:-600}).mute,{until:null,onLoginSeconds:600,reason:null});
+  assert.equal(read({mute_time:2000}).mute,null);
+  assert.equal(read({mute_time:2001}).mute.until,2001);
+  for (const level of [0,1,2,9]) assert.equal(read({vip_level:level}).vipLevel,level);
+});
+test('private status does not return staff, email, IP, token or account identifiers',()=>{
+  const result=accountStatus({...statusRow,email:'hidden@example.invalid',bannedby:'internal staff',ban_start:1,ban_end:1,
+    ban_reason:'address 192.0.2.1',mute_time:2400,mute_reason:'hidden@example.invalid',token:'fake'},owner);
+  assert.equal(result.ban.reason,null);
+  assert.equal(result.mute.reason,null);
+  assert.deepEqual(Object.keys(result).sort(),['ban','checkedAt','highestLevel','mute','playedSeconds','vipLevel']);
+});
 
 const originalFetch=globalThis.fetch, enabled=process.env.VOTE_CLICKS_ENABLED;
 const originalEnv=Object.fromEntries(['NODE_ENV','ARMORY_LOCAL_SNAPSHOT','ARMORY_ENABLED'].map(key=>[key,process.env[key]]));

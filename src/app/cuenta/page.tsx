@@ -2,6 +2,8 @@
 import { accountSignal } from "@/lib/session-renewal";
 import { gameAccountProblem, gameIdentity, type AccountProblem } from "@/lib/account-access";
 import { AccountAccessNotice } from "@/components/AccountAccessNotice";
+import { AccountStatusPanel } from "@/components/AccountStatusPanel";
+import { accountCopy } from "@/lib/account-status-copy";
 
 import {useDialogFocus} from "@/lib/use-dialog-focus";
 import Link from "next/link";
@@ -146,6 +148,7 @@ function AccountModal({
 
 export default function AccountPage() {
   const { t, i18n } = useTranslation();
+  const copy = accountCopy(i18n.language);
   const { accessToken, isAuthReady, refreshSession } = useAuth();
   const router = useRouter();
   const [data, setData] = useState<GameAccountSummary | null>(null);
@@ -262,8 +265,6 @@ export default function AccountPage() {
           <LogoutButton />
         </div>}
 
-        {isAuthReady && accessToken && !error && <VoteCoinsPanel key={accessToken} accessToken={accessToken} username={dataToken === accessToken ? data?.username : undefined} />}
-
         {!isAuthReady && (
           <p className="mt-8 text-zinc-400">{t("account.loadingSession")}</p>
         )}
@@ -271,7 +272,7 @@ export default function AccountPage() {
           <p className="mt-8 text-zinc-400">{t("account.redirecting")}</p>
         )}
         {accessToken && error && <AccountAccessNotice problem={error} onRetry={() => setAttempt(value => value + 1)} />}
-        {accessToken && data && dataToken === accessToken && (
+        {isAuthReady && accessToken && !error && data && dataToken === accessToken && (
           <>
             <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
               <aside className="account-navigation metal-border order-2 h-fit w-full shrink-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_28px_rgba(2,6,23,0.38)] lg:sticky lg:order-1 lg:top-24 lg:w-56 lg:self-start lg:p-5">
@@ -315,13 +316,14 @@ export default function AccountPage() {
               </aside>
 
               <div className="order-1 min-w-0 flex-1 space-y-6 lg:order-2">
-                <div className="grid grid-cols-2 items-start gap-3 sm:gap-4 xl:grid-cols-4">
+                <AccountStatusPanel key={accessToken} token={accessToken} language={i18n.language}>
+                <div className="grid grid-cols-2 items-stretch gap-3 xl:grid-cols-4">
                   <StatCard label={t("account.statUser")} accent="amber">
                     <p className="truncate font-display text-xs font-medium tracking-tight text-amber-100 sm:text-sm">
                       {data.username}
                     </p>
                   </StatCard>
-                  <StatCard label={t("account.statStatus")} accent="emerald">
+                  <StatCard label={copy.connection} accent="emerald">
                     <p
                       className={
                         data.online
@@ -349,6 +351,7 @@ export default function AccountPage() {
                     </p>
                   </StatCard>
                 </div>
+                </AccountStatusPanel>
               </div>
             </div>
 
@@ -362,7 +365,12 @@ export default function AccountPage() {
             >
               <dl className="space-y-2.5 text-sm">
                 {[
+                  { label: t("account.statUser"), value: data.username },
+                  { label: t("account.statAccountId"), value: "#" + data.accountId },
                   { label: t("account.infoEmail"), value: data.email },
+                  { label: copy.web, value: data.portalRole || t("common.dash") },
+                  { label: copy.connection, value: data.online ? t("account.online") : t("account.offline") },
+                  { label: t("account.statChars"), value: data.characterCount },
                   {
                     label: t("account.infoCreated"),
                     value: data.joinDate ?? t("common.dash"),
@@ -379,7 +387,7 @@ export default function AccountPage() {
                     <dt className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                       {row.label}
                     </dt>
-                    <dd className="break-all text-zinc-200 sm:text-right sm:break-normal">
+                    <dd className="min-w-0 wrap-anywhere text-zinc-200 sm:text-right">
                       {row.value}
                     </dd>
                   </div>
@@ -452,6 +460,7 @@ export default function AccountPage() {
 
           </>
         )}
+        {isAuthReady && accessToken && !error && <VoteCoinsPanel key={accessToken} accessToken={accessToken} username={dataToken === accessToken ? data?.username : undefined} />}
         {!data && (
           <div className="mt-10 flex flex-wrap gap-4">
             <Link
