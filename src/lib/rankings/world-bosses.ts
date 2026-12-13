@@ -58,6 +58,7 @@ export async function readBossHistory(db?: ReadConnection, now = new Date()): Pr
   const entries = await readScores(db, source, available.length
     ? [month + "-01", ...worldBossEntries, ...params] : params);
   return { metric: "bosses", month, months: monthOptions(null, month, now), coverage: "lifetime",
+    bossFeedAvailable: available.length > 0,
     entries, state: entries.length ? "partial" : "tracking_pending",
     fetchedAt: now.toISOString(), lastRecordedAt: null, trackingSince: null };
 }
@@ -87,7 +88,8 @@ export async function readWorldBosses(month: string, db: ReadConnection, now: Da
   const first = status.first_month ? String(status.first_month) : null;
   const since = Number(status.installed) && status.since ? String(status.since) : null;
   const months = monthOptions([first, since?.slice(0, 7)].filter((v): v is string => !!v).sort()[0] ?? null, month, now);
-  const base = { metric: "bosses" as const, month, months, fetchedAt: now.toISOString() };
+  const base = { metric: "bosses" as const, month, months, fetchedAt: now.toISOString(),
+    bossFeedAvailable: Number(sources.installed) === 1 };
 
   // Only one source per month. A kill can also appear in log_encounter.
   const period = trackingWindow(month, since, status.latest ? String(status.latest) : null, now);

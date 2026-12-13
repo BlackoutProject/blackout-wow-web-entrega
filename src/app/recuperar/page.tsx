@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { apiJson } from "@/lib/api";
-import { accessLink } from "@/lib/account-access";
+import { apiJson, ApiError } from "@/lib/api";
+import { accessLink, accessReference, recoveryProblem } from "@/lib/account-access";
+import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { accountSignal } from "@/lib/session-renewal";
 import { prepareRecovery } from "@/lib/recovery-email";
 import { SiteShell } from "@/components/SiteShell";
@@ -16,8 +17,7 @@ function ForgotContent() {
   const next = useSearchParams().get("next");
   const reset = accessLink("/restablecer", next);
   const submitting = useRef(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ key: string; reference: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
 
@@ -27,21 +27,20 @@ function ForgotContent() {
     const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
     submitting.current = true;
     setError(null);
-    setMsg(null);
     setLoading(true);
     try {
-      const r = await apiJson<{ message: string }>("/api/v1/auth/forgot-password", {
+      await apiJson("/api/v1/auth/forgot-password", {
         method: "POST",
         body: JSON.stringify({ email }),
         signal: accountSignal(15000), cache: "no-store",
       });
-      setMsg(r?.message || "");
       setRedirecting(true);
       prepareRecovery(email);
       router.push(reset);
     } catch (err) {
       submitting.current = false;
-      setError(err instanceof Error ? err.message : "Error");
+      const status = err instanceof ApiError ? err.status : -1;
+      setError({key:recoveryProblem(status, "MAIL"), reference:accessReference("MAIL", status)});
     } finally {
       setLoading(false);
     }
@@ -51,7 +50,7 @@ function ForgotContent() {
     <SiteShell>
       <div className="mx-auto max-w-md px-4 py-16">
         <h1 className="font-display text-3xl font-semibold text-zinc-50">{t("auth.forgot.title")}</h1>
-        <p className="mt-2 text-sm text-zinc-500">
+        <p className="mt-2 text-sm text-zinc-300">
           {t("auth.forgot.subtitle")}
         </p>
         <form method="post" onSubmit={onSubmit} className="mt-8 space-y-4" aria-busy={loading}>
@@ -63,12 +62,12 @@ function ForgotContent() {
               required
             />
           </div>
-          {msg && (
-            <p className="text-sm text-sky-300">
-              {msg} {redirecting ? t("auth.forgot.redirectingHint") : ""}
-            </p>
-          )}
-          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+          {redirecting && <p role="status" className="text-sm text-zinc-200">{t("auth.forgot.redirectingHint")}</p>}
+          {error && <div role="alert" className="space-y-2 text-sm text-red-200">
+            <p>{t(error.key)}</p>
+            <p className="select-all text-xs tabular-nums text-zinc-200" dir="ltr">{error.reference}</p>
+            {DISCORD_INVITE_URL && <a className="inline-block text-amber-200 underline" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{t("auth.login.help")}</a>}
+          </div>}
           <button
             type="submit"
             disabled={loading || redirecting}

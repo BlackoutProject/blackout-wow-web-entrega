@@ -148,6 +148,7 @@ test('the game and both web sources agree on the exact 46 Blackout world bosses'
     }},new Date('2026-12-31T23:59:59Z'));
     assert.deepEqual(result.months,['2026-12','2026-11']);
     assert.equal(result.state,installed?'partial':'tracking_pending');
+    assert.equal(result.bossFeedAvailable,Boolean(installed));
     assert.deepEqual(result.entries,[]);
   }
 });
@@ -281,6 +282,7 @@ test('the historical boss search includes past months, keeps the exact allowlist
       return [[{guid:1,name:'Example',class_id:1,score:'32',by_boss:{50800:'12',2000113:'20'}}]];
     }};
     const data=await readBossHistory(db,now);
+    assert.equal(data.bossFeedAvailable,installed);
     assert.equal(data.entries[0].score,'32');
     assert.equal(data.state,'partial');
     assert.equal(rankingPrize(data,now),null);

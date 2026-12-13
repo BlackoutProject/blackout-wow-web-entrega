@@ -5,7 +5,21 @@ import {GET as donorCatalog} from '../src/app/api/donor/catalog/route.ts';
 import {authenticatedVoteUser} from '../src/lib/voting/service.ts';
 import {accountStatus,readAccountStatus} from '../src/lib/account-status.ts';
 import {GET as myStatus} from '../src/app/api/account/status/route.ts';
-import {loginProblem} from '../src/lib/account-access.ts';
+import {accessReference,loginProblem,recoveryProblem} from '../src/lib/account-access.ts';
+
+test('support references contain only the failed step, status and UTC time',()=>{
+  const at=new Date('2026-12-13T10:00:11.111Z');
+  assert.equal(accessReference('LOGIN',500,at),'LOGIN-500 · 2026-12-13 10:00:11 UTC');
+  assert.equal(accessReference('MAIL',0,at),'MAIL-NET · 2026-12-13 10:00:11 UTC');
+  assert.match(accessReference('RESET',-1,at),/^RESET-APP/);
+  assert.equal(recoveryProblem(401,'RESET'),'auth.reset.invalid');
+  assert.equal(recoveryProblem(400,'MAIL'),'auth.forgot.failed');
+  assert.equal(recoveryProblem(503,'RESET'),'auth.reset.failed');
+  for(const step of ['MAIL','RESET']){
+    assert.equal(recoveryProblem(0,step),'auth.login.offline');
+    assert.equal(recoveryProblem(429,step),'auth.login.rateLimited');
+  }
+});
 
 test('portal login recognizes explicit credential rejections even inside an internal error',()=>{
   assert.equal(loginProblem({status:500,message:'Error interno',detail:'Bad credentials'}),'credentials');

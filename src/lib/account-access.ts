@@ -36,6 +36,20 @@ export function hasLegacySpace(value: string) {
   return value.length > 1 && value === value.trim() + " ";
 }
 
+// Generated on the device. Support only needs the step, HTTP status and
+// time to correlate an incident. Never include request or response content.
+export function accessReference(step: "LOGIN" | "MAIL" | "RESET", status: number, now = new Date()) {
+  const code = status === 0 ? "NET" : Number.isInteger(status) && status >= 100 && status <= 599 ? status : "APP";
+  return `${step}-${code} · ${now.toISOString().slice(0, 19).replace("T", " ")} UTC`;
+}
+
+export function recoveryProblem(status: number, step: "MAIL" | "RESET") {
+  if (status === 429) return "auth.login.rateLimited";
+  if (status === 0) return "auth.login.offline";
+  if (step === "RESET" && [400, 401, 403, 410, 422].includes(status)) return "auth.reset.invalid";
+  return step === "MAIL" ? "auth.forgot.failed" : "auth.reset.failed";
+}
+
 // The portal also wraps BadCredentialsException in a 500 with a generic
 // "Error interno" and a specific detail. Only interpret known login errors.
 export function loginProblem({ status, message, detail }: {

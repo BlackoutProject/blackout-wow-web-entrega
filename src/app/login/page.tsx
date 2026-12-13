@@ -15,7 +15,7 @@ import {
 } from "@/components/AuthFormUi";
 import { SiteShell } from "@/components/SiteShell";
 import { useAuth } from "@/context/AuthContext";
-import { accessLink, hasLegacySpace, loginDestination, loginFields, loginProblem } from "@/lib/account-access";
+import { accessLink, accessReference, hasLegacySpace, loginDestination, loginFields, loginProblem } from "@/lib/account-access";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { ApiError } from "@/lib/api";
 
@@ -63,6 +63,7 @@ function LoginPageContent() {
   const showRecovery = error === "credentials";
   const [trailingSpace, setTrailingSpace] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [reference, setReference] = useState("");
   const fromRegistration = searchParams.get("registered") === "1";
 
   useEffect(() => {
@@ -76,6 +77,7 @@ function LoginPageContent() {
     const form = new FormData(e.currentTarget);
     setTrailingSpace(hasLegacySpace(String(form.get("username") ?? "")));
     const fields = loginFields(form);
+    setReference("");
     if (!fields) {
       setError("required");
       return;
@@ -87,6 +89,7 @@ function LoginPageContent() {
       await login(fields.username, fields.password);
     } catch (err) {
       setError(err instanceof ApiError ? loginProblem(err) : "failed");
+      setReference(accessReference("LOGIN", err instanceof ApiError ? err.status : -1));
       submitting.current = false;
       setLoading(false);
     }
@@ -237,7 +240,8 @@ function LoginPageContent() {
                     <p className="mt-2 leading-relaxed text-zinc-200">{t("auth.login.existingHelp")}</p>
                     <Link href={accessLink("/recuperar", destination)} className="mt-3 inline-flex min-h-11 items-center rounded-md border border-amber-200/35 bg-amber-100/10 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-100/15">{t("auth.forgot.title")}</Link>
                   </>}
-                  {DISCORD_INVITE_URL && <a className="mt-2 block font-semibold text-amber-200 underline underline-offset-4" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{t("auth.login.help")}</a>}
+                  {reference && <p className="mt-3 select-all text-xs leading-relaxed tabular-nums text-zinc-200" dir="ltr">{reference}</p>}
+                  {reference && DISCORD_INVITE_URL && <a className="mt-2 block font-semibold text-amber-200 underline underline-offset-4" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{t("auth.login.help")}</a>}
                 </div>
               )}
 

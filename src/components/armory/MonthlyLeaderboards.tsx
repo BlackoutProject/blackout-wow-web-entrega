@@ -87,9 +87,10 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const pending = error === "not_ready" || data?.state === "tracking_pending", before = data?.state === "before_tracking";
   const expired = error === "session_expired", login = locked || expired;
   const loading = !invalid && !login && !data && !error;
-  const delayed = data && trackingDelayed(data);
+  const delayed = !!data && trackingDelayed(data);
   const missingBossHistory = metric === "bosses" && !!data && !data.entries.length &&
     (data.coverage === "recorded_encounters" || data.state !== "ready" || delayed);
+  const disconnected = missingBossHistory && data.bossFeedAvailable === false;
   const missingClose = month < currentMonth && data?.prize?.status === "unconfirmed" && !data.entries.length;
   const title = invalid ? c.invalid : login ? c.login : missingBossHistory ? c.bossEmpty : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
   const body = login ? c.loginBody : missingBossHistory ? total ? c.bossNoHistory : c.bossEmptyBody.replace("{month}", labelMonth(month)) : missingClose ? c.closeBody : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : total ? c.emptyTotal : c.emptyBody;
@@ -102,7 +103,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   }) + " UTC";
   const partial = data?.state === "partial";
   const previous = previousRankingMonth(currentMonth);
-  const prize = !total && !invalid && month >= "2026-11" ? prizeCalendar(month) : null;
+  const prize = !total && !invalid && month >= "2026-11" && !(metric === "bosses" && !data?.entries.length) ? prizeCalendar(month) : null;
   const awardDate = prize ? new Date(prize.awardAt).toLocaleDateString(language, {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   }) : "";
@@ -169,13 +170,12 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         </li>;
       })}</ol> : missingBossHistory ? <div className={styles.coverage} role="status">
         <Skull size={23} weight="duotone"/>
-        <div><strong>{title}</strong><p>{body}</p>
-          <Link className={styles.creaturesLink} href={rankingPath("creatures", month, currentMonth)}>{c.allCreatures}<ArrowRight size={16}/></Link>
+        <div><strong>{disconnected ? c.bossDisconnected : title}</strong><p>{disconnected ? c.bossDisconnectedBody : body}</p>
         </div>
       </div> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(rankingPath("votes", month, currentMonth))}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
-      {metric === "bosses" && !invalid && <WorldBossRoster language={language}/>}
+      {metric === "bosses" && !invalid && <WorldBossRoster language={language} showAll={missingBossHistory}/>}
       <footer className={styles.footer}>
-        <p>{total ? totalRule : c.reset} {c.rules}</p>
+        <p>{total || missingBossHistory ? totalRule : c.reset} {c.rules}</p>
         {metric === "bosses" && !total && !!data?.entries.length && <p>{partial ? c.bossPartial : c.bossNote}</p>}
         {metric === "votes" && !login && <p>{c.voteNote}</p>}
         {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}
