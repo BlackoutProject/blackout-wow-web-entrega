@@ -55,16 +55,21 @@ try {
     await run("UPDATE acore_characters_new.characters SET totaltime=2300,totalKills=86 WHERE guid=711; UPDATE acore_characters_new.character_achievement_progress SET counter=7011 WHERE guid=711 AND criteria=4944");
     await run(sample);
     assert.deepEqual(await scores(),[...dec,[711,"2027-01",100000,2,7],[712,"2027-01",0,0,0]]);
+    await run(`CREATE OR REPLACE VIEW ranking_account_hours_public AS
+      SELECT DATE_FORMAT(s.month_start,'%Y-%m') period_key,MIN(c.guid) guid,SUM(s.played_ms) played_ms,
+        MIN(s.first_seen) first_seen,MAX(s.last_seen) last_seen,0 incomplete
+      FROM acore_characters_new.characters c JOIN ranking_samples_public s USING(guid)
+      GROUP BY s.month_start,c.account`);
     for (const [metric,decScore,janScore] of [["pvp","3","2"],["playtime","600000","100000"],["creatures","4","7"]]) {
       for (const [month,expected] of [["2026-12",decScore],["2027-01",janScore]]) {
         const board=await readMonthlyRanking(metric,month,db,new Date("2027-01-01T00:06Z"));
         assert.equal(board.entries[0].score,expected);
-        assert.equal(board.coverage,"counter_samples");
+        assert.equal(board.coverage,metric==="playtime"?"account_hours":"counter_samples");
         assert.deepEqual(board.months,["2027-01","2026-12","2026-11"]);
       }
     }
     console.log("OK · UTC midnight, final five minutes, archive, duplicate reads, staff, veteran, new player, January and December through API service");
   } finally {
-    await run("SET TIMESTAMP=0; DROP EVENT IF EXISTS blackout_sample_activity; DROP VIEW IF EXISTS ranking_samples_public; DROP TABLE IF EXISTS blackout_monthly_counters; DROP TABLE IF EXISTS acore_characters_new.characters; RENAME TABLE acore_characters_new.saved_fixture_chars TO acore_characters_new.characters;");
+    await run("SET TIMESTAMP=0; DROP EVENT IF EXISTS blackout_sample_activity; DROP VIEW IF EXISTS ranking_account_hours_public; DROP VIEW IF EXISTS ranking_samples_public; DROP TABLE IF EXISTS blackout_monthly_counters; DROP TABLE IF EXISTS acore_characters_new.characters; RENAME TABLE acore_characters_new.saved_fixture_chars TO acore_characters_new.characters;");
   }
 } finally { await db.end(); }

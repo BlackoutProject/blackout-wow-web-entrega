@@ -5,9 +5,10 @@ import archive from "../../data/rankings/2026-12-new.json";
 import { monthBounds, monthOptions, rankedEntries, trackingWindow, RankingError, type MonthlyRanking, type RankingMetric } from "./protocol";
 import { validNewCharacterScores } from "./archive";
 import { readEligibility } from "./eligibility";
+import { readAccountHours } from "./account-hours";
 
 type Row = RowDataPacket & Record<string, unknown>;
-const columns = { pvp: "pvp_kills", creatures: "creature_kills", playtime: "played_ms" } as const;
+const columns = { pvp: "pvp_kills", creatures: "creature_kills" } as const;
 type Activity = keyof typeof columns;
 
 // This one-off export predates the collector. Only characters created that month
@@ -21,7 +22,7 @@ async function recovered(metric: Activity, month: string, db: ReadConnection, no
   const rows = scores.flatMap(([guid, score]) => {
     if (eligible && !eligible(guid)) return [];
     const character = characters.find(c => Number(c.guid) === guid && c.name === names[guid]);
-    return character ? [{ ...character, score: metric === "playtime" ? score * 1000 : score }] : [];
+    return character ? [{ ...character, score }] : [];
   });
   if (!rows.length) return null;
   return { metric, month, months: monthOptions(month, month, now), entries: rankedEntries(rows),
@@ -33,6 +34,7 @@ async function recovered(metric: Activity, month: string, db: ReadConnection, no
 export async function readMonthlyRanking(metric: RankingMetric, month: string, db?: ReadConnection, now = new Date()): Promise<MonthlyRanking> {
   if (!db) return withArmoryDatabase(connection => readMonthlyRanking(metric, month, connection, now));
   monthBounds(month);
+  if (metric === "playtime") return readAccountHours(db, month, now);
   const allowed = await readEligibility(db);
   let rows: Row[] = [], first: string | null = null, trackingSince: string | null = null, lastRecordedAt: string | null = null;
   let state: MonthlyRanking["state"] = "ready";

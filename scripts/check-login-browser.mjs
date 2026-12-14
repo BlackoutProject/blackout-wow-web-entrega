@@ -147,7 +147,7 @@ try {
       }
       if (i!==5) await submit.click();
       await page.waitForURL(base+(mobile?"/votar":"/cuenta"),{timeout:18000});
-      const balance = page.locator(mobile?"aside strong[aria-live=polite]":"#vote-coins [aria-live=polite] strong");
+      const balance = page.locator(mobile?"#votos strong[aria-live=polite]":"#vote-coins [aria-live=polite] strong");
       await balance.filter({hasText:/^37$/}).first().waitFor({timeout:10000});
       if (!mobile) await page.locator("#vote-coins").getByText(/TestUser/).waitFor({timeout:5000});
       assert.ok(verified.includes("/api/v1/me/game-account") && verified.includes("/api/vote-coins"));

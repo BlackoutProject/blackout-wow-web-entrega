@@ -213,7 +213,7 @@ function fixture({players=roster,module=false,samples=false}={}) {
   }};
 }
 test('only the captured month has a partial result and it is never combined with live scores',async()=>{
-  for (const [category,length] of [['playtime',10],['creatures',10],['pvp',7]]){
+  for (const [category,length] of [['creatures',10],['pvp',7]]){
     const result=await readMonthlyRanking(category,'2026-12',fixture(),now);
     assert.equal(result.coverage,'new_characters');
     assert.equal('born' in result,false);
@@ -222,18 +222,36 @@ test('only the captured month has a partial result and it is never combined with
     assert.equal(result.state,'partial');
     assert.equal(result.entries.length,length);
     assert.deepEqual(result.entries.map(e=>[Number(e.guid),e.score]), archive[category].map(([id,value])=>
-      [id,String(value * (category==='playtime'?1000:1))]));
-    if(category==='playtime') assert.ok(result.entries.every(e=>Number(e.score)<=now-Date.parse(archive.month+'-01T00:00:00Z')));
+      [id,String(value)]));
     assert.equal(new Set(result.entries.map(row=>row.guid)).size,length);
     assert.ok(result.entries.every((e,i,a)=>i===0||BigInt(e.score)<=BigInt(a[i-1].score)));
     for (const month of ['2026-11','2027-01']) assert.equal((await readMonthlyRanking(category,month,fixture(),new Date('2027-01-03T00:00Z'))).entries.length,0);
   }
 });
+const hours = JSON.parse(await readFile('src/data/rankings/2026-12-playtime.json','utf8'));
+const hoursNow = new Date(hours.recordedAt);
+test('December counts veteran increments and new characters by account and cannot award a partial prize',async()=>{
+  const db=fixture({players:hours.leaders});
+  const result=await readMonthlyRanking('playtime','2026-12',db,hoursNow);
+  assert.equal(result.groupBy,'account');
+  assert.equal(result.coverage,'account_hours');
+  assert.equal(result.state,'partial');
+  assert.equal(result.trackingSince,hours.trackingSince);
+  assert.deepEqual(result.entries.map(e=>[e.name,+e.score]),hours.leaders.map(r=>[r.name,r.seconds*1000]));
+  assert.equal(result.entries.length,10);
+  assert.equal((await readMonthlyRanking('playtime','2026-11',db,hoursNow)).entries.length,0);
+  const end = new Date("2027-01-02T00:00Z");
+  assert.equal(rankingPrize(await readMonthlyRanking('playtime','2026-12',db,end),end).winner,null);
+  const staff={async execute(sql,params){return rosterQuery(sql,['player:'+hours.leaders[0].guid])??db.execute(sql,params)}};
+  const filtered=await readMonthlyRanking('playtime','2026-12',staff,hoursNow);
+  assert.equal(filtered.entries[0].name,hours.leaders[1].name);
+  assert.equal(filtered.entries[0].rank,1);
+});
 test('a deleted, reassigned or renamed character cannot inherit an archived score',async()=>{
-  const db=fixture({players:[{guid:'659',name:'Other'}, {guid:'671',name:'Blixer'}]});
-  const result=await readMonthlyRanking('playtime','2026-12',db,now);
+  const db=fixture({players:[{guid:'624',name:'Other'}, {guid:'671',name:'Blixer'}]});
+  const result=await readMonthlyRanking('playtime','2026-12',db,hoursNow);
   assert.deepEqual(result.entries.map(e=>e.guid),['671']);
-  assert.equal((await readMonthlyRanking('playtime','2026-12',fixture({players:[]}),now)).state,'tracking_pending');
+  await assert.rejects(readMonthlyRanking('playtime','2026-12',fixture({players:[]}),hoursNow),/not_ready/);
 });
 test('active monthly counters and the game module take precedence over the snapshot without doubling it',async()=>{
   for (const module of [true,false]){
@@ -252,8 +270,8 @@ test('a stopped collector cannot claim a later month or hide the dated December 
     if(sql.includes('ranking_status_public')) return [[{started_at:'2026-11-07T10:00:00Z',last_seen_at:'2026-11-30T23:59:00Z'}]];
     return fixture().execute(sql,params);
   }};
-  assert.equal((await readMonthlyRanking('playtime','2026-12',db,now)).coverage,'new_characters');
-  const empty=await readMonthlyRanking('playtime','2027-01',db,new Date('2027-01-03T00:00Z'));
+  assert.equal((await readMonthlyRanking('creatures','2026-12',db,now)).coverage,'new_characters');
+  const empty=await readMonthlyRanking('creatures','2027-01',db,new Date('2027-01-03T00:00Z'));
   assert.equal(empty.state,'tracking_pending');
   assert.equal(empty.lastRecordedAt,null);
   assert.deepEqual(empty.entries,[]);
@@ -265,7 +283,7 @@ test('a later game module does not hide an earlier month collected by MySQL',asy
     if (sql.includes('ranking_status_public')) return [[{started_at:'2027-01-01T00:00:00Z',last_seen_at:'2027-01-02T00:00:00Z'}]];
     return sampled.execute(sql,params);
   }};
-  const record=await readMonthlyRanking('playtime','2026-12',db,new Date('2027-01-02T00:00Z'));
+  const record=await readMonthlyRanking('creatures','2026-12',db,new Date('2027-01-02T00:00Z'));
   assert.equal(record.coverage,'counter_samples');
   assert.equal(record.entries[0].score,'789');
   assert.deepEqual(record.months,['2027-01','2026-12','2026-11']);
@@ -347,9 +365,9 @@ test('a live lifetime view takes precedence and only returns the top 10',async()
   const result=await readLifetimePlaytime({async execute(sql,params){
     const setup=rosterQuery(sql); if(setup) return setup;
     if(sql.includes('information_schema.TABLES')) return [[{installed:1}]];
-    assert.match(sql,/ranking_records_public/);
-    assert.deepEqual(params,['playtime']);
-    assert.match(sql,/ORDER BY r.score DESC,r.guid ASC LIMIT 10/);
+    assert.match(sql,/ranking_account_hours_public/);
+    assert.deepEqual(params,['total']);
+    assert.match(sql,/ORDER BY h.played_ms DESC,h.guid ASC LIMIT 10/);
     return [[{guid:10,name:'Druidmasters',score:900000000,class_id:11}]];
   }},now);
   assert.equal(result.entries[0].score,'900000000');
@@ -361,8 +379,11 @@ test('records use the same eligible Blackout roster, including the live top ten'
   for (const metric of ['playtime','pvp','creatures']) {
     const saved=JSON.parse(await readFile('src/data/rankings/'+metric+'-total.json','utf8'));
     assert.match(saved.recordedAt,/Z$/);
-    cut??=[saved.recordedAt,saved.characters];
-    assert.deepEqual([saved.recordedAt,saved.characters],cut);
+    if(metric==='playtime') assert.equal(saved.groupBy,'account');
+    else {
+      cut??=[saved.recordedAt,saved.characters];
+      assert.deepEqual([saved.recordedAt,saved.characters],cut);
+    }
     const db={async execute(sql,params){
       const setup=rosterQuery(sql); if(setup) return setup;
       if(sql.includes('information_schema.TABLES')) return [[]];

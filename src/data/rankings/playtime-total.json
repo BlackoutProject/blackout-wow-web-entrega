@@ -1,16 +1,18 @@
 {
-  "recordedAt": "2026-12-13T14:52:49Z",
-  "characters": 565,
+  "groupBy": "account",
+  "recordedAt": "2026-12-14T07:47:07Z",
+  "characters": 572,
+  "accounts": 314,
   "leaders": [
-    {"guid":10,"name":"Druidmasters","seconds":746452},
-    {"guid":182,"name":"Crimetime","seconds":435242},
+    {"guid":163,"name":"Ivy","seconds":973157},
+    {"guid":10,"name":"Druidmasters","seconds":861195},
+    {"guid":182,"name":"Crimetime","seconds":666261},
     {"guid":53,"name":"Eva","seconds":364185},
-    {"guid":78,"name":"Arthax","seconds":345117},
-    {"guid":659,"name":"Tatilover","seconds":261864},
-    {"guid":164,"name":"Troy","seconds":252282},
-    {"guid":25,"name":"Canopus","seconds":228002},
-    {"guid":409,"name":"Cross","seconds":199491},
-    {"guid":30,"name":"Peluche","seconds":177468},
-    {"guid":208,"name":"Fury","seconds":161693}
+    {"guid":78,"name":"Arthax","seconds":346080},
+    {"guid":76,"name":"Fred","seconds":291500},
+    {"guid":624,"name":"Srpedazo","seconds":288086},
+    {"guid":525,"name":"Ares","seconds":247325},
+    {"guid":397,"name":"Payasoxx","seconds":240837},
+    {"guid":25,"name":"Canopus","seconds":234982}
   ]
 }

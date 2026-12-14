@@ -37,11 +37,20 @@ try {
     await db.query("INSERT INTO acore_characters_new.blackout_ranking_session VALUES(?,?,'2026-12-01',?,?,?,'2026-12-12')",[String(guid).padStart(32,'0'),guid,100,1000-guid,3600000*guid]);
     await db.query("INSERT INTO acore_characters_new.blackout_ranking_session VALUES(?,?,'2026-11-01',?,?,?,'2026-11-30')",[String(guid).padStart(32,'0'),guid,200+guid,300+guid,7200000*(13-guid)]);
   }
+  // The account board reads only grouped rows, even when simulating the game module.
+  await db.query(`CREATE OR REPLACE VIEW ranking_account_hours_public AS
+    SELECT DATE_FORMAT(s.month_start,'%Y-%m') period_key,MIN(c.guid) guid,SUM(s.played_ms) played_ms,
+      MIN(t.started_at) first_seen,MAX(t.last_seen_at) last_seen,0 incomplete
+    FROM acore_characters_new.characters c JOIN ranking_activity_public s USING(guid)
+    CROSS JOIN ranking_status_public t GROUP BY s.month_start,c.account`);
   const dec=await readMonthlyRanking('playtime','2026-12',db,now),nov=await readMonthlyRanking('playtime','2026-11',db,now);
   assert.equal(dec.state,'ready'); assert.equal(nov.state,'partial');
   assert.equal(nov.lastRecordedAt,'2026-12-01T00:00:00.000Z');
   assert.equal(dec.trackingSince,'2026-12-01T00:00:00.000Z');
   assert.equal(dec.entries.length,10); assert.equal(dec.entries[0].guid,'12'); assert.equal(nov.entries[0].guid,'1'); assert.equal(dec.entries[0].score,String(3600000*12));
+  assert.equal(nov.entries[0].score,String(7200000*(12+11)));
+  assert.ok(nov.entries.every(r=>r.guid!=='2'));
+  await db.query("DROP VIEW ranking_account_hours_public");
   assert.equal((await readMonthlyRanking('pvp','2026-12',db,now)).entries[0].guid,'1');
   assert.equal((await readMonthlyRanking('creatures','2026-12',db,now)).entries[0].guid,'1');
   assert.equal((await readMonthlyRanking('pvp','2026-10',db,now)).state,'before_tracking');

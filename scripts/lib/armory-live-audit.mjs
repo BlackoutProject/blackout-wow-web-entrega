@@ -1,5 +1,7 @@
 // Read-only production acceptance. Never loads credentials or saves response bodies.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 
 const essentialTables = ['itemdisplayinfo', 'chrraces', 'charsections', 'charhairgeosets', 'characterfacialhairstyles', 'creaturedisplayinfo', 'creaturemodeldata'];
 const privateKeys = /^(?:account(?:_?id)?|email|password|salt|verifier|sessionkey|last_?ip|ip|username|token)$/i;
@@ -44,19 +46,13 @@ function listing(body, now) {
   assert.equal(body.characters, demographics.community.total, 'headline_total_mismatch');
   assert.ok(demographics.current.total <= demographics.community.total, 'current_exceeds_community');
 }
-async function prefix(response, length) {
-  assert.ok(response.body, 'missing_asset_body');
-  const reader = response.body.getReader(), chunks = [];
-  let size = 0;
-  try {
-    while (size < length) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const part = value.subarray(0, length - size);
-      chunks.push(part); size += part.length;
-    }
-  } finally { await reader.cancel(); }
-  return Buffer.concat(chunks);
+function verifyTable(bytes, offset, length) {
+  assert.ok(Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(length) &&
+    length >= 20 && offset + length <= bytes.length, 'invalid_dbc_range');
+  assert.equal(bytes.subarray(offset, offset + 4).toString(), 'WDBC', 'invalid_dbc_magic');
+  const records = bytes.readUInt32LE(offset + 4), size = bytes.readUInt32LE(offset + 12);
+  assert.ok(records && bytes.readUInt32LE(offset + 8) && size, 'empty_dbc_table');
+  assert.ok(20 + records * size + bytes.readUInt32LE(offset + 16) <= length, 'truncated_dbc_table');
 }
 
 export async function auditArmory(base, { fetcher = fetch, now = new Date() } = {}) {
@@ -68,10 +64,10 @@ export async function auditArmory(base, { fetcher = fetch, now = new Date() } = 
     const result = { name, path, passed: false };
     let response;
     try {
-      response = await fetcher(new URL(path, origin), { method: 'GET', signal: AbortSignal.timeout(20000), ...(binary ? { headers: { Range: 'bytes=0-19' } } : {}) });
+      response = await fetcher(new URL(path, origin), { method: 'GET', signal: AbortSignal.timeout(20000) });
       result.status = response.status;
       assert.ok((Array.isArray(status) ? status : [status]).includes(response.status), 'unexpected_http_status');
-      const body = binary ? await prefix(response, 20) : await response.json();
+      const body = binary ? Buffer.from(await response.arrayBuffer()) : await response.json();
       await validate(body);
       result.passed = true;
       return body;
@@ -122,12 +118,24 @@ export async function auditArmory(base, { fetcher = fetch, now = new Date() } = 
   } else {
     for (const name of ['exact_search', 'second_page', 'profile_es', 'profile_en', 'profile_pt']) checks.push({ name, passed: false, issue: 'blocked_by_directory_failure' });
   }
-  for (let i = 0; i < essentialTables.length; i += 3) await Promise.all(essentialTables.slice(i, i + 3).map(name =>
-    check(`asset_${name}`, `/api/armory/assets/dbfilesclient/${name}.dbc`, [200, 206], bytes => {
-      assert.equal(bytes.length, 20, 'invalid_dbc_header');
-      assert.equal(bytes.subarray(0, 4).toString(), 'WDBC', 'invalid_dbc_magic');
-      assert.ok(bytes.readUInt32LE(4) > 0 && bytes.readUInt32LE(8) > 0 && bytes.readUInt32LE(12) > 0, 'empty_dbc_table');
-    }, true)));
+  // Match the viewer's index and verify every essential DBC in its shared pack.
+  const packs = new Map();
+  await check('asset_index', '/armory-v1/index.json', 200, index => {
+    for (const table of essentialTables) {
+      const row = index?.['dbfilesclient/' + table + '.dbc'];
+      assert.ok(Array.isArray(row) && row.length === 3 && /^[a-f0-9]{20}$/.test(row[0]), 'missing_dbc_entry');
+      const [id, offset, length] = row;
+      if (!packs.has(id)) packs.set(id, []);
+      packs.get(id).push({ offset, length });
+    }
+  });
+  for (const [id, tables] of packs) {
+    await check('asset_pack_' + id, '/armory-v1/' + id + '.pack', 200, compressed => {
+      assert.equal(createHash('sha256').update(compressed).digest('hex').slice(0,20), id, 'incorrect_pack_version');
+      const bytes = gunzipSync(compressed, { maxOutputLength: 64 * 1024 * 1024 });
+      for (const {offset, length} of tables) verifyTable(bytes, offset, length);
+    }, true);
+  }
   const apiPassed = checks.filter(row => !row.name.startsWith('asset_')).every(row => row.passed);
   const essentialAssetsPassed = checks.filter(row => row.name.startsWith('asset_')).every(row => row.passed);
   return { checkedAt: now.toISOString(), target: origin.origin, readOnly: true, apiPassed, essentialAssetsPassed,

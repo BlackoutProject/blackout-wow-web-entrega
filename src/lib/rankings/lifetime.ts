@@ -3,7 +3,7 @@ import type { RowDataPacket } from "mysql2/promise";
 import { withArmoryDatabase, type ReadConnection } from "../armory/database";
 import { readEligibility } from "./eligibility";
 import creatures from "../../data/rankings/creatures-total.json";
-import playtime from "../../data/rankings/playtime-total.json";
+import { readAccountHours } from "./account-hours";
 import pvp from "../../data/rankings/pvp-total.json";
 import { monthOptions, rankedEntries, RankingError, utcMonth, type LifetimeMetric, type MonthlyRanking } from "./protocol";
 
@@ -14,6 +14,7 @@ export function readLifetimePlaytime(db?: ReadConnection, now = new Date()) {
 
 export async function readLifetime(metric: LifetimeMetric, db?: ReadConnection, now = new Date()): Promise<MonthlyRanking> {
   if (!db) return withArmoryDatabase(connection => readLifetime(metric, connection, now));
+  if (metric === "playtime") return readAccountHours(db, "total", now);
   const month = utcMonth(now);
   const base = { metric, month, months: monthOptions(null, month, now), coverage: "lifetime" as const,
     trackingSince: null, fetchedAt: now.toISOString(), state: "ready" as const };
@@ -28,7 +29,7 @@ export async function readLifetime(metric: LifetimeMetric, db?: ReadConnection, 
     if (new Set(rows.map(r => String(r.guid))).size !== rows.length) throw new RankingError("invalid_data");
     return { ...base, entries: rankedEntries(rows), lastRecordedAt: base.fetchedAt };
   }
-  const saved = { playtime, pvp, creatures }[metric];
+  const saved = { pvp, creatures }[metric];
   if (!saved.recordedAt.endsWith("Z") || !(Date.parse(saved.recordedAt) <= now.getTime())) throw new RankingError("not_ready");
   const ids = saved.leaders.map(row => row.guid);
   if (!ids.length || ids.length > 10 || new Set(ids).size !== ids.length) throw new RankingError("invalid_data");
@@ -38,7 +39,7 @@ export async function readLifetime(metric: LifetimeMetric, db?: ReadConnection, 
     // The audited export already excludes staff. Recheck promotions when connected.
     if (allowed && !allowed.player(leader.guid)) return [];
     const character = characters.find(row => Number(row.guid) === leader.guid && row.name === leader.name);
-    const score = "kills" in leader ? leader.kills : leader.seconds * 1000;
+    const score = leader.kills;
     if (!Number.isSafeInteger(score) || score <= 0) throw new RankingError("invalid_data");
     return character ? [{ ...character, score }] : [];
   });

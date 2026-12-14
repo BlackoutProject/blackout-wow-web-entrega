@@ -3,7 +3,8 @@ export type RankingMetric = typeof rankingMetrics[number];
 export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string; alias?: string };
 export type MonthlyRanking = {
   metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
-  coverage: "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters" | "lifetime";
+  coverage: "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters" | "account_hours" | "lifetime";
+  groupBy?: "account";
   characterCount?: number;
   prize?: RankingPrize | null;
   voterRoster?: "live" | "2026-12-12" | "unavailable";
@@ -88,7 +89,7 @@ export function rankingPrize(data: MonthlyRanking, now: Date): RankingPrize | nu
   const closedAt = monthBounds(data.month).end.getTime();
   if (now.getTime() < closedAt) return { ...plan, status: "open", winner: null };
   const complete = data.state === "ready" && Date.parse(data.fetchedAt) >= closedAt &&
-    (data.coverage === "account_clicks" || ((data.coverage === "tracked_activity" || data.coverage === "counter_samples") &&
+    (data.coverage === "account_clicks" || ((data.coverage === "tracked_activity" || data.coverage === "counter_samples" || data.coverage === "account_hours") &&
       !!data.trackingSince && Date.parse(data.trackingSince) <= monthBounds(data.month).start.getTime() &&
       !!data.lastRecordedAt && Date.parse(data.lastRecordedAt) >= closedAt));
   if (!complete) return { ...plan, status: "unconfirmed", winner: null };

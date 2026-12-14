@@ -113,7 +113,7 @@ try {
       await context.close();
       continue;
     }
-    await page.locator("#votos aside [role=status] button").waitFor();
+    await page.locator("#votos section[aria-label] [role=status] button").waitFor();
     assert.equal(await enabled(),10,"failed balance must not prevent a first click");
     await card("topg").click();
     await page.locator('[data-provider=topg] ~ [role=status]').waitFor();

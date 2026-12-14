@@ -67,7 +67,8 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         throw new Error("temporarily_unavailable");
       }
       if (!response.ok) throw new Error(body.code || "temporarily_unavailable");
-      if (body.metric !== metric || (body.coverage === "lifetime") !== total || (!total && body.month !== month) ||
+      if (body.metric !== metric || (metric === "playtime" && body.groupBy !== "account") ||
+        (body.coverage === "lifetime") !== total || (!total && body.month !== month) ||
         !Array.isArray(body.entries) || body.entries.length > 10) throw new Error("invalid_data");
       return body as MonthlyRanking;
     }, response => setResult(previous => {
@@ -144,6 +145,12 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
           <p>{archived ? c.newOnly.replace("{count}", String(data.characterCount)) : partial && data.trackingSince ? c.samples.replace("{date}", formatUTC(data.trackingSince)) : c.cadence}</p>
         </div>
       </div>}
+      {data?.coverage === "account_hours" && partial && data.lastRecordedAt && <div className={styles.coverage} role="status">
+        <Clock size={20} weight="duotone"/>
+        <div><strong>{data.characterCount ? c.snapshot : c.lastSample} <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time></strong>
+          <p>{month === "2026-12" && data.trackingSince ? c.hoursPartial.replace("{date}", formatUTC(data.trackingSince)) : c.hoursGap}</p>
+        </div>
+      </div>}
       {tracked && data.trackingSince && data.lastRecordedAt && <div className={styles.coverage}>
         <Clock size={20} weight="duotone"/>
         <div><strong>{c.trackedPeriod}</strong><p><time dateTime={data.trackingSince}>{formatUTC(data.trackingSince)}</time> – <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time></p></div>
@@ -153,7 +160,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       {!!data?.entries.length && !login && !invalid ? <ol className={styles.entries} data-metric={metric} aria-label={`${c.categories[metric]} · ${total ? c.total : labelMonth(month)}`}>{data.entries.map(entry => {
         const score = metric === "playtime" ? playedTime(entry.score, language) : BigInt(entry.score).toLocaleString(language);
         const subtitle = metric === "votes" ? [c.account, entry.alias].filter(Boolean).join(" · ")
-          : armoryCopy[language].classes[entry.classId || 0] || c.character;
+          : metric === "playtime" ? c.account : armoryCopy[language].classes[entry.classId || 0] || c.character;
         const identity = <><strong>{entry.name || c.accountFallback}</strong><span>{subtitle}</span></>;
         const fill = Number(BigInt(entry.score) * BigInt(100) / BigInt(data.entries[0].score));
         return <li key={entry.rank} data-rank={entry.rank} style={{ "--class-color": classColors[entry.classId || 0] || "#d2ba92", "--score-fill": `${fill}%`, "--row-delay": `${(entry.rank - 1) * 30}ms` } as CSSProperties}>
@@ -163,6 +170,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         </li>;
       })}</ol> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(rankingPath("votes", month, currentMonth))}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
       <footer className={styles.footer}>
+        {metric === "playtime" && <p>{c.hoursNote}</p>}
         <p>{total ? totalRule : c.reset} {c.rules}</p>
         {metric === "votes" && !login && <p>{c.voteNote}</p>}
         {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}

@@ -1,16 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { auditArmory } from './lib/armory-live-audit.mjs';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 const now = new Date('2026-12-12T15:40:00Z');
 const sample = { source: 'new', id: 3, name: 'Pewpewpain' };
 function fixture(change = body => body) {
   return async (url, options) => {
     assert.equal(options.method, 'GET');
     const path = url.pathname;
-    if (path.includes('/assets/')) {
-      const bytes = Buffer.alloc(20); bytes.write('WDBC');
+    if (path.startsWith('/armory-v1/')) {
+      const bytes = Buffer.alloc(24); bytes.write('WDBC');
       bytes.writeUInt32LE(1, 4); bytes.writeUInt32LE(1, 8); bytes.writeUInt32LE(4, 12);
-      return new Response(bytes);
+      const pack = gzipSync(bytes), id = createHash('sha256').update(pack).digest('hex').slice(0,20);
+      if (path.endsWith('.pack')) return new Response(pack);
+      const tables = ['itemdisplayinfo','chrraces','charsections','charhairgeosets','characterfacialhairstyles','creaturedisplayinfo','creaturemodeldata'];
+      return Response.json(Object.fromEntries(tables.map(t => ['dbfilesclient/' + t + '.dbc', [id, 0, bytes.length]])));
     }
     if (path.endsWith('/new/0') || url.searchParams.get('search') === '%') return Response.json({ code: 'invalid_request' }, { status: 400 });
     if (path.includes('/original/')) return Response.json({ code: 'not_found' }, { status: 404 });
@@ -42,11 +47,23 @@ test('public responses containing private fields fail without recording their va
   assert.equal(report.apiAndEssentialAssetsPassed, false);
   assert.ok(!JSON.stringify(report).includes('never-record-this'));
 });
-test('missing assets fail independently of a working character API', async () => {
-  const normal = fixture();
-  const report = await auditArmory('https://example.test', { fetcher: (url, options) => url.pathname.includes('/assets/') ? new Response(null, { status: 404 }) : normal(url, options), now });
-  assert.equal(report.checks.find(row => row.name === 'profile_es').passed, true);
-  assert.equal(report.apiPassed, true);
-  assert.equal(report.essentialAssetsPassed, false);
-  assert.equal(report.apiAndEssentialAssetsPassed, false);
+test('missing assets, stale versions and invalid ranges fail independently of the character API', async () => {
+  for (const corrupt of ['missing','pack','offset']) {
+    const normal = fixture();
+    const report = await auditArmory('https://example.test', { now, fetcher: async (url, options) => {
+      const response = await normal(url, options);
+      if (corrupt === 'missing' && url.pathname.endsWith('.pack')) return new Response(null,{status:404});
+      if (corrupt === 'pack' && url.pathname.endsWith('.pack')) return new Response('bad version');
+      if (corrupt === 'offset' && url.pathname.endsWith('/index.json')) {
+        const index = await response.json();
+        index['dbfilesclient/itemdisplayinfo.dbc'][1] = 50;
+        return Response.json(index);
+      }
+      return response;
+    }});
+    assert.equal(report.checks.find(row => row.name === 'profile_es').passed, true);
+    assert.equal(report.apiPassed, true);
+    assert.equal(report.essentialAssetsPassed, false);
+    assert.equal(report.apiAndEssentialAssetsPassed, false);
+  }
 });

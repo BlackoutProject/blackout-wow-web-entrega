@@ -21,7 +21,7 @@
     "test:donor": "node --import tsx --test scripts/check-donor.mjs",
     "test:vote-coins": "node --conditions=react-server --import tsx --test scripts/check-vote-coins.mjs scripts/check-web-votes.mjs && node --import tsx --test scripts/check-vote-wallet.mjs",
     "test:account-access": "node --conditions=react-server --import tsx --test scripts/check-account-access.mjs",
-    "test:rankings": "node --import tsx --test scripts/check-rankings.mjs",
+    "test:rankings": "node --conditions=react-server --import tsx --test scripts/check-rankings.mjs scripts/check-ranking-activity.mjs",
     "test:release": "node --test scripts/check-release-readiness.mjs",
     "check:live": "node --conditions=react-server --import tsx scripts/check-live-data.mjs"
   },

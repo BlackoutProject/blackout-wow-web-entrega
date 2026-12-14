@@ -1,0 +1,20 @@
+{
+  "groupBy": "account",
+  "recordedAt": "2026-12-14T07:47:07Z",
+  "characters": 572,
+  "accounts": 314,
+  "month": "2026-12",
+  "trackingSince": "2026-12-12T21:15:11Z",
+  "leaders": [
+    {"guid":624,"name":"Srpedazo","seconds":270967},
+    {"guid":163,"name":"Ivy","seconds":99914},
+    {"guid":707,"name":"Chamita","seconds":92156},
+    {"guid":671,"name":"Blixer","seconds":86436},
+    {"guid":691,"name":"Frauxd","seconds":73954},
+    {"guid":76,"name":"Fred","seconds":69820},
+    {"guid":750,"name":"Teflameo","seconds":64361},
+    {"guid":722,"name":"Ari","seconds":53971},
+    {"guid":748,"name":"Cazadora","seconds":49407},
+    {"guid":669,"name":"Mortedor","seconds":41377}
+  ]
+}
