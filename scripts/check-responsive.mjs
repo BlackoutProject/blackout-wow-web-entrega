@@ -29,6 +29,8 @@ function inspect(){
   const shown=e=>e && e.checkVisibility({visibilityProperty:true}) && rect(e).width>0 && rect(e).height>0;
   const label=e=>(e.getAttribute("aria-label")||e.textContent||e.className||e.tagName).trim().slice(0,39);
   const items=[...document.querySelectorAll("h1,h2,h3,p,a,button,input,select,summary,label,th,td")].filter(e=>shown(e)&&!e.closest('[aria-hidden=true]')&&!String(e.className).includes("skip"));
+  const striped=items.find(e=>e.matches("button,a.site-account,a.wc-button,a.lore-button") && getComputedStyle(e).backgroundImage.includes("repeating-linear-gradient("));
+  if(striped)throw Error("Striped control background: "+label(striped));
   const outside=items.filter(e=>rect(e).left < -2 || rect(e).right>innerWidth+2).map(label);
   const clipped=items.filter(e=>!e.closest(".sr-only") && e.clientWidth>0 && e.scrollWidth>e.clientWidth+3 && !["auto","scroll"].includes(getComputedStyle(e).overflowX)).map(label);
   const small=items.filter(e=>e.matches('button,summary,input:not([type=checkbox])')&&rect(e).height<38).map(label);

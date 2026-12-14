@@ -34,6 +34,6 @@
 .showroom .model { border:var(--bo-rim); box-shadow:var(--bo-shadow); }
 .showroom .searchBox { box-shadow:var(--bo-groove); }
 .showroom .categories button[aria-pressed=true] {
- background:var(--bo-etch),linear-gradient(120deg,#543c24,#31271e);
+ background:var(--bo-selected);
  border-color:#d6a86a; color:#ffe3b5;
 }
