@@ -28,3 +28,12 @@
  .showroom .categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
  .showroom .categories button { padding:7px 4px; font-size:13px; line-height:1.35; }
 }
+.showroom :is(.pickerBar,.catalog,.details) {
+ background:var(--bo-surface); border:var(--bo-rim); box-shadow:var(--bo-shadow);
+}
+.showroom .model { border:var(--bo-rim); box-shadow:var(--bo-shadow); }
+.showroom .searchBox { box-shadow:var(--bo-groove); }
+.showroom .categories button[aria-pressed=true] {
+ background:var(--bo-etch),linear-gradient(120deg,#543c24,#31271e);
+ border-color:#d6a86a; color:#ffe3b5;
+}

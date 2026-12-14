@@ -18,6 +18,6 @@
 .feedback, .official { color: #dad6cf; font-size: 13px; line-height: 1.5; }
 .feedback:not(:empty), .official, .retry { margin-top: 10px; }
 .retry, .official { display: inline-block; text-decoration: underline; text-underline-offset: 3px; }
-.retry { display: block; color: #f3d498; font-weight: 600; }
+.retry { display: block; min-height:44px; color: #f3d498; font-weight: 600; }
 .official { color: #dfcba9; }
 .panel :is(button, a):focus-visible { outline: 2px solid #ebbb76; outline-offset: 4px; }

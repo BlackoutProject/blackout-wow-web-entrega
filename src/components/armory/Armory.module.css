@@ -64,3 +64,17 @@
   .paperdoll .item summary {min-height:70px;gap:12px;padding:12px}
   .paperdoll .item summary strong {font-size:13px;line-height:1.45}
 }
+
+.page :is(.totals,.directory,.gear,.stats) {
+  border:var(--bo-rim);
+  border-radius:7px;
+  background:var(--bo-surface);
+  box-shadow:var(--bo-shadow);
+}
+.page .inputWrap { background:#10151d; box-shadow:var(--bo-groove); }
+.page .primary:enabled { background:var(--bo-copper); border-color:#dfaa69; box-shadow:var(--bo-inlay); }
+.page .secondary:enabled { background:var(--bo-steel); border-color:#bda77c88; }
+.page :is(.primary,.secondary):enabled:hover { border-color:#f8cf95; filter:brightness(1.09); }
+.page .search { background:linear-gradient(110deg,#a8783212,transparent); }
+.page .characterLink:is(:hover,:focus-visible) { background:linear-gradient(90deg,#d9a1531c,#bc985408); }
+.page .item { border-color:#99896b63; box-shadow:inset 0 1px #ffffff0a; }

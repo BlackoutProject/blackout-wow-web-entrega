@@ -2,9 +2,9 @@
   margin: 0;
   padding: clamp(17px, 2.5vw, 30px);
   color: #ede6d9;
-  background: radial-gradient(ellipse at 86% 0%, #c4924110, transparent 53%), linear-gradient(140deg,#1d2022fa,#101316fa);
-  border: 1px solid #ac906050;
-  box-shadow: inset 0 1px #f6d69d1f, 0 14px 36px #0003;
+  background: var(--bo-surface);
+  border: var(--bo-rim);
+  box-shadow: var(--bo-shadow);
   border-radius: 9px;
   overflow-wrap: anywhere;
 }

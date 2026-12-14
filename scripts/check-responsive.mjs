@@ -30,7 +30,7 @@ function inspect(){
   const label=e=>(e.getAttribute("aria-label")||e.textContent||e.className||e.tagName).trim().slice(0,39);
   const items=[...document.querySelectorAll("h1,h2,h3,p,a,button,input,select,summary,label,th,td")].filter(e=>shown(e)&&!e.closest('[aria-hidden=true]')&&!String(e.className).includes("skip"));
   const outside=items.filter(e=>rect(e).left < -2 || rect(e).right>innerWidth+2).map(label);
-  const clipped=items.filter(e=>e.clientWidth>0 && e.scrollWidth>e.clientWidth+3 && !["auto","scroll"].includes(getComputedStyle(e).overflowX)).map(label);
+  const clipped=items.filter(e=>!e.closest(".sr-only") && e.clientWidth>0 && e.scrollWidth>e.clientWidth+3 && !["auto","scroll"].includes(getComputedStyle(e).overflowX)).map(label);
   const small=items.filter(e=>e.matches('button,summary,input:not([type=checkbox])')&&rect(e).height<38).map(label);
   const splitWords=new Set();
   const range=document.createRange();
@@ -101,6 +101,15 @@ try {
             report.checks.push({lang,name,width,height,...data});
             if(width<=1024&&data.fields.length)throw Error("Text inputs below 16px at "+width);
             if(width<=700&&data.header>70)throw Error("Oversized mobile header");
+            if(name==="inicio"){
+              const clear=await page.locator(".blackout-hero").evaluate(hero=>{
+                const crest=hero.querySelector('img[alt="Blackout WoW"]')?.getBoundingClientRect();
+                const scene=hero.querySelector(".wc-ambient")?.getBoundingClientRect();
+                // The first quarter fades to dark. Keep the crest out of the lit portrait.
+                return crest?.width>0 && scene?.width>0 && crest.right<=scene.left+scene.width*.27;
+              });
+              if(!clear)throw Error("Crest over the orc portrait at "+width);
+            }
             if(lang==="es" && [320,390,1366].includes(width)){
               await page.screenshot({path:out+"/"+name+"-"+width+".png",animations:"disabled"});
             }

@@ -10,7 +10,7 @@ import {LanguageSwitcher} from './LanguageSwitcher';
 import {InterfaceSoundToggle} from './InterfaceSound';
 export function SiteHeader(){
  const ui=useInterfaceCopy();
- const {t,i18n}=useTranslation();const path=usePathname().replace(/\/$/,'')||'/';const {accessToken,canManageDashboard,logout}=useAuth();const [open,setOpen]=useState(false);
+ const {t}=useTranslation();const path=usePathname().replace(/\/$/,'')||'/';const {accessToken,canManageDashboard,logout}=useAuth();const [open,setOpen]=useState(false);
  const header=useRef<HTMLElement>(null);
  const menuButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>setOpen(false),[path]);
@@ -33,7 +33,14 @@ export function SiteHeader(){
  },[open]);
  const rankings='/armeria/clasificaciones';
  const current=(href:string)=>path===href || (href!== '/armeria' && path.startsWith(href+'/')) || (href==='/armeria' && path.startsWith('/armeria/personaje/'));
- const links=[{href:'/servidor',label:t('nav.server')},{href:'/armeria',label:t('nav.armory')},{href:rankings,label:i18n.language.startsWith('en')?'Leaderboards':'Rankings'},...(accessToken?[{href:'/votar',label:i18n.language.startsWith('en')?'Vote':'Votar'}]:[]),{href:'/como-conectarme',label:t('nav.connect')},{href:'/terminos-y-condiciones',label:t('nav.rules')}];
+ const links=[
+  {href:'/servidor',label:t('nav.server')},
+  {href:'/armeria',label:t('nav.armory')},
+  {href:rankings,label:t('nav.rankings')},
+  ...(accessToken?[{href:'/votar',label:t('nav.vote')}]:[]),
+  {href:'/como-conectarme',label:t('nav.connect')},
+  {href:'/terminos-y-condiciones',label:t('nav.rules')},
+ ];
  if(canManageDashboard)links.push({href:'/dashboard/productos',label:t('nav.dashboard')});
  const goHome=(event:MouseEvent<HTMLAnchorElement>)=>{
   if(path!=='/'||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -43,12 +50,12 @@ export function SiteHeader(){
   window.scrollTo({top:0,left:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  };
  return <header ref={header} className="site-header"><div className="site-header-inner">
-  <Link href="/" onClick={goHome} className="site-brand" aria-label={t('nav.homeAria')}><Image src="/warcraft/crest.webp" width={78} height={58} sizes="78px" quality={85} loading="eager" alt=""/><span>BLACKOUT<small>CUSTOM · 255 · 3.3.5a</small></span></Link>
+  <Link href="/" onClick={goHome} className="site-brand" aria-label={t('nav.homeAria')}><Image src="/warcraft/crest.webp" width={78} height={52} sizes="78px" quality={95} loading="eager" alt=""/><span>BLACKOUT<small>CUSTOM · 255 · 3.3.5a</small></span></Link>
   <nav className="site-nav" aria-label={ui("Principal")}>{links.map(l=><Link key={l.href} href={l.href} aria-current={current(l.href)?'page':undefined}>{l.label}</Link>)}</nav>
   <div className="site-header-actions">
    {!accessToken && <Link href="/registro" className="site-account site-register" onClick={()=>setOpen(false)}>{t('nav.register')}</Link>}
    <Link href={accessToken?'/cuenta':'/login'} className="site-account" onClick={()=>setOpen(false)}>
-    {t(accessToken?'nav.account':'nav.login')} <span>↗</span>
+    {t(accessToken?'nav.account':'nav.login')} <span aria-hidden="true">↗</span>
    </Link>
    <LanguageSwitcher/><InterfaceSoundToggle/>
    <button ref={menuButton} type="button" className="site-menu-button" aria-controls="site-mobile-menu" aria-expanded={open} aria-label={t(open?'nav.closeMenu':'nav.openMenu')} onClick={()=>setOpen(v=>!v)}><span/><span/></button>
@@ -59,6 +66,6 @@ export function SiteHeader(){
       : <Link className="site-register" href="/registro" onClick={()=>setOpen(false)}>{t('nav.register')}</Link>}
     {open && <><LanguageSwitcher menuId="mobile-language-options"/><InterfaceSoundToggle/></>}
   </div>
-  {links.map(l=><Link key={l.href} href={l.href} onClick={()=>setOpen(false)} aria-current={current(l.href)?'page':undefined}>{l.label}<span>↗</span></Link>)}
+  {links.map(l=><Link key={l.href} href={l.href} onClick={()=>setOpen(false)} aria-current={current(l.href)?'page':undefined}>{l.label}<span aria-hidden="true">↗</span></Link>)}
  </nav></header>;
 }

@@ -3,6 +3,10 @@
 .art { height:clamp(270px,25vw,350px); margin:5px; position:relative; overflow:hidden; border-bottom:1px solid #b2946366; }
 .copy { padding:28px 31px 32px; }
 .copy h3 { margin:10px 0 15px; color:#f5e6cd; font:600 clamp(24px,2.4vw,33px)/1.16 var(--font-cinzel),Georgia,serif; text-wrap:balance; }
+@media(max-width:359px) {
+  .card .copy { padding-inline:16px; }
+  .copy h3 { font-size:clamp(20px,6.5vw,23px); }
+}
 .copy p { margin:0; color:#c6c5c1; font-size:16px; line-height:1.8; }
 .copy ul { display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:22px 0 0; list-style:none; }
 .copy li { padding:8px 11px; border:1px solid #a58a6044; color:#ddd2bf; background:#11151a33; font-size:12px; line-height:1.5; }

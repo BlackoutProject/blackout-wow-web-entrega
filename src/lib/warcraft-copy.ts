@@ -141,7 +141,7 @@ export const warcraftCopy = {
     "title": "Liberte o",
     "accent": "caos.",
     "intro": "Viva WotLK 3.3.5a no nível 255, com três classes custom, novas habilidades e progressão de equipamento do T1 ao T35.",
-    "realmProfile": "Subida de nível rápida · Atributos altos",
+    "realmProfile": "Evolução rápida · Atributos altos",
     "create": "CRIAR CONTA",
     "play": "COMO JOGAR",
     "explore": "EXPLORE BLACKOUT",

@@ -10,7 +10,9 @@
 :global(.portal-page[data-route='/cuenta']) .layout :global(.account-toolbar) {
   padding: 11px 14px;
   border-radius: 8px;
-  background: linear-gradient(105deg, #24282cf5, #171b20eb);
+  background: var(--bo-surface);
+  box-shadow: var(--bo-shadow);
+  border: var(--bo-rim);
 }
 :global(.portal-page[data-route='/cuenta']) .layout :global(.account-shortcuts) a {
   color: #ffe1ab;
