@@ -3,7 +3,7 @@ import { localizedPageMetadata } from "@/lib/page-metadata";
 export function generateMetadata() { return localizedPageMetadata({
   title: "Mi cuenta",
   description:
-    "Consulta tus personajes y los datos de tu cuenta Blackout-WoW, gestiona tu seguridad y contacta con mars049799 en Discord para aportaciones VIP o Donor. Requiere iniciar sesión.",
+    "Consulta el estado de tu cuenta de Blackout-WoW, revisa tus personajes y accede a las votaciones y al showroom. Necesitas iniciar sesión.",
   pathname: "/cuenta",
   noIndex: true,
 }); }

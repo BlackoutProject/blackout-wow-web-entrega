@@ -3,7 +3,7 @@ import { localizedPageMetadata } from "@/lib/page-metadata";
 export function generateMetadata() { return localizedPageMetadata({
   title: "Iniciar sesión",
   description:
-    "Accede al portal de BLACKOUT WOW para gestionar tu cuenta, puntos, pedidos y enlace con tu personaje en el servidor WotLK 3.3.5a.",
+    "Entra en Blackout-WoW para ver tus personajes, consultar tu saldo de Vote Coins y gestionar la seguridad de tu cuenta.",
   pathname: "/login",
   noIndex: true,
 }); }

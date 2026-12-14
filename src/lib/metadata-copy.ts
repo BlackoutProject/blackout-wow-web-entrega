@@ -58,11 +58,11 @@ export const metadataTranslations = {
   "/login": {
     "en": {
       "title": "Log in",
-      "description": "Log in to Blackout-WoW to manage your game account, characters, points, purchase history and security."
+      "description": "Log in to Blackout-WoW to view your characters, check your Vote Coin balance and manage your account security."
     },
     "pt": {
       "title": "Entrar",
-      "description": "Entre no Blackout-WoW para gerenciar sua conta de jogo, personagens, pontos, histórico de compras e segurança."
+      "description": "Entre no Blackout-WoW para ver seus personagens, consultar seu saldo de Vote Coins e gerenciar a segurança da sua conta."
     }
   },
   "/registro": {
@@ -78,11 +78,11 @@ export const metadataTranslations = {
   "/cuenta": {
     "en": {
       "title": "My account",
-      "description": "View your Blackout-WoW characters and account details, manage account security and contact mars049799 on Discord about VIP or Donor contributions. Login required."
+      "description": "Check your Blackout-WoW account status, view your characters and access voting and the showroom. Login required."
     },
     "pt": {
       "title": "Minha conta",
-      "description": "Confira seus personagens e dados da conta Blackout-WoW, gerencie sua segurança e fale com mars049799 no Discord sobre contribuições VIP ou Donor. É necessário entrar na conta."
+      "description": "Consulte o status da sua conta no Blackout-WoW, veja seus personagens e acesse a votação e o showroom. É necessário entrar na conta."
     }
   },
   "/tienda": {
