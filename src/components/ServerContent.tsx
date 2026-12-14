@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "@/context/AuthContext";
 import { ClassSpells } from "./ClassSpells";
 import { RaceCustomization } from "./RaceCustomization";
 import { ClassShowcase } from "./ClassShowcase";
@@ -19,7 +20,8 @@ import { BattleArtwork } from "./BattleArtwork";
 import battles from "./ServerBattles.module.css";
 
 export default function ServerContent() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { accessToken } = useAuth();
   const language = i18n.language as keyof typeof serverCopy;
   const c = serverCopy[language] ?? serverCopy.es;
   const profile = warcraftCopy[language] ?? warcraftCopy.es;
@@ -34,8 +36,8 @@ export default function ServerContent() {
         <p>{c.intro}</p>
         <p className="wc-realm-profile">{profile.realmProfile}</p>
         <div className="lore-actions">
-          <Link className="lore-button" href="/registro">{c.join}<span aria-hidden="true">↗</span></Link>
-          <Link href="/como-conectarme">{c.download} →</Link>
+          <Link className="lore-button" href={accessToken ? "/cuenta" : "/registro"}>{accessToken ? t("nav.account") : c.join}<span aria-hidden="true">→</span></Link>
+          <Link href="/como-conectarme">{c.download}<span aria-hidden="true"> →</span></Link>
         </div>
       </section>
       <section className="lore-container server-overview">
@@ -95,13 +97,13 @@ export default function ServerContent() {
         <div className="lore-fair">
           <span aria-hidden="true">✧</span>
           <div><h2>{c.fair}</h2><p>{c.fairText}</p></div>
-          <Link href="/terminos-y-condiciones">{c.rules} ↗</Link>
+          <Link href="/terminos-y-condiciones">{c.rules}<span aria-hidden="true"> →</span></Link>
         </div>
         <div className="lore-community">
           <span className="lore-kicker">{c.communityTag}</span>
           <h2>{c.community}</h2><p>{c.communityText}</p>
           <div className="lore-actions">
-            <Link className="lore-button" href="/registro">{c.join}<span aria-hidden="true">↗</span></Link>
+            <Link className="lore-button" href={accessToken ? "/cuenta" : "/registro"}>{accessToken ? t("nav.account") : c.join}<span aria-hidden="true">→</span></Link>
             <Link href="/como-conectarme">{c.download}<span aria-hidden="true"> →</span></Link>
           </div>
           <a className="wc-text-link" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{c.discord}<b aria-hidden="true">↗</b></a>

@@ -64,7 +64,7 @@ export const serverCopy = {
     "fairText": "Las normas del servidor incluyen reglas de loot, multiboxing y PvP, y prohíben los cheats, el wintrading y el abuso de exploits.",
     "communityTag": "ENTRA EN COMBATE",
     "community": "Tu próximo personaje te espera.",
-    "communityText": "Crea tu cuenta y sigue la guía para preparar tu cliente 3.3.5a. Si necesitas ayuda, te esperamos en Discord.",
+    "communityText": "Sigue la guía para preparar tu cliente 3.3.5a y conectarte a Blackout. Si necesitas ayuda, te esperamos en Discord.",
     "discord": "UNIRME A DISCORD",
     "rules": "CONSULTAR LAS NORMAS"
   },
@@ -133,7 +133,7 @@ export const serverCopy = {
     "fairText": "Server rules cover loot, multiboxing and PvP, and prohibit cheats, wintrading and exploit abuse.",
     "communityTag": "ENTER THE FIGHT",
     "community": "Your next character awaits.",
-    "communityText": "Create your account and follow the guide to prepare your 3.3.5a client. If you need help, join us on Discord.",
+    "communityText": "Follow the guide to set up your 3.3.5a client and connect to Blackout. If you need help, join us on Discord.",
     "discord": "JOIN DISCORD",
     "rules": "READ THE RULES"
   },
@@ -202,7 +202,7 @@ export const serverCopy = {
     "fairText": "As regras do servidor abrangem loot, multiboxing e PvP e proíbem cheats, wintrading e abuso de exploits.",
     "communityTag": "ENTRE EM COMBATE",
     "community": "Seu próximo personagem espera por você.",
-    "communityText": "Crie sua conta e siga o guia para preparar seu cliente 3.3.5a. Se precisar de ajuda, encontre a gente no Discord.",
+    "communityText": "Siga o guia para configurar seu cliente 3.3.5a e se conectar ao Blackout. Se precisar de ajuda, fale com a gente no Discord.",
     "discord": "ENTRAR NO DISCORD",
     "rules": "CONSULTAR AS REGRAS"
   }

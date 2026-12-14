@@ -43,7 +43,7 @@ export function ServerSystems({ items, label }: {
       ><span className="wc-system-tab-icon" aria-hidden="true"><WarcraftSigil kind={sigils[index]}/></span><span>{item.title}</span><b aria-hidden="true">›</b></button>)}
     </div>
     <div className="wc-system-panels">
-      {items.map((item, index) => <article
+      {items.map((item, index) => <div
         key={item.title}
         id={`${id}-panel-${index}`}
         role="tabpanel"
@@ -58,7 +58,7 @@ export function ServerSystems({ items, label }: {
           <div><h4>{step.title}</h4><p>{step.text}</p></div>
         </li>)}</ol>}
         {selected === index && <GameplayGallery topic={topics[index]}/>}
-        <span className="wc-system-rule" aria-hidden="true"/></article>)}
+        <span className="wc-system-rule" aria-hidden="true"/></div>)}
     </div>
   </div>;
 }

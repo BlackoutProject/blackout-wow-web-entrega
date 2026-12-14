@@ -16,19 +16,8 @@
 .copy h3 span { display:block; }
 .copy h3 span+span { color:var(--accent); }
 .description { margin:18px 0 24px; color:#d0cfca; font-size:15px; line-height:1.8; text-wrap:pretty; }
-.action { display:flex; align-items:center; justify-content:space-between; gap:20px; color:var(--accent); font:600 13px/1.5 var(--font-geist-sans),sans-serif; letter-spacing:.25px; text-transform:uppercase; min-height:48px; margin-top:auto; padding-top:15px; border-top:1px solid #b5966b38; }
-.action:after { content:''; position:absolute; z-index:3; inset:0; }
-.action svg { transition:translate .25s; flex-shrink:0; }
-.card:is(:hover,:focus-within) .action svg { translate:3px -3px; }
-.action:is(:hover,:focus-visible) { color:#f8eddb; border-top-color:var(--ui-gold); }
-.action:focus-visible { outline:none; }
-.action:focus-visible:after { outline:2px solid var(--ui-gold); outline-offset:-6px; }
-.frame { composes:frame from './CardFrame.module.css'; position:absolute; z-index:2; inset:5px; pointer-events:none; }
-.frame i { position:absolute; width:21px; height:18px; background:url('/warcraft/native/gold-corner.png') center/100% 100% no-repeat; opacity:.82; }
-.frame i:nth-child(1) { top:-5px; left:-5px; }
-.frame i:nth-child(2) { top:-5px; right:-5px; transform:scaleX(-1); }
-.frame i:nth-child(3) { bottom:-5px; right:-5px; transform:rotate(180deg); }
-.frame i:nth-child(4) { bottom:-5px; left:-5px; transform:scaleY(-1); }
+.action { composes:action from './CardFrame.module.css'; }
+.frame { composes:frame from './CardFrame.module.css'; --corner:23px; }
 @keyframes character-idle { 0%,100% { transform:translate3d(-3px,3px,0) rotate(-.6deg); } 50% { transform:translate3d(4px,-7px,0) rotate(.6deg); } }
 @media(prefers-reduced-motion:no-preference) {
  .card[data-feature="2"] .art > img { animation:character-idle 5s ease-in-out infinite paused; }
@@ -55,4 +44,3 @@
  .copy h3 span { display:inline; }
  .description { font-size:15px; margin:15px 0 18px; }
 }
-@media(prefers-reduced-motion:reduce) { .card,.action svg { transition:none; } }

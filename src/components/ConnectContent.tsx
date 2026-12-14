@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
+import {useAuth} from "@/context/AuthContext";
 import {SiteShell} from "./SiteShell";
 import {DISCORD_INVITE_URL} from "@/lib/site-config";
 import {connectionCopy} from "@/lib/connection-copy";
@@ -41,7 +42,8 @@ function DownloadSources({ file, sources }: {
 }
 
 export default function ConnectContent() {
-  const {i18n} = useTranslation();
+  const {t, i18n} = useTranslation();
+  const {accessToken} = useAuth();
   const c = connectionCopy[isSupportedLanguage(i18n.language) ? i18n.language : defaultLng];
   const patchSources = [...links.patch];
   if (/^https:\/\//i.test(patchDownloadUrl) && !patchSources.some(source => source.url === patchDownloadUrl)) {
@@ -60,7 +62,7 @@ export default function ConnectContent() {
   return <SiteShell>
     <section className="lore-hero">
       <span className="lore-kicker">{c.badge}</span><h1>{c.title}</h1><p>{c.intro}</p>
-      <aside className="connection-realm" id="realmlist" aria-labelledby="realmlist-title">
+      <section className="connection-realm" id="realmlist" aria-labelledby="realmlist-title">
         <h2 id="realmlist-title">{c.realmTitle}</h2>
         <div className="connection-realm-command">
           <code dir="ltr">{realmlistCommand}</code>
@@ -70,8 +72,8 @@ export default function ConnectContent() {
         </div>
         <p>{c.realmHelp}</p>
         <p role="status">{copyState === "done" ? c.copied : copyState === "error" ? c.copyError : ""}</p>
-      </aside>
-      <div className="lore-actions"><a className="lore-button" href="#descargas">{c.downloads}<span aria-hidden="true">↓</span></a><Link href="/registro">{c.create} →</Link></div>
+      </section>
+      <div className="lore-actions"><a className="lore-button" href="#descargas">{c.downloads}<span aria-hidden="true">↓</span></a><Link href={accessToken ? "/cuenta" : "/registro"}>{accessToken ? t("nav.account") : c.create}<span aria-hidden="true"> →</span></Link></div>
     </section>
     <section className="lore-container">
       <div className="lore-heading connection-heading" id="descargas"><span className="lore-kicker">BLACKOUT · 3.3.5a</span><h2>{c.downloads}</h2><p>{c.downloadIntro}</p></div>
@@ -99,7 +101,7 @@ export default function ConnectContent() {
         </div>)}</dl>
       </details>
       <div className="connection-final-steps">
-      <aside className="connect-tips"><h2>{c.tips}</h2><p>{c.tipText}</p><Link href="/recuperar">{c.recover} ↗</Link></aside>
+      <section className="connect-tips"><h2>{c.tips}</h2><p>{c.tipText}</p><Link href="/recuperar">{c.recover}<span aria-hidden="true"> →</span></Link></section>
       </div>
     </section>
   </SiteShell>;

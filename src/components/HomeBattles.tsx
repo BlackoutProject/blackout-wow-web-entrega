@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "@phosphor-icons/react";
 import { WarcraftSigil } from "./WarcraftSigil";
 import { AmbientVideo } from "./WarcraftMotion";
 import { homeOverviewCopy } from "@/lib/home-overview-copy";
@@ -17,7 +18,7 @@ export function HomeBattles({ copy }: { copy: typeof homeOverviewCopy.es }) {
         <span className={styles.battleTag}><WarcraftSigil kind={mode === "pve" ? "shield" : "swords"}/>{mode.toUpperCase()}</span>
         <h3>{copy[mode === "pve" ? "pveTitle" : "pvpTitle"].split("\n").map((line,index) => <span key={index}>{line}{" "}</span>)}</h3>
         <p>{copy[mode === "pve" ? "pveText" : "pvpText"]}</p>
-        <Link className={styles.battleLink} href={`/servidor#${mode}`}>{copy[mode === "pve" ? "pveLink" : "pvpLink"]}<b aria-hidden="true">→</b></Link>
+        <Link className={styles.battleLink} href={`/servidor#${mode}`}>{copy[mode === "pve" ? "pveLink" : "pvpLink"]}<ArrowRight size={20} aria-hidden="true"/></Link>
       </div>
       <span className={styles.battleFrame} aria-hidden="true"><i/><i/><i/><i/></span>
     </article>)}</div>

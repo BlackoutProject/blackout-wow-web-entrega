@@ -2,7 +2,7 @@ export const connectionCopy = {
   "es": {
     "badge": "GUÍA OFICIAL · CLIENTE 3.3.5a",
     "title": "Prepárate para Blackout.",
-    "intro": "Crea tu cuenta y elige la opción que corresponda a tu instalación. Encontrarás cada descarga junto a las instrucciones para instalarla.",
+    "intro": "Elige la guía según tengas o no World of Warcraft instalado. En cada paso encontrarás los archivos que necesitas y dónde colocarlos.",
     "create": "CREAR CUENTA",
     "login": "YA TENGO CUENTA",
     "optionLabel": "Opción",
@@ -82,7 +82,7 @@ export const connectionCopy = {
   "en": {
     "badge": "OFFICIAL GUIDE · 3.3.5a CLIENT",
     "title": "Get ready for Blackout.",
-    "intro": "Create your account and choose the option that matches your installation. Each download appears beside its installation instructions.",
+    "intro": "Choose a guide based on whether you already have World of Warcraft installed. Each step shows you which files to download and where to put them.",
     "create": "CREATE ACCOUNT",
     "login": "I HAVE AN ACCOUNT",
     "optionLabel": "Option",
@@ -162,7 +162,7 @@ export const connectionCopy = {
   "pt": {
     "badge": "GUIA OFICIAL · CLIENTE 3.3.5a",
     "title": "Prepare-se para Blackout.",
-    "intro": "Crie sua conta e escolha a opção que corresponde à sua instalação. Cada download aparece junto às instruções de instalação.",
+    "intro": "Escolha o guia de acordo com sua instalação de World of Warcraft. Se ainda não instalou o jogo, comece pela primeira opção. Cada etapa mostra quais arquivos baixar e onde colocá-los.",
     "create": "CRIAR CONTA",
     "login": "JÁ TENHO CONTA",
     "optionLabel": "Opção",

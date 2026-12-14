@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { SiteShell } from "./SiteShell";
-import { warcraftCopy } from "@/lib/warcraft-copy";
+import { resolveAppLanguage } from "@/i18n/settings";
 import { homeOverviewCopy } from "@/lib/home-overview-copy";
 import { steelHomeCopy } from "@/lib/steel-home-copy";
 import { BlackoutHero } from "./BlackoutHero";
@@ -19,9 +19,9 @@ function HeadingLines({ text }: { text: string }) { return <>{text.split("\n").m
 
 export default function WarcraftHome() {
   const { i18n } = useTranslation();
-  const c = warcraftCopy[i18n.language as keyof typeof warcraftCopy] ?? warcraftCopy.es;
-  const overview = homeOverviewCopy[i18n.language as keyof typeof homeOverviewCopy] ?? homeOverviewCopy.es;
-  const steel = steelHomeCopy[i18n.language as keyof typeof steelHomeCopy] ?? steelHomeCopy.es;
+  const locale = resolveAppLanguage(i18n.language);
+  const overview = homeOverviewCopy[locale];
+  const steel = steelHomeCopy[locale];
   const highlights = overview.highlights.map((item, index) => ({ ...item, title: [steel.classesTitle,steel.systemsTitle,steel.characterTitle][index], text: [steel.classesText, steel.systemsText, steel.characterText][index] }));
   return <SiteShell>
     <BlackoutHero />
@@ -31,7 +31,7 @@ export default function WarcraftHome() {
       <div className="wc-wrap">
         <header className={worldStyles.heading} data-reveal="0"><p className="wc-kicker">{overview.overviewTag}</p><h2 id="world-title"><HeadingLines text={steel.worldTitle}/></h2><p>{overview.overviewIntro}</p></header>
         <HomeBattles copy={overview}/>
-        <HomeFeatureShowcase items={highlights} labels={[overview.serverSections[0],overview.serverSections[4],overview.serverSections[5]]} action={c.details} navigationLabel={overview.serverNavigation}/>
+        <HomeFeatureShowcase items={highlights} labels={[overview.serverSections[0],overview.serverSections[4],overview.serverSections[5]]} actions={steel.actions} navigationLabel={overview.serverNavigation}/>
         <div className={worldStyles.invitation} data-reveal="0"><div><h3>{overview.detailsTitle}</h3><p>{steel.guideText}</p></div><Link className="wc-button" href="/servidor">{overview.detailsLink}<ArrowRight size={20} aria-hidden="true"/></Link></div>
         <GameplayGallery topic="collection" featured/>
       </div>

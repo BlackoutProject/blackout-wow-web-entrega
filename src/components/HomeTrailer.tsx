@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
 import { homeOverviewCopy } from "@/lib/home-overview-copy";
@@ -17,10 +17,14 @@ export function HomeTrailer() {
   const c = homeOverviewCopy[resolveAppLanguage(i18n.language)];
   const [playing, setPlaying] = useState(false);
   const playButton = useRef<HTMLButtonElement>(null);
-  const close = () => {
-    setPlaying(false);
-    requestAnimationFrame(() => playButton.current?.focus({ preventScroll: true }));
-  };
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const close = () => setPlaying(false);
+  const restoreFocus = useRef(false);
+  useEffect(() => {
+    if (playing) closeButton.current?.focus({ preventScroll: true });
+    else if (restoreFocus.current) playButton.current?.focus({ preventScroll: true });
+    restoreFocus.current = playing;
+  }, [playing]);
 
   return <section className="wc-section wc-trailer" id="trailer" aria-labelledby="trailer-title">
     <div className="wc-wrap">
@@ -30,8 +34,8 @@ export function HomeTrailer() {
       </header>
       <div className="wc-trailer-frame" onKeyDown={event => { if (event.key === "Escape" && playing) close(); }}>
         {playing ? <>
+          <button ref={closeButton} type="button" className="wc-trailer-close" onClick={close} aria-label={c.trailerClose} title={c.trailerClose}>×</button>
           <iframe src={`https://www.youtube-nocookie.com/embed/${trailerId}?autoplay=1&playsinline=1&rel=0`} title={c.trailerLabel} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
-          <button type="button" className="wc-trailer-close" onClick={close} aria-label={c.trailerClose}>×</button>
         </> : <>
           <Image className="wc-trailer-poster" src={poster} fill sizes="(max-width: 1250px) 88vw, 1100px" quality={85} alt=""/>
           <div className="wc-trailer-overlay"/>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowClockwise, ArrowUpRight, CheckCircle, Clock, Coins, ShieldCheck } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowRight, ArrowUpRight, CheckCircle, Clock, Coins, ShieldCheck } from "@phosphor-icons/react";
 import type { AppLanguage } from "@/i18n/settings";
 import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "@/lib/voting/directory";
 import { formatVoteCountdown } from "@/lib/voting/use-vote-clock";
@@ -40,7 +40,7 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
     // On small screens the wallet can be far above the clicked directory.
     if (blocked) fallback.current?.focus();
   }, [blocked]);
-  return <aside className={styles.wallet} aria-label={wallet.title}>
+  return <section className={styles.wallet} aria-label={wallet.title}>
     <header className={styles.total}>
       <div className={styles.coin} aria-hidden="true"><Coins size={36} weight="duotone"/></div>
       <div className={styles.amount}>
@@ -73,6 +73,6 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
       <a ref={fallback} href={retrySite.url} target="_blank" rel="noopener noreferrer" onClick={onOpen}>{c.open} {retrySite.name}<ArrowUpRight size={16}/></a>
     </div>}
     {summary?.alias && <p className={styles.alias}>{wallet.alias} <span>{summary.alias}</span></p>}
-    <Link className={styles.history} href="/cuenta#vote-coins">{c.link}<ArrowUpRight size={16}/></Link>
-  </aside>;
+    <Link className={styles.history} href="/cuenta#vote-coins">{c.link}<ArrowRight size={16} aria-hidden="true"/></Link>
+  </section>;
 }

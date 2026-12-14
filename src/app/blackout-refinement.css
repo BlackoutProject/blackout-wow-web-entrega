@@ -92,9 +92,23 @@
 .site-shell-home .wc-trailer-heading h2 { font-size:clamp(28px,3vw,40px); line-height:1.25; max-width:760px; }
 .site-shell-home .wc-trailer-frame { border:1px solid #c0a37665; border-radius:5px; box-shadow:0 20px 55px #080d143b,inset 0 0 0 4px #ffffff06; width:100%; }
 .site-shell-home .wc-trailer-wordmark { letter-spacing:.05em; }
+.site-shell-home .wc-trailer-play,.site-shell-home .wc-trailer-close {
+ border:1px solid #d5ab70; border-radius:5px; background:var(--bo-copper); box-shadow:var(--bo-inlay);
+ cursor:pointer; color:#fff6e5; font-weight:650;
+}
+.site-shell-home .wc-trailer-close { z-index:2; background:var(--bo-steel); line-height:1; }
+/* The caption is the containing block, so the poster has one full-size hit area. */
+.site-shell-home .wc-trailer-play { position:static; filter:none; transform:none; letter-spacing:.08em; }
+.site-shell-home .wc-trailer-play:after { content:''; position:absolute; inset:0; }
+.site-shell-home .wc-trailer-frame .wc-corners { pointer-events:none; }
+.site-shell-home :is(.wc-trailer-play,.wc-trailer-close):is(:hover,:focus-visible) {
+ border-color:#ffe2a6; box-shadow:var(--bo-inlay),0 0 22px #ffc06347;
+}
+@media (prefers-reduced-motion:no-preference) {
+ .site-shell-home .wc-trailer-overlay { transition:opacity .32s ease; }
+ .site-shell-home .wc-trailer-frame:is(:hover,:focus-within) .wc-trailer-overlay { opacity:.62; }
+}
 .site-shell-home .wc-home-overview { background:radial-gradient(ellipse at 0 34%,#b4742a10,transparent 48%),radial-gradient(ellipse at 100% 65%,#42678c1c,transparent 50%),#191e25; padding-top:86px; }
-.site-shell .wc-home-feature { border-color:#b7a07455; box-shadow:0 16px 35px #0a101833,inset 0 1px #e6d3ad10; transition:transform .28s,border-color .28s,box-shadow .28s; }
-.site-shell .wc-home-feature:hover { border-color:#d9b880a6; box-shadow:0 22px 40px #060b1447,inset 0 1px #e6d3ad20; transform:translateY(-4px); }
 .portal-page .lore-hero>h1 { font-size:clamp(40px,4.7vw,68px); font-weight:600; line-height:1.18; letter-spacing:-.015em; text-wrap:balance; }
 .portal-page .lore-hero>p { font-size:16px; line-height:1.9; max-width:58ch; }
 .portal-page .lore-hero .lore-kicker { display:inline-block; padding:7px 12px; border:1px solid #c8ae7950; border-radius:3px; background:#18202a77; }

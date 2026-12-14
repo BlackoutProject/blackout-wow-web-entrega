@@ -204,7 +204,7 @@ export function DonorShowroom({ catalog, accessToken, previewCharacter }: { cata
       </div>
     </div>
     <p className={styles.requirementNote}><Shield size={14}/>{c.requirements}</p>
-    <aside className={styles.donate}><div className={styles.discordEmblem} aria-hidden="true"><DiscordLogo size={35} weight="duotone"/></div><div><p className={styles.kicker}>{d.support}</p><h2>{d.donate}</h2><p>{d.donateBody}</p></div><a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{d.discord}<ArrowUpRight size={18}/></a></aside>
+    <section className={styles.donate}><div className={styles.discordEmblem} aria-hidden="true"><DiscordLogo size={35} weight="duotone"/></div><div><p className={styles.kicker}>{d.support}</p><h2>{d.donate}</h2><p>{d.donateBody}</p></div><a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{d.discord}<ArrowUpRight size={18} aria-hidden="true"/></a></section>
     <p className={styles.updated}>{catalog.equippedOnly ? g.catalog : c.updated} · <time dateTime={catalog.exportedAt}>{new Date(catalog.exportedAt).toLocaleDateString(language,{timeZone:"UTC"})}</time></p>
   </section>;
 }

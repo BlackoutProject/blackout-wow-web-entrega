@@ -146,6 +146,14 @@
 }
 .explore svg { color:#edbd7c; }
 .explore:hover { color:#fff; }
+.playback {
+  position:absolute; bottom:12px; right:max(12px,calc((100% - 1300px)/2));
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  background:#10151dcc; border:1px solid #d8b27d80; box-shadow:var(--bo-inlay);
+  color:#efd3a7; cursor:pointer;
+}
+.playback:is(:hover,:focus-visible) { color:#fff0d6; border-color:#e9bf80; background:var(--bo-steel); }
+.playback:focus-visible { outline:2px solid #f6cf95; outline-offset:3px; }
 @media(min-width:1873px) {
   .hero .orc { right:calc(50% - 1020px); width:1250px; mask-image:linear-gradient(90deg,transparent,#000 27% 75%,transparent); }
   .shade { background:radial-gradient(ellipse 580px 420px at calc(50% - 440px) 27%,#9e563126,transparent),linear-gradient(0deg,var(--night),transparent 25%); }

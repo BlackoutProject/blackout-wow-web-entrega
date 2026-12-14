@@ -133,6 +133,18 @@ try {
               report.flows.push([lang,name,width,"menu"]);
             }
           }
+          if(name==="inicio"){
+            await page.setViewportSize({width:390,height:844});
+            const frame=page.locator(".wc-trailer-frame");
+            if(await frame.locator("iframe").count())throw Error("Trailer loaded before interaction");
+            // Tap outside the small central play label. Third-party requests stay blocked.
+            await frame.tap({position:{x:44,y:40}});
+            await page.waitForFunction(()=>document.activeElement?.matches(".wc-trailer-close"));
+            await page.keyboard.press("Escape");
+            await page.waitForFunction(()=>document.activeElement?.matches(".wc-trailer-play"));
+            if(await frame.locator("iframe").count())throw Error("Trailer remained open");
+            report.flows.push([lang,name,390,"trailer"]);
+          }
           if(lang==="es"){
             await page.setViewportSize({width:390,height:844});
             if(name==="rankings"){
@@ -164,6 +176,18 @@ try {
               });
               await page.locator("#experiencia #pvp").waitFor();
               report.flows.push([lang,name,390,"section"]);
+              await page.setViewportSize({width:1366,height:850});
+              const tabs=page.locator('.wc-system-tabs [role="tab"]');
+              await tabs.first().focus();
+              for(const [key,index] of [["End",await tabs.count()-1],["ArrowDown",0],["ArrowDown",1],["Home",0]]){
+                await page.keyboard.press(key);
+                await page.waitForFunction(i=>{
+                  const tab=document.querySelectorAll('.wc-system-tabs [role="tab"]')[i];
+                  const panel=document.getElementById(tab.getAttribute("aria-controls"));
+                  return tab===document.activeElement && tab.ariaSelected==="true" && panel?.getAttribute("role")==="tabpanel" && !panel.hidden;
+                },index);
+              }
+              report.flows.push([lang,name,1366,"systems-keyboard"]);
             }
             if(name==="personaje" || name==="showroom"){
               const controls=page.locator("main [class*=controls]").first();

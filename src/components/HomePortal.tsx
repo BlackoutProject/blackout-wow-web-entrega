@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Coins, DownloadSimple, Shield, UserCircle } from "@phosphor-icons/react";
+import { ArrowRight, Coins, DownloadSimple, Shield, UserCircle } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
@@ -23,7 +23,7 @@ export function HomePortal() {
   return <nav className={styles.portal} aria-label={c.label}><div className="wc-wrap">
     {c.items.map((item, i) => { const guestAccount = i === 1 && !accessToken; const [title, detail] = guestAccount ? account : item; const Icon = guestAccount ? UserCircle : icons[i]; return <Link key={destinations[i]} href={guestAccount ? "/login?next=%2Fcuenta" : destinations[i]} className={styles.link}>
       <Icon className={styles.icon} size={27} weight="duotone" aria-hidden="true"/>
-      <span><strong>{title}</strong><small>{detail}</small></span><ArrowUpRight size={17} className={styles.arrow} aria-hidden="true"/>
+      <span><strong>{title}</strong><small>{detail}</small></span><ArrowRight size={19} className={styles.arrow} aria-hidden="true"/>
     </Link>; })}
   </div></nav>;
 }

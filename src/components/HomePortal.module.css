@@ -10,7 +10,10 @@
 .link small { display:block; margin-top:4px; font-size:14px; line-height:1.5; color:#bac3ce; }
 .arrow { flex-shrink:0; color:#a7987f; transition:transform .2s,color .2s; }
 .link:is(:hover,:focus-visible) { background:radial-gradient(ellipse at 30% 0%,#e0ad5526,transparent 82%); }
-.link:hover .arrow { transform:translate(2px,-2px); color:#f1d29e; }
+.link:is(:hover,:focus-visible) .arrow { color:#f1d29e; }
+@media(prefers-reduced-motion:no-preference) {
+ .link:is(:hover,:focus-visible) .arrow { transform:translateX(3px); }
+}
 .link:focus-visible { outline:2px solid #e6bf80; outline-offset:-4px; }
 @media(min-width:761px) and (max-width:1024px) { .portal>div { width:94%; }.link { gap:10px; padding:16px 12px; }.link strong { font-size:15px; }.link small { font-size:13px; }.icon { width:22px; } }
 @media(max-width:760px) { .portal>div { grid-template-columns:1fr; }.link{min-height:88px;padding:18px 12px}.link+.link{border-left:0;border-top:1px solid #b8a98b40} }

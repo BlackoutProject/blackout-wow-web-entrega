@@ -18,16 +18,16 @@ export default function TermsContent() {
     <section className="lore-hero rules-hero">
       <span className="lore-kicker">{tx.badge}</span>
       <h1>{tx.title}</h1><p>{tx.intro}</p>
-      <div className="lore-actions"><Link className="lore-button" href="/como-conectarme">{tx.ctaConnect}<span aria-hidden="true">↗</span></Link></div>
+      <div className="lore-actions"><Link className="lore-button" href="/como-conectarme">{tx.ctaConnect}<span aria-hidden="true">→</span></Link></div>
     </section>
     <section className="lore-container rules-layout" aria-labelledby="rules-heading">
-      <aside className="rules-directory">
+      <div className="rules-directory">
         <h2 id="rules-heading">{tx.rulesHeading}</h2>
         <nav aria-labelledby="rules-heading">
           {tx.sections.map((block, index) => <a key={block.id} href={`#${block.id}`}><WarcraftSigil kind={sigils[index]}/><span>{block.title}</span></a>)}
           <a href="#sanciones" className="rules-sanctions-link"><WarcraftSigil kind="shield"/><span>{tx.sanctionsTitle}</span></a>
         </nav>
-      </aside>
+      </div>
       <div className="rules-body">
         <div className="rules-scope"><span className="lore-kicker">{tx.scopeLabel}</span><p>{tx.scope}</p></div>
         {tx.sections.map((block, index) => <article className="rules-card" key={block.id} id={block.id} aria-labelledby={`${block.id}-title`}>
@@ -38,7 +38,7 @@ export default function TermsContent() {
           <span className="lore-kicker">BLACKOUT-WOW</span><h3 id="sanctions-title">{tx.sanctionsTitle}</h3>
           <p>{tx.sanctionsIntro}</p><ul>{tx.sanctions.map(rule => <li key={rule}>{rule}</li>)}</ul>
         </article>
-        <aside className="rules-note"><strong>{tx.disclaimer}</strong><p>{tx.end}</p></aside>
+        <div className="rules-note" role="note"><strong>{tx.disclaimer}</strong><p>{tx.end}</p></div>
       </div>
     </section>
   </SiteShell>;

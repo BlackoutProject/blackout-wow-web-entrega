@@ -33,11 +33,11 @@ export function WarcraftMotion({ children }: { children: React.ReactNode }) {
   }, []);
   return <MotionContext.Provider value={{ paused }}><div className="warcraft-motion-root" data-motion={paused ? "paused" : "playing"}>{children}</div></MotionContext.Provider>;
 }
-type AmbientVideoProps = { src: string; poster: string; className?: string; priority?: boolean; preloadDistance?: number; sizes?: string };
-export function AmbientVideo({ src, poster, className = "", priority = false, preloadDistance = 120, sizes = "100vw" }: AmbientVideoProps) {
-  return <AmbientScene key={src} src={src} poster={poster} className={className} priority={priority} preloadDistance={preloadDistance} sizes={sizes}/>;
+type AmbientVideoProps = { src: string; poster: string; className?: string; priority?: boolean; preloadDistance?: number; sizes?: string; frozen?: boolean; onReadyChange?: (ready: boolean) => void };
+export function AmbientVideo(props: AmbientVideoProps) {
+  return <AmbientScene key={props.src} {...props}/>;
 }
-function AmbientScene({ src, poster, className, priority, preloadDistance, sizes }: Required<AmbientVideoProps>) {
+function AmbientScene({ src, poster, className = "", priority = false, preloadDistance = 120, sizes = "100vw", frozen = false, onReadyChange }: AmbientVideoProps) {
   const { paused } = useContext(MotionContext);
   const root = useRef<HTMLDivElement>(null), ref = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false), [near, setNear] = useState(false);
@@ -52,10 +52,11 @@ function AmbientScene({ src, poster, className, priority, preloadDistance, sizes
   // Keep downloaded clips when scrolling away; never start distant clips.
   useEffect(() => { if (!paused && near) setLoaded(true); }, [paused, near]);
   const enabled = loaded && !paused;
+  useEffect(() => { onReadyChange?.(enabled && ready); }, [onReadyChange, enabled, ready]);
   useEffect(() => {
     const element = ref.current; if (!element || !enabled) return;
     const sync = () => {
-      if (!visible || document.hidden) element.pause();
+      if (frozen || !visible || document.hidden) element.pause();
       else void element.play().catch(() => {});
     };
     sync(); element.addEventListener("canplay", sync);
@@ -66,7 +67,7 @@ function AmbientScene({ src, poster, className, priority, preloadDistance, sizes
       document.removeEventListener("visibilitychange", sync);
       document.removeEventListener("pointerdown", sync);
     };
-  }, [visible, enabled]);
+  }, [visible, enabled, frozen]);
   return <div ref={root} className={`wc-ambient ${className}`} aria-hidden="true" data-motion={paused ? "reduced" : visible ? "visible" : "offscreen"}>
     <Image src={poster} alt="" fill sizes={sizes} quality={85} priority={priority}/>
     <video ref={ref} src={enabled ? src : undefined} muted loop playsInline preload={enabled ? "auto" : "none"} onPlaying={() => setReady(true)} onError={() => setReady(false)} style={{ opacity: enabled && ready ? 1 : 0 }}/>
