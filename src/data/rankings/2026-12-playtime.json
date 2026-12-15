@@ -1,6 +1,6 @@
 {
   "groupBy": "account",
-  "recordedAt": "2026-12-15T07:37:03.000Z",
+  "recordedAt": "2026-12-15T13:59:27.000Z",
   "characters": 579,
   "accounts": 320,
   "month": "2026-12",
@@ -14,7 +14,7 @@
     {"guid": 750,"name": "Teflameo","seconds": 75236},
     {"guid": 76,"name": "Fred","seconds": 72567},
     {"guid": 96,"name": "Scripthackqt","seconds": 66153},
-    {"guid": 722,"name": "Ari","seconds": 53971},
-    {"guid": 748,"name": "Cazadora","seconds": 49407}
+    {"guid": 53,"name": "Eva","seconds": 61431},
+    {"guid": 722,"name": "Ari","seconds": 53971}
   ]
 }

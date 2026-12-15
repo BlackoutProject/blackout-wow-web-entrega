@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {rankingCopy} from '../src/lib/rankings/copy.ts';
 import {advanceRankingMonth, rankingMetrics, rankingPath, parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime, trackingDelayed, trackingWindow} from '../src/lib/rankings/protocol.ts';
 const now=new Date('2026-12-12T13:00:00Z');
 import {prizeCalendar,previousRankingMonth,rankingPrize} from '../src/lib/rankings/protocol.ts';
+test('all locales explain provisional scores in words and name the unit for each category',()=>{
+  for (const [locale,copy] of Object.entries(rankingCopy)) {
+    assert.deepEqual(Object.keys(copy).sort(),Object.keys(rankingCopy.es).sort(),locale);
+    assert.deepEqual(Object.keys(copy.column).sort(),[...rankingMetrics].sort(),locale);
+    assert.match(copy.column.pvp,/PvP/);
+    assert.ok(copy.atLeast.trim().length && copy.shortGap.includes(copy.atLeast),locale);
+    assert.doesNotMatch(JSON.stringify(copy),/≥|>=/);
+    assert.match(copy.basis,/\{date\}/);
+    assert.notEqual(copy.thisMonth,copy.total);
+    assert.notEqual(copy.refreshing,copy.refresh);
+  }
+});
 test('an all-time request cannot be mistaken for a competition month or a private vote query',()=>{
   for(const metric of ['pvp','playtime','creatures','votes']) {
     assert.deepEqual(parseRankingQuery(new URLSearchParams({category:metric,scope:'total'}),now),{metric,month:'2026-12',scope:'total'});
