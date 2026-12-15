@@ -7,6 +7,19 @@ import { equipmentTotals } from '../src/lib/armory/protocol.ts';
 import { freshRead } from '../src/lib/fresh-read.ts';
 import { shareReads } from '../src/lib/armory/database.ts';
 import { readLiveDonorCatalog } from '../src/lib/donor/service.ts';
+import { createHash } from 'node:crypto';
+import { matchRoster } from '../src/lib/donor/account-roster.ts';
+
+test('only the session account gets its current character when the character service returns an empty list',()=>{
+  const rows = [{source:'new',guid:7,name:'Ángel',level:255},{source:'old',guid:7,name:'Ángel',level:80}];
+  const codes = new Set([createHash('sha256').update('blackout-room-v1:test:34:7:C3816E67656C').digest('hex')]);
+  const roster = (account) => matchRoster(rows,'test',account,new Map(),codes);
+  assert.deepEqual(roster('34'),[{id:7,name:'Ángel',level:255}]);
+  assert.deepEqual(roster('35'),[]);
+  assert.throws(()=>roster(''));
+  rows[0].name='Angel';
+  assert.deepEqual(roster('34'),[]);
+});
 
 test('missing catalog view restricts the showroom to recognized current donor templates',async()=>{
   const db={async query({sql},args) {

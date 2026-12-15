@@ -1,4 +1,6 @@
 "use client";
+
+import { CharacterShortcut } from "@/components/donor/CharacterShortcut";
 import { accountSignal } from "@/lib/session-renewal";
 import { gameAccountProblem, gameIdentity, type AccountProblem } from "@/lib/account-access";
 import { AccountAccessNotice } from "@/components/AccountAccessNotice";
@@ -121,6 +123,8 @@ export default function AccountPage() {
   const router = useRouter();
   const [data, setData] = useState<GameAccountSummary | null>(null);
   const [dataToken, setDataToken] = useState<string | null>(null);
+  const [roster, setRoster] = useState<{ token: string; count: number } | null>(null);
+  const characterCount = roster && roster.token === accessToken ? roster.count : null;
   const loadedToken = useRef<string | null>(null);
   const [error, setError] = useState<AccountProblem | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -240,7 +244,7 @@ export default function AccountPage() {
           ...statusRows,
           { label: copy.web, value: data.portalRole || t("common.dash") },
           { label: copy.connection, value: data.online ? t("account.online") : t("account.offline") },
-          { label: t("account.statChars"), value: data.characterCount },
+          { label: t("account.statChars"), value: characterCount ?? t("common.dash") },
           {
             label: t("account.infoCreated"),
             value: profileDate(data.joinDate, i18n.language),
@@ -299,6 +303,7 @@ export default function AccountPage() {
         {accessToken && error && <AccountAccessNotice problem={error} onRetry={() => setAttempt(value => value + 1)} />}
         {isAuthReady && accessToken && !error && data && dataToken === accessToken && (
           <>
+            <CharacterShortcut key={accessToken} accessToken={accessToken} onCount={setRoster} />
             <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
               <aside className="account-navigation metal-border order-2 h-fit w-full shrink-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_28px_rgba(2,6,23,0.38)] lg:sticky lg:order-1 lg:top-24 lg:w-56 lg:self-start lg:p-5">
                 <p className="mb-3 font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
@@ -356,7 +361,7 @@ export default function AccountPage() {
                     <li><span><GameController/>{copy.connection}</span>
                       <strong data-online={data.online}>{typeof data.online === "boolean" ?
                         data.online ? t("account.online") : t("account.offline") : t("common.dash")}</strong></li>
-                    <li><span><UsersThree/>{t("account.statChars")}</span><strong>{data.characterCount ?? t("common.dash")}</strong></li>
+                    <li><span><UsersThree/>{t("account.statChars")}</span><strong>{characterCount ?? t("common.dash")}</strong></li>
                     <li><span><CalendarBlank/>{t("account.infoCreated")}</span><strong>{profileDate(data.joinDate,i18n.language)}</strong></li>
                     <li><span><ClockCounterClockwise/>{t("account.infoLastAccess")}</span><strong>{profileDate(data.lastLogin,i18n.language,true)}</strong></li>
                   </ul>

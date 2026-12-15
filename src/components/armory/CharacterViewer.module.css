@@ -14,7 +14,7 @@
 .stage {margin-bottom:38px}
 .stage .hint {top:100%;bottom:auto;margin:0;padding:4px 8px;line-height:1.35;color:#c3b9ab}
 .showroom .stage .floor {bottom:0}
-.showroom .stage {height:clamp(340px,calc(100svh - 395px),470px)}
+.showroom .stage {height:clamp(390px,calc(100svh - 405px),480px)}
 .showroom .stage .hint {letter-spacing:normal;text-wrap:balance}
 @media(max-width:700px) {
   .showroom .stage {height:clamp(300px,calc(100svh - 490px),375px)}
@@ -27,4 +27,12 @@
   .controls>span {display:none}
   .controls button {width:100%;height:46px;min-width:0}
   .appearanceSwitch button,.effectControl {min-height:44px}
+}
+.showroom .appearanceSwitch {margin-top:12px}
+.showroom .appearanceSwitch button {gap:5px;padding:8px;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.showroom .mouseHint {display:none}
+.showroom .touchHint {display:inline}
+@media(max-width:370px) {
+  .showroom .appearanceSwitch {max-width:calc(100% - 10px)}
+  .showroom .appearanceSwitch button {padding:6px 3px;font-size:11px}
 }

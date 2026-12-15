@@ -7,6 +7,7 @@ const target = new URL("../src/data/armory-visuals.json", import.meta.url);
 const previous = JSON.parse(readFileSync(target, "utf8"));
 const input = JSON.parse(readFileSync(process.argv[2], "utf8").replace(/^\uFEFF/, ""));
 const profiles = {}, displays = {};
+const codes = new Set();
 let stamp, equipped = 0, overrides = 0;
 const uint = (value, min = 0, max = 4294967295) =>
   Number.isSafeInteger(value) && value >= min && value <= max;
@@ -18,6 +19,11 @@ for (const record of input) {
   const rows = JSON.parse(new TextDecoder("utf8", {fatal:true}).decode(Buffer.from(hex, "hex")));
   assert.ok(Array.isArray(rows) && rows.length > 0 && rows.length <= 19);
   const [time,guid,name,level,race,gender,classId,skin,face,hairStyle,hairColor,facialStyle,showHelm,showCloak] = rows[0];
+  if ("match_code" in record) {
+    assert.ok(Number(record.total) === input.length && Number(record.hero) === guid);
+    assert.match(record.match_code, /^[0-9a-f]{64}$/);
+    codes.add(record.match_code);
+  }
   stamp ??= time;
   assert.ok(uint(time,1) && time === stamp && uint(guid,1) && !profiles[guid] && uint(level,1,255));
   assert.ok(typeof name === "string" && name.length && name.length <= 12);
@@ -71,5 +77,11 @@ if (process.argv[4]) {
   }
 }
 const output = {date,profiles,displays:{...catalogue,...previous.displays,...displays}};
+if (codes.size) {
+  assert.equal(codes.size, input.length);
+  // Do not preserve the mapping of code to character or the order of the query.
+  writeFileSync(new URL("../src/data/showroom-matches.json", import.meta.url),
+    JSON.stringify({date,codes:[...codes].sort()})+"\n");
+}
 writeFileSync(target, JSON.stringify(output)+"\n");
 console.log({date, profiles:input.length, equipped, overrides, displays:Object.keys(displays).length});

@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { donorClassification, isClassAllowed, parseDonorCatalog } from '../src/lib/donor/catalog.ts';
-import { accountCharacters, compareItems, itemSlots, matchesCharacter, outfitEquipment, tryAppearance, tryOutfit } from '../src/lib/donor/showroom.ts';
+import { accountCharacters, compareItems, donorSets, fitSet, itemSlots, matchesCharacter, outfitEquipment, tryAppearance, tryOutfit } from '../src/lib/donor/showroom.ts';
 import { accountIdentities, currentChoices } from '../src/lib/donor/roster.ts';
+
+test('only complete armor families can be tried together, preserving other fitted slots',()=>{
+  const family = name => [1,3,5,6,7,8,9,10].map(inventoryType => ({
+    inventoryType, displayId:1, name:"Blackout-WoW Donor " + name + "'s gear",
+  }));
+  const good = family('Moonkeeper');
+  const pairs = donorSets([...good, ...family('Wildstalker').slice(1)]);
+  assert.deepEqual(pairs.map(([name])=>name),['Moonkeeper']);
+  assert.deepEqual(donorSets([...good,good[0]]),[]);
+  const fitted = fitSet([{slot:0},{slot:16}],pairs[0][1]);
+  assert.deepEqual(fitted.map(piece=>piece.slot),[16,0,2,4,5,6,7,8,9]);
+});
 
 test('only current realm matches survive old IDs, duplicate names, and malformed account rows',()=>{
   const ids = accountIdentities([

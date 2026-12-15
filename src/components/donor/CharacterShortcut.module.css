@@ -1,0 +1,11 @@
+.bar {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px;padding:17px 20px;border:1px solid #bb965850;border-radius:8px;background:linear-gradient(110deg,#3b3128b0,#1b2129 52%,#20262f);color:#c3ccd4;font-size:14px}
+.bar h2,.bar a {display:flex;align-items:center;gap:10px;font-weight:600;line-height:1.45}
+.bar h2 {margin-right:auto;font-size:16px;color:#fae3bf}
+.bar h2 svg {color:#ebc186}
+.bar select,.bar a {border:1px solid #b29a7066;border-radius:5px;min-height:46px;padding:9px 14px}
+.bar select {flex:1 1 260px;max-width:380px;color-scheme:dark;background:#121920;color:#f2eee5;min-width:0}
+.bar a {background:linear-gradient(140deg,#945e2c,#6e3f1b);border-color:#d29e60;color:#fff4db;justify-content:center;text-align:center}
+.bar a:hover {filter:brightness(1.13)}
+.bar button {text-decoration:underline;color:#f3ce96;margin-inline-start:10px}
+.bar :focus-visible {outline:2px solid #ebb772;outline-offset:3px}
+@media(max-width:720px){.bar {padding:15px}.bar h2,.bar a,.bar select {width:100%;max-width:none}}

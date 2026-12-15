@@ -8,7 +8,7 @@ import { readPreviewAsset, hasPreviewAsset, hasShirtTextures } from "../src/lib/
 import { includeFeet } from "../src/lib/armory/model-parts.ts";
 import { parseSkin, AssetManager, GameData, ITEM_TEXTURE_SLOTS } from "@roboto_/wotlk-viewer-core";
 
-const character = { source: "new", guid: 3, name: "Pewpewpain", race: 3, gender: 0, class_id: 6 };
+const character = { source: "new", guid: 3, name: "Pewpewpain", race: 10, gender: 0, class_id: 6 };
 const gear = [{ slot: 0, entry: 420988, inventory_type: 1 }];
 
 test("saved appearance requires an exact identity and cosmetics require a matching slot and entry", () => {
@@ -30,7 +30,7 @@ test("saved appearance requires an exact identity and cosmetics require a matchi
 });
 
 test("live visuals and an explicitly empty transmog list take precedence", () => {
-  const body = { race:3, gender:0, classId:6, skin:1, face:3, hairStyle:0, hairColor:1, facialStyle:0, showHelm:false, showCloak:true };
+  const body = { race:10, gender:0, classId:6, skin:1, face:3, hairStyle:0, hairColor:1, facialStyle:0, showHelm:false, showCloak:true };
   const live = profileVisuals(character, [{...gear[0],display_id:33,enchant_id:0}], body, [], "pt");
   assert.equal(live.appearance.face, 3);
   assert.equal(live.appearance.items[0].displayId, 33);
@@ -102,6 +102,15 @@ test("the equipped shirt has textures when the cosmetic shirt is absent from the
     assert.equal(await hasShirtTextures(displays.get(3291).textures,gender,ITEM_TEXTURE_SLOTS),false);
     assert.equal(await hasShirtTextures(displays.get(21842).textures,gender,ITEM_TEXTURE_SLOTS),true);
     assert.equal(await hasShirtTextures([],gender,ITEM_TEXTURE_SLOTS),true);
+  }
+});
+
+test("the fitting room has client display records for each of the 12 reported Blood Elf cosmetics", async context => {
+  context.mock.method(globalThis, "fetch", async url => new Response(readFileSync("public" + url)));
+  const data = new GameData(new AssetManager({readFile:readPreviewAsset}));
+  const displays = await data.itemDisplayInfo();
+  for (const id of [52634,185037,52962,167449,162446,136462,162447,132059,137049,152435,152435,171580]) {
+    assert.ok(displays.has(id), "missing appearance " + id);
   }
 });
 

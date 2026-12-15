@@ -23,6 +23,27 @@ export function tryAppearance(profile: ArmoryProfile, item: DonorItem, slot: num
 
 export type ComparisonRow = {key:string; statType?:number; current:number; candidate:number; delta:number};
 export type FittingPiece = { item: DonorItem; slot: number };
+const armorSlots = [0, 2, 4, 5, 6, 7, 8, 9];
+
+// Only offer complete, unambiguous families from the compatible catalog.
+export function donorSets(available: DonorItem[]) {
+  const families = new Map<string, FittingPiece[]>();
+  for (const item of available) {
+    const [slot] = itemSlots(item);
+    const name = item.name?.match(/^Blackout-WoW Donor (.+?)['’]s /i)?.[1];
+    if (!name || !armorSlots.includes(slot) || !item.displayId) continue;
+    const family = families.get(name) ?? [];
+    family.push({ slot, item });
+    families.set(name, family);
+  }
+  return [...families].filter(([, pieces]) => pieces.length === armorSlots.length &&
+    armorSlots.every(slot => pieces.some(piece => piece.slot === slot)));
+}
+
+export function fitSet(previous: FittingPiece[], armor: FittingPiece[]) {
+  return [...previous.filter(piece => !armorSlots.includes(piece.slot)), ...armor];
+}
+
 export function outfitEquipment(profile: ArmoryProfile, pieces: FittingPiece[]) {
   const slots = new Map(profile.equipment.map(item => [item.slot, item]));
   for (const {item,slot} of pieces) {

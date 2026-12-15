@@ -25,6 +25,36 @@ const appearanceCopy = {
   pt: { transmog: "Transmogrificação", original: "Equipamento original", label: "Aparência do personagem", applied: "Aparências aplicadas", note: "Os atributos sempre correspondem ao equipamento real.", base: "Exibindo a aparência do equipamento original.", none: "Sem transmogrificações aplicadas." },
 };
 
+// The client bounds describe the body alone. Measure the opaque silhouette
+// once when the outfit is built, including boots, shoulders and both hands.
+function frameOutfit(viewer: Viewer) {
+  const { camera, controls } = viewer;
+  viewer.frame(1.85);
+  viewer.render(0);
+  const gl = viewer.renderer.getContext();
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  if (!w || !h || w * h > 4_000_000) return;
+  const pixels = new Uint8Array(w * h * 4);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  let bottom = h, top = 0, width = 0;
+  for (let y = 0; y < h; y += 2) {
+    for (let x = 0; x < w; x += 2) {
+      if (pixels[4 * (y * w + x) + 3] < 96) continue;
+      bottom = Math.min(bottom, y);
+      top = Math.max(top, y);
+      width = Math.max(width, Math.abs(2 * x - w));
+    }
+  }
+  if (top <= bottom) return;
+  const direction = camera.position.clone().sub(controls.target);
+  const height = 2 * direction.length() * Math.tan(camera.fov * Math.PI / 360);
+  const up = camera.position.clone().set(0, 1, 0).applyQuaternion(camera.quaternion);
+  controls.target.addScaledVector(up, ((bottom + top) / (2 * h) - .5) * height);
+  const scale = Math.max(.65, (top - bottom) / h / .80, width / w / .76);
+  camera.position.copy(controls.target).addScaledVector(direction, scale);
+  controls.update();
+}
+
 // The viewer frames the body, excluding the equipment. Leave horizontal room
 // to rotate bulky outfits in portrait layouts, keeping the player's zoom.
 function fitPortrait(viewer: Viewer, previousScale: number) {
@@ -139,6 +169,8 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       const context = canvas.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true });
       if (!context) throw Error("webgl_unavailable");
       element.append(canvas);
+      // Scrolling the catalog past the preview must not zoom and crop the model.
+      if (showroom) canvas.addEventListener("wheel", event => event.stopImmediatePropagation(), {capture:true, passive:true});
       viewer = new WowViewer({ canvas, background: null, antialias: true });
       viewer.stop();
       viewer.canvas.addEventListener("webglcontextlost", contextLost);
@@ -217,9 +249,10 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       await model.playAnimation(AnimationId.Stand);
       if (disposed || lost) return;
       viewer.resize();
-      viewer.frame(showroom ? 1.3 : 1.4);
+      if (showroom) frameOutfit(viewer);
+      else viewer.frame(1.4);
       viewer.controls.saveState();
-      portraitScale = fitPortrait(viewer, 1);
+      portraitScale = showroom ? Math.max(1, Math.min(1.38, 1 / viewer.camera.aspect)) : fitPortrait(viewer, 1);
       modelReady = true;
       updateVisibility();
       if (!modelReady) return;
@@ -284,7 +317,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
   }[language] + new Date(savedAt).toLocaleString(language, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "";
   return <section className={`${styles.viewer} ${showroom ? styles.showroom : ""}`} aria-label={`${c.title}: ${name}`}>
     {!showroom && <header><span>{c.subtitle}</span><h2>{c.title}</h2></header>}
-    {hasTransmogs && !showroom && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
+    {hasTransmogs && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
       <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
       <button onClick={() => setShowTransmog(false)} aria-pressed={!showTransmog}>{a.original}</button>
     </div>}

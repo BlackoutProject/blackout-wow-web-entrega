@@ -1,7 +1,10 @@
 -- Solo lectura. Exportar el resultado completo en formato JSON de SQLyog.
 -- Una fila por personaje, sin identificadores de cuenta ni datos de conexión.
 -- El formato hexadecimal conserva los nombres y los acentos al exportar.
-SELECT CAST(HEX(JSON_ARRAYAGG(JSON_ARRAY(
+-- match_code se valida en el servidor. No guardar la exportación bruta en la web.
+SELECT COUNT(*) OVER() AS total, c.guid AS hero, COUNT(tm.FakeEntry) AS looks,
+  SHA2(CONCAT('blackout-room-v1:',@@server_uuid,':',c.account,':',c.guid,':',HEX(c.name)),256) AS match_code,
+  CAST(HEX(JSON_ARRAYAGG(JSON_ARRAY(
   UNIX_TIMESTAMP(), c.guid, c.name, c.level, c.race, c.gender, c.class,
   c.skin, c.face, c.hairStyle, c.hairColor, c.facialStyle,
   IF((c.playerFlags & 1024)=0, CAST('true' AS JSON), CAST('false' AS JSON)),
