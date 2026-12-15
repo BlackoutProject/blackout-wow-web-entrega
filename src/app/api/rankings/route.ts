@@ -1,6 +1,6 @@
 import { freshRead } from "@/lib/fresh-read";
 import { AccountSessionError, requireAccountSession } from "@/lib/account-session";
-import { parseRankingQuery, rankingPrize, RankingError, type RankingMetric, type LifetimeMetric } from "@/lib/rankings/protocol";
+import { parseRankingQuery, rankingPrize, RankingError, utcMonth, type RankingMetric, type MonthlyRanking } from "@/lib/rankings/protocol";
 import { readLifetime } from "@/lib/rankings/lifetime";
 import { readMonthlyRanking } from "@/lib/rankings/service";
 import { voterCharacters } from "@/lib/rankings/voter-characters";
@@ -9,11 +9,14 @@ import { withArmoryDatabase } from "@/lib/armory/database";
 import { readEligibility } from "@/lib/rankings/eligibility";
 
 export const runtime = "nodejs";
-const cachedRanking = freshRead((metric: RankingMetric, month: string) => readMonthlyRanking(metric, month), 60_000);
-const cachedLifetime = freshRead((metric: LifetimeMetric) => readLifetime(metric), 60_000);
-const cachedVotes = freshRead(async (month: string) => {
+// The first query after midnight must not reuse a still-open month's cached score.
+type GameMetric = Exclude<RankingMetric, "votes">;
+const cachedRanking = freshRead<[GameMetric, string, string], MonthlyRanking>(
+  (metric, month) => readMonthlyRanking(metric, month), 60_000);
+const cachedLifetime = freshRead((metric: GameMetric) => readLifetime(metric), 60_000);
+const cachedVotes = freshRead<[string, string], MonthlyRanking>(async month => {
   const ledger = configuredWebLedger();
-  if (!ledger) return readMonthlyRanking("votes", month);
+  if (!ledger) return month === "total" ? readLifetime("votes") : readMonthlyRanking("votes", month);
   const allowed = await withArmoryDatabase(readEligibility);
   if (!allowed) throw new RankingError("not_ready");
   return ledger.ranking(month, async keys => {
@@ -31,7 +34,9 @@ export async function GET(request: Request) {
     // Validate before reading or returning cached account rankings, on every request.
     if (metric === "votes") await requireAccountSession(request);
     if (process.env.RANKINGS_ENABLED !== "true") throw new RankingError("not_ready");
-    const result = await (scope === "total" ? cachedLifetime(metric) : metric === "votes" ? cachedVotes(month) : cachedRanking(metric, month));
+    const asOf = utcMonth(now);
+    const result = await (metric === "votes" ? cachedVotes(scope === "total" ? "total" : month, asOf)
+      : scope === "total" ? cachedLifetime(metric) : cachedRanking(metric, month, asOf));
     return Response.json({ ...result, prize: rankingPrize(result, now) },
       { headers: { "Cache-Control": "private, no-store", Vary: "Authorization" } });
   } catch (error) {

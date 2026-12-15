@@ -24,6 +24,8 @@ export function rankingEligibility(serverId: string, codes: string[]) {
   }
   return {
     sql,
+    counterKey: (guid: number, name: string) => createHash("sha256")
+      .update("kills-dec26:" + serverId + ":" + guid + ":" + name).digest("hex").slice(0, 24),
     player: (guid: number | string) => !hidden.has(mask("player:" + guid)),
     wallet: (key: string) => !hidden.has(mask("wallet:" + key)),
   };

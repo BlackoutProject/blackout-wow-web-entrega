@@ -3,8 +3,16 @@ import type { RowDataPacket } from "mysql2/promise";
 import type { ReadConnection } from "../armory/database";
 import december from "../../data/rankings/2026-12-playtime.json";
 import lifetime from "../../data/rankings/playtime-total.json";
+import readings from "../../data/rankings/2026-12-hour-references.json";
 import { readEligibility } from "./eligibility";
-import { monthOptions, rankedEntries, RankingError, trackingWindow, utcMonth, type MonthlyRanking } from "./protocol";
+import { monthBounds, monthOptions, rankedEntries, RankingError, trackingWindow, utcMonth, type MonthlyRanking } from "./protocol";
+
+// A later reading replaces the contribution already included at the cut.
+export function extraSeconds(currentMs: number, previousSeconds: number) {
+  if (!Number.isSafeInteger(currentMs) || !Number.isSafeInteger(previousSeconds) ||
+    currentMs < 0 || currentMs % 1000 !== 0 || previousSeconds < 0) throw new RankingError("invalid_data");
+  return Math.max(0, currentMs/1000 - previousSeconds);
+}
 
 // Only aggregate rows may enter either board. Never sum a list limited by character.
 // The representative is the lowest active Blackout GUID, as in ranking_votes_public.
@@ -49,6 +57,51 @@ export async function readAccountHours(db: ReadConnection, period: string, now: 
   const ids = saved.leaders.map(r => r.guid);
   if (saved.groupBy !== "account" || !ids.length || ids.length > 10 || new Set(ids).size !== ids.length ||
       !Number.isFinite(Date.parse(saved.recordedAt))) throw new RankingError("invalid_data");
+  const { end } = monthBounds(december.month);
+  if (readings.recordedAt === saved.recordedAt && now.getTime() > Date.parse(saved.recordedAt) && (total || now < end)) {
+    const [records] = await db.execute<RowDataPacket[]>(`SELECT 1 FROM information_schema.TABLES
+      WHERE TABLE_SCHEMA='blackout_armory' AND TABLE_NAME='ranking_records_public' LIMIT 1`);
+    if (records.length) {
+      // Only a subset of counters is live without the account view. Match members
+      // against the same snapshot privately and sort all accounts before LIMIT.
+      const [roster] = await db.execute<RowDataPacket[]>("SELECT guid,name,class_id FROM characters_public WHERE source='new'");
+      const [live] = await db.execute<RowDataPacket[]>(`SELECT guid,score FROM ranking_records_public
+        WHERE metric='playtime' AND UNIX_TIMESTAMP()>=? AND (? OR UNIX_TIMESTAMP()<?)`,
+        [Date.parse(saved.recordedAt)/1000,total ? 1 : 0,end.getTime()/1000]);
+      const scores: Record<string,number[]> = readings.aggregates;
+      const previous: Record<string,number> = readings.members;
+      const eligible = roster.filter(r => allowed.player(r.guid));
+      const mains = eligible.flatMap(c => {
+        const account = scores[allowed.counterKey(c.guid,c.name)];
+        if (!account) return [];
+        return [{ guid: Number(c.guid), name: c.name, class_id: c.class_id,
+          score: account[total ? 0 : 1] * 1000, recordedAt: saved.recordedAt }];
+      });
+      const seen = new Set<number>();
+      for (const row of live) {
+        const guid = Number(row.guid);
+        if (seen.has(guid)) throw new RankingError("invalid_data");
+        seen.add(guid);
+        const member = eligible.find(c => Number(c.guid) === guid);
+        if (!member) continue;
+        for (const main of mains) {
+          const ref = previous[allowed.counterKey(guid,member.name + "|" + main.guid)];
+          if (ref == null) continue;
+          const increment = extraSeconds(Number(row.score),ref);
+          if (increment) {
+            main.score += increment * 1000;
+            main.recordedAt = base.fetchedAt;
+          }
+          break;
+        }
+      }
+      const rows = mains.filter(r => r.score > 0).sort((a,b) => b.score - a.score || a.guid - b.guid);
+      if (!rows.length) throw new RankingError("not_ready");
+      const entries = rankedEntries(rows).map((entry,i) => ({...entry, minimum: true, recordedAt: rows[i].recordedAt}));
+      return { ...base, entries, trackingSince: total ? null : december.trackingSince,
+        lastRecordedAt: saved.recordedAt, state: "partial" };
+    }
+  }
   const [characters] = await db.execute<RowDataPacket[]>(`SELECT guid,name,class_id FROM characters_public
     WHERE source='new' AND guid IN (${ids.map(() => "?").join(",")})`, ids);
   const rows = saved.leaders.flatMap(({ guid, name, seconds }) => {

@@ -101,7 +101,13 @@ test('month transitions keep the account balance and rank ten distinct anonymous
   assert.deepEqual(past.entries[0],{rank:1,guid:null,classId:null,score:'2',name:current.alias});
   assert.equal(now.entries.length,1);
   assert.equal(now.entries[0].score,'1');
-  assert.deepEqual(now.months,['2027-01','2026-12','2026-11']);
+  assert.deepEqual(now.months,['2027-01','2026-12']);
+  const total=await api.ranking('total');
+  assert.equal(total.coverage,'lifetime');
+  assert.equal(total.groupBy,'account');
+  assert.equal(total.entries.length,10);
+  assert.equal(total.entries[0].score,'3');
+  assert.equal(total.entries[0].name,current.alias);
 });
 test('December counts only elapsed UTC clicks, preserving the cumulative wallet',async()=>{
   const {api,tick}=setup();
@@ -114,6 +120,7 @@ test('December counts only elapsed UTC clicks, preserving the cumulative wallet'
   tick(-1000);
   assert.equal((await api.ranking('2026-11')).entries[0].score,'1');
   assert.equal((await api.ranking('2026-12')).entries[0].score,'1');
+  assert.equal((await api.ranking('total')).entries[0].score,'2');
   tick(1000);
   assert.equal((await api.ranking('2026-12')).entries[0].score,'2');
   assert.equal((await api.balance('4')).balance,'3');
@@ -228,6 +235,7 @@ test('production web ledger requires a server-verified session, CSRF check and e
   assert.equal((await POST(req(origin,'Bearer expired'))).status,401);
   assert.equal((await POST(req('https://other.example','Bearer expired'))).status,403);
   assert.equal((await ranking(new Request(origin+'/api/rankings?category=votes'))).status,401);
+  assert.equal((await ranking(new Request(origin+'/api/rankings?category=votes&scope=total'))).status,401);
   process.env.VOTE_CLICKS_ENABLED='true';
   assert.throws(configuredWebLedger,{code:'not_ready'});
 });

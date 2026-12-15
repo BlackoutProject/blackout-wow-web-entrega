@@ -132,7 +132,7 @@ export function webLedger(store: Store, clock = () => new Date()) {
           for (const [at] of events) {
             if (at > now.getTime()) continue;
             const recorded = utcMonth(new Date(at));
-            if (recorded === month) score++;
+            if (month === "total" || recorded === month) score++;
             if (recorded < first) first = recorded;
           }
           if (score) rows.push({ name: alias, score, key });
@@ -157,8 +157,10 @@ export function webLedger(store: Store, clock = () => new Date()) {
           entry.classId = profile.class_id;
         });
       }
-      return { metric: "votes", month, months: monthOptions(first, month, now), entries, voterRoster,
-        coverage: "account_clicks", trackingSince: null, lastRecordedAt: null, state: "ready", fetchedAt: now.toISOString() };
+      const total = month === "total", period = total ? utcMonth(now) : month;
+      return { metric: "votes", month: period, months: monthOptions(first, period, now), entries, voterRoster, groupBy: "account",
+        coverage: total ? "lifetime" : "account_clicks", trackingSince: null,
+        lastRecordedAt: total ? now.toISOString() : null, state: "ready", fetchedAt: now.toISOString() };
     },
   };
 }

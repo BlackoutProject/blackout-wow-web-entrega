@@ -1,5 +1,8 @@
 .coverage{display:flex;align-items:flex-start;gap:12px;padding:16px clamp(18px,3vw,30px);background:linear-gradient(100deg,#9170451f,transparent);border-bottom:1px solid #bca27b20;color:#dec399;font-size:13px;line-height:1.55}
 .coverage svg{flex:none}
+.score time{display:block;color:#b8c0cc;font-size:12px;line-height:1.55;margin-top:3px}
+.period time{font-variant-numeric:tabular-nums}
+.prize>div{min-width:0;overflow-wrap:anywhere}
 .filters{display:grid;justify-items:stretch;gap:10px;flex-shrink:0}
 .switcher{display:flex;padding:4px;gap:4px;background:#15191faa;border:1px solid #dcb77d26;border-radius:8px}
 .switcher button,.prize button{font:500 13px/1.45 var(--font-inter),sans-serif;color:#d9cdbd;background:none;border:0;cursor:pointer;transition:background .2s,color .2s}
@@ -77,6 +80,13 @@
 .page .board { border:var(--bo-rim); border-radius:7px; background:var(--bo-surface); box-shadow:var(--bo-shadow); }
 .page .hero h1 { font-weight:600; letter-spacing:-.015em; }
 .page .switcher button { min-height:40px; }
+@media(max-width:460px){
+  .prize{grid-template-columns:1fr;gap:12px}
+  .prize>div{gap:2px}
+  .prize strong{font-size:14px}
+  .entries[data-metric="playtime"]>li{column-gap:6px;grid-template-columns:19px minmax(0,1fr) auto}
+  .entries[data-metric="playtime"] .score strong{font-size:clamp(11px,3.55vw,14px)}
+}
 .page .entries>li[data-rank="1"] { background:linear-gradient(90deg,#e1ae531c,transparent 90%); }
 .page .entries>li:hover { background-color:#ffffff06; }
 @media(prefers-reduced-motion:reduce){.page *,.directoryLink{animation:none!important;transition:none!important}}

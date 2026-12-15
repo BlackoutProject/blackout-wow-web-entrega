@@ -19,6 +19,16 @@ export async function readLifetime(metric: LifetimeMetric, db?: ReadConnection, 
   const base = { metric, month, months: monthOptions(null, month, now), coverage: "lifetime" as const,
     trackingSince: null, fetchedAt: now.toISOString(), state: "ready" as const };
   const allowed = await readEligibility(db);
+  if (metric === "votes") {
+    if (!allowed) throw new RankingError("not_ready");
+    const { clause, params } = allowed.sql("v.account_sort");
+    const [rows] = await db.execute<RowDataPacket[]>(`SELECT MIN(v.guid) guid,MIN(v.name) name,MIN(v.class_id) class_id,
+      SUM(v.score) AS score FROM ranking_votes_public v
+      WHERE v.month_start<=? AND v.account_sort IS NOT NULL${clause}
+      GROUP BY v.account_sort HAVING SUM(v.score)>0 ORDER BY SUM(v.score) DESC,v.account_sort ASC LIMIT 10`,
+      [month + "-01", ...params]);
+    return { ...base, groupBy: "account", entries: rankedEntries(rows), lastRecordedAt: base.fetchedAt };
+  }
   const [available] = await db.execute<RowDataPacket[]>(`SELECT 1 FROM information_schema.TABLES
     WHERE TABLE_SCHEMA='blackout_armory' AND TABLE_NAME='ranking_records_public' LIMIT 1`);
   if (available.length && allowed) {

@@ -1,9 +1,12 @@
 export const rankingMetrics = ["creatures", "pvp", "votes", "playtime"] as const;
 export type RankingMetric = typeof rankingMetrics[number];
-export type RankingEntry = { rank: number; name: string | null; guid: string | null; classId: number | null; score: string; alias?: string };
+export type RankingEntry = {
+  rank: number; name: string | null; guid: string | null; classId: number | null; score: string;
+  alias?: string; minimum?: boolean; recordedAt?: string;
+};
 export type MonthlyRanking = {
   metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
-  coverage: "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters" | "account_hours" | "lifetime";
+  coverage: "account_clicks" | "tracked_activity" | "counter_samples" | "new_characters" | "account_hours" | "lifetime" | "verified_counts";
   groupBy?: "account";
   characterCount?: number;
   prize?: RankingPrize | null;
@@ -15,9 +18,9 @@ export class RankingError extends Error {
   constructor(public code: string, public status = 503) { super(code); }
 }
 export function utcMonth(date = new Date()) { return date.toISOString().slice(0, 7); }
-export type LifetimeMetric = Exclude<RankingMetric, "votes">;
+export type LifetimeMetric = RankingMetric;
 export function hasLifetime(metric: string | null): metric is LifetimeMetric {
-  return metric === "playtime" || metric === "pvp" || metric === "creatures";
+  return rankingMetrics.some(category => category === metric);
 }
 type RankingQuery = { metric: RankingMetric; month: string; scope?: undefined }
   | { metric: LifetimeMetric; month: string; scope: "total" };
@@ -44,9 +47,9 @@ export function encounterWallTime(date: Date) {
   const get = (type: string) => parts.find(part => part.type === type)!.value;
   return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}:${get("second")}`;
 }
+export const firstCompetition = "2026-12";
 export function monthOptions(first: string | null, selected: string, now = new Date()) {
-  // November is the first competition, with the award at the end of December.
-  const current = utcMonth(now), lower = [first || current, selected, "2026-11"].sort()[0];
+  const current = utcMonth(now), lower = [first || current, selected, firstCompetition].sort()[0];
   const months: string[] = [], date = new Date(`${current}-01T00:00:00Z`);
   while (utcMonth(date) >= lower && months.length < 1200) { months.push(utcMonth(date)); date.setUTCMonth(date.getUTCMonth() - 1); }
   return months;
@@ -72,9 +75,8 @@ export function previousRankingMonth(month: string) {
 }
 
 export function prizeCalendar(month: string) {
-  const awardMonth = utcMonth(monthBounds(month).end);
-  const awardEnd = new Date(monthBounds(awardMonth).end.getTime() - 1);
-  return { competitionMonth: month, awardMonth, awardAt: awardEnd.toISOString() };
+  const { end } = monthBounds(month);
+  return { competitionMonth: month, awardMonth: utcMonth(end), awardAt: end.toISOString() };
 }
 type RankingPrize = ReturnType<typeof prizeCalendar> & {
   status: "open" | "unconfirmed" | "winner" | "empty";
@@ -84,12 +86,14 @@ type RankingPrize = ReturnType<typeof prizeCalendar> & {
 // The prize is based on one completed month. Never infer payment or crown
 // a lifetime leader, a running board, a stale pre-close response or a partial list.
 export function rankingPrize(data: MonthlyRanking, now: Date): RankingPrize | null {
-  if (data.coverage === "lifetime" || data.month < "2026-11") return null;
+  if (data.coverage === "lifetime" || data.month < firstCompetition) return null;
   const plan = prizeCalendar(data.month);
   const closedAt = monthBounds(data.month).end.getTime();
   if (now.getTime() < closedAt) return { ...plan, status: "open", winner: null };
-  const complete = data.state === "ready" && Date.parse(data.fetchedAt) >= closedAt &&
-    (data.coverage === "account_clicks" || ((data.coverage === "tracked_activity" || data.coverage === "counter_samples" || data.coverage === "account_hours") &&
+  const gameSource = data.metric === "playtime" ? data.coverage === "account_hours" && data.groupBy === "account"
+    : data.coverage === "tracked_activity" || data.coverage === "counter_samples";
+  const complete = data.state === "ready" && Date.parse(data.fetchedAt) >= closedAt && !data.entries.some(e => e.minimum) &&
+    (data.metric === "votes" ? data.coverage === "account_clicks" : (gameSource &&
       !!data.trackingSince && Date.parse(data.trackingSince) <= monthBounds(data.month).start.getTime() &&
       !!data.lastRecordedAt && Date.parse(data.lastRecordedAt) >= closedAt));
   if (!complete) return { ...plan, status: "unconfirmed", winner: null };

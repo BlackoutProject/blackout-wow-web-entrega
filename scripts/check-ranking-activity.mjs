@@ -9,9 +9,46 @@ import {readLifetime,readLifetimePlaytime} from '../src/lib/rankings/lifetime.ts
 import {createHash} from 'node:crypto';
 import {rankingEligibility,readEligibility} from '../src/lib/rankings/eligibility.ts';
 import {rankingPrize} from '../src/lib/rankings/protocol.ts';
+import {confirmedCounts} from '../src/lib/rankings/verified-kills.ts';
+import {extraSeconds} from '../src/lib/rankings/account-hours.ts';
+test('only post-snapshot playtime increases count and a reset cannot turn into a gain',()=>{
+  assert.equal(extraSeconds(402935000,402575),360);
+  assert.equal(extraSeconds(767206000,767206),0);
+  assert.equal(extraSeconds(1000,767206),0);
+  assert.throws(()=>extraSeconds(12345,0),/invalid_data/);
+});
 
 const archive = JSON.parse(await readFile('src/data/rankings/2026-12-new.json','utf8'));
 const now = new Date(archive.recordedAt);
+const codeFor = tag => createHash('sha256').update('blackout-omit-v1:fixture:'+tag).digest('hex').slice(0,24);
+
+test('December uses one delta per character, ignores January, future, unknown and reset counters',()=>{
+  const asOf=new Date('2026-12-15T12:00Z');
+  const data=(guid,score,at=+asOf/1000)=>({guid,name:'Player'+guid,class_id:1,score,at});
+  const readings=[data(1,20),data(1,10,+asOf/1000-1),data(2,7),data(3,3),data(4,900),
+    data(1,500,+asOf/1000+60),data(2,1000,Date.parse('2027-01-01T00:00Z')/1000),
+    data(5,500,Date.parse('2026-11-30T23:59:59Z')/1000)];
+  const lookup=(id)=>id===4?undefined:id===2?[0,0]:[18,12];
+  const counts=(metric,at)=>confirmedCounts(metric,'2026-12',at,readings,lookup)
+    .map(r=>[r.guid,r.score,r.minimum]);
+  assert.deepEqual(counts('pvp',asOf),[['1','8',true],['2','7',false]]);
+  assert.deepEqual(counts('creatures',asOf),[['2','7',false],['1','2',true]]);
+  assert.deepEqual(counts('pvp',new Date('2027-01-02T00:00Z')),[['1','488',true],['2','7',false]]);
+});
+test('lifetime votes group accounts before the limit and stay outside monthly prizes',async()=>{
+  const db={async execute(sql,params){
+    const setup=rosterQuery(sql,['portal:201']);if(setup)return setup;
+    assert.match(sql,/GROUP BY v.account_sort.*ORDER BY SUM\(v.score\) DESC,v.account_sort ASC LIMIT 10/);
+    assert.deepEqual(params,['2026-12-01',codeFor('portal:201')]);
+    return [[{name:'Main',guid:100,score:42,class_id:1,account_sort:33}]];
+  }};
+  const result=await readLifetime('votes',db,now);
+  assert.equal(result.entries[0].score,'42');
+  assert.equal(result.groupBy,'account');
+  assert.equal(rankingPrize(result,now),null);
+  assert.ok(!JSON.stringify(result).includes('account_sort'));
+});
+
 const roster = Object.entries(archive.names).map(([guid,name])=>({guid,name,class_id:1}));
 test('birth and capture dates must prove every lifetime score belongs to the requested UTC month',()=>{
   const start = Date.parse('2026-12-01T00:00:00Z') / 1000;
@@ -154,7 +191,6 @@ test('the game and both web sources agree on the exact 46 Blackout world bosses'
     assert.deepEqual(result.entries,[]);
   }
 });
-const codeFor = tag => createHash('sha256').update('blackout-omit-v1:fixture:'+tag).digest('hex').slice(0,24);
 function rosterQuery(sql,hidden=[]) {
   if(sql.includes('@@server_uuid AS server_id')) return [[{server_id:'fixture',live:1}]];
   if(sql==='CALL blackout_armory.read_ranking_exclusions()') return [[['check',...hidden].map(tag=>({code:codeFor(tag)})),{}]];
@@ -166,9 +202,7 @@ test('missing or foreign exclusions cannot yield an unfiltered board',async()=>{
   const missing={execute:async(sql,params)=>sql.includes('@@server_uuid AS server_id')
     ? [[{server_id:'fixture',live:0}]] : fixture({module:true}).execute(sql,params)};
   await assert.rejects(readMonthlyRanking('votes',archive.month,missing,now),/not_ready/);
-  const dated=await readMonthlyRanking('pvp',archive.month,missing,now);
-  assert.equal(dated.coverage,'new_characters');
-  assert.equal(dated.state,'partial');
+  await assert.rejects(readMonthlyRanking('pvp',archive.month,missing,now),/not_ready/);
 });
 test('a change in permissions excludes all affected characters from earlier records',async()=>{
   const past=JSON.parse(await readFile('src/data/rankings/pvp-total.json','utf8'));
@@ -254,9 +288,9 @@ test('a deleted, reassigned or renamed character cannot inherit an archived scor
   await assert.rejects(readMonthlyRanking('playtime','2026-12',fixture({players:[]}),hoursNow),/not_ready/);
 });
 test('active monthly counters and the game module take precedence over the snapshot without doubling it',async()=>{
-  for (const module of [true,false]){
-    const result=await readMonthlyRanking('creatures','2026-12',fixture({samples:true,module}),now);
-    assert.equal(result.coverage,module?'tracked_activity':'counter_samples');
+  for (const active of [true,false]){
+    const result=await readMonthlyRanking('creatures','2026-12',fixture({samples:true,module:active}),now);
+    assert.equal(result.coverage,active?'tracked_activity':'counter_samples');
     assert.equal(result.state,'partial');
     assert.deepEqual(result.entries.map(e=>e.score),['789']);
   }
@@ -286,7 +320,7 @@ test('a later game module does not hide an earlier month collected by MySQL',asy
   const record=await readMonthlyRanking('creatures','2026-12',db,new Date('2027-01-02T00:00Z'));
   assert.equal(record.coverage,'counter_samples');
   assert.equal(record.entries[0].score,'789');
-  assert.deepEqual(record.months,['2027-01','2026-12','2026-11']);
+  assert.deepEqual(record.months,['2027-01','2026-12']);
   assert.equal(record.lastRecordedAt,'2026-12-12T18:55:00Z');
 });
 test('the total includes veterans, never wins a monthly prize and stays visible after rollover',async()=>{
@@ -308,7 +342,7 @@ test('the total includes veterans, never wins a monthly prize and stays visible 
 });
 test('all-time PvP keeps kill units and its original date, checks current names and never awards prizes',async()=>{
   const saved=JSON.parse(await readFile('src/data/rankings/pvp-total.json','utf8'));
-  const db={async execute(sql,params){
+  const db={async execute(sql){
     const setup=rosterQuery(sql); if(setup) return setup;
     if(sql.includes('information_schema.TABLES')) {
       assert.match(sql,/ranking_records_public/);

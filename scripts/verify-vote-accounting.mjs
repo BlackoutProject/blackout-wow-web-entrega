@@ -9,7 +9,7 @@ export async function verifyVoteAccounting(store, clock = () => new Date()) {
     read: async path => snapshot.get(path),
     replace: async () => { throw Error("Read-only verification"); },
   }, () => now);
-  const periods = new Map([[now.toISOString().slice(0, 7), []]]);
+  const periods = new Map([[now.toISOString().slice(0, 7), []], ["total", []]]);
   for (const [path, {ledger}] of snapshot) {
     for (const [key, wallet] of Object.entries(ledger.accounts)) {
       if (votePaths[parseInt(key.slice(0, 2), 16) % votePaths.length] !== path)
@@ -19,6 +19,7 @@ export async function verifyVoteAccounting(store, clock = () => new Date()) {
         if (receipts.has(receipt)) throw Error("Repeated vote receipt");
         receipts.add(receipt);
         if (time > now.getTime()) continue;
+        monthly.set("total", (monthly.get("total") ?? 0) + 1);
         const month = new Date(time).toISOString().slice(0, 7);
         monthly.set(month, (monthly.get(month) ?? 0) + 1);
       }

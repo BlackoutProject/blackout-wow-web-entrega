@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
-import { hasLifetime, previousRankingMonth, prizeCalendar, type LifetimeMetric } from "@/lib/rankings/protocol";
+import { firstCompetition, previousRankingMonth, prizeCalendar, type LifetimeMetric } from "@/lib/rankings/protocol";
 import { advanceRankingMonth, monthBounds, monthOptions, parseRankingQuery, playedTime, rankingMetrics, rankingPath, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
 import { RankingMonthPicker } from "./RankingMonthPicker";
 import styles from "./MonthlyLeaderboards.module.css";
@@ -49,7 +49,8 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   try { ({ metric, month, scope } = parseRankingQuery(params, new Date(`${currentMonth}-15T00:00:00Z`), rankingMetrics[0])); }
   catch { invalid = true; }
   const total = scope === "total";
-  const returnMonth = useRef<string | null>(null);
+  const [returnMonth, setReturnMonth] = useState<string | null>(null);
+  const selectedMonth = total ? returnMonth ?? currentMonth : month;
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; data?: MonthlyRanking; error?: string }>({ key: "" });
   const token = metric === "votes" ? accessToken : null;
@@ -93,15 +94,21 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const title = invalid ? c.invalid : login ? c.login : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
   const body = login ? c.loginBody : missingClose ? c.closeBody : pending && metric === "votes" ? c.votePending : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : total ? c.emptyTotal : c.emptyBody;
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
-  const honor = metric === "pvp" && (total || archived || sampled);
-  const totalBody = metric === "pvp" ? c.pvpTotal : metric === "creatures" ? c.creaturesTotal : c.totalBody;
+  const verified = data?.coverage === "verified_counts";
+  const honor = metric === "pvp" && (total || archived || sampled || verified);
+  const totalBody = metric === "pvp" ? c.pvpTotal : metric === "creatures" ? c.creaturesTotal : metric === "votes" ? c.voteTotal : c.totalBody;
   const totalRule = metric === "playtime" ? c.totalRule : c.pvpRule;
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
   const partial = data?.state === "partial";
+  const limitedHours = metric === "playtime" && data?.entries.some(entry => entry.minimum);
   const previous = previousRankingMonth(currentMonth);
-  const prize = !total && !invalid && month >= "2026-11" ? prizeCalendar(month) : null;
+  const prize = !total && !invalid && month >= firstCompetition ? prizeCalendar(month) : null;
+  const { start, end } = monthBounds(month);
+  const until = Math.max(start.getTime(), Math.min(end.getTime() - 1, Date.parse(data?.fetchedAt || serverTime)));
+  const range = new Intl.DateTimeFormat(language, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .formatRange(start, new Date(until)).replace(/\s*–\s*/gu, "–");
   const awardDate = prize ? new Date(prize.awardAt).toLocaleDateString(language, {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   }) : "";
@@ -111,44 +118,54 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   return <div className={styles.page}>
     <Link href="/armeria" className={styles.back}><ArrowLeft size={17}/>{c.back}</Link>
     <header className={styles.hero}><div><p className={styles.eyebrow}>{c.eyebrow}</p><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p></div><div className={styles.emblem} aria-hidden="true"><Trophy size={68} weight="duotone"/><span>{total || (data?.state === "ready" && data.entries.length) ? <>TOP <strong>10</strong></> : month}</span></div></header>
-    <div className={styles.categories} role="group" aria-label={c.title}>{rankingMetrics.map(category => { const Icon = icons[category]; return <button key={category} type="button" aria-pressed={metric === category} onClick={() => total && hasLifetime(category) ? chooseRecord(category) : choose(category, total ? returnMonth.current ?? currentMonth : month)}><Icon size={23} weight="duotone"/>{c.categories[category]}</button>; })}</div>
+    <div className={styles.categories} role="group" aria-label={c.title}>{rankingMetrics.map(category => { const Icon = icons[category]; return <button key={category} type="button" aria-pressed={metric === category} onClick={() => total ? chooseRecord(category) : choose(category, month)}><Icon size={23} weight="duotone"/>{c.categories[category]}</button>; })}</div>
     <section className={styles.board} aria-labelledby="ranking-heading" aria-busy={loading}>
       <header className={styles.boardHeader}><div className={styles.categoryHeading}><CategoryIcon size={30} weight="duotone"/><div><h2 id="ranking-heading">{c.categories[metric]} {!!data?.entries.length && <span>{partial ? c.provisional : "Top 10"}</span>}</h2><p>{total ? totalBody : honor ? c.honor : c.descriptions[metric]}</p></div></div>
         <div className={styles.filters}>
-          {hasLifetime(metric) && <div role="group" aria-label={c.categories[metric]} className={styles.switcher}>
-            <button type="button" aria-pressed={!total} onClick={() => total && choose(metric, returnMonth.current ?? currentMonth)}>{c.monthly}</button>
+          <div role="group" aria-label={c.categories[metric]} className={styles.switcher}>
+            <button type="button" aria-pressed={!total} onClick={() => total && choose(metric, selectedMonth)}>{selectedMonth === currentMonth ? c.thisMonth : c.monthly}</button>
             <button type="button" aria-pressed={total} onClick={() => {
               if (total) return;
-              returnMonth.current = month === currentMonth ? null : month;
+              setReturnMonth(month === currentMonth ? null : month);
               chooseRecord(metric);
-            }}>{metric === "pvp" ? c.record : c.total}</button>
-          </div>}
-          {!total && <RankingMonthPicker key={metric} language={language} value={month} current={currentMonth}
+            }}>{c.total}</button>
+          </div>
+          {!total && months.length > 1 && <RankingMonthPicker key={metric} language={language} value={month} current={currentMonth}
             months={months} onSelect={value => choose(metric, value)}/>}
         </div>
       </header>
       {prize && <div className={styles.prize}>
-        <div><span>{c.gameMonth}</span><strong>{labelMonth(month)}</strong></div>
+        <div><span>{c.gameMonth}</span><strong>{range}</strong></div>
         <div><span>{c.award}</span><strong><time dateTime={prize.awardAt}>{awardDate}</time></strong></div>
-        <button type="button" onClick={() => choose(metric, month === currentMonth ? previous : currentMonth)}>
+        {(month !== currentMonth || months.includes(previous)) && <button type="button" onClick={() => choose(metric, month === currentMonth ? previous : currentMonth)}>
           {month === currentMonth ? <><ArrowLeft size={16}/>{c.previous.replace("{month}", labelMonth(previous))}</> : <>{c.returnLive}<ArrowRight size={16}/></>}
-        </button>
+        </button>}
       </div>}
-      <div className={styles.period}><span>{total ? data?.characterCount ? c.snapshot : c.lastSample : prize ? c.standings : labelMonth(month)}</span><span>
+      <div className={styles.period}><span>{total ? metric === "votes" ? c.firstVote : c.sinceOpening : prize ? c.standings : labelMonth(month)}</span><span>
         {total ? data?.lastRecordedAt && <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time> :
           data?.prize?.status === "winner" && !error ? <><Trophy size={16} weight="duotone"/>{c.winner} · {data.prize.winner?.name || data.prize.winner?.alias || c.accountFallback}</> :
           data?.prize?.status === "unconfirmed" ? c.unconfirmed : <>{status === c.current && <i aria-hidden="true"/>}{status}</>}
       </span></div>
+      {verified && <div className={styles.coverage} role="status">
+        <Clock size={20} weight="duotone"/>
+        <div><strong>{c.verified}</strong><p>{c.basis} {c.noPrize}</p></div>
+      </div>}
       {data && (archived || sampled) && data.lastRecordedAt && <div className={styles.coverage} role="status">
         <Clock size={20} weight="duotone"/>
         <div><strong>{archived ? c.snapshot : c.lastSample} <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time></strong>
           <p>{archived ? c.newOnly.replace("{count}", String(data.characterCount)) : partial && data.trackingSince ? c.samples.replace("{date}", formatUTC(data.trackingSince)) : c.cadence}</p>
         </div>
       </div>}
-      {data?.coverage === "account_hours" && partial && data.lastRecordedAt && <div className={styles.coverage} role="status">
+      {limitedHours && data?.lastRecordedAt && <div className={styles.coverage} role="status">
+        <Clock size={20} weight="duotone"/>
+        <div><strong>{c.snapshot} <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time></strong>
+          <p>{!total && data.trackingSince && c.hoursPartial.replace("{date}",formatUTC(data.trackingSince))} {c.hourBounds} {!total && c.noPrize}</p>
+        </div>
+      </div>}
+      {!limitedHours && data?.coverage === "account_hours" && partial && data.lastRecordedAt && <div className={styles.coverage} role="status">
         <Clock size={20} weight="duotone"/>
         <div><strong>{data.characterCount ? c.snapshot : c.lastSample} <time dateTime={data.lastRecordedAt}>{formatUTC(data.lastRecordedAt)}</time></strong>
-          <p>{month === "2026-12" && data.trackingSince ? c.hoursPartial.replace("{date}", formatUTC(data.trackingSince)) : c.hoursGap}</p>
+          <p>{month === "2026-12" && data.trackingSince ? c.hoursPartial.replace("{date}", formatUTC(data.trackingSince)) : c.hoursGap} {c.noPrize}</p>
         </div>
       </div>}
       {tracked && data.trackingSince && data.lastRecordedAt && <div className={styles.coverage}>
@@ -166,9 +183,11 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         return <li key={entry.rank} data-rank={entry.rank} style={{ "--class-color": classColors[entry.classId || 0] || "#d2ba92", "--score-fill": `${fill}%`, "--row-delay": `${(entry.rank - 1) * 30}ms` } as CSSProperties}>
           <span className={styles.rank} aria-label={`${c.position} ${entry.rank}`}>{entry.rank === 1 && !partial ? <Crown size={24} weight="duotone"/> : String(entry.rank).padStart(2, "0")}</span>
           <div className={styles.identity}>{entry.guid ? <Link href={`/armeria/personaje/new/${entry.guid}`}>{identity}</Link> : <div>{identity}</div>}<span className={styles.bar} aria-hidden="true"/>
-          </div><div className={styles.score}><strong>{score}</strong><span>{honor ? c.honorUnit : c.units[metric]}</span></div>
+          </div><div className={styles.score}><strong>{entry.minimum && "≥ "}{score}</strong><span>{honor ? c.honorUnit : c.units[metric]}</span>
+            {entry.recordedAt && <time dateTime={entry.recordedAt} title={formatUTC(entry.recordedAt)}>{new Date(entry.recordedAt).toLocaleDateString(language,{day:"numeric",month:"short",timeZone:"UTC"})}</time>}
+          </div>
         </li>;
-      })}</ol> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(rankingPath("votes", month, currentMonth))}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
+      })}</ol> : <div className={styles.empty} role="status">{loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <><span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span><h3>{title}</h3>{!invalid && <p>{body}</p>}{login && isAuthReady && <Link onClick={expired ? logout : undefined} href={`/login?next=${encodeURIComponent(total ? "/armeria/clasificaciones?category=votes&scope=total" : rankingPath("votes", month, currentMonth))}`}>{c.loginAction}<ArrowRight size={17}/></Link>}{!!error && !login && <button type="button" onClick={() => setAttempt(value => value + 1)}><ArrowClockwise size={16}/>{c.refresh}</button>}</>}</div>}
       <footer className={styles.footer}>
         {metric === "playtime" && <p>{c.hoursNote}</p>}
         <p>{total ? totalRule : c.reset} {c.rules}</p>

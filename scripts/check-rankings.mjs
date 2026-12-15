@@ -4,30 +4,37 @@ import {advanceRankingMonth, rankingMetrics, rankingPath, parseRankingQuery, mon
 const now=new Date('2026-12-12T13:00:00Z');
 import {prizeCalendar,previousRankingMonth,rankingPrize} from '../src/lib/rankings/protocol.ts';
 test('an all-time request cannot be mistaken for a competition month or a private vote query',()=>{
-  for(const metric of ['pvp','playtime','creatures']) {
+  for(const metric of ['pvp','playtime','creatures','votes']) {
     assert.deepEqual(parseRankingQuery(new URLSearchParams({category:metric,scope:'total'}),now),{metric,month:'2026-12',scope:'total'});
     for (const extra of ['&category=votes','&month=2026-11','&scope=total','&realm=original','&realm=all']) {
       assert.throws(()=>parseRankingQuery(new URLSearchParams('category='+metric+'&scope=total'+extra),now));
     }
   }
-  for(const q of ['category=playtime&scope=total&month=2026-12','category=votes&scope=total','category=playtime&scope=total&scope=total','category=creatures&realm=new','category=votes&scope=total&realm=new','scope=total'])
+  for(const q of ['category=playtime&scope=total&month=2026-12','category=votes&scope=total&month=2026-12','category=playtime&scope=total&scope=total','category=creatures&realm=new','category=votes&scope=total&realm=new','scope=total'])
     assert.throws(()=>parseRankingQuery(new URLSearchParams(q),now));
 });
-test('the previous month is awarded at the end of the next one, including leap years',()=>{
-  for(const [month,awardMonth,end] of [['2026-11','2026-12',31],['2026-12','2027-01',31],['2027-01','2027-02',28],['2028-01','2028-02',29]]){
+test('the first instant of each UTC month is the award date of the previous month, including leap years',()=>{
+  for(const [month,awardMonth] of [['2026-12','2027-01'],['2027-01','2027-02'],['2027-02','2027-03'],['2028-02','2028-03']]){
     assert.equal(previousRankingMonth(awardMonth),month);
-    assert.deepEqual(prizeCalendar(month),{competitionMonth:month,awardMonth,awardAt:awardMonth+'-'+end+'T23:59:59.999Z'});
+    assert.deepEqual(prizeCalendar(month),{competitionMonth:month,awardMonth,awardAt:awardMonth+'-01T00:00:00.000Z'});
   }
 });
 test('no running, unverified, incomplete or stale standings can name a monthly winner',()=>{
   const winner={rank:1,guid:'10',name:'Druidmasters',score:'4567',classId:11};
-  const data={month:'2026-11',metric:'playtime',coverage:'tracked_activity',state:'ready',entries:[winner],
-    trackingSince:'2026-11-01T00:00:00Z',lastRecordedAt:'2026-12-01T00:00:00Z',fetchedAt:now.toISOString()};
+  const now=new Date('2027-01-01T00:00:00.000Z');
+  const data={month:'2026-12',metric:'playtime',coverage:'account_hours',groupBy:'account',state:'ready',entries:[winner],
+    trackingSince:'2026-12-01T00:00:00Z',lastRecordedAt:'2027-01-01T00:00:00Z',fetchedAt:now.toISOString()};
   assert.equal(rankingPrize(data,now).winner,winner);
   assert.equal(rankingPrize({...data,entries:[]},now).status,'empty');
-  assert.equal(rankingPrize({...data,month:'2026-12'},now).status,'open');
+  assert.equal(rankingPrize(data,new Date(+now-1)).status,'open');
+  assert.equal(rankingPrize({...data,month:'2026-11'},now),null);
+  for(const [metric,coverage] of [['pvp','tracked_activity'],['creatures','counter_samples'],['votes','account_clicks']]){
+    assert.equal(rankingPrize({...data,metric,coverage},now).winner,winner);
+    assert.equal(rankingPrize({...data,metric,coverage:'lifetime'},now),null);
+  }
   for(const change of [{state:'partial'},{state:'before_tracking'},{state:'tracking_pending'},{coverage:'new_characters'},
-    {coverage:'recorded_encounters'},{lastRecordedAt:'2026-11-30T23:59:59Z'},{trackingSince:'2026-11-15T00:00:00Z'},{fetchedAt:'2026-11-30T23:59:59.999Z'}])
+    {coverage:'verified_counts'},{coverage:'account_clicks'},{entries:[{...winner, minimum:true}]},{groupBy:undefined},
+    {coverage:'recorded_encounters'},{lastRecordedAt:'2026-12-31T23:59:59Z'},{trackingSince:'2026-12-15T00:00:00Z'},{fetchedAt:'2026-12-31T23:59:59.999Z'}])
     assert.equal(rankingPrize({...data,...change},now).winner,null);
 });
 test('recorded dates describe the selected month, including an incomplete end of month',()=>{
@@ -62,7 +69,7 @@ test('Pacific encounter logs use DST-aware boundaries rather than a fixed offset
 test('archives include selected missing months without inventing results',()=>{
   assert.deepEqual(monthOptions('2026-11','2026-12',now),['2026-12','2026-11']);
   assert.deepEqual(monthOptions(null,'2026-10',now),['2026-12','2026-11','2026-10']);
-  assert.deepEqual(monthOptions(null,'2027-02',new Date('2027-02-01T00:00Z')),['2027-02','2027-01','2026-12','2026-11']);
+  assert.deepEqual(monthOptions(null,'2027-02',new Date('2027-02-01T00:00Z')),['2027-02','2027-01','2026-12']);
 });
 test('all live boards roll over at midnight UTC and on waking a suspended tab, preserving chosen archives',()=>{
   const before = new Date('2026-12-31T23:59:59.999Z'), midnight = new Date('2027-01-01T00:00:00Z');

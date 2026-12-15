@@ -6,6 +6,7 @@ import { monthBounds, monthOptions, rankedEntries, trackingWindow, RankingError,
 import { validNewCharacterScores } from "./archive";
 import { readEligibility } from "./eligibility";
 import { readAccountHours } from "./account-hours";
+import { verifiedKills } from "./verified-kills";
 
 type Row = RowDataPacket & Record<string, unknown>;
 const columns = { pvp: "pvp_kills", creatures: "creature_kills" } as const;
@@ -60,21 +61,30 @@ export async function readMonthlyRanking(metric: RankingMetric, month: string, d
     // monthly differences, with no grants on character or account tables.
     let periodWindow = trackingWindow(month, trackingSince, lastRecordedAt, now);
     if (!periodWindow) {
-      const [available] = await db.execute<Row[]>(`SELECT 1 FROM information_schema.TABLES
+      const [available] = await db.execute<Row[]>(`SELECT EXISTS(SELECT 1 FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA='blackout_armory' AND TABLE_NAME='ranking_samples_public' AND COLUMN_NAME='incomplete') AS has_flag
+        FROM information_schema.TABLES
         WHERE TABLE_SCHEMA='blackout_armory' AND TABLE_NAME='ranking_samples_public' LIMIT 1`);
       if (available.length) {
+        const hasFlag = Number(available[0].has_flag) === 1;
+        const date = month + "-01";
         const [[period]] = await db.execute<Row[]>(`SELECT DATE_FORMAT(MIN(month_start),'%Y-%m') AS first_month,
           DATE_FORMAT(MIN(IF(month_start=?,first_seen,NULL)),'%Y-%m-%dT%H:%i:%sZ') AS since,
-          DATE_FORMAT(MAX(IF(month_start=?,last_seen,NULL)),'%Y-%m-%dT%H:%i:%sZ') AS latest
-          FROM ranking_samples_public`, [`${month}-01`, `${month}-01`]);
+          DATE_FORMAT(MAX(IF(month_start=?,last_seen,NULL)),'%Y-%m-%dT%H:%i:%sZ') AS latest,
+          ${hasFlag ? "MAX(IF(month_start=?,incomplete,0))" : "0"} AS incomplete
+          FROM ranking_samples_public`, hasFlag ? [date,date,date] : [date,date]);
         if (period.first_month && (!first || String(period.first_month) < first)) first = String(period.first_month);
         periodWindow = trackingWindow(month, period.since, period.latest, now);
+        if (periodWindow && Number(period.incomplete)) periodWindow.state = "partial";
         if (periodWindow) coverage = "counter_samples";
       }
     }
     if (!periodWindow || !allowed) {
       // Only pre-filtered, dated game results can be shown without a live roster.
-      const snapshot = await recovered(metric, month, db, now, allowed?.player);
+      if (!allowed) throw new RankingError("not_ready");
+      const counts = await verifiedKills(metric, month, db, now, allowed);
+      if (counts) return counts;
+      const snapshot = await recovered(metric, month, db, now, allowed.player);
       if (snapshot) return snapshot;
       state = first && month < first ? "before_tracking" : "tracking_pending";
       trackingSince = lastRecordedAt = null;
