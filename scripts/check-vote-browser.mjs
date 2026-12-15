@@ -70,12 +70,16 @@ try {
     page.on("pageerror",error=>errors.push(error.message));
     const card=key=>page.locator('[data-provider="'+key+'"]');
     const waitForCoin=async key=>page.locator('[data-provider="'+key+'"][data-cooldown=true]').waitFor();
-    const amount=()=>page.locator('#votos strong[aria-live="polite"]').innerText();
+    const wallet=page.locator('#votos section:has(header [aria-live="polite"])');
+    const amount=()=>wallet.locator('[aria-live="polite"] strong').innerText();
+    const siteCount=voteDirectory.length;
     const enabled=()=>page.locator("[data-provider]:enabled").count();
     await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
     await card("topg").waitFor();
     const checkDirectory=async()=>{
       const cards=page.locator("#votos [data-provider]");
+      const siteLabel={es:"sitios para votar",en:"voting sites",pt:"sites para votar"}[lang];
+      assert.equal(await page.locator("#vote-sites-title").textContent(), `${await cards.count()} ${siteLabel}`);
       assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.provider)),voteDirectory.map(site=>site.key));
       assert.equal(await cards.evaluateAll(nodes=>new Set(nodes.map(n=>n.parentElement.parentElement)).size),1,
         "All voting sites belong to one grid, including those on cooldown");
@@ -111,33 +115,36 @@ try {
           await profile.close();
         }
       }
-      assert.equal(posts.length,10);
-      assert.equal(await amount(),"10");
+      assert.equal(posts.length,siteCount);
+      assert.equal(await wallet.locator("time").count(),1);
+      assert.ok(await wallet.getByText("Ya recibiste una moneda de cada sitio.").isVisible());
+      if(process.env.VOTE_QA_OUTPUT)await wallet.screenshot({path:process.env.VOTE_QA_OUTPUT+"/wallet.png",animations:"disabled"});
+      assert.equal(await amount(),String(siteCount));
       assert.equal(await enabled(),0);
       await checkDirectory();
       assert.equal(await page.locator("[data-provider] time").count(),voteDirectory.length);
       if(process.env.VOTE_QA_OUTPUT)await page.locator('#votos').screenshot({path:process.env.VOTE_QA_OUTPUT+"/"+width+".png",animations:"disabled"});
       assert.deepEqual(errors,[]);
-      console.log("PASS one grid, 10 destinations, slow connection, retry, listing fallbacks, exactly 10 credits and timers");
+      console.log("PASS one grid,",siteCount,"destinations, slow connection, retry, listing fallbacks, credits and timers");
       await context.close();
       continue;
     }
     await page.locator("#votos section[aria-label] [role=status] button").waitFor();
-    assert.equal(await enabled(),10,"failed balance must not prevent a first click");
+    assert.equal(await enabled(),siteCount,"failed balance must not prevent a first click");
     await card("topg").click();
     await page.locator('[data-provider=topg] ~ [role=status]').waitFor();
     assert.equal(posts.length,2);
     assert.deepEqual(posts[0],posts[1]);
-    assert.equal(await enabled(),10,"one failed site must not block other sites");
+    assert.equal(await enabled(),siteCount,"one failed site must not block other sites");
     mode="slow";
     await page.reload({waitUntil:"domcontentloaded"});
     await card("gtop100").waitFor();
-    assert.equal(await enabled(),10,"slow GET");
+    assert.equal(await enabled(),siteCount,"slow GET");
     await card("gtop100").click();
     await waitForCoin("gtop100");
     firstRead.resolve();
     assert.equal(await amount(),"1");
-    assert.equal(await enabled(),9);
+    assert.equal(await enabled(),siteCount-1);
     mode="normal";
     await page.reload({waitUntil:"domcontentloaded"});
     await waitForCoin("gtop100");
@@ -158,7 +165,7 @@ try {
     delayedPost.resolve();
     await waitForCoin("gametop");
     assert.equal(await amount(),"3");
-    assert.equal(await enabled(),7);
+    assert.equal(await enabled(),siteCount-3);
     mode="normal";
     const second=await context.newPage();
     await second.goto(base+"/votar",{waitUntil:"domcontentloaded"});
@@ -169,7 +176,7 @@ try {
     await waitForCoin("x100top");
     await checkDirectory();
     assert.equal(await amount(),"4");
-    assert.equal(await enabled(),6);
+    assert.equal(await enabled(),siteCount-4);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     assert.equal((await ledger.balance("2")).balance,"0");
     await verifyVoteAccounting(store);

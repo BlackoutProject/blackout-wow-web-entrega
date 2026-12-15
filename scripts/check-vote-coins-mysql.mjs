@@ -42,7 +42,7 @@ try {
     const latest=result.history.find(row=>row.provider===site.name).at;
     assert.equal(result.providers.find(p=>p.key===site.key).nextVoteAt,nextVoteTime(site.key,new Date(latest)).toISOString());
   }
-  assert.equal((await clickSummary(db,'1')).balance,'10');
+  assert.equal((await clickSummary(db,'1')).balance,String(voteDirectory.length));
   // Only the isolated fixture administrator advances stored timestamps for these tests.
   await admin.query("UPDATE blackout_vote_click SET created_at=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 7 HOUR) WHERE portal_user_id=1 AND provider_key IN ('topg','gtop100')");
   const deadlines=await clickSummary(db,'1');
@@ -64,10 +64,10 @@ try {
   for(let i=0;i<15;i++)await admin.execute("INSERT INTO blackout_vote_click (portal_user_id,provider_key,request_id,points,created_at) VALUES (1,'topg',?,1,DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 2 MONTH))",[randomUUID()]);
   await db.end();
   db=mysql.createPool({...options,user:'coin_fixture',password,database:'acore_auth',multipleStatements:false});
-  assert.equal((await clickSummary(db,'1')).balance,'27');
+  assert.equal((await clickSummary(db,'1')).balance,String(voteDirectory.length + 17));
   assert.equal((await clickSummary(db,'1')).history.length,20);
   assert.equal((await clickSummary(db,'2')).balance,'1');
-  const report={checkedAt:new Date().toISOString(),fixture:'isolated local MySQL on 127.0.0.1:43317',checks:['20 concurrent retries = 1 coin','30 distinct concurrent same-site clicks = 1 coin, 29 cooldowns','independent cooldowns for all 10 sites','retry keeps original deadline','6h and 24h sites expire independently','concurrent clicks after expiry = 1 new coin','monthly reset instead of rolling 30 days','expired UUID never earns twice','account isolation','same request ID isolated per account','conflicting retry rejected','client-supplied amount rejected','unknown account rejected by foreign key','database enforces 1 coin','UPDATE denied','DELETE denied','balance persists after reconnection','history limited to 20'],balances:{fixtureA:27,fixtureB:1},remoteDatabaseModified:false};
+  const report={checkedAt:new Date().toISOString(),fixture:'isolated local MySQL on 127.0.0.1:43317',checks:['20 concurrent retries = 1 coin','30 distinct concurrent same-site clicks = 1 coin, 29 cooldowns','independent cooldowns for all sites','retry keeps original deadline','6h and 24h sites expire independently','concurrent clicks after expiry = 1 new coin','monthly reset instead of rolling 30 days','expired UUID never earns twice','account isolation','same request ID isolated per account','conflicting retry rejected','client-supplied amount rejected','unknown account rejected by foreign key','database enforces 1 coin','UPDATE denied','DELETE denied','balance persists after reconnection','history limited to 20'],balances:{fixtureA:voteDirectory.length + 17,fixtureB:1},remoteDatabaseModified:false};
   await writeFile('.qa/vote-coins-validation.json',JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));
 } finally {

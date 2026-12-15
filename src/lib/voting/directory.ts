@@ -14,6 +14,11 @@ export const voteDirectory = [
   site("epictop100", "EpicTop100", "https://epictop100.com/vote/133"),
   site("x100top", "X100Top", "https://x100top.com/server/blackout-wow-custom/"),
   site("privateserverindex", "PrivateServerIndex", "https://privateserverindex.com/server/blackout-wow", "/vote"),
+  {
+    key: "xtremetop100", name: "XtremeTop100",
+    listing: "https://www.xtremetop100.com/sitedetails-1132379044",
+    url: "https://www.xtremetop100.com/in.php?site=1132379044",
+  },
 ] as const;
 export type VoteDirectoryKey = typeof voteDirectory[number]["key"];
 

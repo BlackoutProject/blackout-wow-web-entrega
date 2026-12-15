@@ -36,6 +36,20 @@ function setup() {
   };
   return { api:webLedger(store,()=>new Date(time)), store, tick:ms=>{time+=ms;} };
 }
+test('XtremeTop100 and X100Top have independent 12-hour timers and share one account balance',async()=>{
+  const {api,tick}=setup();
+  await api.credit("1",click("x100top"));
+  tick(60000);
+  const receipt=await api.credit("1",click("xtremetop100"));
+  assert.equal(receipt.balance,"2");
+  assert.equal(receipt.history[0].provider,"XtremeTop100");
+  tick(12*3600000-60000);
+  assert.equal((await api.credit("1",click("xtremetop100"))).code,"cooldown");
+  assert.equal((await api.credit("1",click("x100top"))).balance,"3");
+  tick(60000);
+  assert.equal((await api.credit("1",click("xtremetop100"))).balance,"4");
+  assert.equal((await api.balance("2")).balance,"0");
+});
 test('prebuild checks every month without writing and catches duplicated receipts or misplaced wallets',async()=>{
   const {api,store,tick}=setup();
   for(let i=1;i<=13;i++)await api.credit(String(i),click());

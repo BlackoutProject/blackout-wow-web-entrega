@@ -66,8 +66,9 @@ ACCESO Y CONSISTENCIA
   voto ya registrado, sin conceder otro punto.
 - La tabla blackout_vote_click conserva este modo; blackout_vote_ledger sigue
   reservado al antiguo flujo de votos confirmados, que permanece inactivo.
-- GamingTop100 se retiró por su enlace sin voto. XtremeTop100 se omite porque
-  no tenemos su ficha; X100Top es otro directorio. Las 10 fichas están integradas.
+- Hay 11 sitios de votación. XtremeTop100 usa la ficha 1132379044 con un
+  plazo de 12 horas independiente de X100Top. GamingTop100 sigue fuera
+  porque su enlace redirige a una página sin votación.
 
 VALIDACIÓN LOCAL
 - MySQL aislado: 18 comprobaciones de concurrencia, idempotencia, cuenta,

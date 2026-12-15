@@ -25,16 +25,45 @@ const render = (props = {}) => renderToStaticMarkup(createElement(VoteWallet, {
   busy: false, blocked: null, onRefresh() {}, onOpen() {}, ...props,
 }));
 
-test("returning voters see their credit and clock without another external action", () => {
-  for (const [language, saved] of [["es", "Punto guardado"], ["en", "Coin credited"], ["pt", "Ponto registrado"]]) {
+test("the receipt belongs to the displayed balance and availability counts sites", () => {
+  for (const [language, saved, available] of [
+    ["es", "Ya está incluida en tu saldo.", "10 de 11 sitios"],
+    ["en", "Already included in your balance.", "10 of 11 sites"],
+    ["pt", "Já está incluída no seu saldo.", "10 de 11 sites"],
+  ]) {
     const html = render({ language });
     assert.ok(html.includes(saved));
+    assert.ok(html.includes(available));
     assert.match(html, /X100Top/);
-    assert.match(html, /\+1/);
-    assert.match(html, /11:44:37/);
+    assert.match(html, /\+1 Vote Coin/);
+    assert.doesNotMatch(html, /<time/);
     assert.match(html, /href="\/cuenta#vote-coins"/);
     assert.doesNotMatch(html, /target="_blank"|href="https:|complete vote|completa el voto/i);
   }
+});
+
+test("available sites are distinct from the balance even before the first vote", () => {
+  const providers = voteDirectory.map(({key}) => ({key,nextVoteAt:null}));
+  const html = render({language:"es",summary:{...summary, balance:"0",history:[],providers}});
+  assert.match(html, /Puedes ganar 1 Vote Coin en cada sitio/);
+  assert.doesNotMatch(html, /11 de 11|<time|incluida/);
+});
+
+test("when all sites are waiting, show the earliest reward and keep the last coin in the balance", () => {
+  const providers = voteDirectory.map(({key}) => ({
+    key, nextVoteAt: key === "topg" ? "2026-12-12T01:00:00Z" : "2026-12-12T12:00:00Z",
+  }));
+  const data = {...summary, providers, balance:"21", history:[{...summary.history[0],provider:"PrivateServerIndex"}]};
+  const remaining = next => (Date.parse(next) - Date.parse(summary.serverNow))/1000;
+  const html = render({language:"es", summary:data, remaining});
+  assert.match(html, /<strong>21<\/strong> <span>Vote Coins/);
+  assert.match(html, /\+1 Vote Coin de PrivateServerIndex/);
+  assert.match(html, /Ya recibiste una moneda de cada sitio/);
+  assert.match(html, /01:00:00/);
+  assert.doesNotMatch(html, /12:00:00|En espera|Punto guardado/);
+  const unlocked = render({language:"es",summary:data,remaining:next=>remaining(next)-3600});
+  assert.match(unlocked, /1 de 11 sitios/);
+  assert.doesNotMatch(unlocked, /<time/);
 });
 
 test("a blocked tab offers exactly one direct link and never awards another coin", () => {

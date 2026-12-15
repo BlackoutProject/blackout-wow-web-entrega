@@ -1,9 +1,10 @@
 AVISO: EL MODO ACTUAL ES VOTE COINS POR CLIC - 08/12/2026
 Leer primero VOTE-COINS-ESTADO.txt y los SQL 06 y 07.
 El propietario solicita 1 punto por clic elegible para toda la cuenta web,
-con espera independiente por directorio (actualizado 12/12/2026). Los 10 enlaces
-estan integrados. GamingTop100 se retiro por su destino sin voto. Para este modo NO hacen falta callbacks, claves de los
-directorios ni mas enlaces. Sigue pendiente conectar la base de datos privada.
+con espera independiente por directorio. A 15/12/2026 hay 11 sitios integrados.
+XtremeTop100 (1132379044) y X100Top tienen relojes independientes de 12 horas.
+GamingTop100 se retiró porque su enlace ya no permite votar.
+El catálogo y los plazos se mantienen en src/lib/voting/directory.ts y cooldowns.ts.
 Las instrucciones siguientes corresponden al modo anterior de votos confirmados,
 conservado inactivo, y no deben confundirse con los requisitos del modo por clic.
 
@@ -59,8 +60,8 @@ LO QUE FALTA, TODO JUNTO
    Hay 11 fichas preparadas, 0 activadas (confirmado por el usuario).
    Este codigo incluye adaptadores para TopG y GameTop.gg. Los otros nueve aun
    necesitan integrar y verificar su metodo de confirmacion; no se promete que
-   todos permitan puntos automaticos. XtremeTop100 sigue pendiente de localizar
-   con su ID exacto; X100Top es otro sitio distinto.
+   todos permitan puntos automaticos. La ficha de XtremeTop100 ya está
+   localizada y se utiliza en el modo por clic.
    Los enlaces y las limitaciones estan en providers-research.json.
 
 4. PUBLICACION Y COMPROBACION

@@ -63,8 +63,9 @@
       "discoveryUrl": "https://www.gamingtop100.net/new-wow-private-server",
       "identity": "listing_name_and_unique_description_match_outbound_pending",
       "verificationDocs": "https://www.gamingtop100.net/vote-check",
-      "notes": "Listing link extracted from category; detail response was not readable. Vote-check documentation returned 429, so verification protocol remains unconfirmed.",
-      "integrationStatus": "verification_method_pending"
+      "checkedOn": "2026-12-15",
+      "notes": "The old listing redirects to /lander and provides no voting form.",
+      "integrationStatus": "excluded"
     },
     {
       "name": "EpicTop100",
@@ -111,17 +112,18 @@
       "identity": "official_website_and_discord_match",
       "notes": "Monthly small-server voting. Some server information is inaccurate or obsolete; do not import. No automatic vote verification method confirmed.",
       "integrationStatus": "verification_method_pending"
-    }
-  ],
-  "unresolved": [
+    },
     {
       "name": "XtremeTop100",
+      "checkedOn": "2026-12-15",
       "userConfirmsListing": true,
-      "listingUrl": null,
-      "searched": "WoW public ranking pages 1-5, multiple exact-name/domain searches, and narrowly scoped XtremeTop100 registration email search",
-      "nextStep": "Find existing listing ID in owner dashboard; do not invent URL or create duplicate listing"
+      "listingUrl": "https://www.xtremetop100.com/sitedetails-1132379044",
+      "voteUrl": "https://www.xtremetop100.com/in.php?site=1132379044",
+      "notes": "Blackout-WoW 255. The voting form specifies one vote every 12 hours. Separate from X100Top.",
+      "integrationStatus": "click_credit"
     }
   ],
+  "unresolved": [],
   "implementationDependencies": [
     "Access to actual account backend source/deployment and persistent database; available repository is the frontend",
     "Owner dashboard access for each provider to confirm listing, obtain credentials, and configure callback or vote-check API",

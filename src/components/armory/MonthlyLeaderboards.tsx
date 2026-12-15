@@ -99,7 +99,8 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const verified = data?.coverage === "verified_counts";
   const honor = metric === "pvp" && data?.coverage !== "tracked_activity";
   const totalBody = metric === "pvp" ? c.pvpTotal : metric === "creatures" ? c.creaturesTotal : metric === "votes" ? c.voteTotal : c.totalBody;
-  const totalRule = metric === "playtime" ? c.totalRule : c.pvpRule;
+  const scoring = metric === "pvp" ? (honor ? c.honorDetail : c.descriptions.pvp) :
+    metric === "creatures" ? c.creaturesDetail : metric === "votes" ? c.voteNote : c.hoursNote;
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
@@ -189,20 +190,25 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
             <strong><Info size={17} aria-hidden/>{c.calculation}<CaretDown size={14} aria-hidden/></strong>
           </summary>
           <div>
-            {honor && <p>{c.honorDetail}</p>}
-            {metric === "playtime" && <p>{c.hoursNote}</p>}
-            {metric === "votes" && <p>{c.voteNote}</p>}
-            {explanation && <p>{explanation}</p>}
-            {limitedHours && <p>{c.hourBounds}</p>}
-            {tracked && data.trackingSince && stamp && <p>{c.trackedPeriod} · {formatUTC(data.trackingSince)} – {formatUTC(stamp)}</p>}
-            {partial && !total && <p>{c.noPrize}</p>}
-            <p>{total ? totalRule : c.reset} {c.rules}</p>
-            {readings.length > 1 && <dl className={styles.readings}>
-              {data.entries.map(entry => entry.recordedAt && <div key={entry.rank}>
-                <dt>{entry.name || entry.alias || c.accountFallback}</dt>
-                <dd><time dateTime={entry.recordedAt}>{formatUTC(entry.recordedAt)}</time></dd>
-              </div>)}
-            </dl>}
+            <p>{scoring}</p>
+            <p>{total ? c.totalRule : partial ? c.noPrize : c.reset}</p>
+            <details className={styles.records}>
+              <summary><strong>{c.records}<CaretDown size={14} aria-hidden/></strong></summary>
+              <div>
+                <p>{c.rules}</p>
+                {byAccount && <p>{c.accountNote} {metric === "votes" && c.aliasNote}</p>}
+                {!total && <p>{c.start} {partial && c.reset}</p>}
+                {explanation && <p>{explanation}</p>}
+                {limitedHours && <p>{c.hourBounds}</p>}
+                {tracked && data.trackingSince && stamp && <p>{c.trackedPeriod} · {formatUTC(data.trackingSince)} – {formatUTC(stamp)}</p>}
+                {readings.length > 1 && <dl className={styles.readings}>
+                  {data.entries.map(entry => entry.recordedAt && <div key={entry.rank}>
+                    <dt>{entry.name || entry.alias || c.accountFallback}</dt>
+                    <dd><time dateTime={entry.recordedAt}>{formatUTC(entry.recordedAt)}</time></dd>
+                  </div>)}
+                </dl>}
+              </div>
+            </details>
           </div>
         </details>
       </div>}

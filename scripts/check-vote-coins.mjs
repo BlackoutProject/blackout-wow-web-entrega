@@ -67,7 +67,7 @@ test('an earlier response cannot remove a coin or restore a timer after another 
 
 test('provider rules use elapsed hours or calendar-month resets, including leap years',()=>{
  const last=new Date('2026-12-12T10:15:30Z');
- for(const [key,hours] of Object.entries({topg:6,gtop100:24,gametop:12,ggserverlist:24,gamestop200:12,epictop100:12,x100top:12,topserver:12,privateserverindex:12}))
+ for(const [key,hours] of Object.entries({topg:6,gtop100:24,gametop:12,ggserverlist:24,gamestop200:12,epictop100:12,x100top:12,topserver:12,privateserverindex:12,xtremetop100:12}))
   assert.equal(nextVoteTime(key,last).getTime()-last.getTime(),hours*3600000);
  for(const [from,to] of [['2026-12-31T23:59:59Z','2027-01-01T00:00:00.000Z'],['2028-02-01T00:00:00Z','2028-03-01T00:00:00.000Z'],['2028-02-29T23:59:59Z','2028-03-01T00:00:00.000Z']])assert.equal(nextVoteTime('privateserverhub',new Date(from)).toISOString(),to);
 });
@@ -82,17 +82,23 @@ test('client rejects missing or duplicate cooldown state and accepts authoritati
 });
 
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,10);
-  assert.equal(new Set(voteDirectory.map(p=>p.key)).size,10);
+  assert.equal(voteDirectory.length,11);
+  assert.equal(new Set(voteDirectory.map(p=>p.key)).size,voteDirectory.length);
   assert.throws(()=>parseClick({provider:'gamingtop100',requestId:randomUUID()}));
   for(const provider of voteDirectory){const parsed=parseClick({provider:provider.key,requestId:randomUUID()});assert.equal(parsed.provider.url,provider.url);const url=new URL(provider.url);assert.equal(url.protocol,'https:');assert.equal(url.username,'');}
 });
 test('direct voting routes keep a same-site fallback and never carry account parameters',()=>{
   const suffixes={topg:'#vote',ggserverlist:'/vote',gamestop200:'/vote',topserver:'/vote',privateserverhub:'#vote',privateserverindex:'/vote'};
   for(const {key,url,listing} of voteDirectory){
-    assert.equal(url,listing+(suffixes[key]??''));
+    if(key==='xtremetop100'){
+      assert.equal(listing,'https://www.xtremetop100.com/sitedetails-1132379044');
+      assert.equal(url,'https://www.xtremetop100.com/in.php?site=1132379044');
+    }else{
+      assert.equal(url,listing+(suffixes[key]??''));
+      assert.equal(new URL(url).search,'');
+    }
     assert.equal(new URL(url).origin,new URL(listing).origin);
-    assert.equal(new URL(url).search,'');
+    assert.equal(new URL(listing).search,'');
     assert.equal(new URL(listing).hash,'');
   }
 });
