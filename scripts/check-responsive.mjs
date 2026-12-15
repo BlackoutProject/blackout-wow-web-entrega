@@ -18,6 +18,7 @@ const routes={
 const fixtures={
   "/api/v1/me/game-account":{username:"VistaPrevia",email:"test@example.invalid",accountId:7,online:false,portalRole:"PLAYER",characterCount:1},
   "/api/v1/me/characters":[{guid:10,id:10,name:"Druidmasters",class:11,classId:11,race:4,level:255,source:"new"}],
+  "/api/donor/characters":[{id:10,name:"Druidmasters",level:255}],
   "/api/account/status":{checkedAt:Math.floor(Date.now()/1000),highestLevel:255,vipLevel:2,gmLevel:0,ban:null,mute:null,playedSeconds:912300},
   "/api/vote-coins":{balance:"5",history:[],serverNow:new Date().toISOString(),providers:voteDirectory.map(({key})=>({key,nextVoteAt:null}))},
   "/api/donor/catalog":JSON.parse(await readFile("src/data/donor-catalog.json","utf8"))

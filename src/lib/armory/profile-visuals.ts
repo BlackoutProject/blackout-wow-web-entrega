@@ -13,6 +13,10 @@ type Saved = {
 };
 const library: { date: string; profiles: Record<string, Saved>; displays: Record<string, number> } = archive;
 
+export function displayForEntry(entry: unknown) {
+  return library.displays[String(entry)];
+}
+
 // Only reuse cosmetic data when identity still matches the public roster.
 // The original item, stats, and inventory always come from the current character.
 export function profileVisuals(
@@ -29,7 +33,7 @@ export function profileVisuals(
     const enchant = item.enchant_id ?? saved?.enchants.find(([slot, entry]) => slot === item.slot && entry === item.entry)?.[2];
     if (item.enchant_id == null && enchant) savedEnchant = true;
     return {
-      ...item, display_id: item.display_id ?? library.displays[String(item.entry)], enchant_id: enchant ?? 0,
+      ...item, display_id: item.display_id ?? displayForEntry(item.entry), enchant_id: enchant ?? 0,
     };
   });
   const transmogs = publicTransmogs(liveChanges ?? saved?.transmogs, gear, language);

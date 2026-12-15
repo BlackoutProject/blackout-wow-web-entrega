@@ -2,6 +2,24 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { donorClassification, isClassAllowed, parseDonorCatalog } from '../src/lib/donor/catalog.ts';
 import { accountCharacters, compareItems, itemSlots, matchesCharacter, outfitEquipment, tryAppearance, tryOutfit } from '../src/lib/donor/showroom.ts';
+import { accountIdentities, currentChoices } from '../src/lib/donor/roster.ts';
+
+test('only current realm matches survive old IDs, duplicate names, and malformed account rows',()=>{
+  const ids = accountIdentities([
+    {id:3,name:'Legacy',source:'original'}, {id:'3',name:'pewpewpain',level:1},
+    {guid:10,name:'Druidmasters',source:'new'}, {id:118,name:'Acid',source:'original'},
+    null, {id:15,name:'Other'}, {id:8,name:'Test'}, {id:6,name:'Sera'},
+  ]);
+  assert.deepEqual(currentChoices(ids,[
+    {source:'original',guid:3,name:'pewpewpain',level:22},
+    {source:'new',guid:3,name:'Pewpewpain',level:255,account:5},
+    {source:'new',guid:10,name:'Druidmasters',level:255},
+    {source:'new',guid:118,name:'Acid',level:255},
+    {source:'new',guid:15,name:'Renamed',level:255},
+    {source:'new',guid:18,name:'Test',level:255},
+    {source:'new',guid:6,name:'Séra',level:255},
+  ]),[{id:3,name:'Pewpewpain',level:255},{id:10,name:'Druidmasters',level:255}]);
+});
 
 const row = { entry:421092,template_entry:421092,name:"Blackout-WoW Donor Soulbinder's Cowl",display_id:64224,item_class:4,item_subclass:1,inventory_type:1,allowable_class:256,allowable_race:-1,container_slots:0,quality:4,item_level:36,required_level:255,armor:0,delay:0,dmg_min1:0,dmg_max1:0,stats_count:2,
   ...Object.fromEntries(Array.from({length:10},(_,i)=>[[`stat_type${i+1}`,0],[`stat_value${i+1}`,0]]).flat()),
@@ -50,6 +68,12 @@ test('trial changes only the selected slot and retains other real transmogs with
   assert.deepEqual(profile,snapshot);
   assert.equal(tryOutfit(profile,[{item,slot:16}]),null);
   assert.equal(tryOutfit(profile,[]).items[1].displayId,200);
+  const hidden={...profile,appearance:{...profile.appearance,showHelm:false,showCloak:false}};
+  const helm=tryOutfit(hidden,[{item,slot:0}]);
+  assert.equal(helm.showHelm,true);
+  assert.equal(helm.showCloak,false);
+  assert.equal(tryOutfit(hidden,[{item:{...item,inventoryType:16},slot:14}]).showCloak,true);
+  assert.equal(hidden.appearance.showHelm,false);
 });
 
 test('comparison includes lost stats and DPS, and does not invent missing item attributes',()=>{

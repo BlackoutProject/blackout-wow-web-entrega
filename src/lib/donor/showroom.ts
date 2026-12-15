@@ -17,7 +17,8 @@ export function tryAppearance(profile: ArmoryProfile, item: DonorItem, slot: num
   if (!profile.appearance || !itemSlots(item).includes(slot) || !matchesCharacter(item, profile.character) || !item.displayId) return null;
   const base = appearanceWithTransmogs(profile.appearance, profile.transmogs ?? []);
   // A new trial item has no enchant; other equipped pieces retain their actual transmogs.
-  return {...base, items:[...base.items.filter(i=>i.slot!==slot), {slot,itemEntry:item.entry,displayId:item.displayId,inventoryType:item.inventoryType,enchant:0}].sort((a,b)=>a.slot-b.slot)};
+  return {...base, showHelm: slot === 0 || base.showHelm, showCloak: slot === 14 || base.showCloak,
+    items:[...base.items.filter(i=>i.slot!==slot), {slot,itemEntry:item.entry,displayId:item.displayId,inventoryType:item.inventoryType,enchant:0}].sort((a,b)=>a.slot-b.slot)};
 }
 
 export type ComparisonRow = {key:string; statType?:number; current:number; candidate:number; delta:number};
@@ -41,7 +42,9 @@ export function tryOutfit(profile: ArmoryProfile, pieces: FittingPiece[]): Armor
     if (!replacement) return null;
     items.set(piece.slot, replacement);
   }
-  return { ...result, items: [...items.values()].sort((a, b) => a.slot - b.slot) };
+  return { ...result, showHelm: result.showHelm || pieces.some(p => p.slot === 0),
+    showCloak: result.showCloak || pieces.some(p => p.slot === 14),
+    items: [...items.values()].sort((a, b) => a.slot - b.slot) };
 }
 export function compareItems(current: ArmoryItem | undefined, candidate: DonorItem): ComparisonRow[] | null {
   if (current && !current.name) return null; // Missing template is not an empty slot.

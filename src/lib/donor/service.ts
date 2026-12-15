@@ -1,6 +1,7 @@
 import "server-only";
 import type { RowDataPacket } from "mysql2/promise";
 import { withArmoryDatabase, type ReadConnection } from "../armory/database";
+import { displayForEntry } from "../armory/profile-visuals";
 import { parseDonorCatalog, type DonorCatalogData } from "./catalog";
 import { readDonorPreview } from "./preview";
 import equipmentRules from "./equipment-rules.json";
@@ -23,7 +24,7 @@ async function equippedDonors(db: ReadConnection): Promise<DonorCatalogData> {
     const effects = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [
       [`spellid_${i+1}`, spells[2*i] ?? 0], [`spelltrigger_${i+1}`, spells[2*i+1] ?? 0],
     ]).flat());
-    return [{ ...row, inventory_type, item_class, item_subclass, allowable_class, allowable_race,
+    return [{ ...row, display_id: displayForEntry(row.entry), inventory_type, item_class, item_subclass, allowable_class, allowable_race,
       container_slots: 0, ...effects }];
   });
   return { ...parseDonorCatalog({ version: 1, items, exportedAt: new Date().toISOString() }), equippedOnly: true };

@@ -21,6 +21,7 @@ test('missing catalog view restricts the showroom to recognized current donor te
   assert.equal(result.equippedOnly,true);
   assert.equal(result.items.length,1);
   assert.equal(result.items[0].inventoryType,1);
+  assert.equal(result.items[0].displayId,64692);
   assert.equal(result.items[0].stats[0].value,999);
   await assert.rejects(readLiveDonorCatalog({async query(){throw Error('offline');}}), /offline/);
 });
