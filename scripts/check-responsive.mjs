@@ -132,18 +132,54 @@ try {
               await menu.locator("a").last().scrollIntoViewIfNeeded();
               await page.keyboard.press("Escape");
               await menu.waitFor({state:"hidden"});
+              if(width===390 && name==="inicio"){
+                const url=page.url();
+                await button.tap();
+                await menu.waitFor();
+                const cta=await page.locator('.blackout-hero a[href="/registro"]').boundingBox();
+                await page.touchscreen.tap(cta.x+cta.width/2,cta.y+cta.height/2);
+                await menu.waitFor({state:"hidden"});
+                if(page.url()!==url || !await button.evaluate(el=>document.activeElement===el))
+                  throw Error("Tap reached the page behind the open menu");
+              }
               report.flows.push([lang,name,width,"menu"]);
             }
           }
           if(name==="inicio"){
-            await page.setViewportSize({width:390,height:844});
+            const hero=page.locator(".blackout-hero");
+            const film=hero.locator("video");
+            if(await hero.locator("button").count() || await page.locator(".wc-ambient video[controls]").count())
+              throw Error("Playback controls on ambient video");
+            if(!await film.evaluate(v=>v.muted && v.loop && v.playsInline))throw Error("Unexpected background playback mode");
+            await page.emulateMedia({reducedMotion:"reduce"});
+            await page.waitForFunction(()=>[...document.querySelectorAll(".wc-ambient video")].every(v=>!v.hasAttribute("src") && v.paused));
+            await page.emulateMedia({reducedMotion:"no-preference"});
+            await hero.scrollIntoViewIfNeeded();
+            await page.waitForFunction(()=>{const v=document.querySelector(".blackout-hero video");return !v.paused && v.currentTime>0 && v.style.opacity==="1"});
+            report.flows.push([lang,name,1440,"ambient motion"]);
             const frame=page.locator(".wc-trailer-frame");
-            if(await frame.locator("iframe").count())throw Error("Trailer loaded before interaction");
-            // Tap outside the small central play label. Third-party requests stay blocked.
+            if(await frame.locator("iframe,button").count())throw Error("Unexpected player or controls on the cover");
+            const trailer=page.locator("#trailer");
+            for(const width of [320,390,768,1366]){
+              await page.setViewportSize({width,height:844});
+              await trailer.scrollIntoViewIfNeeded();
+              await frame.locator("img").evaluate(img=>img.decode());
+              await trailer.screenshot({path:out+"/trailer-"+lang+"-"+width+".png",animations:"disabled"});
+            }
+            await page.setViewportSize({width:390,height:844});
+            await page.locator("#reino").scrollIntoViewIfNeeded();
+            await page.waitForFunction(()=>document.querySelector(".blackout-hero video").paused);
+            await trailer.scrollIntoViewIfNeeded();
+            // Tap the artwork itself. Third-party requests stay blocked.
             await frame.tap({position:{x:44,y:40}});
             await page.waitForFunction(()=>document.activeElement?.matches(".wc-trailer-close"));
+            if(!await frame.locator("iframe").count())throw Error("Trailer did not open on touch");
             await page.keyboard.press("Escape");
-            await page.waitForFunction(()=>document.activeElement?.matches(".wc-trailer-play"));
+            await page.waitForFunction(()=>document.activeElement?.matches(".wc-trailer-cover"));
+            await page.keyboard.press("Enter");
+            await page.waitForFunction(()=>document.activeElement?.matches(".wc-trailer-close"));
+            await trailer.locator(".wc-trailer-close").click();
+            await page.waitForFunction(()=>document.activeElement?.matches(".wc-trailer-cover"));
             if(await frame.locator("iframe").count())throw Error("Trailer remained open");
             report.flows.push([lang,name,390,"trailer"]);
           }

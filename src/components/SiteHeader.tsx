@@ -60,7 +60,9 @@ export function SiteHeader(){
    <LanguageSwitcher/><InterfaceSoundToggle/>
    <button ref={menuButton} type="button" className="site-menu-button" aria-controls="site-mobile-menu" aria-expanded={open} aria-label={t(open?'nav.closeMenu':'nav.openMenu')} onClick={()=>setOpen(v=>!v)}><span/><span/></button>
   </div>
- </div><nav id="site-mobile-menu" className="site-mobile-menu" aria-label={ui("Navegación móvil")} hidden={!open}>
+ </div>
+ {open && <div className="site-mobile-shade" aria-hidden="true" onClick={()=>{setOpen(false);menuButton.current?.focus({preventScroll:true});}}/>}
+ <nav id="site-mobile-menu" className="site-mobile-menu" aria-label={ui("Navegación móvil")} hidden={!open}>
   <div className={accessToken?"site-mobile-tools signed-in":"site-mobile-tools"}>
     {accessToken ? <button type="button" onClick={()=>{logout();setOpen(false);}}>{t('nav.logout')}</button>
       : <Link className="site-register" href="/registro" onClick={()=>setOpen(false)}>{t('nav.register')}</Link>}

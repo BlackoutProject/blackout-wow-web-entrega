@@ -37,7 +37,7 @@ type AmbientVideoProps = { src: string; poster: string; className?: string; prio
 export function AmbientVideo(props: AmbientVideoProps) {
   return <AmbientScene key={props.src} {...props}/>;
 }
-function AmbientScene({ src, poster, className = "", priority = false, preloadDistance = 120, sizes = "100vw", frozen = false, onReadyChange }: AmbientVideoProps) {
+function AmbientScene({ src, poster, className = "", priority = false, preloadDistance = 120, sizes = "100vw" }: AmbientVideoProps) {
   const { paused } = useContext(MotionContext);
   const root = useRef<HTMLDivElement>(null), ref = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false), [near, setNear] = useState(false);
@@ -52,24 +52,30 @@ function AmbientScene({ src, poster, className = "", priority = false, preloadDi
   // Keep downloaded clips when scrolling away; never start distant clips.
   useEffect(() => { if (!paused && near) setLoaded(true); }, [paused, near]);
   const enabled = loaded && !paused;
-  useEffect(() => { onReadyChange?.(enabled && ready); }, [onReadyChange, enabled, ready]);
   useEffect(() => {
-    const element = ref.current; if (!element || !enabled) return;
+    const element = ref.current; if (!element || !enabled || !visible) return;
+    // Retry on a gesture only when autoplay is blocked. Idle clips need no input listener.
+    let active = true;
     const sync = () => {
-      if (frozen || !visible || document.hidden) element.pause();
-      else void element.play().catch(() => {});
+      if (document.hidden) element.pause();
+      else if (element.paused) void element.play().catch(error => {
+        if (active && error.name === "NotAllowedError")
+          document.addEventListener("pointerdown", sync, { once: true, passive: true });
+      });
     };
-    sync(); element.addEventListener("canplay", sync);
+    sync();
     document.addEventListener("visibilitychange", sync);
-    document.addEventListener("pointerdown", sync, { passive: true });
     return () => {
-      element.pause(); element.removeEventListener("canplay", sync);
+      active = false;
+      element.pause();
       document.removeEventListener("visibilitychange", sync);
       document.removeEventListener("pointerdown", sync);
     };
-  }, [visible, enabled, frozen]);
+  }, [visible, enabled]);
   return <div ref={root} className={`wc-ambient ${className}`} aria-hidden="true" data-motion={paused ? "reduced" : visible ? "visible" : "offscreen"}>
     <Image src={poster} alt="" fill sizes={sizes} quality={85} priority={priority}/>
-    <video ref={ref} src={enabled ? src : undefined} muted loop playsInline preload={enabled ? "auto" : "none"} onPlaying={() => setReady(true)} onError={() => setReady(false)} style={{ opacity: enabled && ready ? 1 : 0 }}/>
+    <video ref={ref} src={enabled ? src : undefined} muted loop playsInline disablePictureInPicture disableRemotePlayback
+      tabIndex={-1} preload={enabled ? "auto" : "none"} onPlaying={() => setReady(true)}
+      onEmptied={() => setReady(false)} onError={() => setReady(false)} style={{ opacity: enabled && ready ? 1 : 0 }}/>
   </div>;
 }

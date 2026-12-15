@@ -56,12 +56,21 @@
 .site-shell .site-header-actions .site-sound-toggle[aria-checked=true] { border-color:#ceaa6d; color:#ffd795; }
 .site-shell .site-header-actions .language-options { border:1px solid #c9ab7f66; border-radius:6px; }
 .site-shell .language-options button { min-height:44px; }
+.site-mobile-shade {
+ position:absolute;
+ inset:100% 0 auto;
+ height:calc(100vh - 100%);
+ height:calc(100dvh - 100%);
+ background:linear-gradient(#05070dec,#060911b8);
+ touch-action:pinch-zoom;
+}
 .site-shell .site-header .site-mobile-menu:not([hidden]) {
  background:var(--bo-surface);
  box-shadow:0 12px 40px #07090f9c;
  border-bottom:var(--bo-rim);
 }
 .site-header .site-mobile-menu>a { border-bottom-color:#bca07740; }
+.site-header .site-mobile-menu>a:last-child { border-bottom-color:transparent; }
 .site-header .site-mobile-menu>a:is(:focus-visible,[aria-current="page"]) { color:#ffda93; background:linear-gradient(90deg,transparent,#e6a84912); }
 .site-shell .site-mobile-tools :is(.language-trigger,.site-sound-toggle,button[type=button]:not([role])) {
  border:1px solid #aebac453;
@@ -88,27 +97,6 @@
 .portal-page .lore-fair>a { font-family:var(--font-geist-sans),sans-serif; font-size:12px; line-height:1.6; letter-spacing:.04em; }
 .portal-page[data-route='/cuenta'] :is(.account-shortcuts a,.account-logout,.account-navigation nav button) { font-family:var(--font-geist-sans),sans-serif; font-size:13px; font-weight:600; line-height:1.5; letter-spacing:.01em; border-radius:5px; }
 .site-shell .wc-section h2,.portal-page .lore-heading h2 { letter-spacing:-.015em; text-wrap:balance; }
-.site-shell-home .wc-trailer { background:radial-gradient(ellipse at 70% 100%,#39445426,transparent 65%),#151b22; padding-block:68px; }
-.site-shell-home .wc-trailer-heading { align-items:end; margin-bottom:28px; }
-.site-shell-home .wc-trailer-heading h2 { font-size:clamp(28px,3vw,40px); line-height:1.25; max-width:760px; }
-.site-shell-home .wc-trailer-frame { border:1px solid #c0a37665; border-radius:5px; box-shadow:0 20px 55px #080d143b,inset 0 0 0 4px #ffffff06; width:100%; }
-.site-shell-home .wc-trailer-wordmark { letter-spacing:.05em; }
-.site-shell-home .wc-trailer-play,.site-shell-home .wc-trailer-close {
- border:1px solid #d5ab70; border-radius:5px; background:var(--bo-copper); box-shadow:var(--bo-inlay);
- cursor:pointer; color:#fff6e5; font-weight:650;
-}
-.site-shell-home .wc-trailer-close { z-index:2; background:var(--bo-steel); line-height:1; }
-/* The caption is the containing block, so the poster has one full-size hit area. */
-.site-shell-home .wc-trailer-play { position:static; filter:none; transform:none; letter-spacing:.08em; }
-.site-shell-home .wc-trailer-play:after { content:''; position:absolute; inset:0; }
-.site-shell-home .wc-trailer-frame .wc-corners { pointer-events:none; }
-.site-shell-home :is(.wc-trailer-play,.wc-trailer-close):is(:hover,:focus-visible) {
- border-color:#ffe2a6; box-shadow:var(--bo-inlay),0 0 22px #ffc06347;
-}
-@media (prefers-reduced-motion:no-preference) {
- .site-shell-home .wc-trailer-overlay { transition:opacity .32s ease; }
- .site-shell-home .wc-trailer-frame:is(:hover,:focus-within) .wc-trailer-overlay { opacity:.62; }
-}
 .site-shell-home .wc-home-overview { background:radial-gradient(ellipse at 0 34%,#b4742a10,transparent 48%),radial-gradient(ellipse at 100% 65%,#42678c1c,transparent 50%),#191e25; padding-top:86px; }
 .portal-page .lore-hero>h1 { font-size:clamp(40px,4.7vw,68px); font-weight:600; line-height:1.18; letter-spacing:-.015em; text-wrap:balance; }
 .portal-page .lore-hero>p { font-size:16px; line-height:1.9; max-width:58ch; }
@@ -189,8 +177,6 @@
 @media(max-width:760px) {
  .portal-page[data-route='/cuenta'] .account-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:10px; }
  .portal-page[data-route='/cuenta'] .account-shortcuts a { padding:12px 10px; gap:7px; text-align:left; }
- .site-shell-home .wc-trailer { padding-block:42px; }
- .site-shell-home .wc-trailer-heading { align-items:start; gap:18px; }
  .site-shell-home .wc-home-overview { padding-top:52px; }
  .portal-page .lore-hero>h1 { font-size:clamp(36px,8.5vw,50px); }
  .portal-page .lore-hero>p { font-size:14px; line-height:1.8; }

@@ -82,7 +82,9 @@ assert.ok(home.includes('https://www.youtube.com/@Blackout-WoW-255'), 'Trailer m
 assert.ok(!/youtube(?:-nocookie)?\.com\/embed\//.test(home), 'Video must not load before the visitor chooses to play');
 assert.ok(home.includes('href="#reino"'), 'Explore should lead to server highlights');
 const trailerSection = home.match(/<section\b[^>]*\bid="trailer"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
-assert.match(trailerSection, /class="wc-trailer-play"/, 'Visitors can start the trailer on Home');
+assert.match(trailerSection, /<a\b[^>]*class="wc-trailer-cover"[^>]*href="https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}"/, 'Trailer cover should also work before hydration');
+assert.doesNotMatch(trailerSection, /<button\b/, 'Keep playback buttons off the trailer cover');
+assert.doesNotMatch(home, /<video\b[^>]*\scontrols\b/, 'Home background videos have no native controls');
 assert.match(trailerSection, /href="https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}"/, 'The trailer also links directly to the video on YouTube');
 for(const id of ['progresion','preguntas']) assert.ok(server.includes('id="'+id+'"'), 'Missing progression or new-player help');
 assert.equal((server.match(/<details>/g)||[]).length,3,'Server must offer three focused new-player questions');

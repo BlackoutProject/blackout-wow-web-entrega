@@ -243,7 +243,6 @@
 .portal-page .connection-download-pending span { color: #c1cbd3; }
 .portal-page .connection-availability { border-color: #c5985d70; background: linear-gradient(100deg,#8e612523,#24303d); }
 .portal-page .connection-filemap dt code,.portal-page .connect-realmlist { background: #182633; border-color: #98b9cc55; color: #e4d4b5; box-shadow: inset 0 1px #e0edfa0a; }
-.portal-page .connection-tutorial-play { background: var(--blackout-panel); border-color: var(--blackout-rim); box-shadow: var(--blackout-bevel); }
 .portal-page .portal-main label { color: #d5dadd; }
 .portal-page .portal-main .text-zinc-500 { color: #b8c4ce; }
 .portal-page .portal-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { background: linear-gradient(180deg,#15212d,#1b2a38); border-color: #9baeb952; color: #f1eee5; border-radius: 2px; box-shadow: inset 0 2px 5px #070d1640; }

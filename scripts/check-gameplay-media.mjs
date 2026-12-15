@@ -61,9 +61,29 @@ for (const language of ['es','en','pt']) {
     const html = renderToStaticMarkup(React.createElement(GameplayGallery,{topic:fixture.topic}));
     assert.ok(html.includes(fixture.caption[language]));
     assert.ok(html.includes(fixture.poster));
+    assert.doesNotMatch(html, /[▶⏸]/);
     assert.equal((html.match(/<button/g)??[]).length,1);
     assert.ok(!html.includes('<video') && !html.includes('.mp4') && !html.includes('role="dialog"'), 'Footage must not load before user interaction');
   }
   assert.equal(renderToStaticMarkup(React.createElement(GameplayGallery,{topic:'paragon'})), '');
 }
 console.log('PASS: empty topics render nothing; image/video cards are localized and clips load only after opening.');
+
+const tutorialSource = ts.transpileModule(await readFile('src/components/ConnectTutorial.tsx','utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+}).outputText;
+for (const id of ['', 'example1234']) {
+  const ctx = {exports:{}, require:galleryContext.require, process:{env:{NEXT_PUBLIC_YOUTUBE_TUTORIAL_ID:id}}};
+  vm.runInNewContext(tutorialSource,ctx);
+  for (const language of ['es','en','pt']) {
+    currentLanguage = language;
+    const html = renderToStaticMarkup(React.createElement(ctx.exports.ConnectTutorial));
+    if (!id) assert.equal(html,'');
+    else {
+      assert.ok(html.includes(gameplayMediaCopy[language].tutorialPlay));
+      assert.match(html,/aria-expanded="false"/);
+      assert.doesNotMatch(html, /<iframe|[▶⏸]/);
+    }
+  }
+}
+console.log('PASS: the optional tutorial stays hidden without a video and loads on demand in ES/EN/PT.');

@@ -27,7 +27,7 @@ export function GameplayGallery({ topic, featured = false }: { topic: GameplayTo
     {featured && <header><p className="wc-kicker">{c.tag}</p><h2>{c.title}</h2></header>}
     <div className={styles.grid}>{items.map((item, index) => <button type="button" key={item.id} className={styles.card} onClick={() => setSelected(index)} aria-label={`${item.kind === "video" ? c.play : c.view}: ${item.caption[language]}`}>
       <Image src={item.poster} alt="" width={item.width} height={item.height} sizes="(max-width: 700px) 88vw, 540px"/>
-      <span className={styles.caption}>{item.caption[language]}<b aria-hidden="true">{item.kind === "video" ? "▶" : "↗"}</b></span>
+      <span className={styles.caption}>{item.caption[language]}<b aria-hidden="true">↗</b></span>
     </button>)}</div>
     {current && createPortal(<div className={styles.backdrop} onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div ref={panel} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby={`${id}-caption`} onKeyDown={event => {
