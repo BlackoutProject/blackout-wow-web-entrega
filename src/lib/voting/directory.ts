@@ -17,10 +17,6 @@ export const voteDirectory = [
 ] as const;
 export type VoteDirectoryKey = typeof voteDirectory[number]["key"];
 
-// These listings worked from a second network but timed out locally on 2026-12-13.
-// This only affects presentation. Eligibility is always decided by the ledger.
-export const slowDirectories = new Set<VoteDirectoryKey>(["epictop100", "x100top", "privateserverindex"]);
-
 export function newVoteRequestId(source: Crypto = globalThis.crypto): string {
   if (typeof source.randomUUID === "function") return source.randomUUID();
   const bytes = source.getRandomValues(new Uint8Array(16));

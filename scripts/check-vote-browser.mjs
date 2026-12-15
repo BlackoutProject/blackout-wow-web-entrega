@@ -74,9 +74,15 @@ try {
     const enabled=()=>page.locator("[data-provider]:enabled").count();
     await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
     await card("topg").waitFor();
+    const checkDirectory=async()=>{
+      const cards=page.locator("#votos [data-provider]");
+      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.provider)),voteDirectory.map(site=>site.key));
+      assert.equal(await cards.evaluateAll(nodes=>new Set(nodes.map(n=>n.parentElement.parentElement)).size),1,
+        "All voting sites belong to one grid, including those on cooldown");
+      assert.equal(await page.locator("#slow-directories").count(),0);
+    };
+    await checkDirectory();
     if(popups) {
-      assert.deepEqual(await page.locator("section[aria-labelledby=slow-directories] [data-provider]")
-        .evaluateAll(nodes=>nodes.map(n=>n.dataset.provider)),["epictop100","x100top","privateserverindex"]);
       for (const site of voteDirectory) {
         const slow=site.key==="privateserverindex";
         if(slow)mode="stall";
@@ -108,8 +114,11 @@ try {
       assert.equal(posts.length,10);
       assert.equal(await amount(),"10");
       assert.equal(await enabled(),0);
+      await checkDirectory();
+      assert.equal(await page.locator("[data-provider] time").count(),voteDirectory.length);
+      if(process.env.VOTE_QA_OUTPUT)await page.locator('#votos').screenshot({path:process.env.VOTE_QA_OUTPUT+"/"+width+".png",animations:"disabled"});
       assert.deepEqual(errors,[]);
-      console.log("PASS 10 destinations, slow connection, retry, listing fallbacks, exactly 10 credits");
+      console.log("PASS one grid, 10 destinations, slow connection, retry, listing fallbacks, exactly 10 credits and timers");
       await context.close();
       continue;
     }
@@ -158,6 +167,7 @@ try {
     await second.locator("[data-provider=x100top][data-cooldown=true]").waitFor();
     await page.bringToFront();
     await waitForCoin("x100top");
+    await checkDirectory();
     assert.equal(await amount(),"4");
     assert.equal(await enabled(),6);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);

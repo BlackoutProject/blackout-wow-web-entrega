@@ -41,19 +41,10 @@
   background:#152426; font-size:13px;
 }
 .tile>:last-child { border-bottom-left-radius:8px; border-bottom-right-radius:8px; }
-.reopen { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; justify-content:space-between; min-height:46px; color:#b3ead3; }
+.reopen { display:flex; align-items:center; gap:8px; min-height:46px; color:#b3ead3; font-weight:600; }
 .reopen:hover { background:#203939; }
-.reopen span { display:inline-flex; align-items:center; gap:5px; font-weight:600; }
-.reopen small { color:#b4c6c6; font-size:11px; }
 .failure { margin:0; color:#f1ce95; background:#28231f; border-color:#c39b594a; }
-.warning {
-  display:flex; gap:12px; align-items:flex-start; margin:30px 0 16px; padding:16px;
-  background:linear-gradient(110deg,#bf924416,#bf924406); border:1px solid #d5af6c30;
-  border-radius:12px; color:#e4c890;
-}
-.warning svg { flex:none; }
-.warning h3 { margin:0; font-size:16px; line-height:1.4; font-weight:600; }
-.warning p, .hint { margin:5px 0 0; color:#c0c8ce; font-size:13px; line-height:1.6; }
+.hint { color:#c0c8ce; font-size:13px; line-height:1.6; }
 .hint, .profile {
   margin:0; padding:10px 15px; border:1px solid #68c59d47; border-top:0;
   background:#172125;
@@ -68,5 +59,5 @@
   .directory .heading h1 { margin-block:12px; font-size:clamp(30px,8.4vw,42px); }
   .directory .intro { font-size:14px; line-height:1.6; }
   .directory .heroMeta { margin-top:16px; }
-  .directory .provider small,.directory .reopen small { font-size:12px; }
+  .directory .provider small { font-size:12px; }
 }
