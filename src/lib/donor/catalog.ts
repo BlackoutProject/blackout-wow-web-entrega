@@ -4,7 +4,7 @@ import type { ArmoryItem } from "../armory/types";
 export const donorCategories = ["gear", "weapons", "relics", "mounts", "bags", "tokens", "other"] as const;
 export type DonorCategory = typeof donorCategories[number];
 export type DonorItem = ArmoryItem & { category: DonorCategory; inventoryType: number; itemClass: number; itemSubclass: number; allowableClass: number; allowableRace: number; containerSlots: number; price: number | null; effects: { id: number; trigger: number }[] };
-export type DonorCatalogData = { items: DonorItem[]; exportedAt: string; equippedOnly?: boolean };
+export type DonorCatalogData = { items: DonorItem[]; exportedAt: string };
 const mounts = new Set([900301, 900302, 900304, 900305, 900306, 900307, 900308, 900309, 900310, 900311, 900312]);
 const tokens = new Set([60030, 60031, 70071, 70099]);
 const gearSlots = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 19, 20]);

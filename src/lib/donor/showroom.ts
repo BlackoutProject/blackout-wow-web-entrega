@@ -5,6 +5,25 @@ import { isClassAllowed, type DonorItem } from "./catalog";
 const slots: Record<number, number[]> = {1:[0],2:[1],3:[2],4:[3],5:[4],6:[5],7:[6],8:[7],9:[8],10:[9],11:[10,11],12:[12,13],13:[15,16],14:[16],15:[17],16:[14],17:[15,16],19:[18],20:[4],21:[15],22:[16],23:[16],25:[17],26:[17],28:[17]};
 export const itemSlots = (item: DonorItem): number[] => slots[item.inventoryType] ?? [];
 
+// Use individual templates, not full sets or display IDs. A single appearance
+// can be shared by multiple builds, and paired slots have independent gear.
+export function optionsBySlot(compatible: DonorItem[], equipment: ArmoryItem[]) {
+  const worn = new Map(equipment.map(item => [item.slot, item.entry]));
+  const options = new Map<number, DonorItem[]>();
+  for (const item of compatible) {
+    for (const slot of itemSlots(item)) {
+      const group = options.get(slot) ?? [];
+      group.push(item);
+      options.set(slot, group);
+    }
+  }
+  for (const [slot, group] of options) {
+    const current = worn.get(slot);
+    group.sort((a, b) => Number(a.entry === current) - Number(b.entry === current) || a.entry - b.entry);
+  }
+  return options;
+}
+
 /** Published template requirements only; custom proficiency/talent rules remain in-game. */
 export function matchesCharacter(item: DonorItem, character: ArmoryCharacter) {
   return isClassAllowed(item.allowableClass, character.classId) &&

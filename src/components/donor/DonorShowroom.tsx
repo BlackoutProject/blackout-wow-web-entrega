@@ -13,7 +13,7 @@ import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { armoryCopy, classColors, itemStatLabel } from "@/lib/armory/copy";
 import type { ArmoryListing, ArmoryProfile } from "@/lib/armory/types";
 import { isClassAllowed, type DonorCatalogData, type DonorItem, donorCategories, type DonorCategory } from "@/lib/donor/catalog";
-import { donorSets, fitSet, compareItems, itemSlots, matchesCharacter, outfitEquipment, tryAppearance, tryOutfit, type FittingPiece, type CharacterChoice } from "@/lib/donor/showroom";
+import { donorSets, fitSet, compareItems, itemSlots, matchesCharacter, optionsBySlot, outfitEquipment, tryAppearance, tryOutfit, type FittingPiece, type CharacterChoice } from "@/lib/donor/showroom";
 import { equipmentTotals } from "@/lib/armory/protocol";
 import { atelierCopy } from "@/lib/donor/atelier-copy";
 import { donorCopy } from "@/lib/donor/copy";
@@ -27,14 +27,14 @@ const CharacterViewer = dynamic(() => import("@/components/armory/CharacterViewe
 const visibleSlots = new Set([0,2,3,4,5,6,7,8,9,14,15,16,17,18]);
 const isVisual = (item: DonorItem, slot: number) => !!item.displayId && item.inventoryType !== 28 && visibleSlots.has(slot);
 const gearCopy = {
-  es: { catalog: "Piezas Donor equipadas en el reino", intro: "Elige un personaje y combina piezas para comparar sus atributos.", title: "Tu combinación", reset: "Restaurar equipo", action: "Probar atributos", hint: "Añade una pieza para ver cómo cambian los atributos base de tu equipo.", note: "Solo se suman los atributos base disponibles. Tu personaje no cambia en el juego." },
-  en: { catalog: "Donor gear equipped in the realm", intro: "Choose a character and combine items to compare their stats.", title: "Your loadout", reset: "Restore gear", action: "Try stats", hint: "Add an item to see how your equipment’s base stats change.", note: "Only available base stats are counted. Your character stays unchanged in game." },
-  pt: { catalog: "Peças Donor equipadas no reino", intro: "Escolha um personagem e combine peças para comparar seus atributos.", title: "Sua combinação", reset: "Restaurar equipamento", action: "Testar atributos", hint: "Adicione uma peça para ver como os atributos básicos do equipamento mudam.", note: "Somente os atributos básicos disponíveis são somados. Seu personagem não muda no jogo." },
+  es: { intro: "Elige un personaje y combina piezas para comparar sus atributos.", title: "Tu combinación", reset: "Restaurar equipo", action: "Probar atributos", hint: "Añade una pieza para ver cómo cambian los atributos base de tu equipo.", note: "Solo se suman los atributos base disponibles. Tu personaje no cambia en el juego." },
+  en: { intro: "Choose a character and combine items to compare their stats.", title: "Your loadout", reset: "Restore gear", action: "Try stats", hint: "Add an item to see how your equipment’s base stats change.", note: "Only available base stats are counted. Your character stays unchanged in game." },
+  pt: { intro: "Escolha um personagem e combine peças para comparar seus atributos.", title: "Sua combinação", reset: "Restaurar equipamento", action: "Testar atributos", hint: "Adicione uma peça para ver como os atributos básicos do equipamento mudam.", note: "Somente os atributos básicos disponíveis são somados. Seu personagem não muda no jogo." },
 };
 const fittingCopy = {
-  es: { sets: "Probar set Donor", equipped: "Ya equipado", guide: "Elige una pieza para compararla con el catálogo Donor.", same: "Ya llevas esta pieza. Sus atributos son los mismos.", equal: "Sin cambios en los atributos base.", look: "Transfiguración", total: "Equipo actual → Prueba", browse: "Catálogo Donor", changes: "Cambios en el conjunto", none: "Sin alternativa Donor" },
-  en: { sets: "Try a Donor set", equipped: "Already equipped", guide: "Choose an item to compare it with the Donor catalog.", same: "You already wear this item. Its stats are identical.", equal: "No changes to base stats.", look: "Transmog", total: "Current gear → Preview", browse: "Donor catalog", changes: "Loadout changes", none: "No Donor alternative" },
-  pt: { sets: "Provar conjunto Donor", equipped: "Já equipado", guide: "Escolha um item para comparar com o catálogo Donor.", same: "Você já usa este item. Os atributos são os mesmos.", equal: "Sem alterações nos atributos básicos.", look: "Transmogrificação", total: "Equipamento atual → Prévia", browse: "Catálogo Donor", changes: "Alterações no conjunto", none: "Sem alternativa Donor" },
+  es: { sets: "Probar set Donor", equipped: "Ya equipado", guide: "Pulsa una pieza para ver todas las opciones Donor de esa ranura.", one: "opción Donor", many: "opciones Donor", same: "Ya llevas esta pieza. Sus atributos son los mismos.", equal: "Sin cambios en los atributos base.", look: "Transfiguración", total: "Equipo actual → Prueba", browse: "Catálogo Donor", changes: "Cambios en el conjunto", none: "Sin alternativa Donor" },
+  en: { sets: "Try a Donor set", equipped: "Already equipped", guide: "Select an item to see all Donor options for that slot.", one: "Donor option", many: "Donor options", same: "You already wear this item. Its stats are identical.", equal: "No changes to base stats.", look: "Transmog", total: "Current gear → Preview", browse: "Donor catalog", changes: "Loadout changes", none: "No Donor alternative" },
+  pt: { sets: "Provar conjunto Donor", equipped: "Já equipado", guide: "Selecione um item para ver todas as opções Donor desse espaço.", one: "opção Donor", many: "opções Donor", same: "Você já usa este item. Os atributos são os mesmos.", equal: "Sem alterações nos atributos básicos.", look: "Transmogrificação", total: "Equipamento atual → Prévia", browse: "Catálogo Donor", changes: "Alterações no conjunto", none: "Sem alternativa Donor" },
 };
 
 function GearTrial({profile, fitting, language}: {profile: ArmoryProfile; fitting: FittingPiece[]; language: AppLanguage}) {
@@ -177,7 +177,7 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
   const [category, setCategory] = useState<DonorCategory | "all">("all");
   const [classFilter, setClassFilter] = useState(-1);
   const [detailView, setDetailView] = useState<"attributes"|"compare">("compare");
-  const [panel, setPanel] = useState<"current"|"donor">("current");
+  const [panel, setPanel] = useState<"current"|"donor"|"slot">("current");
   const [reviewSet, setReviewSet] = useState(false);
   const [fitting, setFitting] = useState<FittingPiece[]>([]);
   const [targetSlot, setTargetSlot] = useState(-1);
@@ -209,13 +209,15 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
       isVisual(item, slot) && !profile.equipment.some(gear => gear.slot === slot && gear.entry === item.entry));
     return items.sort((a,b) => Number(suggested(b)) - Number(suggested(a)));
   }, [catalog, profile, classFilter]);
+  const slotOptions = useMemo(() => profile ? optionsBySlot(available, profile.equipment) : null, [available, profile]);
+  const bySlot = panel === "slot" && !!profile;
   const sets = useMemo(() => profile ? donorSets(available) : [], [available, profile]);
   const selectedSet = reviewSet && sets.find(([, pieces]) =>
     pieces.every(p => fitting.some(t => t.slot === p.slot && t.item.entry === p.item.entry)))?.[0];
   const groupItems = useMemo(() => available.filter(item => category === "all" || item.category === category), [available, category]);
   const filtered = useMemo(() => groupItems.filter(item => (filterSlot < 0 || itemSlots(item).includes(filterSlot)) && ((item.name ?? "") + " " + item.entry).toLocaleLowerCase().includes(query.toLocaleLowerCase().trim())), [groupItems, filterSlot, query]);
   const pages = Math.max(1, Math.ceil(filtered.length / 24)), currentPage = Math.min(page, pages);
-  const shown = filtered.slice((currentPage - 1) * 24, currentPage * 24);
+  const shown = bySlot ? slotOptions?.get(filterSlot) ?? [] : filtered.slice((currentPage - 1) * 24, currentPage * 24);
   const candidate = shown.find(item => item.entry === picked) ?? shown[0] ?? null;
   const slots = candidate ? itemSlots(candidate) : [];
   const selectedSlot = slots.includes(targetSlot) ? targetSlot : slots.includes(filterSlot) ? filterSlot : slots[0] ?? -1;
@@ -256,13 +258,13 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
   };
   const compareSlot = (slot: number) => {
     setReviewSet(false);
-    setPanel("donor");
+    setPanel("slot");
     setDetailView("compare");
     setCategory("all");
     setQuery("");
     setFilterSlot(slot);
     changePage();
-    scrollToPanel(details.current);
+    scrollToPanel(document.getElementById("donor-catalog"));
   };
   const showCatalog = () => {
     setReviewSet(false);
@@ -292,7 +294,7 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
       <div className={styles.catalog} id="donor-catalog">
         {profile ? <div className={styles.wardrobeTabs} role="group" aria-label={a.gear}>
           <button aria-pressed={panel === "current"} onClick={() => setPanel("current")}>{t.gear}</button>
-          <button aria-pressed={panel === "donor"} onClick={showCatalog}>{f.browse}</button>
+          <button aria-pressed={panel !== "current"} onClick={showCatalog}>{f.browse}</button>
         </div> : <div className={styles.panelHeading}><h2><Sword size={18}/>{t.catalog}</h2>{catalog && <span aria-live="polite">{filtered.length}</span>}</div>}
         {profile && panel === "current" ? <>
           {!!sets.length && <div className={styles.sets}>
@@ -311,16 +313,18 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
           <div className={styles.grid + " " + styles.worn} key={profile.character.id}>
             {profile.equipment.map(gear => {
               const look = profile.transmogs?.find(change => change.slot === gear.slot);
-              const enabled = available.some(item => itemSlots(item).includes(gear.slot));
-              return <button key={gear.slot} className={styles.card} disabled={!enabled}
+              const count = slotOptions?.get(gear.slot)?.length ?? 0;
+              return <button key={gear.slot} className={styles.card} disabled={!count} aria-controls="donor-catalog"
                 aria-pressed={!selectedSet && selectedSlot === gear.slot} onClick={() => compareSlot(gear.slot)}>
                 <ItemIcon displayId={gear.displayId} size={40}/>
                 <span><small>{a.slots[gear.slot]}</small>
                   <strong>{gear.name ? shortName(gear.name) : "#" + gear.entry}</strong>
                   {look && <small className={styles.transmog}>{f.look} · {look.name ? shortName(look.name) : "#" + look.appearanceEntry}</small>}
-                  {catalog && !enabled && <small>{f.none}</small>}
+                  {catalog && !count && <small>{f.none}</small>}
                 </span>
-                {enabled && <ArrowUpRight size={14} className={styles.cardArrow}/>}
+                {!!count && <span className={styles.optionCount} title={count + " " + (count === 1 ? f.one : f.many)}>
+                  {count}<span className={styles.srOnly}> {count === 1 ? f.one : f.many}</span><span aria-hidden="true">›</span>
+                </span>}
               </button>;
             })}
             {!profile.equipment.length && <p className={styles.slotHelp}>{a.emptySlot}</p>}
@@ -330,15 +334,43 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
 
           {catalogFailed && <button className={styles.button} onClick={retryCatalog}>{a.retry}</button>}
         </div> : <>
+        {bySlot ? <div className={styles.slotSummary} aria-live="polite">
+          <h2>{a.slots[filterSlot]}</h2>
+          <span>{shown.length} {shown.length === 1 ? f.one : f.many}</span>
+          {equipped && <p>{t.gear} · <strong>{shortName(equipped.name)}</strong></p>}
+        </div> : <>
         <div className={styles.searchBox}><MagnifyingGlass size={16}/><input aria-label={c.search} type="search" value={query} onChange={event => {setQuery(event.target.value);changePage();}} placeholder={dc.placeholder}/></div>
         <div className={styles.categories} role="group" aria-label={d.category}><button aria-pressed={category === "all"} onClick={() => {setCategory("all");setFilterSlot(-1);changePage();}}>{d.all}</button>{donorCategories.filter(group=>available.some(item=>item.category===group)).map(group=><button key={group} aria-pressed={category === group} onClick={() => {setCategory(group);setFilterSlot(-1);changePage();}}>{dc.categories[group]}</button>)}</div>
         <div className={styles.filters}>
           {!profile && <label>{dc.class}<select value={classFilter} onChange={event=>{setClassFilter(Number(event.target.value));changePage();}}><option value={-1}>{c.allClasses}</option>{Object.entries(a.classes).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>}
           <label>{c.slot}<select value={filterSlot} onChange={event=>{setFilterSlot(Number(event.target.value));changePage();}}><option value={-1}>{d.all}</option>{a.slots.map((slot,index)=>groupItems.some(item => itemSlots(item).includes(index)) && <option key={index} value={index}>{slot}</option>)}</select></label>
         </div>
-        <div ref={itemList} className={styles.grid}>{shown.map(item=><button key={item.entry} className={styles.card} aria-pressed={candidate?.entry === item.entry} onClick={()=>selectItem(item)}><ItemIcon displayId={item.displayId} size={40}/><span><strong>{shortName(item.name)}</strong><small>{itemSlots(item).length ? a.slots[itemSlots(item)[0]] : dc.categories[item.category]} · {profile?.equipment.some(gear => gear.entry === item.entry) ? c.current : a.level + " " + (item.requiredLevel ?? "—")}</small></span>{candidate?.entry === item.entry ? <Check className={styles.cardArrow} size={15}/> : <span className={styles.cardArrow}>›</span>}</button>)}</div>
-        {!shown.length && <div className={styles.emptySearch}><MagnifyingGlass size={25}/><p>{c.empty}</p><small>{d.noResult}</small><button className={styles.button} onClick={()=>{setQuery("");setCategory("all");setFilterSlot(-1);setClassFilter(-1);changePage();}}>{d.clear}</button></div>}
-        <div className={styles.catalogFooter}>{pages>1 ? <div className={styles.pager}><button aria-label={a.previous} disabled={currentPage===1} onClick={()=>changePage(currentPage-1)}>←</button><span>{currentPage} / {pages}</span><button aria-label={a.next} disabled={currentPage===pages} onClick={()=>changePage(currentPage+1)}>→</button></div> : <span>{filtered.length} {filtered.length === 1 ? ({es:"objeto",en:"item",pt:"item"}[language]) : c.count}</span>}<small>{profile ? c.compatible : c.all}</small></div>
+        </>}
+        <div ref={itemList} className={styles.grid} aria-label={bySlot ? a.slots[filterSlot] : f.browse} role="group">
+          {shown.map(item => {
+            const slots = itemSlots(item);
+            const slot = slots.includes(filterSlot) ? filterSlot : slots[0];
+            const current = profile?.equipment.some(gear => gear.entry === item.entry && (!bySlot || gear.slot === slot));
+            const primary = bySlot ? item.stats.filter(stat => [3,4,5,6].includes(stat.type)).slice(0,2) : [];
+            return <button key={item.entry} className={styles.card} aria-pressed={candidate?.entry === item.entry}
+              aria-controls="donor-item" onClick={()=>selectItem(item)}>
+              <ItemIcon displayId={item.displayId} size={40}/>
+              <span>
+                <strong>{shortName(item.name)}</strong>
+                {bySlot ? <>
+                  {primary.length > 0 && <small className={styles.primaryStats}>{primary.map(stat =>
+                    itemStatLabel(stat.type,language) + " " + number(stat.value)).join(" · ")}</small>}
+                  <small>#{item.entry} · {current ? f.equipped : d.compare}</small>
+                </> : <small>{slots.length ? a.slots[slot] : dc.categories[item.category]} · {current ? c.current : a.level + " " + (item.requiredLevel ?? "—")}</small>}
+              </span>
+              {candidate?.entry === item.entry ? <Check className={styles.cardArrow} size={15}/> : <span className={styles.cardArrow}>›</span>}
+            </button>;
+          })}
+        </div>
+        {!shown.length && <div className={styles.emptySearch}><MagnifyingGlass size={25}/><p>{c.empty}</p><small>{d.noResult}</small><button className={styles.button} onClick={()=>{setClassFilter(-1);showCatalog();}}>{d.clear}</button></div>}
+        {bySlot ? <button className={styles.browse} onClick={() => setPanel("current")}>
+          <ArrowLeft size={16}/>{t.gear}
+        </button> : <div className={styles.catalogFooter}>{pages>1 ? <div className={styles.pager}><button aria-label={a.previous} disabled={currentPage===1} onClick={()=>changePage(currentPage-1)}>←</button><span>{currentPage} / {pages}</span><button aria-label={a.next} disabled={currentPage===pages} onClick={()=>changePage(currentPage+1)}>→</button></div> : <span>{filtered.length} {filtered.length === 1 ? ({es:"objeto",en:"item",pt:"item"}[language]) : c.count}</span>}<small>{profile ? c.compatible : c.all}</small></div>}
         </>}
       </div>
       <div className={styles.model} ref={model} id="donor-model" role="region" aria-label={d.preview}>
@@ -383,13 +415,13 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
           <div className={styles.itemActions}><button className={styles.primary} onClick={() => {setFitting([]); setReviewSet(false); revealModel();}}>
             <ArrowsClockwise size={16}/>{g.reset}
           </button></div>
-          <a className={styles.mobileBack} onClick={showCatalog} href="#donor-catalog"><ArrowLeft size={14}/>{d.back}</a>
+          <a className={styles.mobileBack} onClick={bySlot ? undefined : showCatalog} href="#donor-catalog"><ArrowLeft size={14}/>{bySlot ? a.slots[filterSlot] + " · " + (shown.length === 1 ? f.one : f.many) : d.back}</a>
         </> : <>
         <div className={styles.panelHeading}><h2><Shield size={18}/>{candidate && canCompare ? a.slots[selectedSlot] + " · Donor" : d.inspect}</h2><span>{candidate ? `#${candidate.entry}` : "DONOR"}</span></div>
         {!candidate ? <div className={styles.placeholder}><Shield size={44}/><h3>{a.gear}</h3><p>{catalog ? c.select : catalogFailed ? c.catalogError : a.loading}</p></div> : <>
           <div className={styles.itemHeading}><ItemIcon displayId={candidate.displayId} size={56}/><div><span className={styles.rarity}>{dc.quality[candidate.quality ?? 4]} · {dc.categories[candidate.category]}</span><h3>{shortName(candidate.name)}</h3></div></div>
           <div className={styles.itemActions}>
-            {canCompare && slots.length > 1 && <label>{c.compare}
+            {canCompare && !bySlot && slots.length > 1 && <label>{c.compare}
               <select value={selectedSlot} onChange={event => setTargetSlot(Number(event.target.value))}>
                 {slots.map(slot => <option key={slot} value={slot}>{a.slots[slot]}</option>)}
               </select>
@@ -429,13 +461,13 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
               </div>}
           </div>
             <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" className={styles.itemContact}><DiscordLogo size={15}/>{d.contactItem}<ArrowUpRight size={13}/></a>
-          <a className={styles.mobileBack} onClick={showCatalog} href="#donor-catalog"><ArrowLeft size={14}/>{d.back}</a>
+          <a className={styles.mobileBack} onClick={bySlot ? undefined : showCatalog} href="#donor-catalog"><ArrowLeft size={14}/>{bySlot ? a.slots[filterSlot] + " · " + (shown.length === 1 ? f.one : f.many) : d.back}</a>
         </>}
         </>}
       </div>
     </div>
     <p className={styles.requirementNote}><Shield size={14}/>{c.requirements}</p>
     <section className={styles.donate}><div className={styles.discordEmblem} aria-hidden="true"><DiscordLogo size={35} weight="duotone"/></div><div><p className={styles.kicker}>{d.support}</p><h2>{d.donate}</h2><p>{d.donateBody}</p></div><a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{d.discord}<ArrowUpRight size={18} aria-hidden="true"/></a></section>
-    {catalog && <p className={styles.updated}>{catalog.equippedOnly ? g.catalog : c.updated} · <time dateTime={catalog.exportedAt}>{new Date(catalog.exportedAt).toLocaleDateString(language,{timeZone:"UTC"})}</time></p>}
+    {catalog && <p className={styles.updated}>{c.updated} · <time dateTime={catalog.exportedAt}>{new Date(catalog.exportedAt).toLocaleDateString(language,{timeZone:"UTC"})}</time></p>}
   </section>;
 }

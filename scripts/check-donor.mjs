@@ -1,8 +1,28 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { donorClassification, isClassAllowed, parseDonorCatalog } from '../src/lib/donor/catalog.ts';
-import { accountCharacters, compareItems, donorSets, fitSet, itemSlots, matchesCharacter, outfitEquipment, tryAppearance, tryOutfit } from '../src/lib/donor/showroom.ts';
+import { accountCharacters, compareItems, donorSets, fitSet, itemSlots, matchesCharacter, optionsBySlot, outfitEquipment, tryAppearance, tryOutfit } from '../src/lib/donor/showroom.ts';
 import { accountIdentities, currentChoices } from '../src/lib/donor/roster.ts';
+
+test('all compatible variants appear even with one shared model and no complete set',()=>{
+  const helm={inventoryType:1,displayId:64692,allowableClass:2,allowableRace:-1,requiredLevel:255};
+  const player={classId:2,race:10,level:255};
+  const catalog=[...Array.from({length:3},(_,i)=>({...helm,entry:i+1})),
+    {...helm,entry:4,allowableClass:32},{...helm,entry:5,requiredLevel:256},
+    {...helm,entry:6,allowableRace:1},{...helm,entry:7,inventoryType:3}];
+  const options=optionsBySlot(catalog.filter(i=>matchesCharacter(i,player)),[{slot:0,entry:2}]);
+  assert.deepEqual(options.get(0).map(i=>i.entry),[1,3,2]);
+  assert.deepEqual(options.get(2).map(i=>i.entry),[7]);
+});
+
+test('paired slots prioritize alternatives to the piece in the chosen slot only',()=>{
+  for(const [inventoryType,first] of [[11,10],[12,12],[13,15]]) {
+    const options=optionsBySlot([1,2].map(entry=>({inventoryType,entry})),
+      [{slot:first,entry:1},{slot:first+1,entry:2}]);
+    assert.deepEqual(options.get(first).map(i=>i.entry),[2,1]);
+    assert.deepEqual(options.get(first+1).map(i=>i.entry),[1,2]);
+  }
+});
 
 test('only complete armor families can be tried together, preserving other fitted slots',()=>{
   const family = name => [1,3,5,6,7,8,9,10].map(inventoryType => ({

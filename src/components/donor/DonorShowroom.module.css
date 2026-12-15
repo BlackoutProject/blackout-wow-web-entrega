@@ -151,5 +151,42 @@
 .deltas strong {margin-inline-start:auto}
 .deltas .gain,.trial .gain {color:#a7e6a3}
 .deltas .loss,.trial .loss {color:#ffac9a}
+.slotSummary {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  grid-column:1/-1;
+  gap:6px 12px;
+  padding:16px;
+  color:#efd3a4;
+  border-bottom:1px solid #dcb27130;
+  background:linear-gradient(112deg,#bb914515,transparent);
+}
+.slotSummary h2 {font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.slotSummary > span {margin-left:auto;font-size:13px}
+.slotSummary p {width:100%;margin:2px 0 0;color:#b5c1ca;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.slotSummary strong {color:#ecd7fa;font-weight:500}
+.worn .optionCount {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-left:auto;
+  min-width:38px;
+  padding:5px 7px;
+  border-radius:6px;
+  border:1px solid #dcaf6238;
+  background:#d3943510;
+  color:#f4d395;
+  font-variant-numeric:tabular-nums;
+  font-size:13px;
+  gap:6px;
+}
+.optionCount > span[aria-hidden] {font-size:19px;line-height:1}
+.worn .card:hover .optionCount {border-color:#dcaf6280;background:#d3943520}
+.showroom .card .primaryStats {color:#8fdbcb;line-height:1.45;font-size:12px}
+.slotSummary + .grid {min-height:0;align-content:start}
+.slotSummary + .grid .card {padding-block:14px;border-bottom-color:#beb09b19;overflow-wrap:anywhere}
+.slotSummary + .grid strong {font-weight:600;font-size:14px}
 @media(min-width:1181px){.grid.worn {max-height:605px}}
 @media(max-width:700px){.worn .card {padding-block:12px}.sets span {width:100%;text-align:center}.worn .card strong {font-size:14px}}

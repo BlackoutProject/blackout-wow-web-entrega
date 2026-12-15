@@ -21,7 +21,7 @@ test('only the session account gets its current character when the character ser
   assert.deepEqual(roster('34'),[]);
 });
 
-test('missing catalog view restricts the showroom to recognized current donor templates',async()=>{
+test('without the full view, refresh equipped stats and retain unworn Donor variants',async()=>{
   const db={async query({sql},args) {
     if(sql.includes('information_schema.TABLES')) return [[]];
     assert.ok(sql.includes('entry IN (?)') && sql.includes('MAX_EXECUTION_TIME'));
@@ -31,11 +31,15 @@ test('missing catalog view restricts the showroom to recognized current donor te
     return [[gear,{...gear,entry:1,template_entry:1},{...gear,name:'non-catalog'},{...gear,template_entry:null}]];
   }};
   const result=await readLiveDonorCatalog(db);
-  assert.equal(result.equippedOnly,true);
-  assert.equal(result.items.length,1);
-  assert.equal(result.items[0].inventoryType,1);
-  assert.equal(result.items[0].displayId,64692);
-  assert.equal(result.items[0].stats[0].value,999);
+  const helms=result.items.filter(i=>i.inventoryType===1 && i.allowableClass===2);
+  assert.deepEqual(helms.map(i=>i.entry),[420972,421020]);
+  assert.equal(helms[0].displayId,64692);
+  assert.equal(helms[0].stats[0].value,999);
+  assert.match(helms[1].name,/Lightbringer/);
+  assert.ok(!result.items.some(i=>i.entry===1 || i.name==='non-catalog'));
+  const unworn=await readLiveDonorCatalog({async query(){return [[]];}});
+  assert.equal(unworn.items.length,result.items.length);
+  assert.ok(unworn.items.every(i=>i.inventoryType>0));
   await assert.rejects(readLiveDonorCatalog({async query(){throw Error('offline');}}), /offline/);
 });
 
