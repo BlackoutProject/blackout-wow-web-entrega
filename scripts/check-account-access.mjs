@@ -163,6 +163,20 @@ test('anonymous or malformed sessions are rejected before contacting any service
   await assert.rejects(requireAccountSession(request(header)),{code:'session_expired',status:401});
  }
 });
+test('session recovery responds with an empty private result and fails closed',async()=>{
+ const {GET}=await import('../src/app/api/account/session/route.ts');
+ for(const [status,expected] of [[200,204],[401,401],[403,401],[404,409],[409,409],[503,503]]) {
+   globalThis.fetch=async()=>Response.json({username:'Test',accountId:7},{status});
+   const response=await GET(valid());
+   assert.equal(response.status,expected);
+   assert.equal(await response.text(),'');
+   assert.match(response.headers.get('cache-control'),/no-store/);
+   assert.equal(response.headers.get('vary'),'Authorization');
+ }
+ globalThis.fetch=async()=>Response.json({});
+ assert.equal((await GET(valid())).status,409);
+ assert.equal((await GET(request())).status,401);
+});
 test('a session is confirmed with the trusted account service without shared caching',async()=>{
  globalThis.fetch=async(url,options)=>{
   assert.equal(url,'https://api.blackout-wow.com/api/v1/me/game-account');

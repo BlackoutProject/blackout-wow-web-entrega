@@ -20,10 +20,18 @@ import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { ApiError } from "@/lib/api";
 
 
+function LoginStartupHelp({ href }: { href: string }) {
+  const { t } = useTranslation();
+  return <div className="login-startup-help max-w-md text-center text-sm leading-relaxed text-zinc-200" role="status">
+    {t("auth.login.slowStart")}{" "}
+    <a className="font-semibold underline underline-offset-4" href={href}>{t("auth.login.retryStart")}</a>
+  </div>;
+}
+
 function LoginPageLoading() {
   const { t } = useTranslation();
   return (
-    <div className="flex min-h-[min(780px,calc(100dvh-220px))] items-center justify-center px-4">
+    <div className="flex min-h-[min(780px,calc(100dvh-220px))] flex-col items-center justify-center gap-4 px-4">
       <div className="flex items-center gap-3 text-sm text-zinc-400">
         <svg
           className="h-5 w-5 animate-spin text-amber-500/80"
@@ -47,6 +55,8 @@ function LoginPageLoading() {
         </svg>
         {t("auth.login.loadingPage")}
       </div>
+      {/* An empty relative URL reloads the document including its next parameter. */}
+      <LoginStartupHelp href="" />
     </div>
   );
 }
@@ -270,10 +280,7 @@ function LoginPageContent() {
                   {loading || accessToken ? t("auth.login.loading") : !isAuthReady ? t("auth.login.loadingPage") : t("auth.login.submit")}
                 </span>
               </button>
-              {!isAuthReady && <div className="login-startup-help text-sm leading-relaxed text-zinc-200" role="status">
-                {t("auth.login.slowStart")}{" "}
-                <a className="font-semibold underline underline-offset-4" href={accessLink("/login",destination)}>{t("auth.login.retryStart")}</a>
-              </div>}
+              {!isAuthReady && <LoginStartupHelp href={accessLink("/login", destination)} />}
             </form>
 
             {!showRecovery && <p className="relative mt-8 border-t border-white/[0.08] pt-6 text-center">

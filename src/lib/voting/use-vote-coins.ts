@@ -109,6 +109,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
       returnTimer = window.setTimeout(() => void refresh(), 80);
     };
     window.addEventListener("focus", onReturn);
+    window.addEventListener("online", onReturn);
     document.addEventListener("visibilitychange", onReturn);
     // Messages carry no identity or balance; every tab re-reads its authenticated account.
     let updates: BroadcastChannel | null = null;
@@ -122,6 +123,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
       request.current?.abort();
       request.current = null;
       window.removeEventListener("focus", onReturn);
+      window.removeEventListener("online", onReturn);
       document.removeEventListener("visibilitychange", onReturn);
       updates?.close();
       if (channel.current === updates) channel.current = null;

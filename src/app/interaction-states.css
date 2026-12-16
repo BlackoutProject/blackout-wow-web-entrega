@@ -68,14 +68,16 @@
   transform: translateY(0);
   box-shadow: inset 0 2px 5px #09090c55;
 }
-/* Show recovery even when the application bundle itself cannot load. */
-@keyframes reveal-login-help { to { visibility: visible; max-height: 18rem; } }
-.site-shell .auth-form-panel .login-startup-help {
-  max-height: 0;
+/* Functional recovery must remain visible with reduced motion and must
+   not pause with the decorative effects before hydration. */
+@keyframes reveal-login-help { from { visibility: hidden; max-height: 0; } }
+#site-main .session-startup-help,
+#site-main .login-startup-help {
   overflow: hidden;
-  visibility: hidden;
-  animation: reveal-login-help 1ms 7s forwards;
+  animation: reveal-login-help 1ms 7s backwards;
+  animation-play-state: running !important;
 }
+#site-main .session-startup-help { animation-delay: 4s; }
 .site-shell button:disabled,
 .site-shell .blackout-action:disabled,
 .site-shell .wc-button[aria-disabled="true"],

@@ -13,7 +13,7 @@ async function load(file, mocks = {}) {
   const context = {
     exports: {},
     require: name => name in mocks ? mocks[name] : name.endsWith('.module.css') ? { default: new Proxy({}, { get: (_, key) => String(key) }) } : require(name),
-    window: {}, localStorage: storage, AbortSignal, AbortController, atob,
+    window: {navigator:{}}, localStorage: storage, AbortSignal, AbortController, atob,
   };
   vm.runInNewContext(compiled, context);
   return context.exports;
@@ -122,6 +122,7 @@ const settings = await load('src/i18n/settings.ts');
 let signedIn = false;
 let language = 'es';
 const componentMocks = {
+  '@/lib/session-renewal': authMocks['@/lib/session-renewal'],
   'next/link': { default: ({ href, children, ...props }) => React.createElement('a', { ...props, href }, children) },
   'next/image': { default: ({ src, alt, width, height, className }) => React.createElement('img', { src, alt, width, height, className }) },
   'react-i18next': { useTranslation: () => ({ i18n: { language } }) },
@@ -134,16 +135,25 @@ const componentMocks = {
   'next/dynamic': { default: () => () => null },
   './WarcraftMotion': { AmbientVideo: () => null },
 };
-const { StoreShowcase } = await load('src/components/StoreShowcase.tsx', componentMocks);
+const { StoreShowcase } = await load('src/components/StoreShowcase.tsx', {
+  ...componentMocks,
+  'next/dynamic': { default: () => ({ catalog, accessToken, catalogFailed, retryCatalog }) => {
+    assert.equal(accessToken, 'test-session');
+    assert.equal(catalog, null);
+    assert.equal(catalogFailed, false);
+    assert.equal(typeof retryCatalog, 'function');
+    return React.createElement('section', { id: 'private-showroom' });
+  } },
+});
 for (language of ['es', 'en', 'pt']) {
   signedIn = false;
   assert.equal(renderToStaticMarkup(React.createElement(StoreShowcase)), '', 'Guest must not see Donor details');
   signedIn = true;
   const account = renderToStaticMarkup(React.createElement(StoreShowcase));
-  assert.ok(account.includes('role="status"') && account.includes(armoryCopy[language].loading), 'Authenticated showroom must explain its catalog loading state');
+  assert.ok(account.includes('id="private-showroom"'), 'Authenticated users reach the dynamic showroom while its catalog loads');
   assert.ok(!/href="\/tienda|<form/.test(account), 'Showroom must not initiate purchases or points redemption');
 }
-console.log('PASS: showroom content stays hidden from guests and has a translated loading state for authenticated accounts.');
+console.log('PASS: showroom stays hidden from guests and opens with a retryable catalog for signed-in accounts.');
 
 // Account navigation must remain accessible even while the account API is loading.
 const statusCopy = await load('src/lib/account-status-copy.ts');
@@ -153,7 +163,6 @@ const {AccountStatusDetails} = await load('src/components/AccountStatusPanel.tsx
     ['ArrowClockwise','ArrowUpRight','Clock','Crown','IdentificationBadge','ShieldCheck','ShieldWarning']
       .map(icon=>import('@phosphor-icons/react/dist/ssr/'+icon)))),
   '@/lib/account-status-copy':statusCopy,
-  '@/lib/session-renewal':authMocks['@/lib/session-renewal'],
 });
 const statusSample={checkedAt:1797161000,playedSeconds:912300,highestLevel:255,vipLevel:0,gmLevel:0,ban:null,mute:null};
 for (const lang of ['es','pt','en']) {
@@ -202,7 +211,8 @@ const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
   '@/components/AccountStatusPanel': {AccountStatusPanel: ({children}) => React.createElement('section', {id:'private-account-status'},children)},
   '@/lib/account-access': await load('src/lib/account-access.ts'),
   '@/components/AccountAccessNotice': { AccountAccessNotice: () => null },
-  '@/lib/session-renewal': await load('src/lib/session-renewal.ts'),
+  '@/components/SessionPending': { SessionPending: () => null },
+  '@/components/donor/CharacterShortcut': { CharacterShortcut: () => null },
   ...navigationMocks,
   react: { ...React, useState: initial => { const slot=accountStateIndex++; return React.useState(slot === 0 ? accountFixture : slot === 1 && accountFixture ? 'test-session' : initial); } },
   '@/lib/use-dialog-focus': { useDialogFocus: () => {} },

@@ -73,23 +73,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const memory = useRef<AuthState>({ accessToken: null, refreshToken: null, portalRole: null });
   const volatile = useRef(false);
 
+  const syncSession = useCallback(() => {
+    const s = loadStored(memory.current);
+    memory.current = s;
+    volatile.current = false;
+    setAccessToken(s.accessToken);
+    setRefreshToken(s.refreshToken);
+    setPortalRole(s.portalRole);
+    setIsAuthReady(true);
+  }, []);
+
   useEffect(() => {
-    const syncSession = () => {
-      const s = loadStored(memory.current);
-      memory.current = s;
-      volatile.current = false;
-      setAccessToken(s.accessToken);
-      setRefreshToken(s.refreshToken);
-      setPortalRole(s.portalRole);
-      setIsAuthReady(true);
-    };
     const onStorage = (event: StorageEvent) => {
       if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null)) syncSession();
     };
     syncSession();
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  }, [syncSession]);
 
   const persist = useCallback((tokens: AuthState) => {
     const resolvedRole = tokens.portalRole ?? inferRoleFromToken(tokens.accessToken);
@@ -150,7 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     persist({ accessToken: null, refreshToken: null, portalRole: null });
   }, [persist]);
 
-  const refreshSession = useMemo(() => sessionRecovery(
+  const recover = useMemo(() => sessionRecovery(
     () => volatile.current ? memory.current : loadStored(memory.current),
     rt => apiJson<TokenBundle>("/api/v1/auth/refresh", {
       method: "POST", cache: "no-store", signal: accountSignal(10000),
@@ -158,6 +159,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }),
     tokens => persist({ ...tokens, portalRole: inferRoleFromToken(tokens.accessToken) })
   ), [persist]);
+
+  const refreshSession = useCallback(async (token: string, rejected = true) => {
+    const status = await recover(token, rejected);
+    // Storage events may be missed while a tab is frozen. Publish the new
+    // session here too, or callers could keep waiting for a token change.
+    if (status === "changed" && !volatile.current) syncSession();
+    return status;
+  }, [recover, syncSession]);
 
   useEffect(() => {
     if (!accessToken || !refreshToken) return;
