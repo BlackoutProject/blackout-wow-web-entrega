@@ -37,8 +37,8 @@
 }
 .dialog {
   position:fixed;inset:auto max(20px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) auto;
-  width:min(402px,calc(100vw - 28px));max-width:none;max-height:none;height:auto;
-  margin:0;padding:1px;border:none;border-radius:18px;background:var(--metal);
+  width:min(428px,calc(100vw - 28px));max-width:none;max-height:none;height:auto;
+  margin:0;padding:1px;border:none;border-radius:12px;background:var(--metal);
   box-shadow:0 25px 90px #000c,0 0 0 3px #0e0e10bb;
   overflow:hidden;color-scheme:dark;
 }
@@ -47,9 +47,9 @@
 .dialog[open]{animation:open .24s cubic-bezier(.18,.8,.28,1)}
 .frame{
   display:flex;flex-direction:column;isolation:isolate;
-  border-radius:17px;overflow:hidden;
-  height:min(604px,calc(var(--chat-height,100dvh) - 46px - env(safe-area-inset-bottom)));
-  background:radial-gradient(ellipse at 92% 9%,#17404755,transparent 55%),#12171d;
+  border-radius:11px;overflow:hidden;
+  height:min(680px,calc(var(--chat-height,100dvh) - 46px - env(safe-area-inset-bottom)));
+  background:radial-gradient(ellipse at 90% 30%,#17404755,transparent 62%),#10151b;
 }
 .dialog :is(button,a,.lang){
   display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.3;
@@ -62,27 +62,32 @@
 }
 .dialog svg{width:18px;height:18px;flex-shrink:0}
 .header{
-  flex:none;display:flex;position:relative;isolation:isolate;align-items:center;gap:10px;
-  padding:17px 15px 17px 18px;overflow:hidden;background:linear-gradient(102deg,#343337,#1a2429 66%,#15191e);
-  border-bottom:1px solid #ad865575;box-shadow:0 4px 16px #0002;
+  flex:none;display:flex;position:relative;align-items:flex-end;isolation:isolate;
+  height:145px;background:linear-gradient(90deg,transparent 22%,#07111d94 40%,#0916206b 100%),url('/warcraft/engineer-workshop.webp') left center / cover no-repeat;
+  box-shadow:inset 0 -18px 22px -12px #080f16,0 5px 16px #0005;
 }
-.header::after{content:"";position:absolute;bottom:0;left:2%;width:70%;height:1px;background:linear-gradient(90deg,transparent,#ecc98b,transparent)}
-.header .gear{position:absolute;width:175px;height:175px;top:-40px;left:-32px;color:#edc48026;z-index:-1;animation:rotate 42s linear infinite}
-.header .portrait{width:55px;height:55px;padding:2px}
-.name{flex:1}
-.name h2{color:#ffe9bf;margin:0;font:700 19px/1.2 Georgia,serif;letter-spacing:-.02em;white-space:nowrap}
-.name p{margin:4px 0 0;color:var(--aqua);font-size:12px;line-height:1.35}
-.header button,.lang{min-width:34px;height:38px;border-radius:8px;font-size:13px}
-.header button:hover,.lang:hover,.tools button:hover:enabled{color:var(--brass);background:#ffffff0b}
-.lang{position:relative;padding-inline:7px;border:1px solid #ffffff20;background:#10111450}
+.header::after{content:"";position:absolute;bottom:-4px;left:0;width:100%;height:8px;
+  background:url('/warcraft/native/gold-header-trim.png') center / 100% 100% no-repeat;pointer-events:none}
+.name{margin:0 0 16px 36%;text-shadow:0 2px 6px #000,0 0 14px #000}
+.name h2{color:#ffebc1;margin:3px 0 5px;font:700 clamp(19px,6.3vw,26px)/1.15 var(--font-cinzel,Georgia),serif;letter-spacing:-.025em;white-space:nowrap}
+.name p{margin:0;color:#ead4ab;text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:700;line-height:1.35}
+.dialog .signal{font-size:12px;min-height:28px;gap:8px;background:#07191ee3;color:#b1f0e2;border:1px solid #55888880;padding:3px 11px;border-radius:20px}
+.signal i{width:7px;height:7px;border-radius:50%;background:#cbb487;box-shadow:0 0 8px #f4c276}
+.signal[data-state="1"] i{background:#70fadb;box-shadow:0 0 9px #26eddf}
+.signal[data-state="2"] i{background:#ff9173;box-shadow:0 0 9px #d56241}
+.dialog .signal:hover{border-color:var(--aqua)}
+.topTools{position:absolute;right:9px;top:8px;display:flex;gap:6px}
+.topTools button,.lang{min-width:34px;height:34px;border-radius:6px;font-size:12px;background:#09121ce6;border:1px solid #cdb48762;color:#f9e3bf}
+.topTools button:hover,.lang:hover,.tools button:hover:enabled{color:var(--brass);background:#263239}
+.lang{position:relative;padding-inline:8px}
 .lang select{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0;font-size:16px}
 .lang option{color:#eee;background:#161c20}
 .thread{
   position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  padding:19px 17px 15px;scrollbar-color:#826847 transparent;scrollbar-width:thin
+  padding:17px 19px 15px;scrollbar-color:#826847 transparent;scrollbar-width:thin
 }
 .answer,.question{
-  border-radius:4px 14px 14px;padding:13px 15px;border:1px solid #ffffff17;background:#242b33;
+  border-radius:3px 10px 10px;padding:13px 15px;border:1px solid #ffffff17;background:linear-gradient(130deg,#28353b,#18212a);
   line-height:1.55;font-size:15px;overflow-wrap:anywhere;box-shadow:0 4px 10px #0002
 }
 .answer p,.dialog .question,.answer ol{margin:0}
@@ -109,13 +114,36 @@
 .command{padding:10px 12px;margin-top:12px;border:1px solid #54837f77;border-radius:7px;background:#10171b}
 .command code{display:block;color:#a6f1e4;font:13px/1.6 Consolas,monospace;user-select:all;overflow-wrap:anywhere}
 .command button{margin-top:5px;color:var(--brass);min-height:32px;font-size:13px}
-.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
-.options{margin-top:13px}
-.menu button,.options button{border:1px solid #a48b615c;border-radius:8px;background:#ffffff04;color:#eed5af;font-size:14px}
-.menu button{flex-direction:column;min-height:75px;gap:6px;padding:8px 4px;background:linear-gradient(135deg,#2c3033,#1b2027)}
-.menu svg{color:#ecc47d;width:23px;height:23px}
-.options button{padding:9px 12px;min-height:39px}
-.menu button:hover,.options button:hover{border-color:#efc37b;background:#3e3426;color:#ffdfa8}
+.thread .welcome{margin:0;color:#e3e3db;font-size:15px;line-height:1.52;font-weight:400}
+.instruments,.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.dialog .instruments button{position:relative;flex-direction:column;align-items:flex-start;gap:9px;overflow:hidden;
+  min-height:87px;padding:12px 10px;text-align:left;border-radius:6px;
+  border:1px solid #699393b8;box-shadow:inset 0 0 0 2px #071017aa;
+  background:linear-gradient(20deg,#081820 2%,#092332d9 42%,#0e334c38),url('/warcraft/icecrown-poster.webp') center / cover;
+  color:#e4fffa;font-size:14px;text-shadow:0 1px 5px #000}
+.dialog .instruments button+button{background:linear-gradient(20deg,#22150d 2%,#352314ce 45%,#3e2d1840),url('/warcraft/home-pvp-poster.webp') center / cover;border-color:#c49554b8;color:#ffe7b9}
+.instruments svg:first-child{width:24px;height:24px;color:var(--aqua);filter:drop-shadow(0 1px 3px #000)}
+.instruments button+button svg:first-child{color:#ffd184}
+.instruments svg:last-child{position:absolute;right:10px;top:14px;transition:transform .2s}
+.dialog .instruments button:hover{border-color:currentColor}
+.instruments button:hover svg:last-child{transform:translateX(3px)}
+.menu{padding-top:15px;position:relative}
+.menu::before{content:"";position:absolute;inset:0 6% auto;height:1px;background:linear-gradient(90deg,transparent,#9f7b50,transparent)}
+.menu::after{content:"";position:absolute;top:-3px;left:calc(50% - 3px);width:7px;height:7px;transform:rotate(45deg);background:#bc9962;box-shadow:0 0 0 3px #151c21}
+.options{margin-top:12px}
+.menu button,.options :is(button,a){border:1px solid #a48b615c;border-radius:6px;background:#ffffff04;color:#eed5af;font-size:14px}
+.dialog .menu button{justify-content:flex-start;text-align:left;min-height:49px;gap:10px;padding:8px 12px;color:#f0e6d6;background:linear-gradient(125deg,#2c343b,#1a2027)}
+.menu svg{color:#ebc484;width:21px;height:21px}
+.options :is(button,a){padding:9px 12px;min-height:39px}
+.dialog .menu button:hover,.options :is(button,a):hover{border-color:#efc37b;background:#3e3426;color:#ffdfa8}
+.answer h3{display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.4;margin:0 0 9px;color:#ffdc9e}
+.answer small{display:block;color:#bbc8ce;font-size:12px;line-height:1.5;margin:3px 0}
+.dialog .record{display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:14px;
+   background:#0f171d;padding:9px 11px;min-height:42px;width:100%;border:1px solid #394851;border-radius:5px;margin:6px 0}
+.dialog a.record:hover{border-color:var(--brass)}
+.record strong{flex:1}
+.record span,.record b{color:#f5ce92;font-variant-numeric:tabular-nums}
+.record small{font-weight:400}
 .footer{flex:none;padding:0 16px 12px;background:#181d23;border-top:1px solid #ffffff15}
 .tools{justify-content:space-between;margin:3px 0}
 .tools button{min-height:34px;color:#e4c792;font-size:12px;border-radius:5px}
@@ -131,33 +159,52 @@
 .footer small{display:block;text-align:center;font-size:12px;color:#a8b1b8;line-height:1.3;margin-top:9px}
 @keyframes open{from{transform:translateY(12px) scale(.98);opacity:0}}
 @keyframes appear{from{opacity:.5;transform:translateY(5px)}}
-@keyframes rotate{to{transform:rotate(360deg)}}
+
 @media(max-width:600px),(pointer:coarse){
   .launcher{width:51px;height:51px;right:15px;bottom:calc(24px + env(safe-area-inset-bottom))}
   .launcher::after{inset:-3px}
   .badge{font-size:11px;padding:3px 6px}
-  .dialog{inset:calc(var(--chat-top,0px) + 6px) max(6px,env(safe-area-inset-right)) auto auto;width:min(410px,calc(100vw - 12px))}
-  .frame{height:min(704px,calc(var(--chat-height,100dvh) - 15px - env(safe-area-inset-bottom)))}
-  .header{gap:7px;padding:12px 10px}
-  .header .portrait{height:48px;width:48px}
+  .dialog{inset:calc(var(--chat-top,0px) + 6px) max(6px,env(safe-area-inset-right)) auto auto;width:min(428px,calc(100vw - 12px))}
+  .frame{height:min(680px,calc(var(--chat-height,100dvh) - 15px - env(safe-area-inset-bottom)))}
+  .header{height:clamp(124px,36vw,145px);background-size:100% 100%}
+  .name{margin-bottom:10px}
+  .topTools{top:5px;right:5px}
+  .topTools button,.lang{height:31px}
   .thread{padding:15px 12px}
   .footer{padding:0 12px 10px}
-  .menu button{min-height:67px}
+  .dialog .menu button{padding:9px;gap:6px}
 }
 @media(max-width:370px){
-  .lang svg{display:none}
-  .name h2{font-size:17px}
-  .name p{font-size:11px}
-  .menu button{font-size:13px}
+  .header{height:117px}
+  .name h2{font-size:18px;margin-block:3px}
+  .name p{font-size:9px}
+  .name{margin-bottom:8px}
+  .menu button,.dialog .instruments button{font-size:13px}
+  .menu svg{width:17px;height:17px}
+  .dialog .menu button{padding-inline:6px}
+  .thread .welcome{font-size:14px}
+  .dialog .instruments button{min-height:69px;gap:4px;padding:7px}
 }
-@media(max-height:500px){
-  .header{padding-block:5px}
-  .header .portrait{width:37px;height:37px}
+@media(max-height:700px){
+  .thread{padding-block:11px}
+  .instruments,.menu{gap:6px;margin-top:10px}
+  .menu{padding-top:10px}
+  .dialog .menu button{min-height:43px}
+  .footer small{margin-top:4px}
+}
+@media(max-height:545px){
+  .header{height:58px;background-size:cover;background-position:left 40%}
+  .name{margin:0 0 6px 34%}
+  .name h2{display:none}
+  .name p{font-size:9px}
+  .topTools{top:3px;right:4px}
+  .topTools button,.lang{height:27px;min-width:27px}
+  .lang svg{display:none}
   .footer small{display:none}
   .footer{padding-bottom:5px}
   .tools button{min-height:27px}
 }
 @media(prefers-reduced-motion:reduce){
-  .dialog[open],.turn,.header .gear{animation:none}
+  .dialog[open],.turn{animation:none}
   .launcher,.launcher::after,.dialog :is(button,a){transition:none}
 }

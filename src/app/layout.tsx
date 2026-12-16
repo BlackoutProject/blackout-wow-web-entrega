@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/react";
+import { DailyVisit } from "@/components/DailyVisit";
 import localFont from "next/font/local";
 import { BlackoutCursor } from "@/components/BlackoutCursor";
 import { cookies } from "next/headers";
@@ -127,6 +128,7 @@ export default async function RootLayout({
         </LanguageProvider>
         <BlackoutCursor />
         {process.env.VERCEL === "1" && <Analytics />}
+        {process.env.VERCEL_ENV === "production" && <DailyVisit />}
       </body>
     </html>
   );

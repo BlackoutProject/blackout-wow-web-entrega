@@ -1,6 +1,7 @@
 import { requireAccountSession, AccountSessionError } from "@/lib/account-session";
 import { readAccountStatus } from "@/lib/account-status";
 import { withArmoryDatabase } from "@/lib/armory/database";
+import { isActivityOwner } from "@/lib/owner-activity";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
   try {
     const identity = await requireAccountSession(request);
     const result = await withArmoryDatabase(db => readAccountStatus(db,identity));
-    return Response.json(result,{headers});
+    return Response.json(isActivityOwner(identity) ? {...result, canViewActivity:true} : result,{headers});
   } catch (error) {
     if (error instanceof AccountSessionError) return Response.json({code:error.code},{status:error.status,headers});
     const code = (error as {code?:string})?.code;

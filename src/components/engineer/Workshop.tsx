@@ -2,22 +2,27 @@
 
 import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
 import {ArrowUpRight, ArrowRight, ArrowCounterClockwise, Wrench, Copy, Check, X, PaperPlaneTilt,
-  GearSix, Crown, Coins, UserCircle, Scroll, Compass, Translate, SquaresFour} from "@phosphor-icons/react";
+  MagnifyingGlass, Trophy, Crown, Coins, UserCircle, Scroll, Compass, Translate, SquaresFour} from "@phosphor-icons/react";
 import {resolveAppLanguage, supportedLngs,type AppLanguage} from "@/i18n/settings";
 import {guide,langIndex,subjects,initialTopics,type Answer,type Topic} from "@/lib/engineer/guide";
 import {answerFor} from "@/lib/engineer/intent";
+import {probeFor,type Probe} from "@/lib/engineer/probe";
+import {LiveAnswer,LiveOptions,useRealm} from "./LiveAnswers";
+import {rankingCopy} from "@/lib/rankings/copy";
 import css from "./EngineerChat.module.css";
 
 const labels={
-  es:{subtitle:"Gnomo ingeniero · Guía IA",close:"Cerrar",reset:"Nueva conversación",locale:"Idioma del chat",send:"Enviar",
+  es:{subtitle:"Ingeniero gnomo · IA",close:"Cerrar",reset:"Nueva conversación",locale:"Idioma del chat",send:"Enviar",
     ask:"¿Qué necesitas?",private:"No compartas contraseñas ni códigos.",copy:"Copiar",done:"Copiado",manual:"Selecciona la línea para copiarla",hidden:"Mensaje privado oculto",topics:"Temas"},
-  en:{subtitle:"Gnome engineer · AI guide",close:"Close",reset:"New conversation",locale:"Chat language",send:"Send",
+  en:{subtitle:"Gnome engineer · AI",close:"Close",reset:"New conversation",locale:"Chat language",send:"Send",
     ask:"What do you need?",private:"Keep passwords and codes private.",copy:"Copy",done:"Copied",manual:"Select the line to copy it",hidden:"Private message hidden",topics:"Topics"},
-  pt:{subtitle:"Gnomo engenheiro · Guia IA",close:"Fechar",reset:"Nova conversa",locale:"Idioma do chat",send:"Enviar",
+  pt:{subtitle:"Engenheiro gnomo · IA",close:"Fechar",reset:"Nova conversa",locale:"Idioma do chat",send:"Enviar",
     ask:"Como posso ajudar?",private:"Não compartilhe senhas ou códigos.",copy:"Copiar",done:"Copiado",manual:"Selecione a linha para copiar",hidden:"Mensagem privada oculta",topics:"Temas"}
 };
+const finder=["Buscar personaje","Find a character","Buscar personagem"];
+const podium=["Podios del reino","Realm leaders","Pódios do reino"];
 const icons={connect:Wrench,donate:Crown,votes:Coins,account:UserCircle,server:Compass,rules:Scroll};
-type Turn={id:number; topic:Topic; text?:string};
+type Turn={id:number; topic:Topic; text?:string; probe?:Probe};
 
 function Command({line,lang}:{line:string;lang:AppLanguage}){
   const [state,setState]=useState<"copy"|"done"|"manual">("copy");
@@ -57,7 +62,9 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
   const [turns,setTurns]=useState<Turn[]>([]);
   const [draft,setDraft]=useState("");
   const latest=turns.at(-1), topic=latest?.topic??"greet";
-  const suggestions=answers[topic].next;
+  const realm=useRealm(opened,lang);
+  const probe=latest?.probe;
+  const suggestions:Topic[]=probe ? (probe.kind==="status"?["stuck","realm","discord"]:probe.kind==="character"?["armory","showroom"]:[]) : answers[topic].next;
   const isMenu=suggestions===initialTopics;
 
   useEffect(()=>{
@@ -88,11 +95,23 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
     const scroll=log.current;
     if(!scroll)return;
     const recent=scroll.querySelector<HTMLElement>("[data-latest=true]");
-    scroll.scrollTop=recent?Math.min(recent.offsetTop-12,scroll.scrollHeight-scroll.clientHeight):0;
+    if(!recent){scroll.scrollTop=0;return}
+    const reveal=()=>{scroll.scrollTop=Math.min(recent.offsetTop-12,scroll.scrollHeight-scroll.clientHeight)};
+    reveal();
+    const observer=new ResizeObserver(reveal);
+    observer.observe(recent);
+    return ()=>observer.disconnect();
   },[opened,latest,lang]);
 
-  function choose(id:Topic,text?:string){
-    const turn={id:++seq.current,topic:id,text:id==="sensitive"?undefined:text};
+  function lookup(p:Probe,text?:string){
+    const caption=p.kind==="character"?p.name:p.kind==="board"?rankingCopy[lang].categories[p.metric]:
+      p.kind==="askName"?finder[idx]:p.kind==="status"?subjects.server[idx]:podium[idx];
+    if(p.kind==="status")realm.refresh();
+    choose(p.kind==="status"?"server":p.kind==="character"||p.kind==="askName"?"armory":"ranking",text??caption,p);
+    if(p.kind==="askName")input.current?.focus({preventScroll:true});
+  }
+  function choose(id:Topic,text?:string,probe?:Probe){
+    const turn={id:++seq.current,topic:id,probe,text:id==="sensitive"?undefined:text};
     setTurns(prev=>[...prev.slice(-19),turn]);
     setDraft("");
     if(matchMedia("(pointer:fine)").matches)input.current?.focus({preventScroll:true});
@@ -100,36 +119,50 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
   function submit(e:FormEvent){
     e.preventDefault();
     const query=draft.trim();
-    if(query)choose(answerFor(query,topic,suggestions),query);
+    if(!query)return;
+    const intent=answerFor(query,topic,suggestions);
+    const target=intent!=="sensitive"?probeFor(query,probe):undefined;
+    if(target)lookup(target,query);
+    else choose(intent,query);
   }
 
   return <dialog ref={modal} className={css.dialog} lang={lang} aria-labelledby="engineer-name"
     onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
     <div className={css.frame}>
       <header className={css.header}>
-        <GearSix className={css.gear} weight="duotone" aria-hidden="true"/>
-        <div className={css.portrait} aria-hidden="true"/>
-        <div className={css.name}><h2 id="engineer-name">Blackout WoW</h2><p>{c.subtitle}</p></div>
+        <div className={css.name}>
+          <p>{c.subtitle}</p>
+          <h2 id="engineer-name">Blackout WoW</h2>
+          <button type="button" className={css.signal} data-state={realm.status} onClick={()=>lookup({kind:"status"})}>
+            <i aria-hidden="true"/>{realm.label}</button>
+        </div>
+        <div className={css.topTools}>
         <label className={css.lang}>
           <Translate aria-hidden="true"/><span>{lang.toUpperCase()}</span>
           <select aria-label={c.locale} value={lang} onChange={e=>setOverride(resolveAppLanguage(e.target.value))}>
             {supportedLngs.map(key=><option key={key} value={key}>{{es:"Español",en:"English",pt:"Português"}[key]}</option>)}
           </select>
         </label>
-        <button type="button" aria-label={c.close} onClick={onClose}><X weight="bold"/></button>
+        <button type="button" aria-label={c.close} onClick={onClose}><X weight="bold"/></button></div>
       </header>
       <div className={css.thread} ref={log}>
         <div role="log" aria-live="polite" aria-relevant="additions">
-          <ResponseCard answer={answers.greet} lang={lang} close={onClose}/>
+          <p className={css.welcome}>{answers.greet.text}</p>
           {turns.map(turn=><div key={turn.id} className={css.turn} data-latest={turn===latest}>
             <p className={css.question} dir="auto">{turn.topic==="sensitive"?c.hidden:turn.text??subjects[turn.topic][idx]}</p>
-            <ResponseCard answer={answers[turn.topic]} lang={lang} close={onClose}/>
+            {turn.probe?<LiveAnswer probe={turn.probe} lang={lang} close={onClose} opened={opened} status={realm.status}/>:
+              <ResponseCard answer={answers[turn.topic]} lang={lang} close={onClose}/>}
           </div>)}
         </div>
+        {isMenu && <div className={css.instruments}>
+          <button onClick={()=>lookup({kind:"askName"})}><MagnifyingGlass weight="bold"/>{finder[idx]}<ArrowRight/></button>
+          <button onClick={()=>lookup({kind:"chooseBoard"})}><Trophy weight="duotone"/>{podium[idx]}<ArrowRight/></button>
+        </div>}
+        {probe && <LiveOptions probe={probe} choose={lookup} close={onClose} lang={lang}/>}
         <div className={isMenu?css.menu:css.options}>
           {suggestions.map(key=>{
             const Icon=icons[key as keyof typeof icons];
-            return <button type="button" key={key} onClick={()=>choose(key)}>
+            return <button type="button" key={key} onClick={()=>key==="ranking"?lookup({kind:"chooseBoard"}):choose(key)}>
               {isMenu && Icon && <Icon aria-hidden="true" weight="duotone"/>}{subjects[key][idx]}
             </button>;
           })}
@@ -141,7 +174,7 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
           <button type="button" onClick={()=>{setTurns([]);setDraft("")}} disabled={!turns.length && !draft}><ArrowCounterClockwise/>{c.reset}</button>
         </div>
         <form onSubmit={submit}>
-          <input ref={input} value={draft} maxLength={320} placeholder={c.ask} aria-label={c.ask} autoComplete="off"
+          <input ref={input} value={draft} maxLength={320} placeholder={probe?.kind==="askName"?["Nombre del personaje","Character name","Nome do personagem"][idx]:c.ask} aria-label={c.ask} autoComplete="off"
             enterKeyHint="send" onChange={e=>setDraft(e.target.value)}/>
           <button aria-label={c.send} type="submit" disabled={!draft.trim()}><PaperPlaneTilt weight="fill" aria-hidden="true"/></button>
         </form>

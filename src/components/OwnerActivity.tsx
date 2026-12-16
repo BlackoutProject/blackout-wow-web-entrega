@@ -1,0 +1,176 @@
+"use client";
+
+import {useEffect,useState} from "react";
+import {ArrowClockwise, ChartBar, CaretLeft, CaretRight, LockKey, Globe, UserPlus, GameController, UsersThree} from "@phosphor-icons/react";
+import {useAuth} from "@/context/AuthContext";
+import {atUTC,datesFor,metrics,presets,summarize,type Activity,type Metric,type Preset} from "@/lib/activity";
+import {accountSignal} from "@/lib/session-renewal";
+import css from "./OwnerActivity.module.css";
+
+const copy = {
+  es:{
+    current:"Totales actuales", dailyTitle:"Actividad del periodo", setup:"Falta habilitar la lectura de las altas diarias. Los totales de arriba corresponden a hoy y no cambian al elegir otras fechas.",incomplete:"No se pudo consultar una parte del historial de visitas.",
+    title:"Actividad de Blackout", only:"Privado", refresh:"Actualizar", reading:"Consultando registros…",
+    failure:"No se pudieron cargar las estadísticas. Vuelve a intentarlo.", range:"Periodo", from:"Desde", to:"Hasta",
+    error:"Elige un intervalo válido hasta hoy.", daily:"Detalle diario", date:"Día", updated:"Actualizado",
+    presets:["Hoy","Ayer","3 días","5 días","7 días","1 mes","3 meses","Mes anterior","Todo"],
+    web:"Cuentas web", game:"Cuentas de juego", characters:"Personajes", visitors:"Visitas web",
+    chart:"Evolución diaria", prev:"Días más recientes", next:"Días anteriores", first:"Datos desde", missing:"Sin registros",
+    note:"Las altas web y de juego se cuentan por separado. Los personajes son del reino actual. Cada navegador cuenta una vez por día. Si vuelve otro día, suma otra visita.",
+    zone:"Días en UTC. Las cuentas de juego conservan la fecha del reino. El guion indica que aún no había registros.",
+  },
+  en:{
+    current:"Current totals", dailyTitle:"Activity for this period", setup:"Daily registration data is pending access. The totals above reflect today and stay the same when you change the date range.",incomplete:"Some visit history could not be loaded.",
+    title:"Blackout activity", only:"Private", refresh:"Refresh", reading:"Loading activity…",
+    failure:"We couldn’t load activity. Please try again.", range:"Period", from:"From", to:"To", error:"Choose a valid date range ending today or earlier.",
+    daily:"Daily breakdown", date:"Day", updated:"Updated", presets:["Today","Yesterday","3 days","5 days","7 days","1 month","3 months","Last month","All time"],
+    web:"Web accounts", game:"Game accounts", characters:"Characters", visitors:"Web visits",
+    chart:"Daily trend", prev:"Newer days", next:"Earlier days", first:"Data since", missing:"No records",
+    note:"Web and game registrations are counted separately. Characters are from the current realm. Each browser counts once a day. Returning on another day adds another visit.",
+    zone:"Days use UTC. Game accounts keep their realm registration date. A dash means tracking had yet to start.",
+  },
+  pt:{
+    current:"Totais atuais", dailyTitle:"Atividade no período", setup:"Falta liberar o acesso aos cadastros diários. Os totais acima são de hoje e não mudam ao selecionar outro período.",incomplete:"Não foi possível consultar parte do histórico de visitas.",
+    title:"Atividade do Blackout", only:"Privado", refresh:"Atualizar", reading:"Consultando registros…",
+    failure:"Não foi possível carregar as estatísticas. Tente novamente.", range:"Período", from:"De", to:"Até", error:"Escolha um período válido que termine até hoje.",
+    daily:"Detalhes por dia", date:"Dia", updated:"Atualizado", presets:["Hoje","Ontem","3 dias","5 dias","7 dias","1 mês","3 meses","Mês anterior","Tudo"],
+    web:"Contas do site", game:"Contas de jogo", characters:"Personagens", visitors:"Visitas ao site",
+    chart:"Evolução diária", prev:"Dias mais recentes", next:"Dias anteriores", first:"Dados desde", missing:"Sem registros",
+    note:"Os cadastros do site e do jogo são contados separadamente. Os personagens são do reino atual. Cada navegador conta uma vez ao dia. Se voltar em outro dia, soma outra visita.",
+    zone:"Dias em UTC. As contas de jogo mantêm a data de cadastro do reino. Um traço indica que ainda não havia registros.",
+  },
+};
+const icons = {web:UserPlus,game:GameController,characters:UsersThree,visitors:Globe};
+const size=7;
+type Language = keyof typeof copy;
+
+export default function OwnerActivity({token,language}:{token:string;language:string}) {
+  const {refreshSession}=useAuth();
+  const lang:Language=language.startsWith("pt")?"pt":language.startsWith("en")?"en":"es";
+  const c=copy[lang];
+  const [data,setData] = useState<Activity|null>(null);
+  const [state,setState]=useState<"loading"|"ready"|"failed"|"denied">("loading");
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    const request=new AbortController();
+    async function read() {
+      try {
+        const res=await fetch("/api/account/activity",{
+          headers:{Authorization:"Bearer "+token},cache:"no-store",redirect:"error",signal:accountSignal(18000,request.signal)
+        });
+        if(request.signal.aborted) return;
+        if([401,403,409].includes(res.status)){
+          setData(null);
+          setState("denied");
+          if(res.status===401) await refreshSession(token);
+          return;
+        }
+        if(!res.ok) throw new Error();
+        const result:Activity=await res.json();
+        if(request.signal.aborted) return;
+        setData(result);
+        setState("ready");
+      } catch {
+        if(!request.signal.aborted) setState("failed");
+      }
+    }
+    void read();
+    return ()=>request.abort();
+  },[token,attempt,refreshSession]);
+  useEffect(()=>{
+    if(location.hash==="#actividad")document.getElementById("actividad")?.scrollIntoView({block:"start"});
+  },[]);
+  if(state==="denied") return null;
+  return <section id="actividad" className={css.panel} aria-labelledby="activity-title" aria-busy={state==="loading"}>
+    <header className={css.heading}>
+      <div><small><LockKey weight="fill" aria-hidden="true"/>{c.only}</small>
+        <h2 id="activity-title">{c.title}</h2></div>
+      <button onClick={()=>{setState("loading");setAttempt(v=>v+1)}} disabled={state==="loading"}>
+        <ArrowClockwise aria-hidden="true"/>{c.refresh}</button>
+    </header>
+    {state==="loading" && !data && <p role="status">{c.reading}</p>}
+    {state==="failed" && <p role="alert">{c.failure}</p>}
+    {data && <Report data={data} lang={lang}/>}
+  </section>;
+}
+
+function Report({data,lang}:{data:Activity;lang:Language}) {
+  const c=copy[lang], today=data.checkedAt.slice(0,10);
+  const first=Object.keys(data.days).sort()[0]||today;
+  const visible:readonly Metric[]=data.current?["visitors"]:metrics;
+  const [selected,setSelected]=useState<Preset|null>("7");
+  const [custom,setCustom]=useState({from:first,to:today});
+  const [metric,setMetric]=useState<Metric>(data.current?"visitors":"web");
+  const [offset,setOffset]=useState(0);
+  const {from,to}=selected?datesFor(selected,today,first):custom;
+  const valid=!!from && !!to && from>="2000-01-01" && from<=to && to<=today;
+  const {days,totals}=summarize(data,valid?from:today,valid?to:today);
+  const start=Math.min(offset,Math.floor((days.length-1)/size)*size);
+  const fmt=new Intl.DateTimeFormat(lang,{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"});
+  const brief=new Intl.DateTimeFormat(lang,{timeZone:"UTC",day:"numeric",month:"short"});
+  const date=(day:string)=>fmt.format(atUTC(day));
+  const value=(day:string,m:Metric)=>data.starts[m] && day>=data.starts[m] ? data.days[day]?.[m]??0 : null;
+  const chartDays=days.filter(day=>value(day,metric)!==null).reverse();
+  const peak=Math.max(1,...chartDays.map(day=>value(day,metric)??0));
+  const fmtNumber=(n:number|null)=>n===null?"—":n.toLocaleString(lang);
+  return <>
+    {data.current && <div className={css.overview}>
+      <h3>{c.current}</h3>
+      <dl>
+        {(["web","game","characters"] as const).map(key=>data.current?.[key]===undefined?null:
+          <div key={key}><dt>{c[key]}</dt><dd>{fmtNumber(data.current[key])}</dd></div>)}
+      </dl>
+      <p>{c.setup}</p>
+    </div>}
+    <h3 className={css.periodLabel}>{c.dailyTitle}</h3>
+    {data.visitsIncomplete && <p role="alert">{c.incomplete}</p>}
+    <div className={css.periods} role="group" aria-label={c.range}>
+      {presets.map((period,i)=><button type="button" key={period} aria-pressed={selected===period}
+        onClick={()=>{setSelected(period);setOffset(0)}}>{c.presets[i]}</button>)}
+    </div>
+    <div className={css.dates}>
+      {(["from","to"] as const).map(field=><label key={field}>{c[field]}
+        <input type="date" min="2000-01-01" max={today} value={field==="from"?from:to}
+          onChange={event=>{setCustom({from,to,[field]:event.target.value});setSelected(null);setOffset(0)}}/></label>)}
+    </div>
+    {!valid ? <p role="alert">{c.error}</p> : <>
+      <div className={css.tiles} data-compact={!!data.current} aria-label={c.chart} role="group">
+        {visible.map(m=>{
+          const Icon=icons[m], since=data.starts[m];
+          if(data.current)return <div key={m}><Icon aria-hidden="true"/><span>{c[m]}</span>
+            <strong>{fmtNumber(since && since<=to ? totals[m] : null)}</strong>
+            <small>{since && since<=to ? c.first+" "+date(since):c.missing}</small></div>;
+          return <button key={m} aria-pressed={metric===m} onClick={()=>setMetric(m)}>
+            <Icon aria-hidden="true" weight="duotone"/><span>{c[m]}</span>
+            <strong>{fmtNumber(since && since<=to ? totals[m] : null)}</strong>
+            {(!since || since>from) && <small>{since && since<=to?c.first+" "+date(since):c.missing}</small>}
+          </button>;
+        })}
+      </div>
+      {chartDays.length>1 && <div className={css.chart}>
+        <h3><ChartBar aria-hidden="true"/>{c[metric]} · {c.chart}</h3>
+        <div className={css.bars} aria-hidden="true">
+          {chartDays.map(day=><span key={day} title={date(day)+" · "+fmtNumber(value(day,metric))}>
+            <i style={{height:((value(day,metric)??0)/peak)*100+"%"}}/>
+          </span>)}
+        </div>
+        <div className={css.axis}><span>{date(chartDays[0])}</span><span>{date(chartDays[chartDays.length-1])}</span></div>
+      </div>}
+      {(!data.current||data.starts.visitors) && <><div className={css.detail}>
+        <h3>{c.daily}</h3>
+        {days.length>size && <div><button aria-label={c.prev} disabled={!start} onClick={()=>setOffset(start-size)}><CaretLeft/></button>
+          <span aria-live="polite">{1+start}–{Math.min(days.length,start+size)} / {days.length}</span>
+          <button aria-label={c.next} disabled={start+size>=days.length} onClick={()=>setOffset(start+size)}><CaretRight/></button></div>}
+      </div>
+      <table className={css.table} aria-label={c.daily}>
+        <thead><tr><th scope="col">{c.date}</th>{visible.map(m=><th key={m} scope="col" aria-label={c[m]}>{c[m]}</th>)}</tr></thead>
+        <tbody>{days.slice(start,start+size).map(day=><tr key={day}>
+          <th scope="row"><time dateTime={day} title={date(day)}>{brief.format(atUTC(day))}{from.slice(0,4)!==to.slice(0,4) && " "+day.slice(0,4)}</time></th>
+          {visible.map(m=><td key={m} data-label={c[m]} data-active={m===metric}>{fmtNumber(value(day,m))}</td>)}
+        </tr>)}</tbody>
+      </table></>}
+      <p>{c.note}</p><p>{c.zone}</p>
+    </>}
+    <footer>{c.updated} · <time dateTime={data.checkedAt}>{new Date(data.checkedAt).toLocaleString(lang,{timeZone:"UTC",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})} UTC</time></footer>
+  </>;
+}

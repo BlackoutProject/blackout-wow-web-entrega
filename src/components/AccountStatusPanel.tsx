@@ -2,13 +2,16 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowClockwise, ArrowUpRight, Clock, Crown, IdentificationBadge, ShieldCheck, ShieldWarning } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowUpRight, ChartBar, Clock, Crown, IdentificationBadge, ShieldCheck, ShieldWarning } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { accountSignal } from "@/lib/session-renewal";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { accountCopy } from "@/lib/account-status-copy";
 import type { MyAccountStatus } from "@/lib/account-status";
 import styles from "./AccountStatusPanel.module.css";
+import dynamic from "next/dynamic";
+
+const OwnerActivity = dynamic(() => import("./OwnerActivity"));
 
 function duration(seconds: number, language: string) {
   const hours = Math.floor(seconds/3600), minutes = Math.floor(seconds/60)%60;
@@ -90,7 +93,7 @@ export function AccountStatusPanel({token, language, children, renderInfo, refre
   const { refreshSession } = useAuth();
   const c = accountCopy(language);
   const [attempt, setAttempt] = useState(0);
-  const [data,setData] = useState<MyAccountStatus | null>(null);
+  const [data,setData] = useState<(MyAccountStatus & {canViewActivity?:boolean}) | null>(null);
   const [status,setStatus] = useState<"loading" | "ready" | "failed" | "pending">("loading");
   useEffect(() => {
     const controller = new AbortController();
@@ -155,6 +158,10 @@ export function AccountStatusPanel({token, language, children, renderInfo, refre
     <section className={styles.panel} aria-labelledby="my-account-state" aria-busy={updating}>
       <header className={styles.heading}>
         <h2 id="my-account-state">{c.title}</h2>
+        {data?.canViewActivity===true && <a href="#actividad">
+          <ChartBar aria-hidden="true" size={19} weight="duotone"/>
+          {language.startsWith("pt")?"Atividade do Blackout":language.startsWith("en")?"Blackout activity":"Actividad de Blackout"}
+        </a>}
         <button type="button" onClick={()=>{
           onRefresh();
           setStatus("loading");
@@ -171,6 +178,7 @@ export function AccountStatusPanel({token, language, children, renderInfo, refre
       </div>}
       {data && <AccountStatusDetails language={language} data={data}/>}
     </section>
+    {data?.canViewActivity === true && <OwnerActivity token={token} language={language}/>}
     {renderInfo(rows)}
   </>;
 }

@@ -1,3 +1,4 @@
+import {probePath,probeFor} from "../src/lib/engineer/probe.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {subjects,guide} from "../src/lib/engineer/guide.ts";
@@ -49,3 +50,22 @@ for(const lang of ["es","en","pt"]){
     }
   });
 }
+test("The engineer uses public records and remembers category and scope",()=>{
+  const board=probeFor("¿Quién va primero en PvP?");
+  assert.equal(probePath(board),"/api/rankings?category=pvp");
+  const history=probeFor("¿Y el histórico?",board);
+  assert.equal(probePath(history),"/api/rankings?category=pvp&scope=total");
+  assert.equal(probePath(probeFor("and creatures",history)),"/api/rankings?category=creatures&scope=total");
+  assert.equal(probePath(probeFor("Top horas este mes",history)),"/api/rankings?category=playtime");
+  for (const q of ["Top votos","top pvp diciembre 2025","¿Cómo votar?","I need my password reset","top votes"])assert.equal(probeFor(q),undefined);
+  for (const q of ["¿Está online el servidor?", "Is the realm down?", "O reino está online?"])assert.equal(probePath(probeFor(q)),"/api/realm-status");
+});
+test("Armory search requires a name and explicit context",()=>{
+  for(const q of ["Busca a Acid","who is Acid?","buscar personagem Acid","ver personaje Acid"]){
+    assert.equal(probePath(probeFor(q)),"/api/armory?search=Acid");
+  }
+  assert.equal(probeFor("Acid"),undefined);
+  const ctx=probeFor("Buscar personaje");
+  assert.equal(probeFor("Shàdow",ctx).name,"Shàdow");
+  for(const q of ["login","password","busca foo@example.com","123456789","/cuenta","admin&foo=1","donar","clave","busca contraseña","Alex Smith"])assert.equal(probeFor(q,ctx),undefined);
+});
