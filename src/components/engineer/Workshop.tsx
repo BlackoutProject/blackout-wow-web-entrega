@@ -20,7 +20,7 @@ const labels={
     ask:"Como posso ajudar?",private:"Não compartilhe senhas ou códigos.",copy:"Copiar",done:"Copiado",manual:"Selecione a linha para copiar",hidden:"Mensagem privada oculta",topics:"Temas"}
 };
 const finder=["Buscar personaje","Find a character","Buscar personagem"];
-const podium=["Podios del reino","Realm leaders","Pódios do reino"];
+const podium=["Clasificaciones","Rankings","Classificações"];
 const icons={connect:Wrench,donate:Crown,votes:Coins,account:UserCircle,server:Compass,rules:Scroll};
 type Turn={id:number; topic:Topic; text?:string; probe?:Probe};
 
@@ -126,7 +126,7 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
     else choose(intent,query);
   }
 
-  return <dialog ref={modal} className={css.dialog} lang={lang} aria-labelledby="engineer-name"
+  return <dialog ref={modal} className={"blackout-engineer "+css.dialog} lang={lang} aria-labelledby="engineer-name"
     onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
     <div className={css.frame}>
       <header className={css.header}>
@@ -155,8 +155,8 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
           </div>)}
         </div>
         {isMenu && <div className={css.instruments}>
-          <button onClick={()=>lookup({kind:"askName"})}><MagnifyingGlass weight="bold"/>{finder[idx]}<ArrowRight/></button>
-          <button onClick={()=>lookup({kind:"chooseBoard"})}><Trophy weight="duotone"/>{podium[idx]}<ArrowRight/></button>
+          <button onClick={()=>lookup({kind:"askName"})}><MagnifyingGlass weight="bold"/>{finder[idx]}</button>
+          <button onClick={()=>lookup({kind:"chooseBoard"})}><Trophy weight="duotone"/>{podium[idx]}</button>
         </div>}
         {probe && <LiveOptions probe={probe} choose={lookup} close={onClose} lang={lang}/>}
         <div className={isMenu?css.menu:css.options}>

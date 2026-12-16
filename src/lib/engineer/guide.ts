@@ -82,9 +82,9 @@ export function guide(language:AppLanguage):Record<Topic, Answer> {
     return {text:section.title,steps:section.rules,links:[policies],next:["rules","discord"]};
   };
   return {
-    greet:{text:localize("¡Pasa al taller! Acabo de calibrar el visor de la Armería. ¿Buscamos a tu personaje o te ayudo a entrar al reino?",
-      "Welcome to my workshop! I’ve just tuned the Armory scanner. Shall we find your character or get you into the realm?",
-      "Entre na oficina! Acabei de calibrar o visor do Arsenal. Vamos procurar seu personagem ou quer ajuda para entrar no reino?"),next:initialTopics},
+    greet:{text:localize("¡Pasa al taller! ¿Buscamos a tu personaje o te ayudo a entrar al reino?",
+      "Welcome to my workshop! Shall we find your character or get you into the realm?",
+      "Entre na oficina! Vamos procurar seu personagem ou quer ajuda para entrar no reino?"),next:initialTopics},
     connect:{text:localize("¡Vamos a poner ese motor en marcha! Primero crea tu cuenta de Blackout si aún no la tienes. ¿Tienes WoW 3.3.5a instalado?",
       "Let’s get that engine running! Create a Blackout account first if you need one. Do you have WoW 3.3.5a installed?",
       "Vamos ligar o motor! Crie sua conta do Blackout se ainda não tiver uma. Já instalou o WoW 3.3.5a?"),

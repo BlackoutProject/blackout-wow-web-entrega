@@ -9,6 +9,19 @@
   html[data-blackout-cursor=painted], html[data-blackout-cursor=painted] *, html[data-blackout-cursor=painted] *:before, html[data-blackout-cursor=painted] *:after { cursor: none !important; }
 }
 @media (forced-colors: active) { .blackout-cursor { display: none; } }
+/* showModal places both the dialog and its backdrop above the painted cursor.
+   The native version of Blackout's arrow stays above that browser layer. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html:has(dialog:modal) .blackout-cursor { visibility: hidden; }
+  html dialog:modal, html dialog:modal *, html dialog:modal *::before,
+  html dialog:modal *::after, html dialog:modal::backdrop {
+    cursor: var(--blackout-cursor, auto) !important;
+  }
+  html dialog:modal :is(input:not([type]),input[type=text],input[type=password],input[type=email],input[type=search],textarea,[contenteditable=true]) {
+    cursor: text !important;
+  }
+  html dialog:modal :is(button:disabled,button:disabled *,input:disabled) { cursor: not-allowed !important; }
+}
 .site-brand img,.wc-crest,.wc-home-highlight img,.wc-path img,.wc-class-figure img { -webkit-user-drag: none; }
 .wc-scene-atmosphere { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 
