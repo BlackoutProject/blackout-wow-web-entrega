@@ -69,11 +69,12 @@ try {
     async function worker(){
       const ctx=await browser.newContext({locale:lang,hasTouch:true,viewport:{width:390,height:844},serviceWorkers:"block"});
       await ctx.addCookies([{name:"lang",value:lang,url:base}]);
-      await ctx.addInitScript(()=>{
+      await ctx.addInitScript(origin=>{
+        if(window!==window.top||location.origin!==origin)return;
         if(["/cuenta","/cuenta/showroom","/votar"].includes(location.pathname))
           localStorage.setItem("blackout_wow_auth",JSON.stringify({accessToken:"fixture",portalRole:"PLAYER",refreshToken:null}));
         else localStorage.removeItem("blackout_wow_auth");
-      });
+      },base);
       await ctx.route("**/*",route=>{
         const r=route.request(),u=new URL(r.url());
         if(r.method()!=="GET")return route.abort();

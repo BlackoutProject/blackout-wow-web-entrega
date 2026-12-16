@@ -77,8 +77,11 @@ export function sessionRecovery(
       }
     };
     const locked = async (): Promise<Recovery> => {
-      if (typeof navigator !== "undefined" && navigator.locks)
-        return await navigator.locks.request("blackout-session-renewal", run);
+      if (typeof window !== "undefined" && window.navigator.locks) {
+        // A suspended tab can retain the lock indefinitely. Bound the queue
+        // without ever refreshing concurrently or revoking a valid session.
+        return await window.navigator.locks.request("blackout-session-renewal", { signal: accountSignal(4000) }, run);
+      }
       return run();
     };
     const task = locked().catch((): Recovery => "unavailable").finally(() => {

@@ -4,6 +4,7 @@ import { CharacterShortcut } from "@/components/donor/CharacterShortcut";
 import { accountSignal } from "@/lib/session-renewal";
 import { gameAccountProblem, gameIdentity, type AccountProblem } from "@/lib/account-access";
 import { AccountAccessNotice } from "@/components/AccountAccessNotice";
+import { SessionPending } from "@/components/SessionPending";
 import { AccountStatusPanel } from "@/components/AccountStatusPanel";
 import { CalendarBlank, ClockCounterClockwise, GameController, LinkSimple, UsersThree } from "@phosphor-icons/react";
 import profile from "./profile.module.css";
@@ -165,7 +166,8 @@ export default function AccountPage() {
         loadedToken.current = accessToken;
       } catch (e) {
         if (active && e instanceof ApiError && (e.status === 401 || e.status === 403)) {
-          if (await refreshSession(accessToken) === "unavailable" && active) setError("session");
+          const result = await refreshSession(accessToken);
+          if ((result === "unavailable" || result === "changed") && active) setError("session");
           return;
         }
         if (!active) return;
@@ -294,12 +296,8 @@ export default function AccountPage() {
           <LogoutButton />
         </div>}
 
-        {!isAuthReady && (
-          <p className="mt-8 text-zinc-400">{t("account.loadingSession")}</p>
-        )}
-        {isAuthReady && !accessToken && (
-          <p className="mt-8 text-zinc-400">{t("account.redirecting")}</p>
-        )}
+        {(!isAuthReady || !accessToken || (!error && dataToken !== accessToken)) &&
+          <SessionPending path="/cuenta" redirecting={isAuthReady && !accessToken}/>}
         {accessToken && error && <AccountAccessNotice problem={error} onRetry={() => setAttempt(value => value + 1)} />}
         {isAuthReady && accessToken && !error && data && dataToken === accessToken && (
           <>

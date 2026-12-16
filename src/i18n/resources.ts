@@ -144,6 +144,8 @@ export const resources = {
         heroIntro:
           "Consulta los datos de tu cuenta y protege tu acceso a Blackout.",
         loadingSession: "Cargando sesión…",
+        slowSession: "La conexión está tardando más de lo normal. Comprueba tu conexión y vuelve a cargar la página.",
+        reloadSession: "Volver a cargar",
         redirecting: "Redirigiendo al acceso…",
         changePassword: "Cambiar contraseña",
         saving: "Guardando…",
@@ -420,6 +422,8 @@ export const resources = {
         heroIntro:
           "Review your account details and protect your access to Blackout.",
         loadingSession: "Loading session…",
+        slowSession: "This is taking longer than usual. Check your connection and reload the page.",
+        reloadSession: "Reload page",
         redirecting: "Redirecting to login…",
         changePassword: "Change password",
         saving: "Saving…",
@@ -694,6 +698,8 @@ export const resources = {
         heroIntro:
           "Confira os dados da sua conta e proteja seu acesso ao Blackout.",
         loadingSession: "Carregando sessão…",
+        slowSession: "A conexão está demorando mais do que o normal. Verifique a conexão e recarregue a página.",
+        reloadSession: "Recarregar página",
         redirecting: "Redirecionando para login…",
         changePassword: "Alterar senha",
         saving: "Salvando…",
