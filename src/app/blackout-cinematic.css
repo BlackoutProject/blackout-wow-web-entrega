@@ -9,6 +9,17 @@
   html[data-blackout-cursor=painted], html[data-blackout-cursor=painted] *, html[data-blackout-cursor=painted] *:before, html[data-blackout-cursor=painted] *:after { cursor: none !important; }
 }
 @media (forced-colors: active) { .blackout-cursor { display: none; } }
+/* The launcher and the workshop keep native hit feedback even on the first
+   frame of a pointer transition, before BlackoutCursor has released the page. */
+html button.blackout-engineer, html button.blackout-engineer *,
+html dialog.blackout-engineer[open] :is(button:enabled, a[href], select, label),
+html dialog.blackout-engineer[open] :is(button:enabled, a[href], label) * {
+  cursor: pointer !important;
+}
+html dialog.blackout-engineer[open], html dialog.blackout-engineer[open] *,
+html dialog.blackout-engineer[open]::backdrop { cursor: default !important; }
+html dialog.blackout-engineer[open] input { cursor: text !important; }
+html dialog.blackout-engineer[open] :is(button:disabled, button:disabled *) { cursor: not-allowed !important; }
 /* showModal places both the dialog and its backdrop above the painted cursor.
    The native version of Blackout's arrow stays above that browser layer. */
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {

@@ -23,6 +23,9 @@ export function BlackoutCursor() {
     const paint = (target: EventTarget | null) => {
       if (!fine.matches || highContrast.matches || !present) { hide(); return; }
       const element = target instanceof Element ? target : null;
+      // The workshop and its launcher use the system pointer throughout.
+      // A fixed element cannot paint above the browser's modal layer.
+      if (element?.closest(".blackout-engineer")) { hide(); return; }
       // Keep the OS caret and native dropdown/iframe behavior where they are useful.
       const native = element?.closest('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"],select,iframe');
       cursor.style.transform = `translate3d(${x - 5}px,${y - 4}px,0)`;
@@ -42,6 +45,10 @@ export function BlackoutCursor() {
     };
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") { hide(); return; }
+      if (event.target instanceof Element && event.target.closest(".blackout-engineer")) {
+        if (present || frame || pressed) hide();
+        return;
+      }
       x = event.clientX; y = event.clientY; present = true;
       target = event.target; schedule();
     };

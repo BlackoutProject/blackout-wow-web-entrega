@@ -60,8 +60,9 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
   const input=useRef<HTMLInputElement>(null);
   const seq=useRef(0);
   const [turns,setTurns]=useState<Turn[]>([]);
+  const [browsing,setBrowsing]=useState(false);
   const [draft,setDraft]=useState("");
-  const latest=turns.at(-1), topic=latest?.topic??"greet";
+  const latest=browsing?undefined:turns.at(-1), topic=latest?.topic??"greet";
   const realm=useRealm(opened,lang);
   const probe=latest?.probe;
   const suggestions:Topic[]=probe ? (probe.kind==="status"?["stuck","realm","discord"]:probe.kind==="character"?["armory","showroom"]:[]) : answers[topic].next;
@@ -96,12 +97,15 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
     if(!scroll)return;
     const recent=scroll.querySelector<HTMLElement>("[data-latest=true]");
     if(!recent){scroll.scrollTop=0;return}
-    const reveal=()=>{scroll.scrollTop=Math.min(recent.offsetTop-12,scroll.scrollHeight-scroll.clientHeight)};
+    const reveal=()=>{
+      const start=isMenu ? scroll.querySelector<HTMLElement>("[data-menu-start]")??recent : recent;
+      scroll.scrollTop=Math.min(start.offsetTop-12,scroll.scrollHeight-scroll.clientHeight);
+    };
     reveal();
     const observer=new ResizeObserver(reveal);
     observer.observe(recent);
     return ()=>observer.disconnect();
-  },[opened,latest,lang]);
+  },[opened,latest,lang,isMenu]);
 
   function lookup(p:Probe,text?:string){
     const caption=p.kind==="character"?p.name:p.kind==="board"?rankingCopy[lang].categories[p.metric]:
@@ -111,10 +115,11 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
     if(p.kind==="askName")input.current?.focus({preventScroll:true});
   }
   function choose(id:Topic,text?:string,probe?:Probe){
+    setBrowsing(false);
     const turn={id:++seq.current,topic:id,probe,text:id==="sensitive"?undefined:text};
     setTurns(prev=>[...prev.slice(-19),turn]);
     setDraft("");
-    if(matchMedia("(pointer:fine)").matches)input.current?.focus({preventScroll:true});
+    if(text && !probe && matchMedia("(pointer:fine)").matches)input.current?.focus({preventScroll:true});
   }
   function submit(e:FormEvent){
     e.preventDefault();
@@ -148,13 +153,13 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
       <div className={css.thread} ref={log}>
         <div role="log" aria-live="polite" aria-relevant="additions">
           <p className={css.welcome}>{answers.greet.text}</p>
-          {turns.map(turn=><div key={turn.id} className={css.turn} data-latest={turn===latest}>
+          {turns.map(turn=><div key={turn.id} hidden={browsing} className={css.turn} data-latest={turn===latest}>
             <p className={css.question} dir="auto">{turn.topic==="sensitive"?c.hidden:turn.text??subjects[turn.topic][idx]}</p>
             {turn.probe?<LiveAnswer probe={turn.probe} lang={lang} close={onClose} opened={opened} status={realm.status}/>:
               <ResponseCard answer={answers[turn.topic]} lang={lang} close={onClose}/>}
           </div>)}
         </div>
-        {isMenu && <div className={css.instruments}>
+        {isMenu && <div className={css.instruments} data-menu-start>
           <button onClick={()=>lookup({kind:"askName"})}><MagnifyingGlass weight="bold"/>{finder[idx]}</button>
           <button onClick={()=>lookup({kind:"chooseBoard"})}><Trophy weight="duotone"/>{podium[idx]}</button>
         </div>}
@@ -170,8 +175,10 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
       </div>
       <footer className={css.footer}>
         <div className={css.tools}>
-          <button type="button" onClick={()=>choose("greet")} disabled={isMenu}><SquaresFour/>{c.topics}</button>
-          <button type="button" onClick={()=>{setTurns([]);setDraft("")}} disabled={!turns.length && !draft}><ArrowCounterClockwise/>{c.reset}</button>
+          <button type="button" onClick={()=>setBrowsing(!browsing)} disabled={!browsing && isMenu}>
+            <SquaresFour/>{browsing?["Volver al chat","Back to chat","Voltar ao chat"][idx]:c.topics}
+          </button>
+          <button type="button" onClick={()=>{setBrowsing(false);setTurns([]);setDraft("")}} disabled={!turns.length && !draft}><ArrowCounterClockwise/>{c.reset}</button>
         </div>
         <form onSubmit={submit}>
           <input ref={input} value={draft} maxLength={320} placeholder={probe?.kind==="askName"?["Nombre del personaje","Character name","Nome do personagem"][idx]:c.ask} aria-label={c.ask} autoComplete="off"

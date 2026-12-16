@@ -14,6 +14,7 @@ let cleanup;
 class Element {
   constructor(kind) { this.kind = kind; }
   closest(selector) {
+    if (selector === ".blackout-engineer") return this.kind === "workshop" ? this : null;
     if (selector.startsWith('input')) return this.kind === 'input' ? this : null;
     if (selector.startsWith('.site-shell')) return this.kind === 'art' ? this : null;
     return this.kind === 'button' || this.kind === 'art' ? this : null;
@@ -57,6 +58,15 @@ for (let i = 0; i < 30; i++) {
 target = new Element('input'); pointer('pointerover');
 assert.equal(cursor.dataset.visible, 'false', 'Editable fields retain their native caret');
 assert.equal(root.dataset.blackoutCursor, undefined);
+for(const action of ['pointerover','pointerdown','pointermove','pointerup']){
+  target = new Element('button'); pointer('pointermove');
+  target = new Element('workshop'); pointer(action);
+  assert.equal(root.dataset.blackoutCursor,undefined,'The launcher and chat must keep the system cursor');
+  assert.equal(cursor.dataset.visible,'false');
+}
+target = new Element('button'); pointer('pointerover');
+target = new Element('workshop'); pointer('scroll');
+assert.equal(root.dataset.blackoutCursor,undefined,'A scroll into the workshop releases the painted pointer');
 target = new Element('button'); pointer('pointerover');
 assert.equal(root.dataset.blackoutCursor, 'painted');
 let prevented = false;
