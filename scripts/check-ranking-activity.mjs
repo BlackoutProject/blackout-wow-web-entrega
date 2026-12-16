@@ -9,7 +9,7 @@ import {readLifetime,readLifetimePlaytime} from '../src/lib/rankings/lifetime.ts
 import {createHash} from 'node:crypto';
 import {rankingEligibility,readEligibility} from '../src/lib/rankings/eligibility.ts';
 import {rankingPrize} from '../src/lib/rankings/protocol.ts';
-import {confirmedCounts} from '../src/lib/rankings/verified-kills.ts';
+import {confirmedCounts, verifiedKills} from '../src/lib/rankings/verified-kills.ts';
 import {extraSeconds} from '../src/lib/rankings/account-hours.ts';
 test('only post-snapshot playtime increases count and a reset cannot turn into a gain',()=>{
   assert.equal(extraSeconds(402935000,402575),360);
@@ -21,6 +21,34 @@ test('only post-snapshot playtime increases count and a reset cannot turn into a
 const archive = JSON.parse(await readFile('src/data/rankings/2026-12-new.json','utf8'));
 const now = new Date(archive.recordedAt);
 const codeFor = tag => createHash('sha256').update('blackout-omit-v1:fixture:'+tag).digest('hex').slice(0,24);
+
+test('December reports the true start and latest reading for each score, independently of the provisional flag',async()=>{
+  const ref = JSON.parse(await readFile('src/data/rankings/2026-12-reference.json','utf8'));
+  const pick = fn => Object.entries(ref.observations).find(([,scores])=>fn(scores));
+  const [veteran,initial] = pick(([,opening])=>opening>0);
+  const [fresh,stale] = pick(([,opening,,last])=>opening===0 && last>0);
+  const rows = [1,2].map(guid=>({guid,name:'Player'+guid,class_id:1}));
+  const db = {async execute(sql){
+    if(sql.includes('information_schema.TABLES')) return [[{available:1}]];
+    if(sql.includes('FROM ranking_records_public')) return [[{...rows[0],score:initial[1]+23}]];
+    if(sql.includes('FROM characters_public')) return [rows];
+    throw Error('Unexpected query');
+  }};
+  const asOf = new Date('2026-12-16T20:06:06Z');
+  const board = await verifiedKills('pvp','2026-12',db,asOf,{
+    player:()=>true,counterKey:id=>id===1?veteran:fresh,
+  });
+  const byId = id=>board.entries.find(e=>e.guid===String(id));
+  assert.equal(byId(1).score,'23');
+  assert.equal(byId(1).countedFrom,ref.trackingSince);
+  assert.equal(byId(1).recordedAt,asOf.toISOString());
+  assert.equal(byId(2).score,String(stale[3]));
+  assert.equal(byId(2).countedFrom,'2026-12-01T00:00:00.000Z');
+  assert.equal(byId(2).recordedAt,ref.recordedAt);
+  assert.ok(board.entries.every(e=>e.minimum));
+  assert.equal(board.state,'partial');
+  assert.equal(rankingPrize(board,new Date('2027-01-02T00:00:00Z')).status,'unconfirmed');
+});
 
 test('December uses one delta per character, ignores January, future, unknown and reset counters',()=>{
   const asOf=new Date('2026-12-15T12:00Z');

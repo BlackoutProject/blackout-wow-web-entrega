@@ -140,10 +140,12 @@
 .coverage .records>div { padding-bottom: 0; }
 .coverage details>div { padding: 14px 0 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
 .coverage p { text-wrap: pretty; }
+.coverage .periodTitle { margin: 8px 0 0; color: #edcc91; font: inherit; font-weight: 600; }
 .readings { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 34px; margin: 6px 0 0; }
 .readings>div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; padding-block: 5px; border-top: 1px solid #ffffff15; }
 .readings dt { color: #f4e2bf; font-weight: 550; }
 .readings dd { margin: 0; font-variant-numeric: tabular-nums; }
+.readings time { white-space: nowrap; }
 
 .columns, .entries>li {
   display: grid; grid-template-columns: var(--rank) minmax(0,1fr) auto;

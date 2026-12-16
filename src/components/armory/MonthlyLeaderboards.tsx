@@ -117,14 +117,22 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   }) : "";
   const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
   const hasScores = !invalid && !login && !!data?.entries.length;
-  const hasMinimum = data?.entries.some(entry => entry.minimum);
   const byAccount = metric === "playtime" || metric === "votes";
   const winner = !error && data?.prize?.status === "winner" ? data.prize.winner : null;
   const cut = data?.trackingSince && formatUTC(data.trackingSince);
   const stamp = data?.lastRecordedAt;
-  const showRecorded = stamp && stamp !== data?.fetchedAt;
-  // A poll can update only part of the roster. Show the underlying reads separately.
-  const readings = [...new Set(data?.entries.map(entry => entry.recordedAt).filter((value): value is string => !!value))].sort();
+  const readings = data?.entries.filter(entry => entry.recordedAt) ?? [];
+  const mixedDates = new Set(readings.map(entry => entry.recordedAt)).size > 1;
+  const showRecorded = stamp && !mixedDates && Math.abs(Date.parse(stamp) - Date.parse(data.fetchedAt)) >= 1000;
+  const lateStart = verified && data?.trackingSince && data.entries.some(entry =>
+    entry.countedFrom === data.trackingSince && Date.parse(entry.countedFrom) > start.getTime());
+  const gap = total ? c.partialTotal : lateStart && data.trackingSince
+    ? c.lateStart.replace("{date}", new Date(data.trackingSince).toLocaleDateString(language, {
+        day: "numeric", month: "long", timeZone: "UTC"
+      })) : c.partialMonth;
+  const periodFormat = new Intl.DateTimeFormat(language, {
+    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC"
+  });
   const status = delayed || (data && error) ? c.paused :
     data?.prize?.status === "unconfirmed" ? c.unconfirmed :
     partial ? c.provisional : !total && month === currentMonth && hasScores ? c.current : null;
@@ -132,7 +140,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     verified && cut ? c.basis.replace("{date}", cut) :
     !total && metric === "playtime" && month === "2026-12" && partial && cut ? c.hoursPartial.replace("{date}", cut) :
     sampled && partial && cut ? c.samples.replace("{date}", cut) : null;
-  const rangeLabel = total ? (metric === "votes" ? c.firstVote : c.sinceOpening) : range;
+  const rangeLabel = total ? (metric === "votes" ? c.firstVote : c.sinceOpening) : partial ? labelMonth(month) : range;
 
   return <div className={styles.page} data-category={metric}>
     <header className={styles.hero}>
@@ -186,23 +194,35 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       {hasScores && <div className={styles.coverage}>
         <details key={metric + (scope ?? month)}>
           <summary>
-            {partial && <span>{hasMinimum ? c.shortGap : c.partialMonth}</span>}
+            {partial && <span>{gap}</span>}
             <strong><Info size={17} aria-hidden/>{c.calculation}<CaretDown size={14} aria-hidden/></strong>
           </summary>
           <div>
             <p>{scoring}</p>
+            {explanation && <p>{explanation}</p>}
+            {limitedHours && <p>{c.hourBounds}</p>}
             <p>{total ? c.totalRule : partial ? c.noPrize : c.reset}</p>
+            {verified && readings.length > 0 && <>
+              <h3 className={styles.periodTitle}>{c.periods}</h3>
+              <dl className={styles.readings}>
+                {readings.map(entry => entry.recordedAt && <div key={entry.rank}>
+                  <dt>{entry.name || entry.alias || c.accountFallback}</dt>
+                  <dd>
+                    {entry.countedFrom && <><time dateTime={entry.countedFrom}>{periodFormat.format(new Date(entry.countedFrom))}</time> – </>}
+                    <time dateTime={entry.recordedAt}>{periodFormat.format(new Date(entry.recordedAt))}</time>
+                  </dd>
+                </div>)}
+              </dl>
+            </>}
             <details className={styles.records}>
               <summary><strong>{c.records}<CaretDown size={14} aria-hidden/></strong></summary>
               <div>
                 <p>{c.rules}</p>
                 {byAccount && <p>{c.accountNote} {metric === "votes" && c.aliasNote}</p>}
                 {!total && <p>{c.start} {partial && c.reset}</p>}
-                {explanation && <p>{explanation}</p>}
-                {limitedHours && <p>{c.hourBounds}</p>}
                 {tracked && data.trackingSince && stamp && <p>{c.trackedPeriod} · {formatUTC(data.trackingSince)} – {formatUTC(stamp)}</p>}
-                {readings.length > 1 && <dl className={styles.readings}>
-                  {data.entries.map(entry => entry.recordedAt && <div key={entry.rank}>
+                {!verified && mixedDates && <dl className={styles.readings}>
+                  {readings.map(entry => entry.recordedAt && <div key={entry.rank}>
                     <dt>{entry.name || entry.alias || c.accountFallback}</dt>
                     <dd><time dateTime={entry.recordedAt}>{formatUTC(entry.recordedAt)}</time></dd>
                   </div>)}
@@ -238,7 +258,6 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
                 <span className={styles.bar} aria-hidden="true"/>
               </div>
               <div className={styles.score}>
-                {entry.minimum && <span>{c.atLeast} </span>}
                 <strong>{score}</strong>
                 <span className={styles.sr}> {c.column[metric]}</span>
               </div>
@@ -266,9 +285,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         </time></p>}
         <div className={styles.updated}>
           <div>
-            {showRecorded && <span>{readings.length > 1 ? c.readRange : c.recorded} · {readings.length > 1 ?
-              <>{formatUTC(readings[0])} – {formatUTC(readings[readings.length - 1])}</>
-              : <time dateTime={readings[0] || stamp}>{formatUTC(readings[0] || stamp)}</time>}</span>}
+            {showRecorded && <span>{c.recorded} · <time dateTime={stamp}>{formatUTC(stamp)}</time></span>}
             <span aria-live={refreshing ? "polite" : "off"}>{c.updated} · <time dateTime={data.fetchedAt}>{formatUTC(data.fetchedAt)}</time></span>
           </div>
           <button type="button" disabled={refreshing} onClick={() => setAttempt(value => value + 1)}>

@@ -9,8 +9,9 @@ test('all locales explain provisional scores in words and name the unit for each
     assert.deepEqual(Object.keys(copy).sort(),Object.keys(rankingCopy.es).sort(),locale);
     assert.deepEqual(Object.keys(copy.column).sort(),[...rankingMetrics].sort(),locale);
     assert.match(copy.column.pvp,/PvP/);
-    assert.ok(copy.atLeast.trim().length && copy.shortGap.includes(copy.atLeast),locale);
-    assert.doesNotMatch(JSON.stringify(copy),/≥|>=/);
+    assert.match(copy.lateStart,/\{date\}/);
+    assert.match(copy.periods,/UTC/);
+    assert.doesNotMatch(JSON.stringify(copy),/≥|>=|al menos|at least|pelo menos/i);
     assert.match(copy.basis,/\{date\}/);
     assert.notEqual(copy.thisMonth,copy.total);
     assert.notEqual(copy.refreshing,copy.refresh);

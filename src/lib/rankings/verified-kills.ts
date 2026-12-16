@@ -36,7 +36,7 @@ export function confirmedCounts(metric: Metric, month: string, now: Date, readin
 export async function verifiedKills(metric: Metric, month: string, db: ReadConnection, now: Date,
   allowed: ReturnType<typeof rankingEligibility>): Promise<MonthlyRanking | null> {
   if (month !== captures.month || now.getTime() < Date.parse(captures.recordedAt)) return null;
-  const { end } = monthBounds(month);
+  const { start, end } = monthBounds(month);
   // Match only the current Blackout roster. The source contains the 12th and
   // 15th counters in [creatures, pvp] order, without character or account IDs.
   const lookup: Record<string,number[]> = captures.observations;
@@ -64,9 +64,12 @@ export async function verifiedKills(metric: Metric, month: string, db: ReadConne
       });
     }
   }
-  const entries = confirmedCounts(metric, month, now, observations, (guid,name) => lookup[allowed.counterKey(guid,name)]);
+  const entries: MonthlyRanking["entries"] = confirmedCounts(metric, month, now, observations, (guid,name) => lookup[allowed.counterKey(guid,name)]);
   for (const entry of entries) {
-    if (Date.parse(entry.recordedAt) < Math.floor(now.getTime()/1000)*1000) entry.minimum = true;
+    // Missing opening and stale closing readings are independent. Capture
+    // the start before a stale reading can also mark the score incomplete.
+    entry.countedFrom = entry.minimum ? captures.trackingSince : start.toISOString();
+    if (entry.recordedAt && Date.parse(entry.recordedAt) < Math.floor(now.getTime()/1000)*1000) entry.minimum = true;
   }
   if (!entries.length) throw new RankingError("not_ready");
   return { metric, month, months: monthOptions(month,month,now), entries,

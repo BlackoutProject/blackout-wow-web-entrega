@@ -2,7 +2,7 @@ export const rankingMetrics = ["creatures", "pvp", "votes", "playtime"] as const
 export type RankingMetric = typeof rankingMetrics[number];
 export type RankingEntry = {
   rank: number; name: string | null; guid: string | null; classId: number | null; score: string;
-  alias?: string; minimum?: boolean; recordedAt?: string;
+  alias?: string; minimum?: boolean; countedFrom?: string; recordedAt?: string;
 };
 export type MonthlyRanking = {
   metric: RankingMetric; month: string; months: string[]; entries: RankingEntry[];
