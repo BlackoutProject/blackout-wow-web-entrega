@@ -4,14 +4,13 @@ import {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useAuth} from "@/context/AuthContext";
 import {SiteShell} from "./SiteShell";
-import {DISCORD_INVITE_URL} from "@/lib/site-config";
+import {DISCORD_INVITE_URL,realmlistCommand} from "@/lib/site-config";
 import {connectionCopy} from "@/lib/connection-copy";
 import {defaultLng, isSupportedLanguage} from "@/i18n/settings";
 import {ConnectTutorial} from "./ConnectTutorial";
 import {WarcraftSigil} from "./WarcraftSigil";
 
 const patchDownloadUrl = process.env.NEXT_PUBLIC_PATCH_DOWNLOAD_URL?.trim() || "";
-const realmlistCommand = "set realmlist logon.blackout-wow.com";
 const links = {
   patch: [
     { provider: "Storage.to", url: "https://storage.to/vhvKWq4Mr" }
