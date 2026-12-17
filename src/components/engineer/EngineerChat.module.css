@@ -235,20 +235,12 @@
 }
 :global(#mobile-help-slot) .launcher{
   position:relative;inset:auto;z-index:auto;justify-content:center;
-  width:44px;height:48px;flex:none;padding:0 0 7px;border-radius:50%;
+  width:44px;height:48px;flex:none;padding:0 0 7px;border-radius:50%;outline-offset:3px;
 }
 :global(#mobile-help-slot) .portrait{width:40px;height:40px}
 :global(#mobile-help-slot) .badge{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:1;
-  min-width:43px;justify-content:center;margin:0;padding:1px 3px;height:17px;
-  font:700 10px/1 var(--font-geist-sans),Arial,sans-serif;letter-spacing:0;border-radius:4px;
+  min-width:44px;justify-content:center;margin:0;padding:1px 3px;height:17px;
+  font:600 10px/1 var(--font-geist-sans),Arial,sans-serif;letter-spacing:0;border-radius:4px;
 }
 :global(#mobile-help-slot) .badge svg{display:none}
-@media (max-width:448px){
-  :global(.site-header-inner):has(.launcher) :global(.site-brand img){display:none}
-}
-@media (max-width:368px){
-  :global(.site-header-inner):has(.launcher) :global(.site-brand>span){font-size:13px}
-  :global(.site-header-inner):has(.launcher) :global(.site-brand small){display:none}
-  :global(.site-header-inner):has(.launcher) :global(.site-header-actions){gap:4px}
-}

@@ -45,6 +45,14 @@
  .community:global(.wc-community) { padding-block:55px; }
  .community:global(.wc-community) :global(.wc-community-frame) { grid-template-columns:1fr; padding:27px 23px; gap:30px; }
  .community:global(.wc-community) :global(.wc-community-copy) { padding:0; }
- .community:global(.wc-community) h2 { font-size:31px; }
+ .community:global(.wc-community) h2 { font-size:clamp(25px,7.25vw,31px); text-wrap:balance; }
+ .community:global(.wc-community) :global(.wc-community-intro) { font-size:15px; line-height:1.65; }
+ .community:global(.wc-community) :global(.wc-community-badges) { display:grid; gap:0; margin-block:18px; }
+ .community:global(.wc-community) :global(.wc-community-badges li) {
+   display:flex; align-items:center; gap:10px; background:none; border:0; padding:5px 0;
+   text-transform:none; font-size:14px; font-weight:500; line-height:1.45;
+ }
+ .community:global(.wc-community) :global(.wc-community-badges li)::before { content:""; display:block; position:static; flex:none; width:6px; height:6px; transform:rotate(45deg); border-radius:1px; }
+ .community:global(.wc-community) :global(.wc-community-help) { line-height:1.6; }
  .widget { height:340px; }
 }

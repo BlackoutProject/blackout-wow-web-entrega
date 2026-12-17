@@ -1,9 +1,9 @@
 .portal { position:relative; background:linear-gradient(115deg,#161e29de,#161d25 310px),var(--bo-texture); border-bottom:1px solid #d5b98635; }
 .portal:before { content:""; position:absolute; inset:auto 0 -1px; height:1px; opacity:.65; background:var(--bo-rule); pointer-events:none; }
 .portal>div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding-block:8px; }
-.link { display:flex; align-items:center; gap:15px; padding:24px 20px; min-height:112px; color:#dfd7c9; transition:background .25s; min-width:0; }
+.link { display:flex; align-items:center; gap:16px; padding:22px clamp(16px,2vw,32px); min-height:112px; color:#dfd7c9; transition:background .25s; min-width:0; }
 .link+.link { border-left:1px solid #b8a98b40; }
-.icon { flex-shrink:0; color:#eec485; filter:drop-shadow(0 2px 6px #f0983045); transition:transform .3s ease; }
+.icon { flex-shrink:0; box-sizing:content-box; padding:10px; border:1px solid #bf9d664a; border-radius:50%; background:radial-gradient(ellipse at 35% 12%,#f0c77b18,#0f141b80); color:#eec485; filter:drop-shadow(0 2px 6px #f0983045); transition:transform .3s ease; }
 .link:hover .icon { transform:translateY(-3px); }
 .link>span { flex:1; min-width:0; }
 .link strong { display:block; font:600 17px/1.4 var(--font-geist-sans),sans-serif; color:#f3e5cd; }
@@ -16,6 +16,6 @@
 }
 .link:focus-visible { outline:2px solid #e6bf80; outline-offset:-4px; }
 @media(min-width:761px) and (max-width:1024px) { .portal>div { width:94%; }.link { gap:10px; padding:16px 12px; }.link strong { font-size:15px; }.link small { font-size:13px; }.icon { width:22px; } }
-@media(max-width:760px) { .portal>div { grid-template-columns:1fr; }.link{min-height:88px;padding:18px 12px}.link+.link{border-left:0;border-top:1px solid #b8a98b40} }
-@media(max-width:520px) { .portal>div{width:100%;padding:0 5%}.link{gap:14px}.link strong{font-size:15px}.link small{font-size:13px}.icon{width:24px} }
+@media(max-width:760px) { .portal>div { grid-template-columns:1fr; }.link{min-height:86px;padding:16px 4px}.link+.link{border-left:0;border-top:1px solid #b8a98b40} }
+@media(max-width:520px) { .portal>div{width:100%;padding:0 5%}.link{gap:14px}.link strong{font-size:15px}.link small{font-size:13px}.icon{width:23px;height:23px;padding:8px} }
 @media(prefers-reduced-motion:reduce) { .link,.arrow,.icon{transition:none}.link:hover .icon{transform:none} }

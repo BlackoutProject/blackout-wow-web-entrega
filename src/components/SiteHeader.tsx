@@ -58,7 +58,7 @@ export function SiteHeader(){
     {t(accessToken?'nav.account':'nav.login')} <span aria-hidden="true">↗</span>
    </Link>
    <LanguageSwitcher/><InterfaceSoundToggle/>
-   <span id="mobile-help-slot" style={{display:'contents'}}/>
+   <span id="mobile-help-slot"/>
    <button ref={menuButton} type="button" className="site-menu-button" aria-controls="site-mobile-menu" aria-expanded={open} aria-label={t(open?'nav.closeMenu':'nav.openMenu')} onClick={()=>setOpen(v=>!v)}><span/><span/></button>
   </div>
  </div>

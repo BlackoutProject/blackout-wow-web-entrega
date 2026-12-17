@@ -5,12 +5,18 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/context/AuthContext";
 import { resolveAppLanguage } from "@/i18n/settings";
-import { ArrowRight, ArrowUpRight, BookOpen, CaretDown, DiscordLogo } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight, BookOpen, CaretDown, Crown, DiscordLogo, ShieldStar, Sword } from "@phosphor-icons/react";
 import { AmbientVideo } from "./WarcraftMotion";
 import { warcraftCopy } from "@/lib/warcraft-copy";
 import { steelHomeCopy } from "@/lib/steel-home-copy";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import styles from "./BlackoutHero.module.css";
+
+const realmFacts = [
+  { value: "255", Icon: Crown },
+  { value: "T1–T35", Icon: ShieldStar },
+  { value: "V1–V10", Icon: Sword },
+] as const;
 
 export function BlackoutHero() {
   const { t, i18n } = useTranslation();
@@ -30,8 +36,12 @@ export function BlackoutHero() {
         <h1 id="hero-title" data-hero-reveal>{c.title}{" "}<em>{c.accent}</em></h1>
         <p className={styles.profile} data-hero-reveal>{copy.summary}</p>
         <dl className={styles.facts} data-hero-reveal>
-          {["255","T1–T35","V1–V10"].map((value,index)=>
-            <div key={value}><dt>{copy.facts[index]}</dt><dd>{value}</dd></div>)}
+          {realmFacts.map(({ value, Icon }, index) => (
+            <div key={value}>
+              <dt>{copy.facts[index]}</dt>
+              <dd><Icon size={20} weight="duotone" aria-hidden="true" />{value}</dd>
+            </div>
+          ))}
         </dl>
         <div className={styles.actions} data-hero-reveal>
           <Link href={accessToken ? "/cuenta" : "/registro"} className="wc-button">{accessToken ? t("nav.account") : c.create}<ArrowRight size={19} aria-hidden="true" /></Link>

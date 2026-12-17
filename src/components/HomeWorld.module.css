@@ -20,10 +20,9 @@
 .battleArt .film { position:absolute; inset:0; width:100%; height:100%; }
 .battleArt .film img,.battleArt .film video { object-fit:cover; object-position:54% 42%; }
 .battle[data-mode=pvp] .film img,.battle[data-mode=pvp] .film video { object-position:62% 35%; }
-.battleArt:after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,#1d202500 12%,#1d202524 28%,#1d2025e8 62%,#1d2025 88%); }
-.battle[data-mode=pvp] .battleArt:after { background:linear-gradient(180deg,#1d202500 12%,#1d202524 28%,#1d2025e8 62%,#1d2025 88%); }
+.battleArt:after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,#1d202500 12%,#1d202530 25%,#151920bf 50%,#1d2025ed 68%,#1d2025 88%); }
 .battleCopy { z-index:2; flex:1; display:flex; flex-direction:column; padding:250px 32px 28px; }
-.battleTag { display:flex; align-items:center; gap:9px; color:var(--accent); font:600 12px/1.5 var(--font-cinzel),Georgia,serif; letter-spacing:2px; margin-bottom:14px; }
+.battleTag { display:flex; align-items:center; gap:9px; color:var(--accent); font:600 12px/1.5 var(--font-geist-sans),sans-serif;text-shadow:0 1px 4px #0b1016; letter-spacing:2px; margin-bottom:14px; }
 .battleTag svg { width:23px; height:23px; }
 .battleCopy h3 { font:600 clamp(29px,2.7vw,39px)/1.16 var(--font-cinzel),Georgia,serif; color:#f1e9dc; letter-spacing:-.012em; text-shadow:0 2px 12px #171313; }
 .battleCopy h3 span { display:block; }

@@ -15,7 +15,8 @@
  --bo-groove:inset 0 2px 6px #05080c80,0 1px #fff1;
  /* Keep controls free of repeating textures and inset strokes at all zoom levels. */
  --bo-copper:linear-gradient(#a64423,#802d17);
- --bo-steel:#252c36;
+ --bo-steel:linear-gradient(180deg,#2c3440,#202732);
+ --bo-gutter:clamp(16px,5vw,24px);
  --bo-selected:#49351f;
  --bo-inlay:0 3px 9px #08080b33;
  --blackout-metal:linear-gradient(180deg,#242a31,#181d23);
@@ -33,6 +34,8 @@
 .site-header .site-nav a { font-family:var(--font-geist-sans),sans-serif; font-size:13px; font-weight:600; letter-spacing:.008em; text-transform:none; text-shadow:none; }
 .site-header .site-brand>span { font-size:18px; letter-spacing:1.6px; }
 .site-header .site-brand img { height:auto; }
+.site-header #mobile-help-slot { display:grid;place-items:center;flex:0 0 44px;width:44px;height:48px; }
+.site-header .site-nav a[aria-current=page] { color:#ffdaa0; }
 .site-footer .site-brand img { height:auto; }
 .site-header .site-brand small { font-size:9px; line-height:1.45; letter-spacing:1.2px; color:#d5c6ad; }
 .site-header .site-account { font-family:var(--font-geist-sans),sans-serif; font-size:12px; font-weight:600; letter-spacing:.02em; justify-content:center; min-height:44px; height:auto; border-radius:5px; }
@@ -115,6 +118,7 @@
 .portal-page .server-overview .lore-stats { border-radius:5px; border:var(--bo-rim); background:var(--bo-surface); box-shadow:var(--bo-shadow); }
 .portal-page .server-overview .lore-stats strong { color:#e7c89b; }
 .portal-page .connection-realm-command { background:#151c25ec; border-color:#b7a07870; border-radius:4px; }
+.portal-page .connection-realm-command code { text-wrap:balance; hyphens:none; }
 .portal-page .connection-download-actions a { border-radius:3px; background:linear-gradient(135deg,#3b4754,#27323e); color:#ecdfc8; }
 .portal-page .connection-download-actions a:hover { background:#455361; border-color:#dbc294; }
 .portal-page .server-faq details { border-radius:4px; border-color:#b7a07838; }
@@ -147,6 +151,7 @@
 }
 .portal-page .auth-introduction li { backdrop-filter:none; background:#18212bc7; border-color:#b7a0782b; border-radius:5px; }
 .portal-page .auth-introduction h1 { font-weight:600; letter-spacing:-.015em; line-height:1.2; text-wrap:balance; }
+.portal-page .auth-form-panel input:not([type=checkbox]):focus { border-color:#edbc7d; box-shadow:var(--bo-groove),0 0 0 3px #f4bc6726; }
 .portal-page .auth-form-panel label { font-size:12px; line-height:1.5; letter-spacing:.06em; }
 .portal-page .auth-form-panel :is(input:not([type=checkbox]),button[type=submit]) { font-family:var(--font-geist-sans),sans-serif; font-size:15px; border-radius:5px; }
 .portal-page .auth-form-panel button[type=submit] { font-weight:600; letter-spacing:.025em; }
@@ -157,15 +162,24 @@
 .site-shell ::selection { background:#e5b97a; color:#151b22; text-shadow:none; }
 .site-shell .site-footer { background:linear-gradient(105deg,#0d131be3,#11171d 400px),var(--bo-stone) left center / 480px auto no-repeat #11171d; padding-top:48px; }
 .site-shell .site-footer:before { top:-2px; }
-.site-footer .site-footer-top { padding-bottom:30px; gap:32px; }
-.site-footer .site-footer-links { border-top:1px solid #c9b17c22; justify-content:flex-start; padding-top:25px; padding-bottom:25px; gap:18px 30px; }
+.site-footer .site-footer-top { padding-bottom:28px; gap:24px; align-items:center; }
+.site-footer .site-footer-top>p { font-size:13px; font-weight:600; color:#f1ddba; letter-spacing:.04em; }
+.site-footer .site-footer-top>p>span { font-size:12px; color:#bdc7d2; letter-spacing:.01em; font-weight:400; }
+.site-footer .site-socials { gap:10px; }
+.site-footer .site-socials .site-community { border-radius:5px; background:#212832; border:1px solid #99a7bd42; min-height:44px; font-size:11px; }
+.site-footer .site-socials .site-community:is(:hover,:focus-visible) { color:#ffdda7; background:#2b3340; border-color:#c8a265; }
+.site-footer .site-footer-links { border-top:1px solid #c9b17c33; margin-block:0; justify-content:flex-start; padding-block:16px; gap:6px 26px; }
 .site-footer .site-footer-links :is(a,button) { font-family:var(--font-geist-sans),sans-serif; display:inline-flex; align-items:center; min-height:44px; font-size:13px; color:#c0c8d1; }
 .site-footer .site-footer-links :is(a,button):hover { color:#ffdaa0; text-decoration:underline; text-underline-offset:5px; }
-.site-footer .site-footer-bottom a { display:grid;place-items:center;min-width:44px;min-height:44px; }
+.site-footer .site-footer-bottom a { display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:5px;background:var(--bo-steel); }
 .site-footer .site-footer-bottom a:focus-visible { outline-offset:0; }
-.site-footer .site-footer-bottom { border-top-color:#c9b17c38; font-size:12px; color:#acb6c1; }
+.site-footer .site-footer-bottom { margin-top:0; border-top-color:#c9b17c33; font-size:12px; color:#acb6c1; }
 @media(min-width:1181px) {
- .site-header-inner { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:20px; }
+ .site-footer .site-footer-top { display:grid; grid-template-columns:1fr auto 1fr; }
+ .site-footer .site-footer-top .site-brand { justify-self:start; }
+ .site-footer .site-socials { justify-self:end; }
+ .site-footer .site-footer-links { justify-content:center; }
+ .site-header-inner { grid-template-columns:minmax(max-content,1fr) max-content minmax(max-content,1fr); gap:clamp(24px,2.1vw,36px); }
  .site-header .site-nav { justify-self:center; justify-content:center; gap:clamp(16px,1.65vw,26px); }
  .site-header .site-account { padding-inline:12px; }
  .site-header-actions { gap:6px; }
@@ -177,19 +191,37 @@
  .site-header .site-brand img { width:62px; height:auto; }
 }
 @media(min-width:1181px) and (max-width:1450px) {
- .site-header-inner:has(.site-nav a[href^="/dashboard/"]) { grid-template-columns:auto minmax(0,1fr) auto; gap:14px; }
+ .site-header-inner:has(.site-nav a[href^="/dashboard/"]) { gap:14px; }
  .site-header .site-nav:has(a[href^="/dashboard/"]) { gap:13px; }
 }
 @media(max-width:760px) {
  .portal-page[data-route='/cuenta'] .account-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:10px; }
  .portal-page[data-route='/cuenta'] .account-shortcuts a { padding:12px 10px; gap:7px; text-align:left; }
  .site-shell-home .wc-home-overview { padding-top:52px; }
- .portal-page .lore-hero>h1 { font-size:clamp(36px,8.5vw,50px); }
- .portal-page .lore-hero>p { font-size:14px; line-height:1.8; }
- .site-footer .site-footer-links { justify-content:center; gap:16px 22px; }
+ .portal-page .lore-hero>h1 { font-size:clamp(29px,9vw,50px); hyphens:none; }
+ .portal-page .lore-hero>p { font-size:15px; line-height:1.7; color:#e1e4e9; }
+ .portal-page .lore-hero .lore-kicker { font-size:11px; letter-spacing:.1em; }
+ .portal-page .auth-introduction h1 { text-shadow:0 2px 5px #090b12,0 0 24px #0a0d16; }
+ .site-shell .site-footer { padding:32px var(--bo-gutter) max(20px,env(safe-area-inset-bottom)); }
+ .site-footer .site-footer-top { flex-direction:column; justify-content:center; gap:14px; padding-bottom:24px; }
+ .site-footer .site-footer-top .site-brand { justify-content:center; width:auto; }
+ .site-footer .site-footer-top>p { text-align:center; }
+ .site-footer .site-footer-links { justify-content:center; gap:8px 18px; }
+ .site-footer .site-footer-bottom { padding-block:16px 0; flex-wrap:nowrap; }
+ .site-footer .site-socials { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:min(100%,430px); margin-top:5px; }
+ .site-footer .site-socials .site-community { justify-content:center; gap:6px; padding-inline:4px; font-size:clamp(10px,2.7vw,12px); letter-spacing:.04em; }
+ .site-footer .site-socials .site-community span[aria-hidden] {display:none}
  .site-shell .wc-home-feature:hover { transform:none; }
  .site-header .site-account { font-size:11px; padding-inline:12px; }
  .site-header .site-mobile-menu a { font-family:var(--font-geist-sans),sans-serif; font-size:14px; }
+}
+@media (max-width:448px){
+  .site-header-inner:has(#mobile-help-slot) .site-brand img{display:none}
+}
+@media (max-width:368px){
+  .site-header-inner:has(#mobile-help-slot) .site-brand>span{font-size:13px}
+  .site-header-inner:has(#mobile-help-slot) .site-brand small{display:none}
+  .site-header-inner:has(#mobile-help-slot) .site-header-actions{gap:4px}
 }
 @media(max-width:400px) {
  .site-header .site-account { font-size:10px; padding-inline:8px; }
@@ -219,7 +251,7 @@
  .site-mobile-menu .site-mobile-tools .site-register { color:#ffeacf; font-weight:600; }
  .site-header .site-mobile-tools .site-sound-toggle { width:44px; height:44px; }
  .site-header .site-mobile-menu>a { font-size:15px; font-family:var(--font-geist-sans),sans-serif; }
- .site-footer .site-footer-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+ .site-footer .site-footer-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 12px; }
  .site-footer .site-footer-links a { min-height:44px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:13px; line-height:1.45; }
  .site-footer .site-footer-links :is(a,button):last-child:nth-child(odd) { grid-column:1/-1; }
  .site-footer .site-footer-links button { justify-content:center; text-align:center; }
