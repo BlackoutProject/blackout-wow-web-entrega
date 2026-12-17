@@ -56,7 +56,9 @@ export function dailyValue(data:Activity, day:string, metric:Metric) {
   return first && day>=first ? data.days[day]?.[metric]??0 : null;
 }
 
-export const activityColumns = ["visitors","web","characters"] as const;
+// Web visits are page loads, including repeats. The older browser-per-day
+// count cannot supply page loads, even on days with no view data.
+export const activityColumns = ["views","web","characters"] as const;
 
 // Dates shown in the report only come from the three visible series.
 // Game account creation can predate the portal by months.
@@ -75,7 +77,7 @@ export function periodReport(data: Activity, from:string, to:string) {
     if (!start || dailyValue(data,to,metric)===null) return null;
     return {from:start>from?start:from, to, total:totals[metric]};
   }
-  return {days, views:range("views"), columns:activityColumns.map(range)};
+  return {days, columns:activityColumns.map(range)};
 }
 
 export function trend(data:Activity,days:string[],metric:Metric) {

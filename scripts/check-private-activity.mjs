@@ -129,18 +129,30 @@ test("Full history shows independent coverage and all days even when the last we
   assert.equal(report.days.length,153);
   assert.equal(report.days.at(-1),from);
   assert.deepEqual(report.columns,[
-    {from:"2026-12-16",to,total:7},{from,to,total:1127},{from:"2026-11-06",to,total:607}
+    {from:"2026-12-17",to,total:17},{from,to,total:1127},{from:"2026-11-06",to,total:607}
   ]);
-  assert.deepEqual(report.views,{from:to,to,total:17});
   const week=periodReport(data,"2026-12-11",to);
-  assert.deepEqual(week.columns.map(c=>c.total),[7,31,45]);
+  assert.deepEqual(week.columns.map(c=>c.total),[17,31,45]);
   assert.equal(week.days.length,7);
   const oct=periodReport(data,"2026-10-01","2026-10-31");
   assert.deepEqual(oct.columns,[null,{from:"2026-10-01",to:"2026-10-31",total:0},null]);
-  assert.equal(oct.views,null);
   assert.equal(periodReport(data,"2000-01-01",to).days.length,153);
   const incomplete={...data,visitsIncomplete:true};
-  assert.equal(periodReport(incomplete,from,to).columns[0],null);
+  assert.equal(periodReport(incomplete,from,to).columns[0].total,17);
   assert.equal(dailyValue(incomplete,to,"visitors"),null);
   assert.equal(dailyValue(incomplete,to,"web"),2);
+});
+
+test("Web visits count every page load and reload, never the older daily browser totals",()=>{
+  const data={checkedAt:"2026-12-18T18:00:00Z",
+    starts:{web:"2026-07-18",game:"2026-07-18",characters:"2026-11-06",visitors:"2026-12-16",views:"2026-12-17"},
+    days:{"2026-12-16":{visitors:4},"2026-12-17":{visitors:3,web:2,characters:5,views:20},
+      "2026-12-18":{visitors:1,views:5}}};
+  const webVisits=(from,to)=>periodReport(data,from,to).columns[0];
+  assert.equal(webVisits("2026-12-16","2026-12-16"),null);
+  assert.deepEqual(webVisits("2026-07-18","2026-12-18"),{from:"2026-12-17",to:"2026-12-18",total:25});
+  assert.equal(webVisits("2026-12-17","2026-12-17").total,20);
+  data.days["2026-12-18"].views++;
+  assert.equal(webVisits("2026-12-18","2026-12-18").total,6);
+  assert.equal(webVisits("2026-07-18","2026-12-18").total,26);
 });

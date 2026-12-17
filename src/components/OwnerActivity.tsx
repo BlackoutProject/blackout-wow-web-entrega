@@ -14,33 +14,30 @@ const copy = {
     failure:"No se pudo actualizar la actividad. Vuelve a intentarlo.", range:"Período", from:"Desde", to:"Hasta",
     error:"Elige un intervalo válido hasta hoy.", date:"Día", updated:"Actualizado",
     presets:{today:"Hoy",yesterday:"Ayer","3":"Últimos 3 días","5":"Últimos 5 días","7":"Últimos 7 días",thisMonth:"Este mes",previous:"Mes anterior",month:"Último mes hasta hoy",quarter:"Últimos 3 meses",all:"Historial disponible",custom:"Elegir fechas"},
-    web:"Cuentas web nuevas",characters:"Personajes nuevos",visitors:"Visitas web",total:"Total",
+    web:"Cuentas web nuevas",characters:"Personajes nuevos",views:"Visitas web",total:"Total",
     empty:"Sin datos para estas fechas.",scroll:"Desplázate para ver los días anteriores",days:"días",
-    visits:"Cada navegador suma una visita al día.",missing:"Un guion indica que no hay registros.",
-    views:"páginas vistas",view:"página vista",reloads:"Incluye las recargas.",detail:"Detalle diario",
-    incomplete:"Faltan datos de visitas. Pulsa Actualizar para reintentar.",
+    visits:"Cada vez que alguien abre o recarga una página, se suma una visita.",missing:"Un guion indica que no hay registros.",
+    detail:"Detalle diario",
   },
   en:{
     title:"Blackout activity", only:"Private", refresh:"Refresh", reading:"Loading activity…",
     failure:"Couldn’t refresh activity. Please try again.", range:"Period", from:"From", to:"To",
     error:"Choose a valid date range ending today or earlier.",date:"Day",updated:"Updated",
     presets:{today:"Today",yesterday:"Yesterday","3":"Last 3 days","5":"Last 5 days","7":"Last 7 days",thisMonth:"This month",previous:"Previous calendar month",month:"Last 1 month",quarter:"Past 3 months",all:"Available history",custom:"Choose dates"},
-    web:"New web accounts",characters:"New characters",visitors:"Web visits",total:"Total",
+    web:"New web accounts",characters:"New characters",views:"Web visits",total:"Total",
     empty:"No data for these dates.",scroll:"Scroll for earlier days",days:"days",
-    visits:"Each browser counts as one visit per day.",missing:"A dash means no data.",
-    views:"page views",view:"page view",reloads:"Includes reloads.",detail:"Daily breakdown",
-    incomplete:"Some visits are missing. Select Refresh to try again.",
+    visits:"Each page opened or reloaded counts as one visit.",missing:"A dash means no data.",
+    detail:"Daily breakdown",
   },
   pt:{
     title:"Atividade do Blackout",only:"Privado",refresh:"Atualizar",reading:"Consultando registros…",
     failure:"Não foi possível atualizar a atividade. Tente novamente.",range:"Período",from:"De",to:"Até",
     error:"Escolha um período válido que termine até hoje.",date:"Dia",updated:"Atualizado",
     presets:{today:"Hoje",yesterday:"Ontem","3":"Últimos 3 dias","5":"Últimos 5 dias","7":"Últimos 7 dias",thisMonth:"Este mês",previous:"Mês anterior",month:"Último mês até hoje",quarter:"Últimos 3 meses",all:"Histórico disponível",custom:"Escolher datas"},
-    web:"Novas contas do site",characters:"Novos personagens",visitors:"Visitas ao site",total:"Total",
+    web:"Novas contas do site",characters:"Novos personagens",views:"Visitas ao site",total:"Total",
     empty:"Sem dados nestas datas.",scroll:"Role para ver os dias anteriores",days:"dias",
-    visits:"Cada navegador conta uma visita por dia.",missing:"Um traço indica que não há dados.",
-    views:"visualizações de página",view:"visualização de página",reloads:"Inclui recargas.",detail:"Detalhes por dia",
-    incomplete:"Faltam dados de visitas. Selecione Atualizar para tentar de novo.",
+    visits:"Cada vez que alguém abre ou recarrega uma página, uma visita é registrada.",missing:"Um traço indica que não há dados.",
+    detail:"Detalhes por dia",
   },
 };
 type Language = keyof typeof copy;
@@ -115,7 +112,7 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
   const [custom,setCustom]=useState({from:first,to:today});
   const {from,to}=selected==="custom"?custom:datesFor(selected,today,first);
   const valid=[from,to].every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)) && from>="2000-01-01" && from<=to && to<=today;
-  const {days,columns:summary,views}=periodReport(data,valid?from:today,valid?to:today);
+  const {days,columns:summary}=periodReport(data,valid?from:today,valid?to:today);
   const fmt=new Intl.DateTimeFormat(lang,{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"});
   const brief=new Intl.DateTimeFormat(lang,{timeZone:"UTC",day:"numeric",month:"short",year:from.slice(0,4)!==to.slice(0,4)?"numeric":undefined});
   const span=(start:string,end:string)=>brief.formatRange(atUTC(start),atUTC(end));
@@ -140,7 +137,6 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
             onChange={event=>{setCustom({...custom,[field]:event.target.value})}}/></label>)}
       </div> : <span aria-live="polite">{fmt.formatRange(atUTC(from),atUTC(to))}</span>}
     </div>
-    {data.visitsIncomplete && <p role="alert">{c.incomplete}</p>}
     {!valid ? <p role="alert">{c.error}</p> : summary.every(item=>!item) ?
       <p role="status">{c.empty}</p> : <>
       {days.length>1 && <dl className={css.totals} aria-label={c.total}>
@@ -151,7 +147,7 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
           </dd>
         </div>)}
       </dl>}
-      <p className={css.note}>{c.visits}{views && <> <b>{number(views.total)} {views.total===1?c.view:c.views}</b> ({span(views.from,views.to)}). {c.reloads}</>}</p>
+      <p className={css.note}>{c.visits}</p>
       {long && <div className={css.scrollHint}><strong>{days.length} {c.days}</strong><span>{c.scroll} ↓</span></div>}
       <div key={from+"-"+to} className={css.rows} data-scroll={long}
         role="region" aria-label={c.detail} tabIndex={long?0:undefined}>

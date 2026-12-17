@@ -49,19 +49,29 @@ export function DailyVisit() {
         !["blackout-wow.com","www.blackout-wow.com"].includes(location.hostname)) return;
     function count() {
       if (document.visibilityState !== "visible") return;
-      const entry=new Date().toISOString().slice(0,10)+":"+path;
-      if (counted.current === entry) return;
-      counted.current = entry;
+      if (counted.current === path) return;
+      counted.current = path;
       // No page URL, account, cookie or browser ID leaves the browser.
       const write = navigator.locks ? navigator.locks.request(key,recordView) : recordView();
       const task = write.catch(()=>false).then(saved=>{
-        if(!saved && counted.current===entry) counted.current=null;
+        if(!saved && counted.current===path) counted.current=null;
       }).finally(()=>{if(pending===task) pending=undefined});
       pending = task;
     }
+    // Back/forward cache restores a page without remounting React. Only
+    // restore on an actual navigation, not when switching between tabs.
+    function leave(event:PageTransitionEvent) {
+      if(event.persisted) counted.current=null;
+    }
     count();
+    window.addEventListener("pagehide",leave);
+    window.addEventListener("pageshow",count);
     document.addEventListener("visibilitychange",count);
-    return ()=>document.removeEventListener("visibilitychange",count);
+    return ()=>{
+      window.removeEventListener("pagehide",leave);
+      window.removeEventListener("pageshow",count);
+      document.removeEventListener("visibilitychange",count);
+    };
   },[path]);
   return null;
 }

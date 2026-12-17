@@ -44,7 +44,6 @@
 .totals strong{color:#ffdc9e;font-size:clamp(22px,3vw,30px);line-height:1.25;font-weight:650}
 .totals small{margin-top:5px;color:#cfdae1;font-size:13px;line-height:1.4;text-wrap:balance}
 .panel .note{margin:12px 0 16px;text-wrap:pretty}
-.note b{font-weight:550;color:#f2e7d5}
 .scrollHint{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;color:#bec8d2;font-size:13px}
 .scrollHint strong{color:var(--accent)}
 .rows{border-block:1px solid var(--line)}
