@@ -9,8 +9,14 @@ let pending: Promise<unknown> | undefined;
 // Keep the owner's first read behind this navigation's write, but never
 // hold up the account page if the anonymous counter is slow.
 export async function waitForVisit() {
-  if (!pending) return;
-  await Promise.race([pending,new Promise(resolve=>setTimeout(resolve,2200))]);
+  const write = pending;
+  if (!write) return;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([write,new Promise(resolve=>{timeout=setTimeout(resolve,4000)})]);
+    // Allow a quick initial read even during an unusually slow write.
+    return pending === write ? {late:write} : undefined;
+  } finally {clearTimeout(timeout)}
 }
 
 async function recordView() {
@@ -34,7 +40,9 @@ async function recordView() {
     });
     if (!status.ok) throw new Error("view_not_saved");
   } catch {
-    if (first && localStorage.getItem(key) === today) localStorage.removeItem(key);
+    try {
+      if (first && localStorage.getItem(key) === today) localStorage.removeItem(key);
+    } catch { /* Storage may have been disabled while the request was in flight. */ }
     return false;
   } finally {clearTimeout(timer)}
   return true;
@@ -52,7 +60,9 @@ export function DailyVisit() {
       if (counted.current === path) return;
       counted.current = path;
       // No page URL, account, cookie or browser ID leaves the browser.
-      const write = navigator.locks ? navigator.locks.request(key,recordView) : recordView();
+      // Start keepalive immediately. Queuing a navigation behind another tab's
+      // network request can lose it when this document is unloaded.
+      const write = recordView();
       const task = write.catch(()=>false).then(saved=>{
         if(!saved && counted.current===path) counted.current=null;
       }).finally(()=>{if(pending===task) pending=undefined});

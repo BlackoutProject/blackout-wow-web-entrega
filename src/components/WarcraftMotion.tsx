@@ -73,7 +73,7 @@ function AmbientScene({ src, poster, className = "", priority = false, preloadDi
     };
   }, [visible, enabled]);
   return <div ref={root} className={`wc-ambient ${className}`} aria-hidden="true" data-motion={paused ? "reduced" : visible ? "visible" : "offscreen"}>
-    <Image src={poster} alt="" fill sizes={sizes} quality={85} priority={priority}/>
+    <Image src={poster} alt="" fill sizes={sizes} quality={priority ? 95 : 85} priority={priority}/>
     <video ref={ref} src={enabled ? src : undefined} muted loop playsInline disablePictureInPicture disableRemotePlayback
       tabIndex={-1} preload={enabled ? "auto" : "none"} onPlaying={() => setReady(true)}
       onEmptied={() => setReady(false)} onError={() => setReady(false)} style={{ opacity: enabled && ready ? 1 : 0 }}/>

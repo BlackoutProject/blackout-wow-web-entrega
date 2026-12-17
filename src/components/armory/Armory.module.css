@@ -18,7 +18,8 @@
 .snapshotDates{display:grid;gap:3px;font-size:11px;color:#a8a6a2}
 .directoryHero .hero{padding:0}.directoryHero .hero h1{margin-top:12px}.directoryHero .hero>p:last-child{font-size:15px;line-height:1.85;max-width:510px}
 .directoryHero .totals{background:linear-gradient(140deg,#34303170,#24262b9c);border:1px solid var(--arm-border);border-radius:8px}
-.directoryHero .totals>div{display:block;padding:24px}.directoryHero .totals svg{width:24px;height:24px;margin-bottom:16px}.directoryHero .totals strong{font-size:36px}.directoryHero+.note{margin-top:14px}
+.directoryHero .totals>div{display:block;padding:24px}.directoryHero .totals svg{width:24px;height:24px;margin-bottom:16px}.directoryHero .totals strong{font-size:36px;font-variant-numeric:lining-nums tabular-nums}
+.directoryHero .totals>div span{font-size:clamp(12px,1vw,14px);line-height:1.45;text-wrap:balance}.directoryHero+.note{margin-top:14px}
 .snapshot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;padding:12px 16px;border-radius:4px}.snapshot strong{font-size:12px}.snapshot p{flex:1;font-size:12px}.snapshot time{font-size:11px;white-space:nowrap}
 .listHeading,.characterLink{display:grid;grid-template-columns:44px minmax(0,1fr) 180px 60px 110px;gap:17px}
 .listHeading{margin:0 28px;padding:12px 0;border-bottom:1px solid var(--arm-border);font-size:11px;color:#a19c95;letter-spacing:.1em;text-transform:uppercase}.listHeading>span:first-child{grid-column:span 2}.listHeading>span:nth-child(3){text-align:center}.listHeading>span:last-child{text-align:right}

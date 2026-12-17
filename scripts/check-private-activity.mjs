@@ -4,7 +4,8 @@ import mysql from "mysql2/promise";
 import assert from "node:assert/strict";
 import {GET} from "../src/app/api/account/activity/route.ts";
 import {POST} from "../src/app/api/visits/route.ts";
-import {dailyValue, datesFor, firstReportedDay, periodReport, summarize, trend} from "../src/lib/activity.ts";
+import {publicPage} from "../src/lib/public-page.ts";
+import {activityCSV,calendarMonths,dailyValue, datesFor, firstReportedDay, periodReport, summarize, trend} from "../src/lib/activity.ts";
 import {isActivityOwner,readActivity} from "../src/lib/owner-activity.ts";
 
 const url="https://blackout-wow.com/api/account/activity";
@@ -155,4 +156,34 @@ test("Web visits count every page load and reload, never the older daily browser
   data.days["2026-12-18"].views++;
   assert.equal(webVisits("2026-12-18","2026-12-18").total,6);
   assert.equal(webVisits("2026-07-18","2026-12-18").total,26);
+});
+
+test("Monthly drilldown, selected totals and daily download agree across New Year",()=>{
+  const data={checkedAt:"2027-01-03T09:00:00Z",
+    starts:{web:"2026-07-18",game:null,characters:"2026-12-30",visitors:"2026-12-26",views:"2027-01-02"},
+    days:{"2026-12-27":{web:98},"2026-12-29":{visitors:9,web:1},"2026-12-31":{web:2,characters:8},
+      "2027-01-01":{web:1},"2027-01-02":{views:6},"2027-01-03":{web:3,characters:5,views:4}}};
+  const {days,columns}=periodReport(data,"2026-12-29","2027-01-03");
+  const groups=calendarMonths(data,days);
+  assert.deepEqual(groups.map(g=>g.key),["2027-01","2026-12"]);
+  assert.deepEqual(groups.flatMap(g=>g.days),days);
+  assert.deepEqual(groups.map(g=>g.columns.map(c=>c?.total??null)),[[10,4,5],[null,3,8]]);
+  assert.deepEqual(columns.map(c=>c.total),[10,7,13]);
+  assert.equal(groups[0].columns[0].from,"2027-01-02");
+  const csv=activityCSV(data,days,["Day","Views","Accounts","Characters"]);
+  assert.ok(csv.includes("2026-12-29;;1;\r\n"));
+  assert.ok(csv.includes("2027-01-02;6;0;0\r\n"));
+  assert.equal(csv.includes("2026-12-27"),false);
+});
+
+test("Analytics uses generic Blackout routes without sensitive links or character identifiers",()=>{
+  const base="https://blackout-wow.com";
+  assert.equal(publicPage(base+"/cuenta?next=abc#actividad"),base+"/cuenta");
+  assert.equal(publicPage(base+"/armeria/personaje/new/345?tab=stats"),base+"/armeria/personaje");
+  assert.equal(publicPage(base+"/armeria/clasificaciones/"),base+"/armeria/clasificaciones");
+  for(const path of ["/restablecer?code=x","/api/visits","/dashboard/productos","/unexpected","/tienda/return"]) {
+    assert.equal(publicPage(base+path),null);
+  }
+  assert.equal(publicPage("https://example.com/"),null);
+  assert.equal(publicPage("bad"),null);
 });

@@ -35,24 +35,48 @@
 .dates{flex:1}
 .dates label{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .dates input{color-scheme:dark;min-width:0;width:100%}
-.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;margin:16px 0 0;background:linear-gradient(100deg,#98703b24,#f9c16505)}
-.totals>div{display:grid;grid-template-rows:subgrid;grid-row:span 2;align-content:start;margin-block:14px;padding:0 16px}
-.totals>div+div{border-left:1px solid var(--line)}
-.totals dt{color:#e2dacf;line-height:1.35;font-size:14px;font-weight:550;text-wrap:balance}
-.totals dd{margin:4px 0 0}
-.totals strong,.totals small{display:block}
-.totals strong{color:#ffdc9e;font-size:clamp(22px,3vw,30px);line-height:1.25;font-weight:650}
-.totals small{margin-top:5px;color:#cfdae1;font-size:13px;line-height:1.4;text-wrap:balance}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.totals>div{
+  --tone:#edc58b;
+  display:grid;grid-template-rows:subgrid;grid-row:span 2;align-content:start;
+  row-gap:9px;padding:18px 16px;position:relative;
+  border-radius:7px;border:1px solid #ffffff20;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--tone) 9%,transparent),transparent 90%),#131a21;
+}
+.totals>div[data-metric=web]{--tone:#9ccff5}
+.totals>div[data-metric=characters]{--tone:#8edbc3}
+.totals>div:before{content:"";position:absolute;inset:-1px 15px auto;height:1px;background:linear-gradient(90deg,var(--tone),transparent 88%)}
+.totals dt{display:flex;align-items:center;gap:8px;color:#e3e7ea;line-height:1.35;font-size:14px;font-weight:550;text-wrap:balance}
+.totals svg{color:var(--tone);width:21px;height:21px;flex-shrink:0}
+.totals dd{margin:0}
+.totals strong,.totals small,.month small{display:block}
+.totals strong{color:var(--tone);font-size:clamp(26px,4vw,36px);line-height:1.2;font-weight:620;letter-spacing:-.025em}
+.totals small,.month small{margin-top:5px;color:#c5cfdb;font-size:13px;font-weight:450;line-height:1.4;text-wrap:balance}
+.totals small[data-limited=true]{color:var(--tone)}
 .panel .note{margin:12px 0 16px;text-wrap:pretty}
-.scrollHint{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;color:#bec8d2;font-size:13px}
-.scrollHint strong{color:var(--accent)}
+.tools,.panel footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tools{margin:16px 0 10px;color:#eadac1;font-size:14px}
+.tools strong{font-weight:550}
+.panel .tools button{background:transparent;color:var(--accent);border:0;font-size:13px;padding:0 6px}
 .rows{border-block:1px solid var(--line)}
 .rows[data-scroll=true]{max-height:clamp(235px,46vh,400px);overflow:auto;scrollbar-color:#ad9160 #161c21;scrollbar-gutter:stable}
 .rows:focus-visible{outline:2px solid #ffdc9e;outline-offset:3px}
 .panel .table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:15px}
 .table :is(th,td){text-align:right;padding:10px 12px;vertical-align:middle;border-bottom:1px solid #ffffff12;line-height:1.35}
-.table th:first-child{text-align:left;width:20%}
+.table th:first-child{text-align:left;width:24%}
+.table td[data-missing=true]{color:#8f9aa4}
+.table tr[data-today=true]{background:#eeb4560d;color:#ffdc9e}
+.table .month{background:#ffffff04}
+.table .month[data-open=true]{background:#f8bc7312}
+.table .month th{padding-block:3px}
+.table .month td{font-weight:600}
+.panel .month button{display:flex;justify-content:flex-start;background:none;padding:0 2px;color:#efca8c;border:none;text-align:left;width:100%;font-size:inherit}
+.month button svg{width:13px;height:13px;flex-shrink:0;transform:rotate(-90deg);transition:transform .18s}
+.month button[aria-expanded=true] svg{transform:none}
+.panel footer{padding-top:12px;border-top:1px solid var(--line)}
+.panel .rows{border-bottom:0}
 .table thead th{position:sticky;top:0;background:#222931;color:#bcc9d2;font-size:14px;font-weight:550;text-wrap:balance}
+.table .short{display:none}
 .table thead small{font-size:11px;color:#9daab2}
 .table tbody th{color:#e7e4dc;font-weight:500}
 .table tbody tr:hover{background:#ffffff07}
@@ -60,7 +84,10 @@
 .panel [role=alert]{color:#ffbb98}
 @container(max-width:630px){
   .filters{gap:9px}
-  .totals>div{padding-inline:9px}
+  .totals{gap:6px}
+  .totals dt{flex-direction:column;justify-content:flex-start;gap:6px}
+  .totals>div{text-align:center;padding:12px 5px}
+  .month small{font-size:11.5px}
   .totals dt{font-size:13px}
   .dates{flex-basis:100%}
   .dates label{flex-direction:column;align-items:start;gap:4px}
@@ -71,12 +98,22 @@
   .select{width:100%}
   .panel .select select{font-size:16px}
   .panel .table{font-size:14px}
-  .table thead th{font-size:12px;overflow-wrap:anywhere}
+  .table .wide{display:none}
+  .table .short{display:inline}
+  .table thead th{font-size:12px;overflow-wrap:normal}
+  .table thead th:last-child{width:29%}
+  .table th:first-child{width:23%}
+  .totals dt{overflow-wrap:anywhere}
+  .totals strong{font-size:clamp(18px,7cqw,26px)}
   .table :is(th,td){padding:10px 3px}
-  .totals>div{text-align:center;padding-inline:5px;margin-block:11px}
+  .totals>div{text-align:center;padding-inline:3px}
   .totals small{font-size:12px}
   .totals dt{font-size:12px}
-  .scrollHint{font-size:12px}
+  .tools{font-size:13px}
+  .panel .tools button{padding-inline:0}
+  .panel .month button{font-size:12px;gap:3px}
+  .panel footer{font-size:12px}
+  .totals>div:before{inset-inline:6px}
   .table thead small{display:block}
   .table tbody th{font-size:13px}
   .heading h2{font-size:16px}
@@ -88,7 +125,14 @@
   .table :is(th,td){padding-inline:1px}
   .table tbody th{font-size:12px}
   .table thead th{font-size:11.5px}
-  .table thead th:last-child{width:31%}
+  .table thead th:last-child{width:32%}
+  .table th:first-child{width:21%}
+  .totals{grid-template-columns:1fr}
+  .totals>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px}
+  .totals dt{flex-direction:row;text-align:left}
+  .totals dd{text-align:right}
+  .totals small{font-size:11px;min-width:76px}
+  .panel .month button{font-size:11px}
   .totals dt,.totals small{font-size:11.5px}
   .totals>div{padding-inline:3px}
 }

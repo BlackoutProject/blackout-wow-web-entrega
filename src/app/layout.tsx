@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/react";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { DailyVisit } from "@/components/DailyVisit";
 import localFont from "next/font/local";
 import { BlackoutCursor } from "@/components/BlackoutCursor";
@@ -123,12 +123,12 @@ export default async function RootLayout({
             __html: JSON.stringify({ ...websiteJsonLd, description: lang === "es" ? SITE_DESCRIPTION : metadataTranslations["/"][lang].description }),
           }}
         />
+        {process.env.VERCEL_ENV === "production" && <DailyVisit />}
         <LanguageProvider initialLanguage={lang}>
           <AuthProvider><InterfaceSoundProvider>{children}</InterfaceSoundProvider></AuthProvider>
         </LanguageProvider>
         <BlackoutCursor />
-        {process.env.VERCEL === "1" && <Analytics />}
-        {process.env.VERCEL_ENV === "production" && <DailyVisit />}
+        {process.env.VERCEL_ENV === "production" && <SiteAnalytics />}
       </body>
     </html>
   );

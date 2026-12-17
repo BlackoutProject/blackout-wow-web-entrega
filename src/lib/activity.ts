@@ -80,6 +80,26 @@ export function periodReport(data: Activity, from:string, to:string) {
   return {days, columns:activityColumns.map(range)};
 }
 
+// Only group the selected days. A month with no coverage stays unknown,
+// while a measured month with no registrations is a genuine zero.
+export function calendarMonths(data:Activity, days:string[]) {
+  const groups = new Map<string,string[]>();
+  for (const day of days) {
+    const key=day.slice(0,7);
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key)!.push(day);
+  }
+  return Array.from(groups,([key,dates])=>{
+    const report=periodReport(data,dates[dates.length-1],dates[0]);
+    return {key,...report};
+  });
+}
+
+export function activityCSV(data:Activity, days:string[], headers:string[], separator=";") {
+  const rows=days.map(day=>[day,...activityColumns.map(key=>dailyValue(data,day,key)??"")]);
+  return "\ufeff"+[headers,...rows].map(row=>row.join(separator)).join("\r\n")+"\r\n";
+}
+
 export function trend(data:Activity,days:string[],metric:Metric) {
   const covered=days.filter(day=>dailyValue(data,day,metric)!==null).reverse();
   const monthly=covered.length>62;
