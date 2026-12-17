@@ -30,27 +30,31 @@
 .panel .periodLabel{margin-bottom:10px}
 .overview{margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:18px}
 .overview dl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.overview dl div,.tiles[data-compact=true]>div{background:#12191f;border:1px solid var(--line);padding:12px;border-radius:7px;flex:1 0 120px}
-.overview dt,.tiles[data-compact=true] small{font-size:13px;color:#c0c6cb}
-.overview dd{font-size:26px;margin:0;color:#ffdfaa;font-weight:650}
-.tiles[data-compact=true]{display:block}
-.tiles[data-compact=true]>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.tiles[data-compact=true] small{margin-left:auto}
+.overview dl div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1 1 152px;background:#12191f;border:1px solid var(--line);padding:11px 14px;border-radius:7px}
+.overview dt{font-size:13px;color:#c0c6cb}
+.overview dd{font-size:21px;margin:0;color:#ffdfaa;font-weight:650}
 .periods{gap:6px}
 .periods button{flex:1 0 auto;padding-inline:9px}
-.dates{margin:14px 0 19px;gap:14px}
+.dates{margin:14px 0 12px;gap:14px}
 .dates label{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:550;color:#bec6ce;flex:1;min-width:0}
 .dates input{color-scheme:dark;min-width:0;width:100%;height:42px}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.range{margin:0 0 12px;color:#eed5a9;font-size:14px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tiles[data-compact=true]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel .tiles button:disabled{opacity:1;color:#b1bac3;background:#0002;border-color:#ffffff12}
+.tiles button:disabled :is(svg,strong){color:#9ba6af}
+.tiles button[aria-pressed=true]{background:linear-gradient(145deg,#543c24,#382c21);box-shadow:inset 0 1px #ffda931f}
+.panel .coverage{color:#ebc88d}
 .tiles button{align-items:flex-start;justify-content:flex-start;text-align:left;flex-direction:column;padding:14px 12px;gap:6px;background:#ffffff04}
 .tiles svg{font-size:22px;color:var(--accent)}
 .tiles strong{font-size:clamp(23px,3vw,29px);line-height:1.15;letter-spacing:-.03em;color:#ffefcf}
 .tiles small{font-size:12px;line-height:1.4;font-weight:450}
 .panel h3{margin:0;color:#e8dcc5;font-family:inherit;font-size:15px;line-height:1.45;font-weight:600;letter-spacing:normal}
 .chart{margin-top:20px}
-.bars{display:flex;gap:clamp(1px,.5cqw,5px);height:94px;margin-top:12px;border-bottom:1px solid #c1a4737a;background:repeating-linear-gradient(0deg,transparent 0 30px,#ffffff0c 30px 31px)}
+.bars{display:flex;gap:clamp(1px,.5cqw,5px);height:94px;margin-top:32px;border-bottom:1px solid #c1a4737a;background:repeating-linear-gradient(0deg,transparent 0 30px,#ffffff0c 30px 31px)}
 .bars span{flex:1;display:flex;align-items:flex-end;justify-content:center;min-width:0}
-.bars i{display:block;width:100%;max-width:48px;min-height:1px;border-radius:3px 3px 0 0;background:linear-gradient(#f2cf8b,#af743b)}
+.bars i{display:block;position:relative;width:100%;max-width:48px;min-height:1px;border-radius:3px 3px 0 0;background:linear-gradient(#f2cf8b,#af743b)}
+.bars b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);color:#ffe1a8;font-size:12px;font-weight:600}
 .bars span:hover i{background:#ffdfaa}
 .axis,.detail span,.panel footer,.panel p{font-size:13px;color:#b8c2ca;line-height:1.55}
 .axis{margin-top:6px}
@@ -59,21 +63,22 @@
 .panel .table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:14px;margin:0 0 16px}
 .table :is(th,td){text-align:right;padding:11px 8px;vertical-align:middle;border-bottom:1px solid #ffffff12}
 .table th:first-child{text-align:left}
-.table thead th{color:#bac5ce;font-size:13px;font-weight:550;line-height:1.35}
+.table thead th{overflow-wrap:anywhere;color:#bac5ce;font-size:13px;font-weight:550;line-height:1.35}
 .table tbody th{color:#e7e4dc;font-weight:500;line-height:1.4}
 .table tr:hover{background:#ffffff05}
 .table td[data-active=true]{color:var(--accent);font-weight:650;background:#e4b15808}
 .panel p{margin:6px 0 0}
 .panel [role=alert]{color:#ffbb98}
 .panel footer{border-top:1px solid var(--line);padding-top:12px;margin-top:15px}
-@container (max-width:660px) {
+@container (max-width:760px) {
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tiles:not([data-compact=true]) button:last-child{grid-column:span 2}
   .tiles button{padding:12px;font-size:13px}
   .dates label{flex-direction:column;align-items:flex-start;gap:4px}
   .dates{gap:8px}
   .dates input{font-size:13px;padding:5px}
 }
-@container (max-width:520px) {
+@container (max-width:620px) {
   .panel .table,.table tbody{display:block}
   .table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:7px;border-top:1px solid var(--line);padding:11px 0}
@@ -83,6 +88,9 @@
   .table td[data-active=true]{background:none}
   .periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .periods button{padding:6px 3px;font-size:13px}
+  .periods button:last-child{grid-column:1/-1}
+  .overview dl div{flex-basis:100%}
+  .bars b{font-size:10px}
 }
 @container (max-width:300px){
   .dates{display:grid;grid-template-columns:1fr}

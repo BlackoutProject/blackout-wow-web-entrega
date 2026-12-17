@@ -1,9 +1,10 @@
 import {mergeVisits,pendingSetup} from "../src/lib/activity-visits.ts";
 import test from "node:test";
+import mysql from "mysql2/promise";
 import assert from "node:assert/strict";
 import {GET} from "../src/app/api/account/activity/route.ts";
 import {POST} from "../src/app/api/visits/route.ts";
-import {datesFor, summarize} from "../src/lib/activity.ts";
+import {dailyValue, datesFor, summarize, trend} from "../src/lib/activity.ts";
 import {isActivityOwner,readActivity} from "../src/lib/owner-activity.ts";
 
 const url="https://blackout-wow.com/api/account/activity";
@@ -41,6 +42,7 @@ test("Presets use inclusive dates, handle leap days and previous calendar month"
   assert.equal(select("month").from,"2026-11-17");
   assert.equal(select("quarter").from,"2026-09-17");
   assert.equal(select("all").from,"2026-07-18");
+  assert.deepEqual(select("thisMonth"),{from:"2026-12-01",to:"2026-12-16"});
   assert.deepEqual(select("previous"),{from:"2026-11-01",to:"2026-11-30"});
   assert.equal(datesFor("previous","2027-01-03","2026-01-01").from,"2026-12-01");
   assert.equal(datesFor("month","2024-03-31","2024-01-01").from,"2024-03-01");
@@ -50,12 +52,12 @@ test("Each category keeps its own count, including empty days and interval bound
   const data={days:{"2026-12-03":{web:2,game:5,visitors:7},"2026-12-01":{game:2,characters:8,visitors:5},"2026-12-04":{web:80}}};
   assert.deepEqual(summarize(data,"2026-12-01","2026-12-03"),{
     days:["2026-12-03","2026-12-02","2026-12-01"],
-    totals:{web:2,game:7,characters:8,visitors:12}
+    totals:{web:2,game:7,characters:8,visitors:12,views:0}
   });
 });
 test("Reject cross-origin, automated and opted-out visits without calling MySQL",async()=>{
   for(const changes of [{origin:"https://other.invalid"},{"sec-fetch-site":"cross-site"},{dnt:"1"},{"sec-gpc":"1"},
-    {"user-agent":"Googlebot"},{"x-daily-visit":"0"},{authorization:"Bearer test"},{"content-length":"60"}]){
+    {"user-agent":"Googlebot"},{"x-daily-visit":"0"},{"x-page-view":"2"},{"x-page-view":"1","x-daily-visit":"2"},{authorization:"Bearer test"},{"content-length":"60"}]){
     const headers={origin:"https://blackout-wow.com","x-daily-visit":"1","sec-fetch-site":"same-origin",...changes};
     const result=await POST(new Request("https://blackout-wow.com/api/visits",{method:"POST",headers}));
     assert.equal(result.status,403);
@@ -70,5 +72,43 @@ test("Visits collected before SQL activation stay distinct from registrations",(
   const data={days:{"2026-12-10":{visitors:5,web:10}},starts:{visitors:"2026-12-10"}};
   mergeVisits(data,{"2026-12-09":1,"2026-12-10":2});
   assert.equal(data.starts.visitors,"2026-12-09");
-  assert.deepEqual(summarize(data,"2026-12-09","2026-12-10").totals,{web:10,game:0,characters:0,visitors:8});
+  assert.deepEqual(summarize(data,"2026-12-09","2026-12-10").totals,{web:10,game:0,characters:0,visitors:8,views:0});
+});
+test("Visit history and page views keep separate coverage and count zero only after measurement starts",()=>{
+  const data={days:{"2026-12-16":{visitors:4},"2026-12-17":{visitors:3,views:12}},starts:{visitors:"2026-12-16",views:"2026-12-17"}};
+  const {days,totals}=summarize(data,"2026-12-01","2026-12-18");
+  assert.equal(totals.visitors,7);
+  assert.equal(totals.views,12);
+  assert.equal(dailyValue(data,"2026-12-15","visitors"),null);
+  assert.equal(dailyValue(data,"2026-12-16","views"),null);
+  assert.equal(dailyValue(data,"2026-12-18","visitors"),0);
+  assert.deepEqual(trend(data,days,"views").bars.map(d=>d.value),[12,0]);
+});
+test("Long histories group by calendar month, including partial months and empty days",()=>{
+  const data={days:{"2026-11-15":{game:1},"2026-12-16":{game:2},"2026-12-17":{game:3},"2027-01-31":{game:4}},starts:{game:"2026-11-15"}};
+  const {days}=summarize(data,"2026-09-01","2027-01-31");
+  const {bars,monthly}=trend(data,days,"game");
+  assert.equal(monthly,true);
+  assert.deepEqual(bars.map(d=>d.value),[1,5,4]);
+});
+test("One page per request, one daily browser on first visit, compatible with older tabs",async t=>{
+  const before=process.env;
+  const calls=[];
+  t.mock.method(mysql,"createConnection",async()=>({
+    execute:async(...args)=>{calls.push(args)},query:async(...args)=>{calls.push(args)},end:async()=>{}
+  }));
+  process.env={...before,ARMORY_ENABLED:"true",ARMORY_DB_HOST:"localhost",ARMORY_DB_PORT:"3306",
+    BLACKOUT_MYSQL_TLS_PROFILE:"",ARMORY_DB_USER:"test",ARMORY_DB_PASSWORD:"mock"};
+  try {
+    for(const flags of [{"x-page-view":"1","x-daily-visit":"1"},{"x-page-view":"1","x-daily-visit":"0"},{"x-daily-visit":"1"}]){
+      const headers={origin:"https://blackout-wow.com","sec-fetch-site":"same-origin",...flags};
+      const response=await POST(new Request("https://blackout-wow.com/api/visits",{method:"POST",headers}));
+      assert.equal(response.status,204);
+    }
+    assert.deepEqual(calls,[
+      ["CALL blackout_armory.record_page_view(?)",[1]],
+      ["CALL blackout_armory.record_page_view(?)",[0]],
+      ["CALL blackout_armory.record_daily_visit()"],
+    ]);
+  } finally {process.env=before}
 });

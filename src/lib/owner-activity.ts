@@ -27,19 +27,19 @@ export async function readActivity(db:ReadConnection, identity:Identity):Promise
       "SELECT accounts, (SELECT COUNT(*) FROM characters_public WHERE source='new') AS active_characters FROM totals_public");
     const game=Number(rows[0]?.accounts), characters=Number(rows[0]?.active_characters);
     if(!Number.isSafeInteger(game)||!Number.isSafeInteger(characters)) throw new Error("invalid_totals");
-    return {checkedAt:new Date().toISOString(),starts:{web:null,game:null,characters:null,visitors:null},
+    return {checkedAt:new Date().toISOString(),starts:{web:null,game:null,characters:null,visitors:null,views:null},
       days:{},current:{game,characters}};
   }
 }
 
 async function dailyReport(db:ReadConnection, identity:Identity):Promise<Activity> {
   const [results] = await db.execute<RowDataPacket[][]>(
-    "CALL blackout_armory.read_owner_activity(?,?)",[identity.accountId,identity.username.trim()]);
+    "CALL blackout_armory.read_owner_activity_v2(?,?)",[identity.accountId,identity.username.trim()]);
   const rows = results[0];
   if (!Array.isArray(rows) || !rows.length) throw new AccountSessionError("forbidden",403);
   const now = new Date();
   const data:Activity = {
-    checkedAt:now.toISOString(),starts:{web:null,game:null,characters:null,visitors:null},days:{}
+    checkedAt:now.toISOString(),starts:{web:null,game:null,characters:null,visitors:null,views:null},days:{}
   };
   for (const row of rows) {
     const day = row.day_key, metric:Metric = row.metric;
