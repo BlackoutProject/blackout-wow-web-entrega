@@ -156,13 +156,15 @@ for (language of ['es', 'en', 'pt']) {
 console.log('PASS: showroom stays hidden from guests and opens with a retryable catalog for signed-in accounts.');
 
 // Account navigation must remain accessible even while the account API is loading.
+const perksCopy=await load('src/lib/store-showcase-copy.ts');
 const statusCopy = await load('src/lib/account-status-copy.ts');
 const {AccountStatusDetails} = await load('src/components/AccountStatusPanel.tsx',{
   ...componentMocks,
   '@phosphor-icons/react':Object.assign({},...await Promise.all(
-    ['ArrowClockwise','ArrowUpRight','Clock','Crown','IdentificationBadge','ShieldCheck','ShieldWarning']
+    ['ArrowClockwise','ArrowUpRight','Clock','Crown','Gift','Check','X','IdentificationBadge','ShieldCheck','ShieldWarning']
       .map(icon=>import('@phosphor-icons/react/dist/ssr/'+icon)))),
   '@/lib/account-status-copy':statusCopy,
+  '@/lib/store-showcase-copy':perksCopy,
 });
 const statusSample={checkedAt:1797161000,playedSeconds:912300,highestLevel:255,vipLevel:0,gmLevel:0,ban:null,mute:null};
 for (const lang of ['es','pt','en']) {
@@ -177,7 +179,15 @@ for (const lang of ['es','pt','en']) {
   for(const gmLevel of [2,3,5]) assert.ok(htmlFor({gmLevel}).includes('<strong>'+c.yes+'</strong>'));
   const vip=htmlFor({vipLevel:1,mute:{until:null,onLoginSeconds:600,reason:'Chat'}});
   assert.ok(vip.includes('<strong>'+c.vip+'</strong>') && vip.includes(c.accountWide));
-  assert.doesNotMatch(vip,/Chat|Donor|10 min/i);
+  assert.doesNotMatch(vip.replace(/<dialog[\s\S]+?<\/dialog>/g,''),/Chat|Donor|10 min/i);
+  const benefits=perksCopy.storeShowcaseCopy[lang];
+  assert.ok(vip.includes(c.vipTitle) && vip.includes('aria-haspopup="dialog"'));
+  for(const item of [benefits.instance,benefits.vipItems,benefits.bags,'.vip','.vbuff']) assert.ok(vip.includes(item.replaceAll("&","&amp;")),item);
+  assert.ok(!vip.includes(benefits.mall) && !vip.includes('/cuenta/showroom'));
+  const plus=htmlFor({vipLevel:2});
+  assert.ok(plus.includes(c.plusTitle));
+  for(const item of [benefits.instance,benefits.mall,benefits.gear,benefits.weapons,benefits.keys]) assert.ok(plus.includes(item.replaceAll("&","&amp;")),item);
+  assert.ok(plain.includes(c.compare) && !plain.includes(c.plusTitle));
   const banned=htmlFor({vipLevel:2,ban:{start:1797160000,until:null,reason:'<script>test</script>'}});
   assert.ok(banned.includes(c.plus) && banned.includes(c.permanent) && banned.includes(c.support));
   assert.ok(!banned.includes(c.normal) && !banned.includes('<script>'));

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
-import { ArrowClockwise, ArrowUpRight, ChartBar, Clock, Crown, IdentificationBadge, ShieldCheck, ShieldWarning } from "@phosphor-icons/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { storeShowcaseCopy } from "@/lib/store-showcase-copy";
+import { ArrowClockwise, ArrowUpRight, ChartBar, Check, Clock, Crown, Gift, X, IdentificationBadge, ShieldCheck, ShieldWarning } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { accountSignal } from "@/lib/session-renewal";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
@@ -30,6 +30,49 @@ function statusLabels(data: MyAccountStatus, language: string) {
     role: gmLevel == null ? null : gmLevel === 0 ? c.player : [roles[gmLevel], c.level + " " + gmLevel].filter(Boolean).join(" · "),
     play: duration(data.playedSeconds, language),
   };
+}
+
+function VipBenefits({level, language}: {level:number; language:string}) {
+  const panel = useRef<HTMLDialogElement>(null);
+  const c = accountCopy(language);
+  const vip = storeShowcaseCopy[language.startsWith("es") ? "es" : language.startsWith("pt") ? "pt" : "en"];
+  const active = level === 1 || level === 2;
+  const title = level === 2 ? c.plusTitle : level === 1 ? c.vipTitle : c.compare;
+  return <>
+    <button type="button" className={styles.perksTrigger} aria-haspopup="dialog"
+      onClick={()=>panel.current?.showModal()}>
+      <Gift weight="duotone" aria-hidden="true"/>{active ? c.benefits : c.compare}
+    </button>
+    <dialog ref={panel} className={styles.perks} aria-labelledby="vip-benefits-title"
+      onClick={event=>{if(event.target===event.currentTarget) panel.current?.close()}}>
+      <div className={styles.perksInner}>
+        <header>
+          <Crown weight="duotone" aria-hidden="true"/>
+          <h3 id="vip-benefits-title">{title}</h3>
+          <button type="button" aria-label={c.close} onClick={()=>panel.current?.close()}><X aria-hidden="true"/></button>
+        </header>
+        <p>{level===2 ? vip.plusIntro : vip.vipIntro}</p>
+        <div className={styles.plans} data-single={level===1}>
+          <section>
+            <h4>{level===1 ? vip.account : c.basePerks}</h4>
+            <ul>
+              <li><Check aria-hidden="true"/><div>{vip.instance}<p>{vip.instanceText}</p></div></li>
+              <li><Check aria-hidden="true"/>{vip.vipItems}</li>
+              <li><Check aria-hidden="true"/>{vip.bags}</li>
+              <li><Check aria-hidden="true"/>{vip.vipMenu}<code>.vip</code></li>
+              <li><Check aria-hidden="true"/>{vip.vipBuff}<code>.vbuff</code></li>
+            </ul>
+          </section>
+          {level!==1 && <section>
+            <h4>{c.extras}</h4>
+            <ul>{[vip.mall,vip.gear,vip.weapons,vip.keys].map(item=>
+              <li key={item}><Check aria-hidden="true"/>{item}</li>)}</ul>
+          </section>}
+        </div>
+        <p className={styles.perksHint}>{c.commands}</p>
+      </div>
+    </dialog>
+  </>;
 }
 
 export function AccountStatusDetails({data, language}: {data: MyAccountStatus; language: string}) {
@@ -65,7 +108,7 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
         <dt><Crown weight="duotone"/>{c.plan}</dt>
         <dd><strong>{labels.membership}</strong>
           <span>{vipLevel === 0 ? c.standardInfo : c.accountWide}</span>
-          <Link href="/cuenta/showroom">{c.benefits}<ArrowUpRight/></Link>
+          {vipLevel<=2 && <VipBenefits level={vipLevel} language={language}/>}
         </dd>
       </div>
       <div className={styles.item} data-tone="neutral">

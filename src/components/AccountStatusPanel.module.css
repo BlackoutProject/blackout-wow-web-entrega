@@ -47,3 +47,24 @@
   @keyframes spin {to{transform:rotate(360deg)}}
 }
 @media(prefers-reduced-motion:reduce){.panel a,.panel button{transition:none}}
+.panel .perksTrigger{cursor:pointer;min-height:44px;background:transparent;border:none;text-align:left;padding:5px 0}
+.perks{box-sizing:border-box;width:min(670px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 36px);margin:auto;padding:0;border:1px solid #967140;border-radius:12px;background:linear-gradient(145deg,#292a2e,#121820);color:#e8e4de;box-shadow:0 24px 72px #0009;overscroll-behavior:contain}
+.perks:has([data-single=true]){width:min(440px,calc(100vw - 24px))}
+.perks::backdrop{background:rgb(5 8 12 / 79%)}
+.perksInner{padding:0 clamp(16px,3vw,26px) 18px;background:radial-gradient(ellipse at 12% 0%,#a0672924,transparent 58%)}
+.perksInner header{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:13px 0 11px;background:linear-gradient(120deg,#302c29,#25272d);border-bottom:1px solid #e8bc7838}
+.perksInner header>svg{color:#efc888;flex:none;width:30px;height:30px}
+.panel .perks h3{margin:0;color:#ffe7bd;font-weight:600;font-size:clamp(18px,2.4vw,23px);line-height:1.22;letter-spacing:0;text-wrap:balance}
+.panel .perks button{flex:none;margin-left:auto;justify-content:center;cursor:pointer;width:44px;height:44px;border:1px solid #ffd58545;border-radius:6px;background:#110d092e}
+.perksInner p{margin:14px 0;color:#cdd1d6;font-size:15px;line-height:1.55}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.plans section{background:#0d121875;border:1px solid #c0cddd2b;border-radius:7px;padding:14px}
+.plans section+section{background:linear-gradient(135deg,#865b212b,#211d1699);border-color:#e4b45c5e}
+.plans h4{margin:0 0 10px;color:#f2d39d;font-size:16px;font-weight:600;line-height:1.35;letter-spacing:0}
+.plans ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.plans li{display:flex;align-items:baseline;gap:8px;line-height:1.5;font-size:14px;text-align:left}
+.plans li svg{color:#91d6bb;flex:none;align-self:flex-start;margin-top:3px;width:16px;height:16px}
+.plans li p,.perksInner .perksHint{font-size:13px;color:#bec8d2;margin:3px 0 0}
+.perksInner .perksHint{margin-top:13px}
+.plans code{margin-left:auto;background:#080e1399;border:1px solid #f1c17d47;padding:1px 6px;border-radius:4px;color:#ffdd9e;font-size:14px;user-select:all}
+@media (max-width:575px){.perksInner header{gap:7px}.perksInner header>svg{width:24px;height:24px}.plans section{padding:12px}.plans ul{gap:7px}}
