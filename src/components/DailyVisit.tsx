@@ -22,12 +22,22 @@ async function recordView() {
       first = true;
     }
   } catch { /* Without storage we can count a page, but cannot distinguish browsers. */ }
-  const status = await fetch("/api/visits",{
-    method:"POST", headers:{"X-Page-View":"1","X-Daily-Visit":first?"1":"0"},
-    credentials:"omit", mode:"same-origin", referrerPolicy:"no-referrer",
-    redirect:"error",keepalive:true,cache:"no-store",signal:AbortSignal.timeout(15000)
-  }).catch(()=>null);
-  if (!status?.ok && first && localStorage.getItem(key) === today) localStorage.removeItem(key);
+  // A failed send must not leave the first visit marked as counted. Use a
+  // portable timeout here, including on browsers without AbortSignal.timeout.
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(),15000);
+  try {
+    const status = await fetch("/api/visits",{
+      method:"POST", headers:{"X-Page-View":"1","X-Daily-Visit":first?"1":"0"},
+      credentials:"omit", mode:"same-origin", referrerPolicy:"strict-origin",
+      redirect:"error",keepalive:true,cache:"no-store",signal:controller.signal
+    });
+    if (!status.ok) throw new Error("view_not_saved");
+  } catch {
+    if (first && localStorage.getItem(key) === today) localStorage.removeItem(key);
+    return false;
+  } finally {clearTimeout(timer)}
+  return true;
 }
 
 export function DailyVisit() {
@@ -38,11 +48,15 @@ export function DailyVisit() {
         (navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl ||
         !["blackout-wow.com","www.blackout-wow.com"].includes(location.hostname)) return;
     function count() {
-      if (document.visibilityState !== "visible" || counted.current === path) return;
-      counted.current = path;
+      if (document.visibilityState !== "visible") return;
+      const entry=new Date().toISOString().slice(0,10)+":"+path;
+      if (counted.current === entry) return;
+      counted.current = entry;
       // No page URL, account, cookie or browser ID leaves the browser.
       const write = navigator.locks ? navigator.locks.request(key,recordView) : recordView();
-      const task = write.catch(()=>{}).finally(()=>{if(pending===task) pending=undefined});
+      const task = write.catch(()=>false).then(saved=>{
+        if(!saved && counted.current===entry) counted.current=null;
+      }).finally(()=>{if(pending===task) pending=undefined});
       pending = task;
     }
     count();

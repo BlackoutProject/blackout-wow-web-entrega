@@ -51,8 +51,31 @@ export function summarize(data: Activity, from:string, to:string) {
 // Coverage is independent for each source. A day before measurement began
 // is unknown, even when other sources have a record for the same date.
 export function dailyValue(data:Activity, day:string, metric:Metric) {
+  if (metric === "visitors" && data.visitsIncomplete) return null;
   const first=data.starts[metric];
   return first && day>=first ? data.days[day]?.[metric]??0 : null;
+}
+
+export const activityColumns = ["visitors","web","characters"] as const;
+
+// Dates shown in the report only come from the three visible series.
+// Game account creation can predate the portal by months.
+export function firstReportedDay(data: Activity) {
+  return activityColumns.flatMap(key => {
+    const start=data.starts[key];
+    return start && dailyValue(data,start,key)!==null ? [start] : [];
+  }).sort()[0] ?? data.checkedAt.slice(0,10);
+}
+
+export function periodReport(data: Activity, from:string, to:string) {
+  const first=firstReportedDay(data);
+  const {days,totals}=summarize(data,first>from?first:from,to);
+  function range(metric:Metric) {
+    const start=data.starts[metric];
+    if (!start || dailyValue(data,to,metric)===null) return null;
+    return {from:start>from?start:from, to, total:totals[metric]};
+  }
+  return {days, views:range("views"), columns:activityColumns.map(range)};
 }
 
 export function trend(data:Activity,days:string[],metric:Metric) {

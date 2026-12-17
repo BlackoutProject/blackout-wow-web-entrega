@@ -4,7 +4,7 @@ import mysql from "mysql2/promise";
 import assert from "node:assert/strict";
 import {GET} from "../src/app/api/account/activity/route.ts";
 import {POST} from "../src/app/api/visits/route.ts";
-import {dailyValue, datesFor, summarize, trend} from "../src/lib/activity.ts";
+import {dailyValue, datesFor, firstReportedDay, periodReport, summarize, trend} from "../src/lib/activity.ts";
 import {isActivityOwner,readActivity} from "../src/lib/owner-activity.ts";
 
 const url="https://blackout-wow.com/api/account/activity";
@@ -111,4 +111,36 @@ test("One page per request, one daily browser on first visit, compatible with ol
       ["CALL blackout_armory.record_daily_visit()"],
     ]);
   } finally {process.env=before}
+});
+
+test("Full history shows independent coverage and all days even when the last week is small",()=>{
+  const data={checkedAt:"2026-12-17T17:00:00Z",
+    starts:{web:"2026-07-18",game:"2026-02-01",characters:"2026-11-06",visitors:"2026-12-16",views:"2026-12-17"},
+    days:{
+      "2026-02-01":{game:32},"2026-07-18":{web:1096},"2026-11-06":{characters:562},
+      "2026-12-11":{web:6,characters:11},"2026-12-12":{web:4,characters:6},
+      "2026-12-13":{web:6,characters:7},"2026-12-14":{web:5,characters:7},
+      "2026-12-15":{web:4,characters:3},"2026-12-16":{visitors:4,web:4,characters:6},
+      "2026-12-17":{visitors:3,web:2,characters:5,views:17}
+    }};
+  const from=firstReportedDay(data), to="2026-12-17";
+  assert.equal(from,"2026-07-18");
+  const report=periodReport(data,from,to);
+  assert.equal(report.days.length,153);
+  assert.equal(report.days.at(-1),from);
+  assert.deepEqual(report.columns,[
+    {from:"2026-12-16",to,total:7},{from,to,total:1127},{from:"2026-11-06",to,total:607}
+  ]);
+  assert.deepEqual(report.views,{from:to,to,total:17});
+  const week=periodReport(data,"2026-12-11",to);
+  assert.deepEqual(week.columns.map(c=>c.total),[7,31,45]);
+  assert.equal(week.days.length,7);
+  const oct=periodReport(data,"2026-10-01","2026-10-31");
+  assert.deepEqual(oct.columns,[null,{from:"2026-10-01",to:"2026-10-31",total:0},null]);
+  assert.equal(oct.views,null);
+  assert.equal(periodReport(data,"2000-01-01",to).days.length,153);
+  const incomplete={...data,visitsIncomplete:true};
+  assert.equal(periodReport(incomplete,from,to).columns[0],null);
+  assert.equal(dailyValue(incomplete,to,"visitors"),null);
+  assert.equal(dailyValue(incomplete,to,"web"),2);
 });

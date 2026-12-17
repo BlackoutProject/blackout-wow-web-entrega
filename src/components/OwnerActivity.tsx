@@ -1,10 +1,10 @@
 "use client";
 
 import {useEffect,useState} from "react";
-import {ArrowClockwise, CaretDown, CaretLeft, CaretRight, LockKey} from "@phosphor-icons/react";
+import {ArrowClockwise, CaretDown, LockKey} from "@phosphor-icons/react";
 import {waitForVisit} from "./DailyVisit";
 import {useAuth} from "@/context/AuthContext";
-import {atUTC,dailyValue,datesFor,presets,summarize,type Activity,type Preset} from "@/lib/activity";
+import {activityColumns as columns,atUTC,dailyValue,datesFor,firstReportedDay,periodReport,presets,type Activity,type Preset} from "@/lib/activity";
 import {accountSignal} from "@/lib/session-renewal";
 import css from "./OwnerActivity.module.css";
 
@@ -13,35 +13,36 @@ const copy = {
     title:"Actividad de Blackout", only:"Privado", refresh:"Actualizar", reading:"Consultando registros…",
     failure:"No se pudo actualizar la actividad. Vuelve a intentarlo.", range:"Período", from:"Desde", to:"Hasta",
     error:"Elige un intervalo válido hasta hoy.", date:"Día", updated:"Actualizado",
-    presets:{today:"Hoy",yesterday:"Ayer","3":"Últimos 3 días","5":"Últimos 5 días","7":"Últimos 7 días",thisMonth:"Este mes",previous:"Mes anterior",month:"Último mes hasta hoy",quarter:"Últimos 3 meses",all:"Todo el historial",custom:"Elegir fechas"},
+    presets:{today:"Hoy",yesterday:"Ayer","3":"Últimos 3 días","5":"Últimos 5 días","7":"Últimos 7 días",thisMonth:"Este mes",previous:"Mes anterior",month:"Último mes hasta hoy",quarter:"Últimos 3 meses",all:"Historial disponible",custom:"Elegir fechas"},
     web:"Cuentas web nuevas",characters:"Personajes nuevos",visitors:"Visitas web",total:"Total",
-    prev:"Días más recientes",next:"Días anteriores",empty:"Sin datos para estas fechas.",
-    visits:"Cada navegador cuenta una vez al día.",since:"Visitas desde el",missing:"El guion indica que no hay datos.",
+    empty:"Sin datos para estas fechas.",scroll:"Desplázate para ver los días anteriores",days:"días",
+    visits:"Cada navegador suma una visita al día.",missing:"Un guion indica que no hay registros.",
+    views:"páginas vistas",view:"página vista",reloads:"Incluye las recargas.",detail:"Detalle diario",
     incomplete:"Faltan datos de visitas. Pulsa Actualizar para reintentar.",
   },
   en:{
     title:"Blackout activity", only:"Private", refresh:"Refresh", reading:"Loading activity…",
     failure:"Couldn’t refresh activity. Please try again.", range:"Period", from:"From", to:"To",
     error:"Choose a valid date range ending today or earlier.",date:"Day",updated:"Updated",
-    presets:{today:"Today",yesterday:"Yesterday","3":"Last 3 days","5":"Last 5 days","7":"Last 7 days",thisMonth:"This month",previous:"Previous calendar month",month:"Last 1 month",quarter:"Past 3 months",all:"Full history",custom:"Choose dates"},
+    presets:{today:"Today",yesterday:"Yesterday","3":"Last 3 days","5":"Last 5 days","7":"Last 7 days",thisMonth:"This month",previous:"Previous calendar month",month:"Last 1 month",quarter:"Past 3 months",all:"Available history",custom:"Choose dates"},
     web:"New web accounts",characters:"New characters",visitors:"Web visits",total:"Total",
-    prev:"Newer days",next:"Earlier days",empty:"No data for these dates.",
-    visits:"Each browser counts once a day.",since:"Visits tracked since",missing:"A dash means no data.",
+    empty:"No data for these dates.",scroll:"Scroll for earlier days",days:"days",
+    visits:"Each browser counts as one visit per day.",missing:"A dash means no data.",
+    views:"page views",view:"page view",reloads:"Includes reloads.",detail:"Daily breakdown",
     incomplete:"Some visits are missing. Select Refresh to try again.",
   },
   pt:{
     title:"Atividade do Blackout",only:"Privado",refresh:"Atualizar",reading:"Consultando registros…",
     failure:"Não foi possível atualizar a atividade. Tente novamente.",range:"Período",from:"De",to:"Até",
     error:"Escolha um período válido que termine até hoje.",date:"Dia",updated:"Atualizado",
-    presets:{today:"Hoje",yesterday:"Ontem","3":"Últimos 3 dias","5":"Últimos 5 dias","7":"Últimos 7 dias",thisMonth:"Este mês",previous:"Mês anterior",month:"Último mês até hoje",quarter:"Últimos 3 meses",all:"Todo o histórico",custom:"Escolher datas"},
+    presets:{today:"Hoje",yesterday:"Ontem","3":"Últimos 3 dias","5":"Últimos 5 dias","7":"Últimos 7 dias",thisMonth:"Este mês",previous:"Mês anterior",month:"Último mês até hoje",quarter:"Últimos 3 meses",all:"Histórico disponível",custom:"Escolher datas"},
     web:"Novas contas do site",characters:"Novos personagens",visitors:"Visitas ao site",total:"Total",
-    prev:"Dias mais recentes",next:"Dias anteriores",empty:"Sem dados nestas datas.",
-    visits:"Cada navegador conta uma vez por dia.",since:"Visitas desde",missing:"Um traço indica que não há dados.",
+    empty:"Sem dados nestas datas.",scroll:"Role para ver os dias anteriores",days:"dias",
+    visits:"Cada navegador conta uma visita por dia.",missing:"Um traço indica que não há dados.",
+    views:"visualizações de página",view:"visualização de página",reloads:"Inclui recargas.",detail:"Detalhes por dia",
     incomplete:"Faltam dados de visitas. Selecione Atualizar para tentar de novo.",
   },
 };
-const columns=["visitors","web","characters"] as const;
-const size=7;
 type Language = keyof typeof copy;
 
 export default function OwnerActivity({token,language}:{token:string;language:string}) {
@@ -109,27 +110,25 @@ export default function OwnerActivity({token,language}:{token:string;language:st
 
 function Report({data,lang}:{data:Activity;lang:Language}) {
   const c=copy[lang],today=data.checkedAt.slice(0,10);
-  const first=Object.keys(data.days).sort()[0]||today;
+  const first=firstReportedDay(data);
   const [selected,setSelected]=useState<Preset|"custom">("7");
   const [custom,setCustom]=useState({from:first,to:today});
-  const [offset,setOffset]=useState(0);
   const {from,to}=selected==="custom"?custom:datesFor(selected,today,first);
   const valid=[from,to].every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)) && from>="2000-01-01" && from<=to && to<=today;
-  const {days,totals}=summarize(data,valid?from:today,valid?to:today);
-  const start=Math.min(offset,Math.floor((days.length-1)/size)*size);
+  const {days,columns:summary,views}=periodReport(data,valid?from:today,valid?to:today);
   const fmt=new Intl.DateTimeFormat(lang,{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"});
   const brief=new Intl.DateTimeFormat(lang,{timeZone:"UTC",day:"numeric",month:"short",year:from.slice(0,4)!==to.slice(0,4)?"numeric":undefined});
-  const date=(day:string)=>fmt.format(atUTC(day));
+  const span=(start:string,end:string)=>brief.formatRange(atUTC(start),atUTC(end));
   const number=(n:number|null)=>n===null?"—":n.toLocaleString(lang);
-  const since=data.starts.visitors;
-  const missing=columns.some(m=>!data.starts[m] || from<data.starts[m]);
+  const partial=summary.some(item=>!item || item.from>from);
+  const long=days.length>7;
   return <>
     <div className={css.filters}>
       <label className={css.select}>
         <select value={selected} aria-label={c.range} onChange={event=>{
           const next=event.target.value as Preset|"custom";
           if(next==="custom")setCustom({from,to});
-          setSelected(next);setOffset(0);
+          setSelected(next);
         }}>
           {[...presets,"custom" as const].map(p=><option key={p} value={p}>{c.presets[p]}</option>)}
         </select>
@@ -138,31 +137,35 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
       {selected==="custom" ? <div className={css.dates}>
         {(["from","to"] as const).map(field=><label key={field}>{c[field]}
           <input type="date" min="2000-01-01" max={today} value={custom[field]}
-            onChange={event=>{setCustom({...custom,[field]:event.target.value});setOffset(0)}}/></label>)}
+            onChange={event=>{setCustom({...custom,[field]:event.target.value})}}/></label>)}
       </div> : <span aria-live="polite">{fmt.formatRange(atUTC(from),atUTC(to))}</span>}
     </div>
     {data.visitsIncomplete && <p role="alert">{c.incomplete}</p>}
-    {!valid ? <p role="alert">{c.error}</p> : columns.every(m=>dailyValue(data,to,m)===null) ?
+    {!valid ? <p role="alert">{c.error}</p> : summary.every(item=>!item) ?
       <p role="status">{c.empty}</p> : <>
-      <table className={css.table} aria-label={c.title}>
-        <thead><tr><th scope="col">{c.date}</th>{columns.map(m=><th key={m} scope="col">{c[m]}</th>)}</tr></thead>
-        <tbody>
-          {days.length>1 && <tr className={css.total}>
-            <th scope="row">{c.total}</th>
-            {columns.map(m=><td key={m}>{number(dailyValue(data,to,m)===null?null:totals[m])}</td>)}
-          </tr>}
-          {days.slice(start,start+size).map(day=><tr key={day}>
-            <th scope="row"><time dateTime={day} title={date(day)}>{brief.format(atUTC(day))}</time></th>
-            {columns.map(m=><td key={m}>{number(dailyValue(data,day,m))}</td>)}
-          </tr>)}
-        </tbody>
-      </table>
-      {days.length>size && <div className={css.pages}>
-        <button aria-label={c.prev} disabled={!start} onClick={()=>setOffset(start-size)}><CaretLeft aria-hidden="true"/></button>
-        <span aria-live="polite">{1+start}–{Math.min(days.length,start+size)} / {days.length}</span>
-        <button aria-label={c.next} disabled={start+size>=days.length} onClick={()=>setOffset(start+size)}><CaretRight aria-hidden="true"/></button>
-      </div>}
-      <p>{c.visits}{since && from<since && " "+c.since+" "+date(since)+"."}{missing && " "+c.missing}</p>
+      {days.length>1 && <dl className={css.totals} aria-label={c.total}>
+        {summary.map((entry,i)=><div key={columns[i]}>
+          <dt>{c[columns[i]]}</dt>
+          <dd><strong>{number(entry?.total??null)}</strong>
+            {partial && entry && <small>{span(entry.from,entry.to)}</small>}
+          </dd>
+        </div>)}
+      </dl>}
+      <p className={css.note}>{c.visits}{views && <> <b>{number(views.total)} {views.total===1?c.view:c.views}</b> ({span(views.from,views.to)}). {c.reloads}</>}</p>
+      {long && <div className={css.scrollHint}><strong>{days.length} {c.days}</strong><span>{c.scroll} ↓</span></div>}
+      <div key={from+"-"+to} className={css.rows} data-scroll={long}
+        role="region" aria-label={c.detail} tabIndex={long?0:undefined}>
+        <table className={css.table} aria-label={c.title}>
+          <thead><tr><th scope="col">{c.date} <small>UTC</small></th>{columns.map(m=><th key={m} scope="col">{c[m]}</th>)}</tr></thead>
+          <tbody>
+            {days.map(day=><tr key={day}>
+              <th scope="row"><time dateTime={day} title={fmt.format(atUTC(day))}>{brief.format(atUTC(day))}</time></th>
+              {columns.map(m=><td key={m}>{number(dailyValue(data,day,m))}</td>)}
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+      {partial && <p>{c.missing}</p>}
     </>}
     <footer>{c.updated} · <time dateTime={data.checkedAt}>{new Date(data.checkedAt).toLocaleString(lang,{timeZone:"UTC",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})} UTC</time></footer>
   </>;
