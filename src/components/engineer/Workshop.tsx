@@ -13,11 +13,11 @@ import css from "./EngineerChat.module.css";
 
 const labels={
   es:{subtitle:"Ingeniero gnomo · IA",close:"Cerrar",reset:"Nueva conversación",locale:"Idioma del chat",send:"Enviar",
-    ask:"¿Qué necesitas?",private:"No compartas contraseñas ni códigos.",copy:"Copiar",done:"Copiado",manual:"Selecciona la línea para copiarla",hidden:"Mensaje privado oculto",topics:"Temas"},
+    ask:"Escribe tu pregunta…",private:"No compartas contraseñas ni códigos.",copy:"Copiar",done:"Copiado",manual:"Selecciona la línea para copiarla",hidden:"Mensaje privado oculto",topics:"Temas"},
   en:{subtitle:"Gnome engineer · AI",close:"Close",reset:"New conversation",locale:"Chat language",send:"Send",
-    ask:"What do you need?",private:"Keep passwords and codes private.",copy:"Copy",done:"Copied",manual:"Select the line to copy it",hidden:"Private message hidden",topics:"Topics"},
+    ask:"Ask a question…",private:"Keep passwords and codes private.",copy:"Copy",done:"Copied",manual:"Select the line to copy it",hidden:"Private message hidden",topics:"Topics"},
   pt:{subtitle:"Engenheiro gnomo · IA",close:"Fechar",reset:"Nova conversa",locale:"Idioma do chat",send:"Enviar",
-    ask:"Como posso ajudar?",private:"Não compartilhe senhas ou códigos.",copy:"Copiar",done:"Copiado",manual:"Selecione a linha para copiar",hidden:"Mensagem privada oculta",topics:"Temas"}
+    ask:"Digite sua pergunta…",private:"Não compartilhe senhas ou códigos.",copy:"Copiar",done:"Copiado",manual:"Selecione a linha para copiar",hidden:"Mensagem privada oculta",topics:"Temas"}
 };
 const finder=["Buscar personaje","Find a character","Buscar personagem"];
 const podium=["Clasificaciones","Rankings","Classificações"];
@@ -152,7 +152,7 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
       </header>
       <div className={css.thread} ref={log}>
         <div role="log" aria-live="polite" aria-relevant="additions">
-          <p className={css.welcome}>{answers.greet.text}</p>
+          {!latest && <p className={css.welcome}>{answers.greet.text}</p>}
           {turns.map(turn=><div key={turn.id} hidden={browsing} className={css.turn} data-latest={turn===latest}>
             <p className={css.question} dir="auto">{turn.topic==="sensitive"?c.hidden:turn.text??subjects[turn.topic][idx]}</p>
             {turn.probe?<LiveAnswer probe={turn.probe} lang={lang} close={onClose} opened={opened} status={realm.status}/>:
@@ -174,12 +174,12 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
         </div>
       </div>
       <footer className={css.footer}>
-        <div className={css.tools}>
+        {turns.length>0 && <div className={css.tools}>
           <button type="button" onClick={()=>setBrowsing(!browsing)} disabled={!browsing && isMenu}>
             <SquaresFour/>{browsing?["Volver al chat","Back to chat","Voltar ao chat"][idx]:c.topics}
           </button>
-          <button type="button" onClick={()=>{setBrowsing(false);setTurns([]);setDraft("")}} disabled={!turns.length && !draft}><ArrowCounterClockwise/>{c.reset}</button>
-        </div>
+          <button type="button" onClick={()=>{setBrowsing(false);setTurns([]);setDraft("")}}><ArrowCounterClockwise/>{c.reset}</button>
+        </div>}
         <form onSubmit={submit}>
           <input ref={input} value={draft} maxLength={320} placeholder={probe?.kind==="askName"?["Nombre del personaje","Character name","Nome do personagem"][idx]:c.ask} aria-label={c.ask} autoComplete="off"
             enterKeyHint="send" onChange={e=>setDraft(e.target.value)}/>

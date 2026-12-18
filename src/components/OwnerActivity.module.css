@@ -44,16 +44,12 @@
 .dates input{color-scheme:dark;min-width:0;width:100%}
 
 .coverage{flex-wrap:wrap;gap:0 12px;color:#cdd5dc;font-size:14px;line-height:1.45;margin:0 0 10px}
-.panel .coverage button,.panel .month button{
+.panel .month button{
   padding:0;background:none;border:0;color:var(--accent);font-size:inherit;
 }
-.panel .coverage button{justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);border-radius:0}
-.coverage button span{display:inline-flex;align-items:center;gap:7px}
-.coverage button span:first-child{color:#d7e0e9}
-.coverage strong{font-weight:680;color:#f8eaca}
-.panel :is(.coverage,.month) button:hover{background:none;color:#ffe4ae;text-decoration:underline;text-underline-offset:4px}
+.panel .month button:hover{background:none;color:#ffe4ae;text-decoration:underline;text-underline-offset:4px}
 .rows{
-  overflow:auto;max-height:min(65svh,510px);scroll-padding-top:122px;
+  overflow:auto;max-height:min(65svh,510px);scroll-padding-top:160px;
   background:#14191f;border-radius:8px;border:1px solid #ffffff1f;
   scrollbar-color:#83704f #14191f;
 }
@@ -77,6 +73,15 @@
   font-size:clamp(20px,3cqw,27px);font-weight:620;
 }
 .table .total th,.table tbody tr:only-child th{font-size:16px}
+.table .total>*{vertical-align:top}
+.table .total th{padding-top:17px}
+.table .since{
+  display:block;font-size:12px;line-height:1.35;color:#c6d0dc;margin-top:3px;
+  font-weight:450;text-wrap:balance;
+}
+.since time{display:inline-block}
+.table .month button{width:100%;justify-content:flex-start;min-height:44px;text-align:left;overflow-wrap:anywhere}
+.month span::first-letter{text-transform:uppercase}
 .table tbody th{color:#c2cbd4;font-weight:500}
 .table tbody tr+tr>*{border-top:1px solid #ffffff12}
 .table tr[data-today=true] th,.table tr[data-open=true] th{color:var(--accent)}
@@ -102,6 +107,8 @@
   .table :is(th,td):not(:first-child){text-align:center}
   .table thead svg{display:block;margin:0 auto 4px}
   .table thead th{vertical-align:bottom;font-size:13px}
+  .table .month .wide{display:none}
+  .table .month .short{display:inline}
 }
 @container(max-width:600px){
   .filters{flex-wrap:wrap}
@@ -109,7 +116,6 @@
   .panel :is(.select select,.dates input){font-size:16px}
   .range{order:3;flex-basis:100%;padding:0}
   .coverage{font-size:13px}
-  .panel .coverage button{width:100%;gap:8px;flex-wrap:wrap;text-align:left}
   .dates label{flex-direction:column;align-items:start;gap:4px}
   .dates input{padding:6px}
   .table :is(th,td){padding:10px 6px}

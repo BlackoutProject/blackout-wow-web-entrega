@@ -1,10 +1,10 @@
 "use client";
 
 import {Fragment,useEffect,useState} from "react";
-import {ArrowClockwise, ArrowRight, CaretDown, LockKey, DownloadSimple, Eye, UserPlus, ShieldPlus, Info} from "@phosphor-icons/react";
+import {ArrowClockwise, CaretDown, LockKey, DownloadSimple, Eye, UserPlus, ShieldPlus, Info} from "@phosphor-icons/react";
 import {waitForVisit} from "./DailyVisit";
 import {useAuth} from "@/context/AuthContext";
-import {activityCSV,calendarMonths,activityColumns as columns,atUTC,dailyValue,datesFor,firstReportedDay,comparableReport,presets,type Activity,type Preset} from "@/lib/activity";
+import {activityCSV,calendarMonths,activityColumns as columns,atUTC,dailyValue,datesFor,firstReportedDay,periodReport,presets,type Activity,type Preset} from "@/lib/activity";
 import {accountSignal} from "@/lib/session-renewal";
 import css from "./OwnerActivity.module.css";
 
@@ -17,8 +17,8 @@ const copy = {
     web:"Cuentas", characters:"Personajes", views:"Páginas vistas", short:"Vistas", total:"Total",
     empty:"Sin datos para estas fechas.",month:"Mes",csv:"Descargar CSV",unavailable:"Sin registro",
     registered:"Cuentas web nuevas",recruits:"Personajes nuevos",detail:"Actividad por fecha",
-    coverage:"Registramos las páginas vistas desde el",common:"Comparar",info:"Cómo se mide",
-    help:"Cada apertura o recarga cuenta como una vista. Las altas corresponden a la web y los personajes al reino Blackout. Solo se suman períodos completos. Un guion indica que faltan datos.",
+    coverage:"Registramos las páginas vistas desde el",since:"Desde",info:"Cómo se mide",
+    help:"Cada apertura o recarga suma una vista. Contamos las altas de la web y los personajes de Blackout. «Desde» indica cuándo empezó el registro. Un guion significa que no hay datos.",
   },
   en:{
     title:"Blackout activity", only:"Private", refresh:"Refresh", reading:"Loading activity…",
@@ -28,8 +28,8 @@ const copy = {
     web:"Accounts", characters:"Characters", views:"Page views", short:"Views", total:"Total",
     empty:"No data for these dates.",month:"Month",csv:"Download CSV",unavailable:"No data",
     registered:"New web accounts",recruits:"New characters",detail:"Activity by date",
-    coverage:"Page view tracking began on",common:"Compare",info:"How it works",
-    help:"Each page load or reload counts as a view. Signups are for the website and characters are from the Blackout realm. Totals require full coverage. A dash means data is missing.",
+    coverage:"Page view tracking began on",since:"Since",info:"How it works",
+    help:"Each page load or reload counts as a view. We count website signups and Blackout characters. “Since” marks the start of tracking. A dash means there’s no data.",
   },
   pt:{
     title:"Atividade do Blackout",only:"Privado",refresh:"Atualizar",reading:"Consultando registros…",
@@ -39,8 +39,8 @@ const copy = {
     web:"Contas", characters:"Personagens", views:"Páginas vistas", short:"Vistas", total:"Total",
     empty:"Sem dados nestas datas.",month:"Mês",csv:"Baixar CSV",unavailable:"Sem dados",
     registered:"Novas contas do site",recruits:"Novos personagens",detail:"Atividade por data",
-    coverage:"As visualizações são registradas desde",common:"Comparar",info:"Como funciona",
-    help:"Cada abertura ou recarga de página conta como uma visualização. As contas são do site e os personagens são do reino Blackout. Só somamos períodos completos. Um traço indica que faltam dados.",
+    coverage:"As visualizações são registradas desde",since:"Desde",info:"Como funciona",
+    help:"Cada abertura ou recarga conta como uma visualização. Contamos os cadastros no site e os personagens de Blackout. “Desde” indica o início do registro. Um traço indica que não há dados.",
   },
 };
 type Language = keyof typeof copy;
@@ -119,18 +119,27 @@ export default function OwnerActivity({token,language}:{token:string;language:st
   </section>;
 }
 
+const periodKey="blackout.activity.period";
+function initialPeriod():Preset {
+  try {
+    const saved=sessionStorage.getItem(periodKey);
+    return presets.find(p=>p===saved)??"all";
+  } catch {return "all"}
+}
+
 function Report({data,lang}:{data:Activity;lang:Language}) {
   const c=copy[lang],today=data.checkedAt.slice(0,10);
   const first=firstReportedDay(data);
-  const [selected,setSelected]=useState<Preset|"custom">("today");
+  const [selected,setSelected]=useState<Preset|"custom">(initialPeriod);
   const [expanded,setExpanded]=useState<string|null>(null);
   const [custom,setCustom]=useState({from:first,to:today});
   const {from,to}=selected==="custom"?custom:datesFor(selected,today,first);
   const valid=[from,to].every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)) && from>="2000-01-01" && from<=to && to<=today;
-  const {days,totals,partials}=comparableReport(data,valid?from:today,valid?to:today);
+  const {days,columns:summary}=periodReport(data,valid?from:today,valid?to:today);
   const fmt=new Intl.DateTimeFormat(lang,{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"});
   const brief=new Intl.DateTimeFormat(lang,{timeZone:"UTC",day:"numeric",month:"short",year:from.slice(0,4)!==to.slice(0,4)?"numeric":undefined});
   const monthFormat=new Intl.DateTimeFormat(lang,{timeZone:"UTC",month:"short",year:from.slice(0,4)!==to.slice(0,4)?"numeric":undefined});
+  const fullMonth=new Intl.DateTimeFormat(lang,{timeZone:"UTC",month:"long",year:from.slice(0,4)!==to.slice(0,4)?"numeric":undefined});
   const labels=[c.views,c.registered,c.recruits];
   const icons=[Eye,UserPlus,ShieldPlus];
   const number=(n:number|null)=>n===null?"—":n.toLocaleString(lang);
@@ -138,9 +147,10 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
   const hasData=valid && days.length>0;
   const viewsStart=data.starts.views;
   const showCoverage=hasData && viewsStart && viewsStart>to;
-  const dateRange=(start:string,end:string)=>brief.formatRange(atUTC(start),atUTC(end));
+  const dateRange=()=>typeof fmt.formatRange==="function"?fmt.formatRange(atUTC(from),atUTC(to)):
+    [from,to].map(day=>fmt.format(atUTC(day))).join(" – ");
   const shortDay=(day:string)=>brief.format(atUTC(day)).replace(/ de /g," ").replaceAll(".","");
-  const grouped=days.length>31;
+  const grouped=days.length>31 && days[0].slice(0,7)!==days[days.length-1].slice(0,7);
   const months=grouped?calendarMonths(data,days):[];
   function download() {
     const file=activityCSV(data,days,[c.date+" UTC",...labels],lang==="en"?",":";");
@@ -151,9 +161,17 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  function cells(values:(number|null)[]) {
-    return values.map((value,i)=><td key={columns[i]} data-missing={value===null}
-      title={value===null?c.unavailable:undefined}>{number(value)}</td>);
+  function cells(values:(number|null)[],entries?:typeof summary) {
+    return values.map((value,i)=>{
+      // Coverage dates stay visible in the sticky totals row as months expand.
+      const first=entries?.[i]?.from;
+      const start=first && first>from?first:undefined;
+      return <td key={columns[i]} data-missing={value===null}
+        title={value===null?c.unavailable:undefined}>
+        {number(value)}
+        {start && <small className={css.since}>{c.since} <time dateTime={start}>{shortDay(start)}</time></small>}
+      </td>;
+    });
   }
   function dailyRows(list:string[]) {
     return list.map(day=><tr key={day} data-today={day===today}>
@@ -167,6 +185,10 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
         <select value={selected} aria-label={c.range} onChange={event=>{
           const next=event.target.value as Preset|"custom";
           if(next==="custom")setCustom({from,to});
+          try {
+            if(next==="custom")sessionStorage.removeItem(periodKey);
+            else sessionStorage.setItem(periodKey,next);
+          } catch { /* Storage is optional in private browsing. */ }
           setExpanded(null);
           setSelected(next);
         }}>
@@ -174,7 +196,7 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
         </select>
         <CaretDown aria-hidden="true"/>
       </label>
-      {selected!=="custom" && !single && <span className={css.range} aria-live="polite">{fmt.formatRange(atUTC(from),atUTC(to))}</span>}
+      {selected!=="custom" && !single && <span className={css.range} aria-live="polite">{dateRange()}</span>}
       {hasData && <button className={css.download} type="button" aria-label={c.csv} title={c.csv} onClick={download}>
         <DownloadSimple size={17} aria-hidden="true"/>CSV</button>}
     </div>
@@ -186,21 +208,6 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
     {!valid ? <p role="alert">{c.error}</p> : !hasData ?
       <p role="status">{c.empty}</p> : <>
       {showCoverage && <div className={css.coverage}>{c.coverage} {fmt.format(atUTC(viewsStart))}.</div>}
-      {partials.length>0 && <div className={css.coverage}>
-        {partials.map(({index,from:start,total})=>{
-          const dates=dateRange(start,to);
-          const label=index===0?c.short:labels[index];
-          return <button type="button" key={columns[index]} aria-label={`${label} ${number(total)} · ${c.common} ${dates}`}
-            onClick={()=>{
-              setCustom({from:start,to});
-              setExpanded(null);
-              setSelected("custom");
-            }}>
-            <span>{label} <strong>{number(total)}</strong></span>
-            <span>{dates} <ArrowRight size={15} aria-hidden="true"/></span>
-          </button>;
-        })}
-      </div>}
       <div key={from+"-"+to} className={css.rows} role="region" aria-label={c.detail}
         tabIndex={days.length>7?0:undefined}>
         <table className={css.table} aria-label={c.title}>
@@ -216,7 +223,7 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
                 </th>;
               })}
             </tr>
-            {!single && <tr className={css.total}><th scope="row">{c.total}</th>{cells(totals)}</tr>}
+            {!single && <tr className={css.total}><th scope="row">{c.total}</th>{cells(summary.map(x=>x?.total??null),summary)}</tr>}
           </thead>
           <tbody>
             {!grouped ? dailyRows(days) : months.map(month=>{
@@ -225,10 +232,12 @@ function Report({data,lang}:{data:Activity;lang:Language}) {
                 <tr className={css.month} data-open={open}>
                   <th scope="row">
                     <button type="button" aria-expanded={open} onClick={()=>setExpanded(open?null:month.key)}>
-                      <CaretDown aria-hidden="true"/>{monthFormat.format(atUTC(month.days[0]))}
+                      <CaretDown aria-hidden="true"/>
+                      <span className={css.wide}>{fullMonth.format(atUTC(month.days[0]))}</span>
+                      <span className={css.short}>{monthFormat.format(atUTC(month.days[0]))}</span>
                     </button>
                   </th>
-                  {cells(month.totals)}
+                  {cells(month.columns.map(x=>x?.total??null))}
                 </tr>
                 {open && dailyRows(month.days)}
               </Fragment>;
