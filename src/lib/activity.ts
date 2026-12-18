@@ -80,6 +80,16 @@ export function periodReport(data: Activity, from:string, to:string) {
   return {days, columns:activityColumns.map(range)};
 }
 
+// A subtotal since measurement began cannot stand in for the selected period.
+// Keep the original bounds on each source for the coverage notice and drilldown.
+export function comparableReport(data: Activity, from:string, to:string) {
+  const {days, columns} = periodReport(data,from,to);
+  const totals = columns.map(entry => entry?.from === from ? entry.total : null);
+  const partials = columns.flatMap((entry,index) =>
+    entry && entry.from>from ? [{index,...entry}] : []);
+  return {days,columns,totals,partials};
+}
+
 // Only group the selected days. A month with no coverage stays unknown,
 // while a measured month with no registrations is a genuine zero.
 export function calendarMonths(data:Activity, days:string[]) {
@@ -90,8 +100,7 @@ export function calendarMonths(data:Activity, days:string[]) {
     groups.get(key)!.push(day);
   }
   return Array.from(groups,([key,dates])=>{
-    const report=periodReport(data,dates[dates.length-1],dates[0]);
-    return {key,...report};
+    return {key,...comparableReport(data,dates[dates.length-1],dates[0])};
   });
 }
 

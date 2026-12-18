@@ -6,10 +6,8 @@
 .heading p { font-size:13px; color:#b0bbc7; margin-top:4px; overflow-wrap:anywhere; }
 .balance { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px; margin:22px 0 6px; }
 .balance strong { font-size:46px; line-height:1.15; font-weight:600; font-variant-numeric:tabular-nums; color:#f0d7a5; overflow-wrap:anywhere; max-width:100%; letter-spacing:-.04em; }
-.balance span { font-size:14px; color:#d5c6ae; }
 .state { display:flex; align-items:center; gap:8px; color:#d0b38b; font-size:12px; font-weight:500; }
 .state:before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; flex:none; }
-.state[data-ready=true] { color:#b9d1ad; }
 .note { font-size:13px; line-height:1.7; color:#b0bbc6; margin-top:16px; max-width:420px; }
 .warning { font-size:13px; line-height:1.7; color:#edc8a4; background:#b67b2612; border-left:2px solid #bd955d; padding:10px 12px; margin-top:16px; }
 .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:22px; }
@@ -29,8 +27,7 @@
 .plus { display:grid; place-items:center; flex:none; width:32px; height:32px; border:1px solid #a9c59e30; border-radius:50%; color:#b6d6a8; background:#557e3f14; font-size:13px; font-weight:600; }
 .history li strong { display:block; font-size:13px; color:#dee3e7; font-weight:500; overflow-wrap:anywhere; }
 .history time { display:block; font-size:12px; color:#a0aebb; margin-top:4px; }
-.unit { font-size:11px; color:#a99b80; }
 .empty { font-size:13px; line-height:1.8; color:#a9b5c1; padding:24px 0 6px; }
 @media(max-width:700px) { .panel{grid-template-columns:1fr} .overview{padding:22px} .panel>.history{border-left:0;border-top:1px solid #b5c3cc20;padding:22px} .heading h2{font-size:19px} }
-@media(max-width:370px) { .overview,.history,.panel>.history{padding:18px} .heading{gap:10px} .coin{width:44px;height:44px} .actions{align-items:stretch;flex-direction:column} .unit{display:none} }
+@media(max-width:370px) { .overview,.history,.panel>.history{padding:18px} .heading{gap:10px} .coin{width:44px;height:44px} .actions{align-items:stretch;flex-direction:column} }
 @media(prefers-reduced-motion:reduce) { .actions a,.actions button{transition:none} }

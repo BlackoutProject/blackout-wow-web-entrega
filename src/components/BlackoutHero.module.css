@@ -93,42 +93,7 @@
   clip-path:polygon(0 40%,calc(100% - 8px) 40%,calc(100% - 4px) 0%,100% 50%,calc(100% - 4px) 100%,calc(100% - 8px) 60%,0 60%);
 }
 .profile::after { transform:scaleX(-1); }
-.facts {
-  width:min(100%,520px);
-  margin:26px auto 0;
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-}
-.facts div {
-  position:relative;
-  display:flex;
-  flex-direction:column-reverse;
-  justify-content:flex-end;
-  align-items:center;
-  gap:6px;
-  padding:4px;
-}
-.facts div+div::before {
-  content:"";
-  position:absolute;
-  inset:0 auto 0 0;
-  width:1px;
-  background:linear-gradient(transparent,#dcb57673 38% 62%,transparent);
-}
-.facts dt { color:#d5d9df; font-size:clamp(13px,1vw,15px); line-height:1.4; text-wrap:balance; }
-.facts dd {
-  margin:0;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  font:600 clamp(20px,1.65vw,27px)/1.25 var(--font-geist-sans),sans-serif;
-  color:#ffdfaa;
-  letter-spacing:-.02em;
-  white-space:nowrap;
-  text-shadow:0 2px 6px #0008;
-}
-.facts svg { color:#e7b66b; width:1em; height:1em; }
-.actions { display:flex; justify-content:center; align-items:stretch; gap:14px; margin:28px auto 0; width:min(100%,500px); }
+.actions { display:flex; justify-content:center; align-items:stretch; gap:14px; margin:32px auto 0; width:min(100%,500px); }
 .hero .actions :global(.wc-button) {
   flex:1 1 0;
   justify-content:center;
@@ -184,7 +149,6 @@
   .layout { padding-block:20px 62px; min-height:clamp(590px,calc(100svh - 78px),742px); }
   .crest { width:clamp(220px,min(25.5vw,39vh),314px); margin-bottom:11px; }
   .copy h1 { font-size:clamp(38px,min(4.78vw,9vh),73px); }
-  .facts { margin-top:20px; }
   .actions { margin-top:22px; }
   .discord { margin-top:10px; }
 }
@@ -192,8 +156,6 @@
   .layout { min-height:clamp(585px,80svh,736px); }
   .copy { width:52%; }
   .hero .orc { width:56%; }
-  .facts { grid-template-columns:.94fr .98fr 1.14fr; }
-  .facts dt { font-size:12px; }
   .actions { width:100%; gap:10px; }
   .hero .actions :global(.wc-button) { padding-inline:8px; min-height:52px; font-size:11.5px; }
   .copy .profile { width:94%; font-size:14px; }
@@ -214,10 +176,6 @@
   .emblem { display:flex; align-items:center; height:59vw; margin-inline:-5.55%; }
   .crest { width:min(46vw,250px); margin:0 0 0 1.5vw; }
   .copy h1 { font-size:clamp(29px,9.5vw,58px); }
-  .facts { margin-top:19px; grid-template-columns:.94fr .98fr 1.18fr; }
-  .facts dd {font-size:clamp(16px,4.6vw,22px);gap:5px}
-  .facts dt {font-size:clamp(12px,3.2vw,14px)}
-  .facts div {padding:2px 3px;gap:4px}
   .actions { margin-top:22px; width:min(100%,460px); gap:10px; }
   .hero .actions :global(.wc-button) { min-width:0; padding:13px 7px; gap:8px; min-height:52px; font-size:clamp(11px,3.12vw,13px); letter-spacing:.025em; }
   .actions svg { width:16px; }
@@ -226,8 +184,7 @@
   .explore { bottom:11px; font-size:10px; }
 }
 @media(max-width:359px) {
-  .actions svg,.facts svg { display:none; }
-  .facts { grid-template-columns:.96fr 1fr 1.04fr; }
+  .actions svg { display:none; }
   .actions { gap:8px; }
   .copy .profile { font-size:13px; }
 }
@@ -236,7 +193,6 @@
  .copy [data-hero-reveal] { animation:hero-arrive .7s ease-out both; }
  .copy h1[data-hero-reveal] { animation-delay:.04s; }
  .copy .profile { animation-delay:.08s; }
- .copy .facts { animation-delay:.12s; }
  .copy .actions { animation-delay:.16s; }
  .copy .discord { animation-delay:.22s; }
  .explore svg { animation:explore-drift 2.8s ease-in-out infinite paused; }

@@ -4,18 +4,19 @@ import {useEffect,useRef} from "react";
 import {usePathname} from "next/navigation";
 
 const key = "blackout.visit.day";
-let pending: Promise<unknown> | undefined;
+const writes=new Set<Promise<boolean>>();
 
 // Keep the owner's first read behind this navigation's write, but never
 // hold up the account page if the anonymous counter is slow.
 export async function waitForVisit() {
-  const write = pending;
-  if (!write) return;
+  if (!writes.size) return;
+  const active = [...writes];
+  const write = Promise.all(active);
   let timeout: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([write,new Promise(resolve=>{timeout=setTimeout(resolve,4000)})]);
     // Allow a quick initial read even during an unusually slow write.
-    return pending === write ? {late:write} : undefined;
+    return active.some(task=>writes.has(task)) ? {late:write} : undefined;
   } finally {clearTimeout(timeout)}
 }
 
@@ -55,29 +56,38 @@ export function DailyVisit() {
     if (navigator.doNotTrack === "1" || navigator.webdriver ||
         (navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl ||
         !["blackout-wow.com","www.blackout-wow.com"].includes(location.hostname)) return;
+    if(counted.current!==path) counted.current=null;
+    // Only defer a view that has never been sent. Retrying after a timeout
+    // could double count a write that already reached the database.
+    let deferredDay:string|undefined;
     function count() {
-      if (document.visibilityState !== "visible") return;
-      if (counted.current === path) return;
+      if (document.visibilityState !== "visible" || counted.current === path) return;
+      const today=new Date().toISOString().slice(0,10);
+      if (navigator.onLine===false) {
+        deferredDay ??= today;
+        return;
+      }
       counted.current = path;
-      // No page URL, account, cookie or browser ID leaves the browser.
-      // Start keepalive immediately. Queuing a navigation behind another tab's
-      // network request can lose it when this document is unloaded.
-      const write = recordView();
-      const task = write.catch(()=>false).then(saved=>{
-        if(!saved && counted.current===path) counted.current=null;
-      }).finally(()=>{if(pending===task) pending=undefined});
-      pending = task;
+      if (deferredDay && deferredDay!==today) return;
+      const task=recordView().catch(()=>false);
+      writes.add(task);
+      void task.then(()=>writes.delete(task));
     }
     // Back/forward cache restores a page without remounting React. Only
     // restore on an actual navigation, not when switching between tabs.
     function leave(event:PageTransitionEvent) {
-      if(event.persisted) counted.current=null;
+      if(event.persisted) {
+        counted.current=null;
+        deferredDay=undefined;
+      }
     }
     count();
+    window.addEventListener("online",count);
     window.addEventListener("pagehide",leave);
     window.addEventListener("pageshow",count);
     document.addEventListener("visibilitychange",count);
     return ()=>{
+      window.removeEventListener("online",count);
       window.removeEventListener("pagehide",leave);
       window.removeEventListener("pageshow",count);
       document.removeEventListener("visibilitychange",count);

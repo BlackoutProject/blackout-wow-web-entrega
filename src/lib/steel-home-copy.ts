@@ -2,7 +2,6 @@
 export const steelHomeCopy = {
   es: {
     summary: "WoW 3.3.5a · PvE y PvP",
-    facts: ["Nivel máximo", "Equipo", "Armas legendarias"],
     worldTitle: "Domina el PvE.\nConquista el PvP.",
     classesTitle: "Clases y\nhechizos.",
     classesText: "Juega con un Evocador, un Cazador de demonios o un Monje. Cada clase original de WotLK cuenta con 10 hechizos exclusivos.",
@@ -11,11 +10,9 @@ export const steelHomeCopy = {
     actions: ["Ver las clases", "Explorar los sistemas", "Ver las apariencias"],
     characterTitle: "Apariencias y\ncolecciones.",
     characterText: "Transfigura tu equipo, colecciona monturas y mascotas o elige entre 16 apariencias raciales adicionales.",
-    guideText: "Explora las clases, consulta sus hechizos y descubre cómo mejorar tu equipo.",
   },
   en: {
     summary: "WoW 3.3.5a · PvE & PvP",
-    facts: ["Max level", "Gear tiers", "Legendary weapons"],
     worldTitle: "Master PvE.\nConquer PvP.",
     classesTitle: "Custom classes\nand spells.",
     classesText: "Play as an Evoker, Demon Hunter or Monk. Each of the ten original WotLK classes also has 10 custom spells.",
@@ -24,11 +21,9 @@ export const steelHomeCopy = {
     actions: ["View classes", "Explore systems", "View appearances"],
     characterTitle: "Appearances and\ncollections.",
     characterText: "Transmog your gear and collect mounts and pets. Choose from 16 additional racial appearances alongside the original WotLK options.",
-    guideText: "Explore the classes, browse their spells and learn how to upgrade your gear.",
   },
   pt: {
     summary: "WoW 3.3.5a · PvE e PvP",
-    facts: ["Nível máximo", "Equipamento", "Armas lendárias"],
     worldTitle: "Domine o PvE.\nConquiste o PvP.",
     classesTitle: "Classes e\nfeitiços exclusivos.",
     classesText: "Jogue como Conjurante, Caçador de Demônios ou Monge. Cada uma das dez classes originais de WotLK também recebe 10 feitiços personalizados.",
@@ -37,6 +32,5 @@ export const steelHomeCopy = {
     actions: ["Ver classes", "Explorar sistemas", "Ver aparências"],
     characterTitle: "Aparências e\ncoleções.",
     characterText: "Transmogrifique seu equipamento e colecione montarias e mascotes. Além das opções de WotLK, você pode escolher entre 16 aparências raciais.",
-    guideText: "Explore as classes, confira os feitiços de cada uma e descubra como melhorar seu equipamento.",
   },
 };

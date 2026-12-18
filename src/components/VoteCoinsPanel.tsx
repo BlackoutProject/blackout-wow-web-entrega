@@ -14,10 +14,10 @@ import { LeaderboardLink } from "./armory/LeaderboardLink";
 export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSummary | null; language: string }) {
   const c = voteWalletCopy(language);
   return <section className={styles.history} aria-label={c.history}>
-    <header><ClockCounterClockwise size={21}/><div><h3>{c.history}</h3><p>{c.historyNote}</p></div></header>
+    <header><ClockCounterClockwise size={21}/><div><h3>{c.history}</h3>{summary && summary.history.length>=20 && <p>{c.historyNote}</p>}</div></header>
     {summary ? summary.history.length ? <ol>{summary.history.map(row => <li key={row.id}>
       <span className={styles.plus}>+{row.points}</span><div><strong>{voteDirectory.find(site => site.key === row.provider)?.name ?? row.provider}</strong>
-        <time dateTime={row.at}>{new Date(row.at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time></div><span className={styles.unit}>Vote Coin</span>
+        <time dateTime={row.at}>{new Date(row.at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time></div>
     </li>)}</ol> : <p className={styles.empty}>{c.empty}</p> : <p className={styles.empty}>{c.historyUnavailable}</p>}
   </section>;
 }
@@ -31,8 +31,8 @@ export function VoteCoinsPanel({ accessToken, username }: { accessToken: string;
     <div className={styles.overview}>
       <header className={styles.heading}><span className={styles.coin} aria-hidden="true"><Coins size={32} weight="duotone"/></span>
         <div><h2 id="account-vote-coins-title">{c.title}</h2><p>{username ? `${c.account} · ${username}` : c.total}</p></div></header>
-      <div className={styles.balance} aria-live="polite"><strong>{summary ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong><span>{summary?.balance === "1" ? "Vote Coin" : "Vote Coins"}</span></div>
-      <p className={styles.state} data-ready={status === "ready"}>{status === "loading" ? c.loading : status === "ready" ? c.active : error === "not_ready" ? c.activation : c.unavailable}</p>
+      <div className={styles.balance} aria-live="polite"><strong>{summary ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong></div>
+      {status === "loading" && <p className={styles.state} role="status">{c.loading}</p>}
       {summary?.alias && <p className={styles.note}>{c.alias} · {summary.alias}</p>}
       <p className={styles.note}>{c.note}</p>
       {status === "unavailable" && <p className={styles.warning} role="status">{voteWalletError(language, error)}</p>}

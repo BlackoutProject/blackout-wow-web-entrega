@@ -282,9 +282,6 @@ export default function AccountPage() {
             <h1 className="max-w-xl font-display text-base font-bold tracking-[0.08em] text-white [text-shadow:0_2px_12px_rgba(0,0,0,.95),0_0_28px_rgba(0,0,0,.5)] sm:text-lg md:text-xl">
               {t("account.title")}
             </h1>
-            <p className="mt-2 max-w-md font-sans text-[11px] font-medium leading-snug text-zinc-100 [text-shadow:0_2px_8px_rgba(0,0,0,.92)] sm:max-w-lg sm:text-xs sm:leading-relaxed md:text-[0.8125rem]">
-              {t("account.heroIntro")}
-            </p>
           </div>
         </div>
 
@@ -329,9 +326,6 @@ export default function AccountPage() {
                   </button>
                 </nav>
                 <div className="mt-5 border-t border-white/10 pt-4">
-                  <p className="mb-2.5 font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                    {t("account.navShortcuts")}
-                  </p>
                   <div className="flex flex-col gap-2">
                     <Link
                       href="/recuperar"

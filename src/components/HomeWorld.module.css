@@ -8,9 +8,9 @@
 .heading h2 span { display:block; }
 .heading h2 span+span { color:#e6be85; }
 .heading > p { color:#d0cfca; max-width:64ch; line-height:1.8; font-size:16px; margin:0 auto; text-wrap:balance; }
-.invitation { position:relative; display:grid; grid-template-columns:1fr auto; align-items:center; gap:36px; margin-top:34px; padding:32px 36px; border:var(--bo-rim); border-radius:5px; background:var(--bo-surface); box-shadow:var(--bo-shadow); }
-.invitation h3 { font:600 23px/1.35 var(--font-cinzel),Georgia,serif; color:#ebdfca; }
-.invitation p { max-width:65ch; margin-top:10px; font-size:15px; line-height:1.8; color:#cfccc5; }
+.invitation { display:flex; align-items:center; justify-content:center; gap:24px; margin-top:clamp(24px,4vw,48px); }
+.invitation::before,.invitation::after { content:""; height:1px; flex:1; background:linear-gradient(to right,transparent,#c89f60a6); }
+.invitation::after { transform:scaleX(-1); }
 .invitation :global(.wc-button) { font-size:12px; min-width:230px; }
 .battles { margin:0; }
 .battleGrid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
@@ -36,7 +36,7 @@
 .realmFacts:global(.wc-path-facts) dt small { display:block; margin-top:3px; color:#b4b5b5; font:400 12px/1.5 var(--font-geist-sans),sans-serif; text-wrap:balance; }
 .battleLink { composes:action from './CardFrame.module.css'; }
 .battleFrame { composes:frame from './CardFrame.module.css'; }
-@media(max-width:1000px) { .heading { gap:0; } .battleCopy { padding-inline:25px; } .invitation { gap:25px; } }
+@media(max-width:1000px) { .heading { gap:0; } .battleCopy { padding-inline:25px; } }
 @media(max-width:760px) {
  .world { padding:50px 0 0; }
  .heading { display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:30px; }
@@ -44,9 +44,8 @@
  .heading > p:last-child { padding:0; border:0; }
  .heading h2 { font-size:34px; }
  .heading > p { margin-top:16px; font-size:15px; max-width:55ch; }
- .invitation { display:block; padding:25px; margin-top:25px; }
- .invitation h3 { font-size:22px; }
- .invitation :global(.wc-button) { margin-top:20px; width:100%; }
+ .invitation { gap:10px; }
+ .invitation :global(.wc-button) { min-width:0; max-width:100%; }
  .battleGrid { grid-template-columns:1fr; gap:24px; }
  .battle { min-height:500px; }
  .battleCopy { padding:210px 25px 24px; }

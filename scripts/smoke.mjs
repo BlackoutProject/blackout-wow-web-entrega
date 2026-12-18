@@ -66,7 +66,10 @@ assert.ok(!sitemap.includes('/cuenta'), 'Private account routes must not appear 
 console.log('PASS: retired shop routes redirect to the account showroom, private metadata and sound control');
 // Headings may split their visible text across decorative spans.
 const homeSummary = home.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-for(const fact of ['255','45 World Bosses','Evocador','Cazador de demonios','Monje','10 hechizos exclusivos','Paragon','pase de batalla','T1–T35','V1–V10','Nivel máximo','Armas legendarias','Desata el caos.'])assert.ok(homeSummary.includes(fact),'Missing home summary fact: '+fact);
+for(const fact of ['255','45 World Bosses','Evocador','Cazador de demonios','Monje','10 hechizos exclusivos','Paragon','pase de batalla','Desata el caos.'])assert.ok(homeSummary.includes(fact),'Missing home summary fact: '+fact);
+const hero=home.match(/<section[^>]*aria-labelledby="hero-title"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+assert.ok(hero && !/<dl\b|T1–T35|V1–V10/.test(hero), "Progression details belong in the server guide");
+assert.ok(hero.includes('href="/como-conectarme"') && hero.includes('href="/registro"'),"Keep both getting-started actions in the hero");
 const pveFacts = home.match(/<dl class="[^"]*\bwc-path-facts\b[^"]*">([\s\S]*?)<\/dl>/)?.[1] || '';
 assert.deepEqual([...pveFacts.matchAll(/<dt>([^<]+)(?:<small>[^<]+<\/small>)?<\/dt><dd>([^<]+)<\/dd>/g)].map(match=>[match[1],match[2]]), [['Raids en total','35'],['Raids custom','19'],['Mapas custom','30+']], 'Keep the total, custom raid subset and separate custom maps clear on Home');
 assert.match(pveFacts, /Raids custom<small>De las 35 raids del servidor<\/small><\/dt><dd>19<\/dd>/, 'State explicitly that the 19 custom raids are included in the total of 35');

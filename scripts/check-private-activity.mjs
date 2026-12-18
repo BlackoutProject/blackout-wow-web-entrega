@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {GET} from "../src/app/api/account/activity/route.ts";
 import {POST} from "../src/app/api/visits/route.ts";
 import {publicPage} from "../src/lib/public-page.ts";
-import {activityCSV,calendarMonths,dailyValue, datesFor, firstReportedDay, periodReport, summarize, trend} from "../src/lib/activity.ts";
+import {activityCSV,calendarMonths,comparableReport,dailyValue, datesFor, firstReportedDay, periodReport, summarize, trend} from "../src/lib/activity.ts";
 import {isActivityOwner,readActivity} from "../src/lib/owner-activity.ts";
 
 const url="https://blackout-wow.com/api/account/activity";
@@ -186,4 +186,27 @@ test("Analytics uses generic Blackout routes without sensitive links or characte
   }
   assert.equal(publicPage("https://example.com/"),null);
   assert.equal(publicPage("bad"),null);
+});
+
+test("Only equal periods are compared, and a single day with all three measurements is selectable",()=>{
+  const data={checkedAt:"2026-12-18T16:00:00Z",
+    starts:{web:"2026-07-18",game:null,characters:"2026-11-06",visitors:"2026-12-16",views:"2026-12-17"},
+    days:{"2026-12-16":{visitors:4,web:4,characters:6},
+      "2026-12-17":{views:74,web:3,characters:7},"2026-12-18":{views:29,web:2,characters:2}}};
+  const dec=comparableReport(data,"2026-12-01","2026-12-18");
+  assert.deepEqual(dec.totals,[null,9,15]);
+  assert.deepEqual(dec.partials,[{index:0,from:"2026-12-17",to:"2026-12-18",total:103}]);
+  assert.deepEqual(comparableReport(data,dec.partials[0].from,"2026-12-18").totals,[103,5,9]);
+  assert.deepEqual(comparableReport(data,"2026-12-17","2026-12-17").totals,[74,3,7]);
+  const early=comparableReport(data,"2026-12-01","2026-12-15");
+  assert.deepEqual(early.totals,[null,0,0]);
+  assert.equal(early.partials.length,0);
+  assert.deepEqual(calendarMonths(data,dec.days)[0].totals,dec.totals);
+  const all=comparableReport(data,firstReportedDay(data),"2026-12-18");
+  assert.deepEqual(all.totals,[null,9,null]);
+  assert.deepEqual(all.partials.map(p=>[p.index,p.from,p.total]),[[0,"2026-12-17",103],[2,"2026-11-06",15]]);
+  assert.deepEqual(calendarMonths(data,all.days)[1].totals,[null,0,null]);
+  assert.deepEqual(comparableReport(data,"2026-12-16","2026-12-17").partials[0].from,"2026-12-17");
+  assert.equal(comparableReport({...data,starts:{...data.starts,views:null}},"2026-12-17","2026-12-18").partials.length,0);
+  assert.equal(activityCSV(data,dec.days,["UTC","a","b","c"]).split("\r\n")[3],"2026-12-16;;4;6");
 });

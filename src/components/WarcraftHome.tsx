@@ -32,7 +32,7 @@ export default function WarcraftHome() {
         <header className={worldStyles.heading} data-reveal="0"><p className="wc-kicker">{overview.overviewTag}</p><h2 id="world-title"><HeadingLines text={steel.worldTitle}/></h2><p>{overview.overviewIntro}</p></header>
         <HomeBattles copy={overview}/>
         <HomeFeatureShowcase items={highlights} labels={[overview.serverSections[0],overview.serverSections[4],overview.serverSections[5]]} actions={steel.actions} navigationLabel={overview.serverNavigation}/>
-        <div className={worldStyles.invitation} data-reveal="0"><div><h3>{overview.detailsTitle}</h3><p>{steel.guideText}</p></div><Link className="wc-button" href="/servidor">{overview.detailsLink}<ArrowRight size={20} aria-hidden="true"/></Link></div>
+        <div className={worldStyles.invitation} data-reveal="0"><Link className="wc-button" href="/servidor">{overview.detailsLink}<ArrowRight size={20} aria-hidden="true"/></Link></div>
         <GameplayGallery topic="collection" featured/>
       </div>
     </section>
