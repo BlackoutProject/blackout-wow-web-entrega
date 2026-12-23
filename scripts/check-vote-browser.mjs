@@ -84,6 +84,7 @@ try {
       assert.equal(await cards.evaluateAll(nodes=>new Set(nodes.map(n=>n.parentElement.parentElement)).size),1,
         "All voting sites belong to one grid, including those on cooldown");
       assert.equal(await page.locator("#slow-directories").count(),0);
+      assert.equal(await page.locator("#votos [data-provider] ~ a").count(),0,"No secondary links on voting cards");
     };
     await checkDirectory();
     if(popups) {
@@ -106,14 +107,7 @@ try {
         assert.equal(tab.url(),site.url);
         assert.equal(await tab.evaluate(()=>window.opener),null);
         await tab.close();
-        if(site.url!==site.listing) {
-          const fallback=context.waitForEvent("page");
-          await page.locator('[data-provider="'+site.key+'"] ~ a[href="'+site.listing+'"]').click();
-          const profile=await fallback;
-          await profile.getByText("Test directory").waitFor();
-          assert.equal(profile.url(),site.listing);
-          await profile.close();
-        }
+        assert.equal(await card(site.key).locator("..").getByRole("link").count(),0);
       }
       assert.equal(posts.length,siteCount);
       assert.equal(await wallet.locator("time").count(),1);
@@ -125,7 +119,7 @@ try {
       assert.equal(await page.locator("[data-provider] time").count(),voteDirectory.length);
       if(process.env.VOTE_QA_OUTPUT)await page.locator('#votos').screenshot({path:process.env.VOTE_QA_OUTPUT+"/"+width+".png",animations:"disabled"});
       assert.deepEqual(errors,[]);
-      console.log("PASS one grid,",siteCount,"destinations, slow connection, retry, listing fallbacks, credits and timers");
+      console.log("PASS one grid,",siteCount,"destinations, slow connection, retry, clean cards, credits and timers");
       await context.close();
       continue;
     }
@@ -142,6 +136,14 @@ try {
     assert.equal(await enabled(),siteCount,"slow GET");
     await card("gtop100").click();
     await waitForCoin("gtop100");
+    const count=posts.length;
+    const reopened=context.waitForEvent("page");
+    await wallet.locator('a[href="'+voteDirectory.find(s=>s.key==="gtop100").url+'"]').click();
+    const listing=await reopened;
+    await listing.getByText("Test directory").waitFor();
+    assert.equal(visits.length,1);
+    assert.equal(count,posts.length,"popup recovery must not spend another click");
+    await listing.close();
     firstRead.resolve();
     assert.equal(await amount(),"1");
     assert.equal(await enabled(),siteCount-1);
@@ -149,14 +151,7 @@ try {
     await page.reload({waitUntil:"domcontentloaded"});
     await waitForCoin("gtop100");
     assert.equal(await card("gtop100").isDisabled(),true);
-    const count=posts.length;
-    const reopened=context.waitForEvent("page");
-    await page.locator("[data-provider=gtop100] ~ a").click();
-    const listing=await reopened;
-    await listing.waitForLoadState();
-    assert.equal(visits.length,1);
-    assert.equal(count,posts.length,"reopening a site must not spend another click");
-    await page.bringToFront();
+    assert.equal(await card("gtop100").locator("..").getByRole("link").count(),0);
     mode="race";
     await card("gametop").click();
     await postStarted.promise;

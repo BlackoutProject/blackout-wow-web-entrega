@@ -28,7 +28,7 @@ const copy = {
     opening:"Abriendo", saved:"Tu Vote Coin ya está guardada. Puedes volver a Blackout y elegir otra página.",
     slow:"La página tarda en responder", back:"Volver a Blackout", profile:"Ver ficha del servidor",
     gtop:"Espera unos segundos a que GTop100 active el botón «Vote».",
-    failed:"No pudimos confirmar el punto. Reintenta sin duplicarlo.", retry:"Reintentar", reopen:"Volver a abrir", openSite:"Abrir página", check:"Comprobar y votar",
+    failed:"No pudimos confirmar el punto. Reintenta sin duplicarlo.", retry:"Reintentar", check:"Comprobar y votar",
     point:"+1 Vote Coin", wait:"Próxima moneda en", checking:"Comprobando…", locked:"Recibida", unavailable:"No disponible",
     monthly:"1 al mes", monthlyNote:"Nuevo voto el día 1 a las 00:00 UTC", every:"Cada", rules:"Plazos de los directorios", rulesNote:"El contador comienza al registrar tu clic aquí. Cada directorio valida el voto externo y puede aplicar límites por IP o cuenta.",
   },
@@ -42,7 +42,7 @@ const copy = {
     opening:"Opening", saved:"Your Vote Coin is saved. You can return to Blackout and choose another site.",
     slow:"This site is taking a while to respond", back:"Back to Blackout", profile:"View server listing",
     gtop:"Wait a few seconds for GTop100 to enable the Vote button.",
-    failed:"We couldn’t confirm the coin. Retry without double counting.", retry:"Retry", reopen:"Reopen site", openSite:"Open page", check:"Check and vote",
+    failed:"We couldn’t confirm the coin. Retry without double counting.", retry:"Retry", check:"Check and vote",
     point:"+1 Vote Coin", wait:"Next coin in", checking:"Checking…", locked:"Credited", unavailable:"Unavailable",
     monthly:"1 per month", monthlyNote:"Next vote on the 1st at 00:00 UTC", every:"Every", rules:"Directory intervals", rulesNote:"The countdown starts when your click is recorded here. Each directory verifies the external vote and may apply IP or account limits.",
   },
@@ -56,7 +56,7 @@ const copy = {
     opening:"Abrindo", saved:"Seu Vote Coin já foi registrado. Você pode voltar ao Blackout e escolher outro site.",
     slow:"O site está demorando para responder", back:"Voltar ao Blackout", profile:"Ver página do servidor",
     gtop:"Aguarde alguns segundos até o GTop100 ativar o botão Vote.",
-    failed:"Não foi possível confirmar o ponto. Tente de novo sem duplicá-lo.", retry:"Tentar de novo", reopen:"Reabrir site", openSite:"Abrir página", check:"Verificar e votar",
+    failed:"Não foi possível confirmar o ponto. Tente de novo sem duplicá-lo.", retry:"Tentar de novo", check:"Verificar e votar",
     point:"+1 Vote Coin", wait:"Próxima moeda em", checking:"Verificando…", locked:"Recebida", unavailable:"Indisponível",
     monthly:"1 por mês", monthlyNote:"Novo voto no dia 1 às 00:00 UTC", every:"A cada", rules:"Prazos dos diretórios", rulesNote:"O contador começa quando seu clique é registrado aqui. Cada diretório valida o voto externo e pode aplicar limites por IP ou conta.",
   },
@@ -89,7 +89,6 @@ function VoteCard({site,index,c,accessToken,next,seconds,confirmed,onReceipt,onB
   const failed = !waiting && (action === "failed" || action === "session");
   const rule = voteCooldowns[site.key];
   const label = waiting ? c.locked : saving ? c.saving : failed ? c.retry : confirmed ? c.point : c.check;
-  const linkLabel = waiting ? c.reopen : c.openSite;
 
   useEffect(() => () => {
     request.current?.abort();
@@ -163,13 +162,6 @@ function VoteCard({site,index,c,accessToken,next,seconds,confirmed,onReceipt,onB
     </button>
     {failed && <p className={styles.failure} role="status" id={`vote-error-${site.key}`}>{c.failed}</p>}
     {waiting && site.key === "gtop100" && <p className={styles.hint}>{c.gtop}</p>}
-    {(waiting || action === "failed") && <a className={styles.reopen} href={site.url} target="_blank" rel="noopener noreferrer"
-      aria-label={`${linkLabel} · ${site.name}`}>
-      {linkLabel} <ArrowUpRight size={16} aria-hidden="true"/>
-    </a>}
-    {(waiting || action === "failed") && site.url !== site.listing &&
-      <a className={styles.profile} href={site.listing} target="_blank" rel="noopener noreferrer"
-        aria-label={`${c.profile} · ${site.name}`}>{c.profile} <ArrowUpRight size={14}/></a>}
   </div>;
 }
 

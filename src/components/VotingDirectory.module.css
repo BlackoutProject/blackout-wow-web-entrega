@@ -39,23 +39,18 @@
 
 .tile { min-width:0; display:flex; flex-direction:column; }
 .tile>button { flex:1; align-content:space-between; }
-.tile:has(>a,>p)>button { border-bottom-left-radius:0; border-bottom-right-radius:0; }
-.reopen, .failure {
+.tile:has(>p)>button { border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.failure {
   padding:10px 15px; line-height:1.55; border:1px solid #68c59d47; border-top:0;
   background:#152426; font-size:13px;
 }
 .tile>:last-child { border-bottom-left-radius:8px; border-bottom-right-radius:8px; }
-.reopen { display:flex; align-items:center; gap:8px; min-height:46px; color:#b3ead3; font-weight:600; }
-.reopen:hover { background:#203939; }
 .failure { margin:0; color:#f1ce95; background:#28231f; border-color:#c39b594a; }
 .hint { color:#c0c8ce; font-size:13px; line-height:1.6; }
-.hint, .profile {
+.hint {
   margin:0; padding:10px 15px; border:1px solid #68c59d47; border-top:0;
   background:#172125;
 }
-.profile { display:flex; align-items:center; gap:6px; min-height:44px; font-size:13px; color:#e2c594; }
-.profile:hover { background:#272827; text-decoration:underline; }
-.tile>a:focus-visible { outline:2px solid #e4c890; outline-offset:2px; }
 .rules summary { min-height:44px; align-content:center; }
 .tile>button:after { pointer-events:none; }
 @media(max-width:600px) {
