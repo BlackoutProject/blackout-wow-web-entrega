@@ -13,7 +13,8 @@ import {WarcraftSigil} from "./WarcraftSigil";
 const patchDownloadUrl = process.env.NEXT_PUBLIC_PATCH_DOWNLOAD_URL?.trim() || "";
 const links = {
   patch: [
-    { provider: "Storage.to", url: "https://storage.to/vhvKWq4Mr" }
+    { provider: "Storage.to", url: "https://storage.to/vhvKWq4Mr" },
+    { provider: "Google Drive", url: "https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing" }
   ],
   aio: [
     { provider: "Google Drive", url: "https://drive.google.com/file/d/1-w4jnu1TxzwASASyO-qEkN_JURE8NPk-/view?usp=sharing" }

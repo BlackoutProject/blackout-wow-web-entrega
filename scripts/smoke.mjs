@@ -112,8 +112,9 @@ for(const id of ['1-w4jnu1TxzwASASyO-qEkN_JURE8NPk-','1_lURvxnmrZYuwzT5L7uGLgRV4
 assert.ok(!downloads.includes('mega.nz'), 'Addon downloads must only use their Google Drive links');
 for (const path of [freshClientPath, existingClientPath]) {
   for (const url of [
-    'https://storage.to/vhvKWq4Mr'
-  ]) assert.ok(path.includes('href="'+url+'"'), 'Missing patch download: '+url);
+    'https://storage.to/vhvKWq4Mr',
+    'https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing'
+  ]) assert.equal(path.split('href="'+url+'"').length - 1, 1, 'Expected one patch link per installation choice: '+url);
 }
 assert.ok(!downloads.includes('class="connect-downloads"'), 'Downloads must be attached to their installation option, not a separate list');
 console.log('PASS: client and addon downloads appear only in the relevant installation choice; patches appear in both');

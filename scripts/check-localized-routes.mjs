@@ -41,7 +41,12 @@ for (const lang of languages) {
       assert.ok(/<title>[^<]+<\/title>/.test(html), 'Missing title: '+lang+path);
       const metadata = copy[path.startsWith('/tienda') ? '/cuenta/showroom' : path];
       if(path==='/como-conectarme') {
-        for (const url of ['https://storage.to/vhvKWq4Mr', 'https://storage.to/t02fgrgCn', 'https://storage.to/aBsjp0NA6']) {
+        for (const url of [
+          'https://storage.to/vhvKWq4Mr',
+          'https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing',
+          'https://storage.to/t02fgrgCn',
+          'https://storage.to/aBsjp0NA6'
+        ]) {
           assert.ok(html.includes('href="' + url + '"'), 'Updated download missing in ' + lang + ': ' + url);
         }
       }
