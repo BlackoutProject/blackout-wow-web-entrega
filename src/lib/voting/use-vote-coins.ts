@@ -68,7 +68,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
     error: string | null;
   }>({ token: accessToken, summary: null, status: accessToken ? "loading" : "unavailable", error: null });
   const request = useRef<AbortController | null>(null);
-  const checking = useRef<string | null>(null);
+  const checking = useRef<{ token: string; games: boolean; x100: boolean } | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
 
   const refresh = useCallback(async () => {
@@ -77,17 +77,24 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
     request.current = controller;
     setState(previous => ({ token: accessToken, summary: previous.token === accessToken ? previous.summary : null, status: "loading", error: null }));
     try {
-      // Only a pending GamesTop200 attempt requires an API lookup. Other
-      // providers notify the server directly, independently of this browser.
-      const check = checking.current === accessToken;
-      const response = await fetch(check ? "/api/voting/check/gamestop200" : "/api/vote-coins", {
-        method: check ? "POST" : "GET",
-        headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store",
-        signal: accountSignal(10000, controller.signal),
-      });
-      const summary = await readVoteCoinsResponse(check && (response.status === 404 || response.status >= 500) ?
-        await fetch("/api/vote-coins", { cache: "no-store", signal: accountSignal(10000, controller.signal),
-          headers: { Authorization: `Bearer ${accessToken}` } }) : response);
+      const pending = checking.current?.token === accessToken ? checking.current : null;
+      const read = async (site?: "x100top"|"gamestop200") => {
+        const response = await fetch(site ? "/api/voting/check/"+site : "/api/vote-coins", {
+          method:site ? "POST" : "GET", headers:{ Authorization: "Bearer "+accessToken },
+          cache:"no-store", signal:accountSignal(10000,controller.signal),
+        });
+        return readVoteCoinsResponse(response);
+      };
+      const checks = [];
+      if (pending?.games) checks.push(read("gamestop200"));
+      if (pending?.x100) checks.push(read("x100top"));
+      const results = await Promise.allSettled(checks);
+      let verified: VoteClickSummary | null = null;
+      for (const result of results) {
+        if (result.status === "fulfilled") verified = latestSummary(verified,result.value);
+        else if (result.reason instanceof VoteCoinsRequestError && result.reason.message === "session_expired") throw result.reason;
+      }
+      const summary = verified ?? await read();
       if (!controller.signal.aborted) setState(previous => ({
         token: accessToken, summary: latestSummary(previous.token === accessToken ? previous.summary : null, summary),
         status: "ready", error: null,
@@ -141,12 +148,13 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
 
   const active = state.token === accessToken ? state.summary?.providers : undefined;
   const needsCheck = !!active?.some(site => site.key === "gamestop200" && site.pendingUntil);
+  const x100 = !!active?.some(site => site.key === "x100top" && site.lookup === true && site.pendingUntil);
   const hasPending = !!active?.some(site => site.pendingUntil);
   useEffect(() => {
-    checking.current = needsCheck ? accessToken : null;
+    checking.current = { token:accessToken, games:needsCheck, x100 };
     if (!hasPending) return;
     // Returning in the same tab can mount a new wallet after pageshow.
-    const first = needsCheck ? window.setTimeout(() => {
+    const first = needsCheck || x100 ? window.setTimeout(() => {
       if (document.visibilityState === "visible") void refresh();
     }, 1800) : undefined;
     let attempts = 0;
@@ -156,7 +164,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
       if (++attempts >= 8) window.clearInterval(id);
     }, 15000);
     return () => { window.clearTimeout(first); window.clearInterval(id); };
-  }, [accessToken, hasPending, needsCheck, refresh]);
+  }, [accessToken, hasPending, needsCheck, x100, refresh]);
 
   const updateSummary = (summary: VoteClickSummary) => {
     request.current?.abort();

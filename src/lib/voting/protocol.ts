@@ -11,6 +11,26 @@ export function equalSecret(value: unknown, expected: string) {
     timingSafeEqual(digest(value), digest(expected));
 }
 
+function validKey(value: unknown, config: VoteProviderConfig) {
+  if (config.secretHash === undefined) return equalSecret(value, config.secret);
+  return typeof value === "string" && value.length >= 24 && value.length <= 512 &&
+    equalSecret(digest(value).toString("hex"), config.secretHash);
+}
+
+// One malformed listing must never disable unrelated providers.
+export function validProviders(raw: string | undefined) {
+  const valid: Record<string, VoteProviderConfig> = Object.create(null);
+  if (!raw) return valid;
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { return valid; }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return valid;
+  for (const [key, config] of Object.entries(parsed)) {
+    try { Object.assign(valid, parseProviderConfig(JSON.stringify({ [key]: config }))); }
+    catch { /* Invalid entries stay disabled. */ }
+  }
+  return valid;
+}
+
 export function trackingToken(value: unknown): string {
   if (typeof value !== "string" || !/^[A-Za-z0-9_-]{24}$/.test(value)) throw new VoteError("invalid_vote");
   return value;
@@ -71,7 +91,7 @@ export function voteLink(config: VoteProviderConfig, token: string) {
 export function verifyGameTop(config: VoteProviderConfig, body: unknown, eventId: string | null, now = Date.now()): VerifiedVote | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new VoteError("invalid_vote");
   const b = body as Record<string, unknown>;
-  if (!equalSecret(b.secret, config.secret)) throw new VoteError("invalid_confirmation", 403);
+  if (!validKey(b.secret, config)) throw new VoteError("invalid_confirmation", 403);
   if (String(b.server_id) !== config.serverId || b.event !== "vote") throw new VoteError("invalid_vote");
   if (b.test === true) return null;
   if (b.test !== undefined && b.test !== false) throw new VoteError("invalid_vote");
@@ -84,7 +104,7 @@ export function verifyGameTop(config: VoteProviderConfig, body: unknown, eventId
 }
 
 export function verifyPostback(config: VoteProviderConfig, params: URLSearchParams): VerifiedVote | null {
-  if (params.getAll("key").length !== 1 || !equalSecret(params.get("key"), config.secret))
+  if (params.getAll("key").length !== 1 || !validKey(params.get("key"), config))
     throw new VoteError("invalid_confirmation", 403);
   if (params.has("test")) return null;
   const field = config.key === "xtremetop100" ? "custom" : "p_resp";
@@ -97,7 +117,7 @@ export function verifyPostback(config: VoteProviderConfig, params: URLSearchPara
 
 // GTop100 standard POST format. Their success code is the string "0".
 export function verifyGTop100(config: VoteProviderConfig, params: URLSearchParams): VerifiedVote | null {
-  if (params.getAll("pingbackkey").length !== 1 || !equalSecret(params.get("pingbackkey"), config.secret))
+  if (params.getAll("pingbackkey").length !== 1 || !validKey(params.get("pingbackkey"), config))
     throw new VoteError("invalid_confirmation", 403);
   if (params.has("test") || params.getAll("Successful").length !== 1 || params.get("Successful") !== "0")
     return null;
@@ -106,8 +126,37 @@ export function verifyGTop100(config: VoteProviderConfig, params: URLSearchParam
   return { token, eventId: token, votedAt: null };
 }
 
+// JSON pingbacks can mix accepted votes, failures and votes cast outside
+// Blackout. Authenticate the envelope before considering any individual row.
+export function verifyGTopBatch(config: VoteProviderConfig, body: unknown): VerifiedVote[] {
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new VoteError("invalid_vote");
+  const packet = body as Record<string, unknown>;
+  if (!validKey(packet.pingbackkey, config)) throw new VoteError("invalid_confirmation", 403);
+  if (String(packet.siteid) !== "106096" || !Array.isArray(packet.Common) || packet.Common.length > 50)
+    throw new VoteError("invalid_vote");
+  if (packet.test !== undefined && packet.test !== false) return [];
+  const votes: VerifiedVote[] = [];
+  for (const fields of packet.Common) {
+    if (!Array.isArray(fields) || fields.length > 20) continue;
+    const row: Record<string, unknown> = Object.create(null);
+    const valid = fields.every(item => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+      const keys = Object.keys(item);
+      if (keys.length !== 1 || Object.hasOwn(row, keys[0])) return false;
+      row[keys[0]] = item[keys[0]];
+      return true;
+    });
+    if (!valid || (row.success !== 0 && row.success !== "0") || row.test !== undefined ||
+        typeof row.pb_name !== "string" || !/^[0-3][a-f0-9]{23}$/.test(row.pb_name) ||
+        !(typeof row.pb_id === "string" || Number.isSafeInteger(row.pb_id)) ||
+        !/^[1-9]\d{0,19}$/.test(String(row.pb_id))) continue;
+    votes.push({ token: row.pb_name, eventId: "pb:" + row.pb_id, votedAt: null });
+  }
+  return votes;
+}
+
 export function verifyIndex(config: VoteProviderConfig, params: URLSearchParams, authorization: string | null): VerifiedVote {
-  if (!equalSecret(authorization?.match(/^Bearer (\S+)$/i)?.[1], config.secret))
+  if (!validKey(authorization?.match(/^Bearer (\S+)$/i)?.[1], config))
     throw new VoteError("invalid_confirmation", 403);
   const eventId = params.get("vote_id");
   if (params.size !== 4 || params.get("status") !== "success" || params.get("site_id") !== config.serverId ||
@@ -126,7 +175,7 @@ export function verifyX100(config: VoteProviderConfig, params: URLSearchParams, 
 }
 
 export function verifyTopServer(config: VoteProviderConfig, params: URLSearchParams): VerifiedVote {
-  if (params.size !== 2 || !equalSecret(params.get("key"), config.secret))
+  if (params.size !== 2 || !validKey(params.get("key"), config))
     throw new VoteError("invalid_confirmation", 403);
   const token = trackingToken(params.get("reward"));
   return { token, eventId: token, votedAt: null };

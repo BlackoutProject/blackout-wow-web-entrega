@@ -345,3 +345,125 @@ test('production web ledger requires a server-verified session, CSRF check and e
   process.env.VOTE_CLICKS_ENABLED='true';
   assert.throws(configuredWebLedger,{code:'not_ready'});
 });
+
+test("all eleven sites keep distinct verification policies and fail closed",async()=>{
+  const {store}=setup(), api=webLedger(store,undefined,{});
+  const {connectionOptions}=await import("../src/lib/voting/connection-options.ts");
+  const {verifyIndex,verifyTopServer}=await import("../src/lib/voting/protocol.ts");
+  const rows=await api.connections();
+  assert.equal(rows.length,11);
+  const credentials={};
+  for (const {key} of voteDirectory) {
+    const mode=connectionOptions[key].mode;
+    const secret=credentials[key]=digest(randomUUID()).toString("hex");
+    const prepare={key,action:"prepare",secret,serverId:"456"};
+    if (["api","signed","support"].includes(mode)) {
+      await assert.rejects(api.configure("1",prepare),{code:"provider_unavailable"});
+      continue;
+    }
+    const result=await api.configure("1",prepare);
+    assert.equal(result.find(s=>s.key===key).status,"pilot");
+    assert.ok(!JSON.stringify(result).includes(secret));
+    assert.ok(!JSON.stringify(await store.read("votes/v1/0.json")).includes(secret));
+    await assert.rejects(api.configure("1",prepare),{code:"stale"});
+    await assert.rejects(api.start("2",key),{code:"provider_unavailable"});
+    const started=await api.start("1",key);
+    assert.equal(started.credited,false);
+    assert.equal(started.balance,String(Object.keys(credentials).filter(k=>["key","listing","url"].includes(connectionOptions[k].mode)).length-1));
+    assert.ok(!JSON.stringify(started).includes(secret));
+    const cfg=await api.callbackConfig(key);
+    const token=started.url.match(/[0-3][a-f0-9]{23}/)[0];
+    assert.equal(started.url,cfg.voteUrl.replace("{token}",token));
+    assert.equal((await api.connections()).find(s=>s.key===key).status,"pilot");
+    let proof;
+    if (cfg.mode==="gtop100") {
+      proof=verifyGTop100(cfg,new URLSearchParams({pingbackkey:secret,Successful:"0",pingUsername:token}));
+    } else if (cfg.mode==="psi") {
+      proof=verifyIndex(cfg,new URLSearchParams({status:"success",userid:token,site_id:"456",vote_id:"123"}),"Bearer "+secret);
+    } else if(cfg.mode==="topserver") {
+      proof=verifyTopServer(cfg,new URLSearchParams({key:secret,reward:token}));
+    } else if(cfg.mode==="gametop") {
+      proof=verifyGameTop(cfg,{event:"vote",server_id:456,username:token,secret,timestamp:new Date().toISOString()},"event1");
+    } else {
+      const field=key==="xtremetop100"?"custom":"p_resp";
+      assert.throws(()=>verifyPostback(cfg,new URLSearchParams({key:cfg.secretHash,[field]:token})),{code:"invalid_confirmation"});
+      proof=verifyPostback(cfg,new URLSearchParams({key:secret,[field]:token}));
+    }
+    await assert.rejects(api.confirm(key,proof,randomUUID()),{code:"unknown_vote"});
+    assert.equal((await api.confirm(key,proof,cfg.generation)).credited,true);
+    assert.equal((await api.confirm(key,proof,cfg.generation)).credited,false);
+    assert.equal((await api.connections()).find(s=>s.key===key).status,"live");
+    assert.equal((await api.balance("2")).providers.find(s=>s.key===key).verifiable,true);
+    await assert.rejects(api.start("1",key),{code:"cooldown"});
+  }
+  assert.equal((await api.balance("1")).balance,"8");
+  assert.equal((await api.balance("2")).balance,"0");
+  assert.equal((await api.balance("2")).providers.find(s=>s.key==="privateserverhub").verifiable,false);
+  const old=await api.callbackConfig("topg");
+  await api.configure("1",{key:"topg",generation:old.generation,action:"remove"});
+  await assert.rejects(api.callbackConfig("topg"),{code:"provider_unavailable"});
+  assert.equal((await api.balance("1")).balance,"8");
+  await assert.rejects(api.configure("1",{key:"topg",action:"prepare",secret:credentials.epictop100}),{code:"duplicate_key"});
+  await verifyVoteAccounting(store);
+});
+
+test("GTop100 authenticated batches isolate failed, unmatched and duplicated votes",async()=>{
+  const {verifyGTopBatch,validProviders}=await import("../src/lib/voting/protocol.ts");
+  const secret=randomUUID();
+  const valid=validProviders(JSON.stringify({topg:{secret:"invalid"},gtop100:{secret,
+    voteUrl:"https://gtop100.com/World-of-Warcraft/server-106096?vote=1&pingUsername={token}"}}));
+  assert.deepEqual(Object.keys(valid),["gtop100"]);
+  const {store}=setup(),api=webLedger(store,undefined,valid);
+  const start=async account=>new URL((await api.start(account,"gtop100")).url).searchParams.get("pingUsername");
+  const a=await start("1"),b=await start("2");
+  const row=(pb_id,pb_name,success=0)=>[{pb_id},{success},{pb_name}];
+  const body={siteid:106096,pingbackkey:secret,Common:[row(1,a),row(2,b,1),row(3,"visitor"),row(4,b,"0"),row(1,a),[...row(5,b),{success:0}]]};
+  const parse=overrides=>verifyGTopBatch(valid.gtop100,{...body,...overrides});
+  assert.throws(()=>parse({pingbackkey:"bad"}),{code:"invalid_confirmation"});
+  assert.throws(()=>parse({siteid:999}),{code:"invalid_vote"});
+  assert.throws(()=>parse({Common:Array(51).fill(row(1,a))}),{code:"invalid_vote"});
+  assert.deepEqual(parse({test:true}),[]);
+  const proofs=parse({});
+  assert.equal(proofs.length,3);
+  assert.deepEqual(proofs.map(p=>p.eventId),["pb:1","pb:4","pb:1"]);
+  for(const proof of proofs)await api.confirm("gtop100",proof);
+  for (const account of ["1","2"]) assert.equal((await api.balance(account)).balance,"1");
+});
+
+test("only the owner's authenticated session can change verification settings",async t=>{
+  const {GET,POST}=await import("../src/app/api/voting/connections/route.ts");
+  const origin="https://blackout-wow.com",url=origin+"/api/voting/connections";
+  const request=o=>new Request(url,{method:"POST",headers:{authorization:"Bearer test",origin:o,"content-type":"application/json"},
+    body:JSON.stringify({username:"owner",key:"topg",action:"prepare",secret:"a".repeat(64)})});
+  t.mock.method(globalThis,"fetch",async()=>Response.json({accountId:7,username:"player"}));
+  assert.equal((await GET(new Request(url))).status,401);
+  assert.equal((await GET(request(origin))).status,403);
+  assert.equal((await POST(request(origin))).status,403);
+  assert.equal((await POST(request("https://example.invalid"))).status,403);
+});
+
+test("X100Top free API uses only the pending reference and a fresh server vote",async t=>{
+  const {x100Polling}=await import("../src/lib/voting/x100top.ts");
+  const secret=randomUUID(),{store}=setup();
+  let time=Date.now();
+  const api=webLedger(store,()=>new Date(time),{x100top:x100Polling(secret)});
+  const started=await api.start("3","x100top");
+  assert.ok(!JSON.stringify(started).includes(secret));
+  const token=new URL(started.url).searchParams.get("user");
+  let value={voted:false};
+  t.mock.method(globalThis,"fetch",async(url,options)=>{
+    assert.equal(url.origin,"https://x100top.com");
+    assert.equal(url.searchParams.get("user"),token);
+    assert.equal(url.searchParams.get("key"),secret);
+    assert.equal(url.searchParams.has("ip"),false);
+    assert.equal(options.redirect,"error");return Response.json(value);
+  });
+  assert.equal((await api.checkX100("3")).balance,"0");
+  value={voted:true,voted_at:new Date(time-2000).toISOString()};
+  assert.equal((await api.checkX100("3")).balance,"0");
+  time+=6000;
+  value={voted:true,voted_at:new Date(time-1000).toISOString()};
+  assert.equal((await api.checkX100("3")).balance,"1");
+  await assert.rejects(api.checkX100("3"),{code:"unknown_vote"});
+  assert.equal((await api.balance("3")).balance,"1");
+});

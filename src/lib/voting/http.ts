@@ -11,7 +11,7 @@ export function voteFailure(error: unknown) {
   return voteJson({ code: "temporarily_unavailable" }, 503);
 }
 
-async function limitedBody(request: Request, type: string) {
+async function limitedBody(request: Request, type: string, limit = 8192) {
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== type) throw new VoteError("invalid_request", 415);
   if (!request.body) throw new VoteError("invalid_request");
   const reader = request.body.getReader();
@@ -22,7 +22,7 @@ async function limitedBody(request: Request, type: string) {
       const { value, done } = await reader.read();
       if (done) break;
       total += value.byteLength;
-      if (total > 8192) { await reader.cancel(); throw new VoteError("invalid_request", 413); }
+      if (total > limit) { await reader.cancel(); throw new VoteError("invalid_request", 413); }
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
@@ -33,8 +33,8 @@ export async function limitedForm(request: Request) {
   return new URLSearchParams(await limitedBody(request, "application/x-www-form-urlencoded"));
 }
 
-export async function limitedJson(request: Request) {
-  const content = await limitedBody(request, "application/json");
+export async function limitedJson(request: Request, limit = 8192) {
+  const content = await limitedBody(request, "application/json", limit);
   try { return JSON.parse(content) as unknown; }
   catch { throw new VoteError("invalid_request"); }
 }

@@ -2,30 +2,35 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { BlobPreconditionFailedError, get, head, put } from "@vercel/blob";
 import { monthOptions, rankedEntries, utcMonth, type MonthlyRanking } from "../rankings/protocol";
+import { configuredSites, editConnection, overview, type Connections } from "./connections";
+import { x100Polling, x100Proof } from "./x100top";
 import { gamesTopProof } from "./gamestop200";
 import type { VerifiedVote, VoteProviderConfig } from "./types";
 import { nextVoteTime } from "./cooldowns";
 import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./directory";
-import { digest, parseProviderConfig, trackingToken, voteLink, VoteError } from "./protocol";
+import { digest, validProviders, trackingToken, voteLink, VoteError } from "./protocol";
 import type { VoterDirectory } from "../rankings/voter-characters";
 
 // Each committed event is worth one coin. Eligibility, balance, history and the
 // leaderboard all derive from this same log, with no second write to reconcile.
 type Event = [number, VoteDirectoryKey, string];
 const lifetime = 30 * 60 * 1000;
-type Attempt = { token: string; created: number; network?: string };
-type Wallet = { alias: string; events: Event[]; pending?: Partial<Record<VoteDirectoryKey, Attempt>> };
+type Attempt = { token: string; created: number; network?: string; generation?: string };
+type Wallet = { verified?: Partial<Record<VoteDirectoryKey,string>>; alias: string; events: Event[]; pending?: Partial<Record<VoteDirectoryKey, Attempt>> };
 type Ledger = {
   version: 1;
   accounts: Record<string, Wallet>;
+  connections?: Connections;
   // A short-lived reservation binds an IP-only directory to a single wallet.
   reservations?: Record<string, { owner: string; until: number }>;
   proofs?: Record<string, { token: string; until: number }>;
 };
 type Settings = Record<string, VoteProviderConfig>;
 function settings(): Settings {
-  try { return parseProviderConfig(process.env.VOTING_PROVIDERS_JSON); }
-  catch { return Object.create(null); } // Keep old balances readable if configuration is invalid.
+  const configs = validProviders(process.env.VOTING_PROVIDERS_JSON);
+  const lookup = x100Polling(process.env.X100TOP_VOTE_KEY);
+  if (!configs.x100top && lookup) configs.x100top = lookup;
+  return configs;
 }
 function eventReceipt(key: string, eventId: string) {
   const id = digest("confirmed:" + key + ":" + eventId).toString("hex");
@@ -103,14 +108,14 @@ function summary(wallet: Wallet | undefined, now: Date, configs: Settings, netwo
       const next = last && nextVoteTime(key, new Date(last[0]));
       const pending = wallet?.pending?.[key];
       const verifiable = key === "gamestop200" ? !!network : Object.hasOwn(configs, key);
-      const pendingUntil = pending && verifiable && pending.network === (key === "gamestop200" ? network : undefined) &&
+      const pendingUntil = pending && verifiable && pending.generation === configs[key]?.generation && pending.network === (key === "gamestop200" ? network : undefined) &&
         pending.created + lifetime > now.getTime() ? new Date(pending.created + lifetime).toISOString() : null;
-      return { key, verifiable, pendingUntil, nextVoteAt: next && next > now ? next.toISOString() : null };
+      return { key, verifiable, pendingUntil, ...(configs[key]?.mode === "lookup" ? { lookup:true } : {}), nextVoteAt: next && next > now ? next.toISOString() : null };
     }),
   };
 }
 
-export function webLedger(store: Store, clock = () => new Date(), configs = settings()) {
+export function webLedger(store: Store, clock = () => new Date(), base = settings()) {
   function address(accountId: string) {
     const hash = digest("blackout-web-v1:" + accountId);
     return { path: votePaths[hash[0] % votePaths.length], key: hash.toString("hex") };
@@ -126,13 +131,21 @@ export function webLedger(store: Store, clock = () => new Date(), configs = sett
   }
   async function balance(accountId: string, network?: string) {
     const { path, key } = address(accountId);
-    const { ledger } = await store.read(path);
-    return summary(ledger.accounts[key], clock(), configs, network);
+    const primary = store.read(votePaths[0]);
+    const [{ledger}, directory] = await Promise.all([path === votePaths[0] ? primary : store.read(path), primary]);
+    return summary(ledger.accounts[key], clock(), configuredSites(base, directory.ledger.connections, key), network);
   }
 
+  async function callbackConfig(provider: string) {
+    if (Object.hasOwn(base, provider)) return base[provider];
+    if (!voteDirectory.some(s=>s.key===provider)) throw new VoteError("provider_unavailable",409);
+    const config = configuredSites(base,(await store.read(votePaths[0])).ledger.connections)[provider];
+    if (!config) throw new VoteError("provider_unavailable",409);
+    return config;
+  }
   // Reserve a proof globally before appending to a wallet. A retry of the same
   // token can finish an interrupted write. Another wallet cannot reuse it.
-  async function confirm(provider: VoteDirectoryKey, proof: VerifiedVote) {
+  async function confirm(provider: VoteDirectoryKey, proof: VerifiedVote, generation?: string) {
     const token = trackingToken(proof.token);
     if (!/^[0-3][a-f0-9]{23}$/.test(token)) throw new VoteError("invalid_vote");
     const path = votePaths[Number(token[0])];
@@ -144,6 +157,7 @@ export function webLedger(store: Store, clock = () => new Date(), configs = sett
         if (Object.values(ledger.accounts).some(w => w.events.some(event => event[2] === receipt))) return null;
         throw new VoteError("unknown_vote", 404);
       }
+      if (pending.generation !== generation) throw new VoteError("unknown_vote",404);
       const at = proof.votedAt?.getTime() ?? now.getTime();
       if (now.getTime() >= pending.created + lifetime || !Number.isFinite(at) ||
         at < pending.created - 1000 || at > now.getTime() + 120000) throw new VoteError("expired_vote", 410);
@@ -151,7 +165,22 @@ export function webLedger(store: Store, clock = () => new Date(), configs = sett
       if (latest && nextVoteTime(provider, new Date(latest[0])) > now) throw new VoteError("cooldown", 409);
       return wallet;
     }
-    if (!find((await store.read(path)).ledger, clock())) return { credited: false, code: "already_recorded" };
+    // A provider retry after a transient storage failure can complete activation
+    // without issuing another coin. An obsolete key can never enable a new setup.
+    async function activate() {
+      if (!generation) return;
+      await write(votePaths[0], (ledger, now) => {
+        const site = ledger.connections?.[provider];
+        if (!site || site.generation !== generation || site.verifiedAt) return { result:false };
+        site.verifiedAt = now.getTime();
+        return { result:true, save:true };
+      });
+    }
+    const before = (await store.read(path)).ledger;
+    if (!find(before, clock())) {
+      if (generation && Object.values(before.accounts).some(w => w.verified?.[provider] === generation)) await activate();
+      return { credited: false, code: "already_recorded" };
+    }
     if (proof.eventId !== token) {
       await write(votePaths[0], (ledger, now) => {
         const proofs = ledger.proofs ??= {};
@@ -162,23 +191,38 @@ export function webLedger(store: Store, clock = () => new Date(), configs = sett
         return { result: true, save: !existing };
       });
     }
-    return write<{ credited: boolean; code: string }>(path, (ledger, now) => {
+    const recorded = await write<{ credited: boolean; code: string }>(path, (ledger, now) => {
       const wallet = find(ledger, now);
       if (!wallet) return { result: { credited: false, code: "already_recorded" } };
       wallet.events.push([now.getTime(), provider, receipt]);
+      if (generation) (wallet.verified ??= {})[provider] = generation;
       delete wallet.pending![provider];
       return { result: { credited: true, code: "credited" }, save: true };
     });
+    if (recorded.credited) await activate();
+    return recorded;
   }
 
   return {
-    balance, confirm,
+    balance, confirm, callbackConfig,
+    async connections() {
+      return overview(base, (await store.read(votePaths[0])).ledger.connections);
+    },
+    async configure(accountId: string, value: unknown) {
+      return write(votePaths[0], ledger => {
+        const connections = ledger.connections ??= {};
+        editConnection(base, connections, address(accountId).key, value);
+        return {result:overview(base, connections), save:true};
+      });
+    },
     async start(accountId: string, provider: string, ipHash?: string, received?: number) {
       const site = voteDirectory.find(s => s.key === provider);
-      const config = Object.hasOwn(configs, provider) ? configs[provider] : undefined;
-      const network = provider === "gamestop200" ? ipHash : undefined;
-      if (!site || !(provider === "gamestop200" ? network : config)) throw new VoteError("provider_unavailable", 409);
+      if (!site) throw new VoteError("provider_unavailable",409);
       const { path, key } = address(accountId);
+      const configs = configuredSites(base,(await store.read(votePaths[0])).ledger.connections, key);
+      const config = configs[provider];
+      const network = provider === "gamestop200" ? ipHash : undefined;
+      if (!(provider === "gamestop200" ? network : config)) throw new VoteError("provider_unavailable", 409);
       // Direct voting and session validation run concurrently. Use server arrival time only.
       const created = network && received !== undefined ? received : clock().getTime();
       if (network) {
@@ -204,12 +248,24 @@ export function webLedger(store: Store, clock = () => new Date(), configs = sett
         if (latest && nextVoteTime(site.key, new Date(latest[0])) > now) throw new VoteError("cooldown", 409);
         const pending: NonNullable<Wallet["pending"]> = wallet.pending ??= {};
         const prior = pending[site.key];
-        const reuse = prior && prior.created + lifetime > now.getTime() && prior.network === network;
+        const reuse = prior && prior.created + lifetime > now.getTime() && prior.network === network && prior.generation === config?.generation;
         const token = reuse ? prior.token : votePaths.indexOf(path) + randomBytes(12).toString("hex").slice(1);
-        pending[site.key] = reuse ? prior : { token, created, network };
+        pending[site.key] = reuse ? prior : { token, created, network, generation: config?.generation };
         const url = config ? voteLink(config, token) : site.url;
         return { result: { ...summary(wallet, now, configs, ipHash), url, credited: false, code: "pending" }, save: !reuse };
       });
+    },
+    async checkX100(accountId: string, network?: string) {
+      const { path, key } = address(accountId);
+      const config = base.x100top;
+      if (config?.mode !== "lookup") throw new VoteError("provider_unavailable",409);
+      const { ledger } = await store.read(path);
+      const attempt = ledger.accounts[key]?.pending?.x100top;
+      const now = clock().getTime();
+      if (!attempt || attempt.created + lifetime <= now) throw new VoteError("unknown_vote",404);
+      const proof = await x100Proof(config,attempt,now);
+      if (proof) await confirm("x100top",proof);
+      return balance(accountId,network);
     },
     async checkGamesTop(accountId: string, network?: string) {
       const { path, key } = address(accountId);

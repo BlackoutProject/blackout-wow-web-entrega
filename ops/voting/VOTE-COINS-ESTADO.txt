@@ -19,7 +19,29 @@ La IP identifica la conexión y no garantiza la identidad individual. No se
 envían direcciones de jugadores a través de la URL de verificación.
 https://www.gamestop200.com/api
 
-ACTIVACIÓN DE LOS DEMÁS DIRECTORIOS
+CONEXIONES EN MI CUENTA
+Entrar con la cuenta propietaria en /cuenta y desplegar «Conexiones de voto».
+El servicio comprueba tanto el identificador de cuenta como el usuario.
+Abrir el sitio desde el panel, verificar la ficha y guardar allí la dirección.
+Para TopG, EpicTop100, GGServerList, XtremeTop100 y TopServer.live, crear la
+dirección privada y copiarla completa. El directorio debe conservar la clave.
+GTop100, GameTop.gg y PrivateServerIndex usan su propia clave de confirmación.
+Introducirla solo en el panel privado. Para los dos últimos, añadir el ID de la
+ficha. No enviar claves ni URL privadas por chat, correo o capturas de pantalla.
+
+«Preparar prueba» habilita el enlace con seguimiento únicamente para el dueño.
+Votar de forma normal desde /votar cuando el directorio lo permita. Un clic
+o una notificación de prueba no validan la integración. La primera confirmación
+real con el identificador correcto habilita los puntos para los jugadores.
+Si no llega, revisar la ficha y si mantiene el parámetro. En TopServer y
+XtremeTop100 comprobar el formato de seguimiento antes de anunciar puntos.
+«Desconectar» deshabilita la conexión y conserva el historial. No se pueden
+recuperar las claves desde Blackout. Volver a prepararla para cambiar la clave.
+El archivo privado de la primera partición del saldo guarda solo la huella de
+las claves del panel. No restaurar la partición sin conciliar sus movimientos.
+
+CONFIGURACIÓN ALTERNATIVA DESDE EL SERVIDOR
+Las variables del servidor tienen prioridad sobre la configuración del panel.
 Configurar cada ficha desde el panel de propietario y probar su modo real antes
 de habilitar recompensas. En Vercel, VOTING_PROVIDERS_JSON es un objeto privado
 con una entrada por sitio. Cada entrada contiene voteUrl con un único {token},
@@ -40,19 +62,24 @@ el secreto en voteUrl, el repositorio ni variables públicas.
   sin identificador no permite asociar un voto.
 - gametop. POST JSON, serverId, secret e Idempotency-Key. Usar el enlace
   del panel con username={token}. https://gametop.gg/vote-api
-- gtop100. Elegir POST de formulario, no JSON. Configurar pingbackkey como secret.
+- gtop100. Usar formulario o JSON con hasta 50 entradas de la ficha 106096.
+  Configurar pingbackkey como secret.
   https://gtop100.com/World-of-Warcraft/server-106096?vote=1&pingUsername={token}
   Confirmar el formato en https://gtop100.com/test/pingback
 - privateserverindex. GET con credencial Bearer, serverId y userid={token}.
   https://privateserverindex.com/docs/vote-callback
 - x100top. En las fichas que permitan retorno firmado, configurar serverId y la
   clave de firma. Enlace con user={token}. https://x100top.com/vote-rewards/
+  Como alternativa sin Gold, guardar la clave privada de Blackout en la
+  variable X100TOP_VOTE_KEY del servidor y no crear la entrada x100top en
+  VOTING_PROVIDERS_JSON. La consulta identifica al jugador por un código
+  de intento aleatorio. Nunca enviar la dirección IP del jugador.
 - topserver. POST a la URL privada con key y reward. Confirmar primero que el
   enlace de la ficha envía el identificador de seguimiento de Blackout.
 - privateserverhub. Mantener sin recompensa hasta disponer de una confirmación
   autenticada que identifique el voto y la cuenta.
 
-Al cambiar la configuración, desplegar y comprobar con una cuenta de prueba.
+Al cambiar variables del servidor, desplegar y comprobar con una cuenta de prueba.
 Abrir y cerrar sin votar conserva el saldo. Tras el voto válido debe aparecer
 una sola moneda y su contador. Los avisos repetidos no suman otra moneda.
 No probar con votos de jugadores ni exponer datos de las cuentas.

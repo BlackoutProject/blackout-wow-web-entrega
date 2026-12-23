@@ -31,5 +31,5 @@ export type VoteClickSummary = {
   alias?: string;
   history: {id:string;provider:string;at:string;points:number}[];
   serverNow: string;
-  providers: {key: VoteDirectoryKey; nextVoteAt: string | null; verifiable?: boolean; pendingUntil?: string | null}[];
+  providers: {key: VoteDirectoryKey; nextVoteAt: string | null; verifiable?: boolean; lookup?: boolean; pendingUntil?: string | null}[];
 };

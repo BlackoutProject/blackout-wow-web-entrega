@@ -6,9 +6,11 @@ export type VoteSummary = {
 
 export type VoteProviderConfig = {
   key: string;
-  mode: "gametop" | "postback" | "gtop100" | "psi" | "x100top" | "topserver";
+  mode: "gametop" | "postback" | "gtop100" | "psi" | "lookup" | "x100top" | "topserver";
   voteUrl: string;
   secret: string;
+  secretHash?: string;
+  generation?: string;
   serverId?: string;
   minimumCooldown: number;
 };
