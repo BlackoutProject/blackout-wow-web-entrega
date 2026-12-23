@@ -1,0 +1,82 @@
+// Usage: PLAYWRIGHT_CORE=... node scripts/check-downloads-browser.mjs [local origin]
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {existsSync} from "node:fs";
+
+const {chromium} = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE || "playwright-core");
+const edge = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const base = new URL(process.argv[2] || "http://127.0.0.1:4248").origin;
+const browser = await chromium.launch({executablePath:process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined), headless:true});
+
+try {
+  for (const [width, lang] of [[1366,"es"],[390,"es"],[1035,"es"],[320,"pt"],[768,"en"],[961,"pt"],[1440,"en"]]) {
+    const context = await browser.newContext({viewport:{width,height:width>=961?1480:900},serviceWorkers:"block",reducedMotion:"reduce"});
+    await context.addCookies([{name:"lang",value:lang,url:base}]);
+    await context.route("**/*",route=>{
+      const url = new URL(route.request().url());
+      if (url.origin !== base || url.pathname.startsWith("/api/") || route.request().resourceType()==="media") return route.abort();
+      return route.continue();
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror",error=>errors.push(error.message));
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{
+        if (window.rejectCopy) throw Error("Copy denied");
+        window.copiedLine=text;
+      }}});
+    });
+    await page.goto(base+"/como-conectarme#descargas",{waitUntil:"load"});
+    const guide=page.locator(".connection-guided-downloads");
+    await guide.waitFor();
+    await page.evaluate(()=>document.fonts.ready);
+    const links=guide.locator(".connection-download-actions a");
+    const styles=await links.evaluateAll(items=>items.map(a=>{
+      const css=getComputedStyle(a);
+      const box=a.getBoundingClientRect();
+      return {style:[css.fontFamily,css.fontSize,css.fontWeight,css.color,css.opacity],label:a.innerText.trim(),
+        fits:box.left>=0 && box.right<=innerWidth+1 && a.scrollWidth<=a.clientWidth+1 && box.height>=44 && box.height<=56,
+        top:box.top,
+        url:a.href,target:a.target,iconCount:a.querySelectorAll("svg").length};
+    }));
+    assert.equal(styles.length,8);
+    assert.equal(new Set(styles.map(row=>row.url)).size,6);
+    const uniqueStyles=new Set(styles.map(row=>JSON.stringify(row.style)));
+    assert.equal(uniqueStyles.size,1,JSON.stringify(styles));
+    assert.deepEqual(styles[0].style.slice(1),["14px","600","rgb(255, 247, 232)","1"]);
+    assert.ok(styles.every(row=>row.fits && row.iconCount===2 && row.target==="_blank"),JSON.stringify(styles));
+    for (const id of ["nuevo","existente"]) {
+      const article=guide.locator("#instalacion-"+id);
+      assert.equal(await article.locator("li").count(),3);
+      for(const name of ["Google Drive","Storage.to"]) assert.equal(await article.getByText(name,{exact:true}).count(),1);
+    }
+    const output=process.env.GUIDE_QA_OUTPUT;
+    if(output)await guide.screenshot({path:output+"/guide-"+width+".png",animations:"disabled",timeout:10000});
+    if(width>=961) {
+      for (let i=0;i<4;i++) assert.ok(Math.abs(styles[i].top-styles[i+4].top)<=1, "Download alignment "+width+" "+JSON.stringify(styles.map(l=>l.top)));
+    }
+    const first=links.first();
+    await first.hover();
+    await page.keyboard.press("Tab");
+    await first.focus();
+    await first.evaluate(a=>Promise.all(a.getAnimations().map(anim=>anim.finished.catch(()=>{}))));
+    assert.equal(await first.evaluate(a=>getComputedStyle(a).color),styles[0].style[3]);
+    const cmd=guide.locator(".connection-realm-command");
+    await cmd.locator("button").click();
+    assert.equal(await page.evaluate(()=>window.copiedLine),"set realmlist logon.blackout-wow.com");
+    await page.evaluate(()=>{window.rejectCopy=true;});
+    await page.locator("#realmlist button").click();
+    await page.locator('#realmlist [role="status"]').waitFor({state:"visible"});
+    assert.ok((await page.locator('#realmlist [role="status"]').innerText()).length>25);
+    await page.locator(".connection-filemap summary").click();
+    await page.locator(".connection-filemap dl").waitFor();
+    assert.equal(await page.locator(".connection-filemap dt").count(),4);
+    if(output&&[390,1366].includes(width))await page.locator(".connection-filemap").screenshot({path:output+"/folders-"+width+".png",animations:"disabled"});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"page overflow "+width);
+    assert.deepEqual(errors,[]);
+    console.log("PASS",width,lang,"8 consistent links, two install paths, realmlist copy + fallback, folder guide");
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}

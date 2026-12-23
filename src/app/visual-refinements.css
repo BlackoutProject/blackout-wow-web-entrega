@@ -382,36 +382,82 @@
 .connection-updates a { color: #e7c68d; text-decoration: underline; text-underline-offset: 4px; }
 .connection-updates a:hover { color: #fff0d4; }
 .connection-heading { padding-top: 0; }
-.connection-guided-downloads { align-items: stretch; }
-.connection-guided-downloads article { min-width: 0; }
+.connection-guided-downloads article { min-width: 0; scroll-margin-top: 110px; }
 .connection-guided-downloads h2 { line-height: 1.35; }
-.connection-guided-downloads .connection-path-intro { min-height: 80px; max-width: none; color: #d5ccc0; font-size: 14px; }
-.connection-guided-downloads ol { margin: 24px 0 0; padding-left: 20px; gap: 26px; }
-.connection-guided-downloads li { padding-left: 7px; }
+.portal-page .connection-guided-downloads .connection-path-intro,
+.portal-page .connection-guided-downloads li p {
+  max-width: none;
+  color: #e0dfdc;
+  font: 400 15px/1.65 var(--font-geist-sans), system-ui, sans-serif;
+  text-wrap: pretty;
+}
+.connection-guided-downloads ol { margin: 20px 0 0; padding-left: 20px; gap: 20px; }
+.connection-guided-downloads li { padding-left: 7px; min-width: 0; }
 .connection-guided-downloads h3 { color: #ead6b4; font-family: var(--font-cinzel), Georgia, serif; font-size: 17px; line-height: 1.5; }
-.connection-guided-downloads li p { margin-top: 9px; max-width: none; font-size: 14px; line-height: 1.85; }
-.connection-download-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-.connection-guided-downloads .connection-download-actions a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; margin: 0; padding: 13px 16px; border: 1px solid #a68b5f; background: linear-gradient(#624930,#392b21); box-shadow: inset 0 0 0 3px #241b16; color: #f0d7ae; font-family: var(--font-cinzel), Georgia, serif; font-size: 10px; line-height: 1.6; letter-spacing: .6px; text-decoration: none; transition: border-color .2s, background-color .2s; }
-.connection-guided-downloads .connection-download-actions a:hover { border-color: #efd1a1; background: linear-gradient(#7b5936,#4a3425); }
-.connection-guided-downloads .connection-download-actions a:focus-visible { outline: 2px solid #efd1a1; outline-offset: 4px; }
-.connection-sources { margin-top: 16px; }
-.connection-source-name { display: block; margin-bottom: 6px; color: #f0d7ae; font-size: 14px; }
-.connection-sources .connection-download-actions { margin-top: 0; }
-.connection-sources .connection-providers { grid-template-columns: repeat(auto-fit, minmax(min(100%, 154px), 1fr)); }
-.connection-guided-downloads .connection-sources .connection-providers a {
-  justify-content: flex-start;
-  padding: 12px;
+.connection-guided-downloads li p { margin-top: 8px; }
+.connection-guided-downloads li p code {
+  font: 600 1em var(--font-geist-sans), system-ui, sans-serif;
+  color: #fff2d6;
+  overflow-wrap: anywhere;
+}
+.connection-step { display: flex; flex-direction: column; height: 100%; }
+.connection-step .connection-sources,
+.connection-step .connection-realm { padding-top: 16px; margin-top: auto; }
+.connection-sources .connection-download-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 10px;
+}
+.site-shell .portal-main .connection-guided-downloads .connection-sources .connection-download-actions a:any-link {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  min-width: 0;
   gap: 7px;
+  margin: 0;
+  padding: 11px 10px;
+  color: #fff7e8;
   font: 600 14px/1.4 var(--font-geist-sans), system-ui, sans-serif;
   letter-spacing: normal;
   text-transform: none;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
-.connection-providers a svg { flex: none; color: var(--ui-gold, #e5bd80); }
-.connection-providers a span { margin-left: auto; }
-.connection-guided-downloads .connection-realm-link { display: inline-flex; align-items: center; gap: 14px; margin: 14px 0 0; padding: 0; border: 0; }
-.connection-download-updates { margin: 28px 0 0; color: #bfc3ca; font-size: 13px; line-height: 1.8; }
-@media (max-width: 1050px) { .connection-download-actions { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .connection-guided-downloads .connection-path-intro { min-height: 0; } .connection-guided-downloads ol { padding-left: 17px; } }
+.connection-download-actions a svg { flex: none; color: var(--ui-gold, #e5bd80); }
+.connection-download-actions a svg:last-child { margin-left: auto; }
+.connection-guided-downloads li .connection-realm { max-width: 100%; }
+.connection-guided-downloads .connection-realm-command code { font-size: 13px; letter-spacing: normal; }
+.portal-page .connection-realm-command .connect-realmlist { display: flex; align-items: center; justify-content: center; }
+.portal-page .connection-filemap dd p { font-size: 14px; color: #e0dfdc; }
+.portal-page .connection-filemap dd strong { font-size: 15px; color: #fff2d6; }
+.portal-page .connection-filemap .connection-folder-root { margin-top: 18px; font-size: 14px; }
+.portal-page .connection-filemap dt code { max-width: 100%; font-size: 13px; }
+.portal-page .connection-guided-downloads li .connection-realm p[role="status"]:empty { margin: 0; }
+.connection-download-updates { margin: 28px 0 0; color: #dddcd9; font-size: 15px; line-height: 1.7; }
+.portal-page .connection-final-steps .connect-tips p,
+.portal-page .connection-final-steps .connect-tips a { font-size: 15px; letter-spacing: normal; }
+.portal-page .connection-final-steps .connect-tips p { color: #e0dfdc; }
+@media (min-width: 961px) {
+  @supports (grid-template-rows: subgrid) {
+    .portal-page .connection-guided-downloads { align-items: stretch; row-gap: 22px; }
+    .portal-page .connection-guided-downloads article,
+    .connection-guided-downloads article ol { display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: inherit; }
+    .portal-page .connection-guided-downloads article { grid-row: span 4; }
+    .connection-guided-downloads article ol { grid-row: span 3; margin: 0; }
+  }
+}
+@media (max-width: 960px) {
+  .portal-page .connection-guided-downloads { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .connection-guided-downloads ol { padding-left: 17px; }
+  .portal-page .connection-guided-downloads article { padding-inline: clamp(14px, 4vw, 22px); }
+  .connection-guided-downloads li .connection-realm-command { gap: 4px; padding-left: 8px; }
+}
+@media (max-width: 355px) {
+  .connection-guided-downloads li .connection-realm-command { flex-direction: column; padding: 8px; }
+  .connection-guided-downloads li .connection-realm-command button { width: 100%; }
+}
 #preguntas { scroll-margin-top: 0; }
 @media (max-width: 700px) {
   .wc-trailer-pending .wc-wrap { display: block; }

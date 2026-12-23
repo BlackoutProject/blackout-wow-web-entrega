@@ -1,17 +1,17 @@
 const patchStep = {
   es: {
     title: "Parches + WoW.exe",
-    text: "Descarga el paquete desde una de las dos plataformas. Descomprímelo, copia los parches en Data y coloca WoW.exe en la carpeta principal del juego, junto a Data e Interface.",
+    text: "Elige una sola plataforma. Descomprime el paquete, copia los parches en Data y coloca WoW.exe junto a las carpetas Data e Interface.",
     download: "patch"
   },
   en: {
     title: "Patches + WoW.exe",
-    text: "Download the package from either site. Extract it, copy the patches into Data and place WoW.exe in the main game folder alongside Data and Interface.",
+    text: "Choose one download site. Extract the archive, copy the patches into Data and place WoW.exe alongside the Data and Interface folders.",
     download: "patch"
   },
   pt: {
     title: "Patches + WoW.exe",
-    text: "Baixe o pacote por uma das duas plataformas. Descompacte o arquivo, copie os patches para Data e coloque o WoW.exe na pasta principal do jogo, ao lado de Data e Interface.",
+    text: "Escolha apenas uma plataforma. Descompacte o pacote, copie os patches para Data e coloque o WoW.exe ao lado das pastas Data e Interface.",
     download: "patch"
   }
 };
@@ -19,215 +19,215 @@ const patchStep = {
 export const connectionCopy = {
   "es": {
     "badge": "GUÍA OFICIAL · CLIENTE 3.3.5a",
-    "title": "Prepárate para Blackout.",
-    "intro": "Elige la guía según tengas o no World of Warcraft instalado. En cada paso encontrarás los archivos que necesitas y dónde colocarlos.",
+    "title": "Conéctate a Blackout",
+    "intro": "Para jugar necesitas una cuenta de Blackout y WoW 3.3.5a. Si ya tienes cuenta, usa tu nombre de usuario y contraseña del juego.",
     "create": "CREAR CUENTA",
     "login": "YA TENGO CUENTA",
     "optionLabel": "Opción",
-    "fileMapTag": "ARCHIVOS EN SU SITIO",
-    "fileMapTitle": "Cada archivo, en su carpeta.",
-    "fileMapIntro": "Descomprime los paquetes antes de copiar su contenido. Esta es la ubicación de los archivos dentro de tu instalación de WoW.",
+    "fileMapTag": "Instalación",
+    "fileMapTitle": "¿Dónde va cada archivo?",
+    "fileMapIntro": "Si el juego no reconoce un addon, comprueba que su carpeta contenga el archivo .toc directamente.",
     "gameFolder": "Carpeta principal del juego",
     "fileMapItems": [
       { "path": "WoW.exe", "title": "Ejecutable de Blackout", "text": "En la carpeta principal, al mismo nivel que Data e Interface. Utiliza este archivo para abrir el juego." },
       { "path": "Data", "title": "Archivos de parche", "text": "Copia aquí los archivos de parche que hayas extraído del paquete de Blackout." },
-      { "path": "Interface / AddOns", "title": "AIO y Druid C Fix", "text": "Coloca aquí las carpetas descomprimidas de ambos addons. Los clientes de Blackout ya los incluyen." }
+      { "path": "Interface/AddOns", "title": "Carpetas de los addons", "text": "Busca AIO_Client y DruidFix dentro de AddOns. Los clientes de Blackout ya incluyen ambas carpetas." },
+      { "path": "Data/…/realmlist.wtf", "title": "Solo para tu propio cliente", "text": "En Data, entra en la carpeta de tu idioma, por ejemplo esES. Abre realmlist.wtf y guarda la línea de Blackout." }
     ],
     "downloads": "Descargas e instalación",
-    "downloadIntro": "Ambas opciones requieren los parches y WoW.exe de Blackout.",
+    "downloadIntro": "Elige una sola guía. Ambas opciones requieren los parches y WoW.exe de Blackout.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "No tengo World of Warcraft",
-        "intro": "Descarga uno de nuestros clientes. Ambos ya incluyen el realmlist de Blackout y los dos addons: AIO y Druid C Fix.",
+        "title": "Instalar desde cero",
+        "intro": "Los clientes en español e inglés ya incluyen el realmlist de Blackout y los dos addons, AIO y Druid C Fix.",
         "steps": [
           {
             "title": "Descarga el cliente",
-            "text": "Elige enUS (inglés) o esES (español). Descarga el archivo y descomprímelo en una carpeta de tu equipo.",
+            "text": "Elige español (esES) o inglés (enUS). Descomprime el archivo en una carpeta nueva y deja el juego cerrado.",
             "download": "client"
           },
           patchStep.es,
           {
             "title": "Entra a jugar",
-            "text": "Cuando hayas instalado los parches y WoW.exe, abre el juego con el ejecutable de Blackout e inicia sesión. En la selección de personaje, comprueba que AIO y Druid C Fix estén activados. No necesitas descargarlos por separado ni cambiar el realmlist.",
+            "text": "Abre WoW.exe e inicia sesión. En la selección de personaje, abre el menú de addons y comprueba que AIO y Druid C Fix estén activos.",
             "download": "none"
           }
         ]
       },
       {
         "id": "existente",
-        "title": "Ya tengo un cliente 3.3.5a",
-        "intro": "Usa tu instalación de World of Warcraft 3.3.5a. Cierra el juego antes de añadir los archivos de Blackout.",
+        "title": "Ya tengo WoW 3.3.5a",
+        "intro": "Si usas un cliente de otro servidor, haz una copia de la carpeta del juego y trabaja sobre ella con el juego cerrado.",
         "steps": [
           patchStep.es,
           {
             "title": "Instala los dos addons obligatorios",
-            "text": "Descarga AIO y Druid C Fix. Descomprime ambos archivos y copia las carpetas de los addons en Interface/AddOns. Actívalos en la pantalla de selección de personaje.",
+            "text": "Descarga ambos archivos y descomprímelos. Copia las carpetas AIO_Client y DruidFix en Interface/AddOns. Activa los dos addons al elegir personaje.",
             "download": "addons"
           },
           {
             "title": "Configura el realmlist",
-            "text": "Copia la línea del realmlist oficial que aparece al inicio de esta guía y pégala en realmlist.wtf, sustituyendo su contenido. Guarda el archivo y, una vez instalados los parches y los addons, inicia sesión con el WoW.exe de Blackout.",
+            "text": "En Data, abre la carpeta de tu idioma (esES, enUS u otra). Sustituye el contenido de realmlist.wtf por la línea de abajo. Guarda, abre WoW.exe e inicia sesión.",
             "download": "realmlist"
           }
         ]
       }
     ],
     "otherSource": "Otro enlace de descarga",
-    "clientEs": "CLIENTE esES · ESPAÑOL",
-    "clientEn": "CLIENTE enUS · INGLÉS",
-    "realmLink": "VER Y COPIAR REALMLIST",
+    "clientEs": "Español",
+    "clientEn": "Inglés",
     "realmTitle": "Realmlist oficial",
-    "realmHelp": "Solo debes configurarlo si utilizas tu propio cliente. Nuestros clientes enUS y esES ya vienen preparados.",
+    "realmHelp": "Los clientes de Blackout ya están configurados. Usa esta línea si traes tu propio cliente.",
     "copy": "Copiar realmlist",
     "copied": "Realmlist copiado",
-    "copyError": "No se pudo copiar. Selecciona y copia la dirección manualmente.",
+    "copyError": "Copia la línea manualmente si tu navegador bloquea el portapapeles.",
     "updatesIntro": "Para seguir las novedades y actualizaciones de Blackout,",
     "updatesLink": "únete a nuestro Discord",
-    "tips": "Al iniciar el juego",
-    "tipText": "Inicia siempre el juego con el WoW.exe de Blackout. Si olvidaste tu contraseña, puedes recuperarla desde el portal.",
-    "recover": "RECUPERAR CONTRASEÑA"
+    "tips": "¿Problemas para entrar?",
+    "tipText": "Abre el juego con WoW.exe de Blackout y usa tu nombre de usuario del juego. Si olvidaste la contraseña, puedes recuperarla por correo.",
+    "recover": "Recuperar contraseña"
   },
   "en": {
     "badge": "OFFICIAL GUIDE · 3.3.5a CLIENT",
-    "title": "Get ready for Blackout.",
-    "intro": "Choose a guide based on whether you already have World of Warcraft installed. Each step shows you which files to download and where to put them.",
+    "title": "Connect to Blackout",
+    "intro": "You need a Blackout account and WoW 3.3.5a. If you already have an account, use your game username and password.",
     "create": "CREATE ACCOUNT",
     "login": "I HAVE AN ACCOUNT",
     "optionLabel": "Option",
-    "fileMapTag": "FILES IN PLACE",
-    "fileMapTitle": "Every file in the right folder.",
-    "fileMapIntro": "Extract each package before copying its contents. These are the file locations inside your WoW installation.",
+    "fileMapTag": "Installation",
+    "fileMapTitle": "Where does each file go?",
+    "fileMapIntro": "If the game cannot find an addon, check that its .toc file is directly inside the addon folder.",
     "gameFolder": "Main game folder",
     "fileMapItems": [
       { "path": "WoW.exe", "title": "Blackout executable", "text": "In the main folder, alongside Data and Interface. Use this file to launch the game." },
       { "path": "Data", "title": "Patch files", "text": "Copy the patch files extracted from the Blackout package here." },
-      { "path": "Interface / AddOns", "title": "AIO and Druid C Fix", "text": "Place the extracted folders for both addons here. Blackout clients already include them." }
+      { "path": "Interface/AddOns", "title": "Addon folders", "text": "Look for AIO_Client and DruidFix inside AddOns. Blackout clients already include both folders." },
+      { "path": "Data/…/realmlist.wtf", "title": "Only for your own client", "text": "In Data, open your language folder, such as enUS. Open realmlist.wtf and save the Blackout realmlist line." }
     ],
     "downloads": "Downloads and installation",
-    "downloadIntro": "Both options require the Blackout patches and WoW.exe.",
+    "downloadIntro": "Follow one guide. Both require the Blackout patches and WoW.exe.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "I don't have World of Warcraft",
-        "intro": "Download one of our clients. Both already include the Blackout realmlist and both addons: AIO and Druid C Fix.",
+        "title": "Install from scratch",
+        "intro": "The English and Spanish clients already include the Blackout realmlist and both addons, AIO and Druid C Fix.",
         "steps": [
           {
             "title": "Download the client",
-            "text": "Choose enUS (English) or esES (Spanish). Download the archive and extract it into a folder on your computer.",
+            "text": "Choose Spanish (esES) or English (enUS). Extract the archive into a new folder and keep the game closed.",
             "download": "client"
           },
           patchStep.en,
           {
-            "title": "Enter the game",
-            "text": "Once the patches and WoW.exe are installed, launch the game using the Blackout executable and sign in. On the character selection screen, make sure AIO and Druid C Fix are enabled. You don't need to download them separately or change the realmlist.",
+            "title": "Start playing",
+            "text": "Launch WoW.exe and sign in. On the character selection screen, open the AddOns menu and check that AIO and Druid C Fix are enabled.",
             "download": "none"
           }
         ]
       },
       {
         "id": "existente",
-        "title": "I already have a 3.3.5a client",
-        "intro": "Use your World of Warcraft 3.3.5a installation. Close the game before adding the Blackout files.",
+        "title": "I have WoW 3.3.5a",
+        "intro": "If you use a client from another server, make a copy of the game folder. Close the game and use the copy for these steps.",
         "steps": [
           patchStep.en,
           {
             "title": "Install both required addons",
-            "text": "Download AIO and Druid C Fix. Extract both archives and copy the addon folders into Interface/AddOns. Enable both on the character selection screen.",
+            "text": "Download and extract both archives. Copy the AIO_Client and DruidFix folders into Interface/AddOns. Enable both addons at character selection.",
             "download": "addons"
           },
           {
             "title": "Set your realmlist",
-            "text": "Copy the official realmlist line at the top of this guide and paste it into realmlist.wtf, replacing its contents. Save the file. Once the patches and addons are installed, launch Blackout’s WoW.exe and sign in.",
+            "text": "In Data, open your language folder (enUS, esES or another locale). Replace the contents of realmlist.wtf with the line below. Save, launch WoW.exe and sign in.",
             "download": "realmlist"
           }
         ]
       }
     ],
     "otherSource": "Alternative download",
-    "clientEs": "esES CLIENT · SPANISH",
-    "clientEn": "enUS CLIENT · ENGLISH",
-    "realmLink": "VIEW AND COPY REALMLIST",
+    "clientEs": "Spanish",
+    "clientEn": "English",
     "realmTitle": "Official realmlist",
-    "realmHelp": "Only configure this if you use your own client. Our enUS and esES clients are already set up.",
+    "realmHelp": "Blackout clients are already configured. Use this line if you bring your own client.",
     "copy": "Copy realmlist",
     "copied": "Realmlist copied",
-    "copyError": "Could not copy. Select and copy the address manually.",
+    "copyError": "If your browser blocks clipboard access, copy the line manually.",
     "updatesIntro": "For the latest Blackout news and updates,",
     "updatesLink": "join our Discord",
-    "tips": "Launching the game",
-    "tipText": "Always launch the game using Blackout's WoW.exe. If you forgot your password, you can recover it through the portal.",
-    "recover": "RECOVER PASSWORD"
+    "tips": "Trouble signing in?",
+    "tipText": "Launch the game with Blackout’s WoW.exe and sign in with your game username. If you forgot your password, you can reset it by email.",
+    "recover": "Reset password"
   },
   "pt": {
     "badge": "GUIA OFICIAL · CLIENTE 3.3.5a",
-    "title": "Prepare-se para Blackout.",
-    "intro": "Escolha o guia de acordo com sua instalação de World of Warcraft. Se ainda não instalou o jogo, comece pela primeira opção. Cada etapa mostra quais arquivos baixar e onde colocá-los.",
+    "title": "Conecte-se ao Blackout",
+    "intro": "Para jogar, você precisa de uma conta do Blackout e do WoW 3.3.5a. Se já tem uma conta, use seu nome de usuário e sua senha do jogo.",
     "create": "CRIAR CONTA",
     "login": "JÁ TENHO CONTA",
     "optionLabel": "Opção",
-    "fileMapTag": "ARQUIVOS NO LUGAR CERTO",
-    "fileMapTitle": "Cada arquivo, na sua pasta.",
-    "fileMapIntro": "Extraia os pacotes antes de copiar seu conteúdo. Estas são as localizações dos arquivos na sua instalação do WoW.",
+    "fileMapTag": "Instalação",
+    "fileMapTitle": "Onde colocar cada arquivo?",
+    "fileMapIntro": "Se o jogo não reconhecer um addon, veja se o arquivo .toc está diretamente na pasta do addon.",
     "gameFolder": "Pasta principal do jogo",
     "fileMapItems": [
       { "path": "WoW.exe", "title": "Executável do Blackout", "text": "Na pasta principal, ao lado de Data e Interface. Use este arquivo para abrir o jogo." },
       { "path": "Data", "title": "Arquivos de patch", "text": "Copie aqui os arquivos de patch extraídos do pacote do Blackout." },
-      { "path": "Interface / AddOns", "title": "AIO e Druid C Fix", "text": "Coloque aqui as pastas extraídas dos dois addons. Os clientes do Blackout já os incluem." }
+      { "path": "Interface/AddOns", "title": "Pastas dos addons", "text": "Procure AIO_Client e DruidFix dentro de AddOns. Os clientes do Blackout já incluem as duas pastas." },
+      { "path": "Data/…/realmlist.wtf", "title": "Apenas para seu próprio cliente", "text": "Em Data, entre na pasta do idioma, por exemplo enUS. Abra realmlist.wtf e salve a linha do Blackout." }
     ],
     "downloads": "Downloads e instalação",
-    "downloadIntro": "As duas opções exigem os patches e o WoW.exe do Blackout.",
+    "downloadIntro": "Siga apenas um guia. Nos dois casos, você precisa dos patches e do WoW.exe do Blackout.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "Não tenho World of Warcraft",
-        "intro": "Baixe um dos nossos clientes. Ambos já incluem o realmlist do Blackout e os dois addons: AIO e Druid C Fix.",
+        "title": "Instalar do zero",
+        "intro": "Os clientes em espanhol e inglês já incluem o realmlist do Blackout e os dois addons, AIO e Druid C Fix.",
         "steps": [
           {
             "title": "Baixe o cliente",
-            "text": "Escolha enUS (inglês) ou esES (espanhol). Baixe o arquivo e extraia o conteúdo para uma pasta no seu computador.",
+            "text": "Escolha espanhol (esES) ou inglês (enUS). Extraia o arquivo em uma pasta nova e mantenha o jogo fechado.",
             "download": "client"
           },
           patchStep.pt,
           {
             "title": "Entre no jogo",
-            "text": "Depois de instalar os patches e o WoW.exe, abra o jogo pelo executável do Blackout e entre com sua conta. Na seleção de personagem, verifique se AIO e Druid C Fix estão ativados. Não é necessário baixá-los separadamente nem alterar o realmlist.",
+            "text": "Abra o WoW.exe e entre com sua conta. Na seleção de personagem, abra o menu de addons e confira se AIO e Druid C Fix estão ativos.",
             "download": "none"
           }
         ]
       },
       {
         "id": "existente",
-        "title": "Já tenho um cliente 3.3.5a",
-        "intro": "Use sua instalação de World of Warcraft 3.3.5a. Feche o jogo antes de adicionar os arquivos do Blackout.",
+        "title": "Já tenho o WoW 3.3.5a",
+        "intro": "Se você usa um cliente de outro servidor, faça uma cópia da pasta do jogo. Feche o jogo e siga os passos na cópia.",
         "steps": [
           patchStep.pt,
           {
             "title": "Instale os dois addons obrigatórios",
-            "text": "Baixe AIO e Druid C Fix. Descompacte os dois arquivos e copie as pastas dos addons para Interface/AddOns. Ative ambos na tela de seleção de personagem.",
+            "text": "Baixe e descompacte os dois arquivos. Copie as pastas AIO_Client e DruidFix para Interface/AddOns. Ative os dois addons na seleção de personagem.",
             "download": "addons"
           },
           {
             "title": "Configure o realmlist",
-            "text": "Copie a linha do realmlist oficial no início deste guia e cole em realmlist.wtf, substituindo o conteúdo do arquivo. Salve o arquivo. Depois de instalar os patches e os addons, abra o jogo pelo WoW.exe do Blackout e entre com sua conta.",
+            "text": "Em Data, abra a pasta do seu idioma (enUS, esES ou outra). Substitua o conteúdo de realmlist.wtf pela linha abaixo. Salve, abra o WoW.exe e entre no jogo.",
             "download": "realmlist"
           }
         ]
       }
     ],
     "otherSource": "Outro link de download",
-    "clientEs": "CLIENTE esES · ESPANHOL",
-    "clientEn": "CLIENTE enUS · INGLÊS",
-    "realmLink": "VER E COPIAR REALMLIST",
+    "clientEs": "Espanhol",
+    "clientEn": "Inglês",
     "realmTitle": "Realmlist oficial",
-    "realmHelp": "Configure apenas se usar seu próprio cliente. Nossos clientes enUS e esES já vêm preparados.",
+    "realmHelp": "Os clientes do Blackout já estão configurados. Use esta linha se você já tinha seu próprio cliente.",
     "copy": "Copiar realmlist",
     "copied": "Realmlist copiado",
-    "copyError": "Não foi possível copiar. Selecione e copie o endereço manualmente.",
+    "copyError": "Se o navegador bloquear a área de transferência, copie a linha manualmente.",
     "updatesIntro": "Para acompanhar as novidades e atualizações do Blackout,",
     "updatesLink": "entre no nosso Discord",
-    "tips": "Ao iniciar o jogo",
-    "tipText": "Abra sempre o jogo pelo WoW.exe do Blackout. Se esqueceu sua senha, você pode recuperá-la pelo portal.",
-    "recover": "RECUPERAR SENHA"
+    "tips": "Problemas para entrar?",
+    "tipText": "Abra o jogo pelo WoW.exe do Blackout e use seu nome de usuário do jogo. Se esqueceu a senha, você pode redefini-la por e-mail.",
+    "recover": "Recuperar senha"
   }
 };

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
-import {CloudArrowDown, GoogleDriveLogo, HardDrives} from "@phosphor-icons/react";
+import {Check, CloudArrowDown, Copy, DownloadSimple, Globe, GoogleDriveLogo, HardDrives, PuzzlePiece} from "@phosphor-icons/react";
 import {useAuth} from "@/context/AuthContext";
 import {SiteShell} from "./SiteShell";
 import {DISCORD_INVITE_URL,realmlistCommand} from "@/lib/site-config";
@@ -12,55 +12,68 @@ import {ConnectTutorial} from "./ConnectTutorial";
 import {WarcraftSigil} from "./WarcraftSigil";
 
 const patchDownloadUrl = process.env.NEXT_PUBLIC_PATCH_DOWNLOAD_URL?.trim() || "";
-type DownloadSource = { provider: string; url: string; icon?: typeof GoogleDriveLogo };
-const links = {
-  patch: [
-    { provider: "Storage.to", url: "https://storage.to/vhvKWq4Mr", icon: HardDrives },
-    { provider: "Google Drive", url: "https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing", icon: GoogleDriveLogo }
-  ],
-  aio: [
-    { provider: "Google Drive", url: "https://drive.google.com/file/d/1-w4jnu1TxzwASASyO-qEkN_JURE8NPk-/view?usp=sharing" }
-  ],
-  fix: [
-    { provider: "Google Drive", url: "https://drive.google.com/file/d/1_lURvxnmrZYuwzT5L7uGLgRV4G0CzIjd/view?usp=sharing" }
-  ],
-  es: "https://storage.to/t02fgrgCn",
-  en: "https://storage.to/aBsjp0NA6"
-};
+type DownloadSource = { label: string; url: string; icon: typeof GoogleDriveLogo };
+const patches: DownloadSource[] = [
+  { label: "Storage.to", url: "https://storage.to/vhvKWq4Mr", icon: HardDrives },
+  { label: "Google Drive", url: "https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing", icon: GoogleDriveLogo }
+];
+const addons: DownloadSource[] = [
+  { label: "AIO", url: "https://drive.google.com/file/d/1-w4jnu1TxzwASASyO-qEkN_JURE8NPk-/view?usp=sharing", icon: PuzzlePiece },
+  { label: "Druid C Fix", url: "https://drive.google.com/file/d/1_lURvxnmrZYuwzT5L7uGLgRV4G0CzIjd/view?usp=sharing", icon: PuzzlePiece }
+];
 
-function DownloadSources({ file, sources }: {
-  file: string;
-  sources: DownloadSource[];
-}) {
-  const chooseSource = sources.length > 1;
-  return <div className="connection-sources" role="group" aria-label={file}>
-    <div className={chooseSource ? "connection-download-actions connection-providers" : "connection-download-actions"}>
-      {sources.map(({ provider, url, icon: Icon = CloudArrowDown }) =>
-        <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${file} · ${provider}`}>
-          {chooseSource ? <><Icon size={22} weight="duotone" aria-hidden="true"/>{provider}</> : file}
-          <span aria-hidden="true">↓</span>
+function DownloadSources({ title, sources }: { title: string; sources: DownloadSource[] }) {
+  return <div className="connection-sources" role="group" aria-label={title}>
+    <div className="connection-download-actions">
+      {sources.map(({ label, url, icon: Icon }) =>
+        <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${title} · ${label}`}>
+          <Icon size={21} weight="duotone" aria-hidden="true"/>
+          {label}
+          <DownloadSimple size={17} weight="bold" aria-hidden="true"/>
         </a>
       )}
     </div>
   </div>;
 }
 
+function InstallationText({ text }: { text: string }) {
+  const parts = text.split(/(Interface\/AddOns|realmlist\.wtf|WoW\.exe|AIO_Client|DruidFix|\bData\b|\bInterface\b)/g);
+  return <p>{parts.map((part, i) => i % 2 ? <code key={i}>{part}</code> : part)}</p>;
+}
+
+function RealmCommand({ copy: c }: { copy: (typeof connectionCopy)[keyof typeof connectionCopy] }) {
+  const [state, setState] = useState<"idle" | "done" | "error">("idle");
+  async function copyRealmlist() {
+    try {
+      await navigator.clipboard.writeText(realmlistCommand);
+      setState("done");
+    } catch {
+      setState("error");
+    }
+  }
+
+  return <>
+    <div className="connection-realm-command">
+      <code dir="ltr">{realmlistCommand}</code>
+      <button type="button" className="connect-realmlist" onClick={copyRealmlist} aria-label={c.copy} title={c.copy}>
+        {state === "done" ? <Check size={21} aria-hidden="true"/> : <Copy size={21} aria-hidden="true"/>}
+      </button>
+    </div>
+    <p role="status">{state === "done" ? c.copied : state === "error" ? c.copyError : ""}</p>
+  </>;
+}
+
 export default function ConnectContent() {
   const {t, i18n} = useTranslation();
   const {accessToken} = useAuth();
   const c = connectionCopy[isSupportedLanguage(i18n.language) ? i18n.language : defaultLng];
-  const patchSources: DownloadSource[] = [...links.patch];
+  const clients = [
+    { label: c.clientEs, url: "https://storage.to/t02fgrgCn", icon: Globe },
+    { label: c.clientEn, url: "https://storage.to/aBsjp0NA6", icon: Globe }
+  ];
+  const patchSources = [...patches];
   if (/^https:\/\//i.test(patchDownloadUrl) && !patchSources.some(source => source.url === patchDownloadUrl)) {
-    patchSources.push({ provider: c.otherSource, url: patchDownloadUrl });
-  }
-  const [copyState, setCopyState] = useState<"idle" | "done" | "error">("idle");
-  async function copyRealmlist() {
-    try {
-      await navigator.clipboard.writeText(realmlistCommand);
-      setCopyState("done");
-    } catch {
-      setCopyState("error");
-    }
+    patchSources.push({ label: c.otherSource, url: patchDownloadUrl, icon: CloudArrowDown });
   }
 
   return <SiteShell>
@@ -68,32 +81,35 @@ export default function ConnectContent() {
       <span className="lore-kicker">{c.badge}</span><h1>{c.title}</h1><p>{c.intro}</p>
       <section className="connection-realm" id="realmlist" aria-labelledby="realmlist-title">
         <h2 id="realmlist-title">{c.realmTitle}</h2>
-        <div className="connection-realm-command">
-          <code dir="ltr">{realmlistCommand}</code>
-          <button type="button" className="connect-realmlist" onClick={copyRealmlist} aria-label={c.copy} title={c.copy}>
-            <span aria-hidden="true">{copyState === "done" ? "✓" : "⧉"}</span>
-          </button>
-        </div>
+        <RealmCommand copy={c}/>
         <p>{c.realmHelp}</p>
-        <p role="status">{copyState === "done" ? c.copied : copyState === "error" ? c.copyError : ""}</p>
       </section>
       <div className="lore-actions"><a className="lore-button" href="#descargas">{c.downloads}<span aria-hidden="true">↓</span></a><Link href={accessToken ? "/cuenta" : "/registro"}>{accessToken ? t("nav.account") : c.create}<span aria-hidden="true"> →</span></Link></div>
     </section>
     <section className="lore-container">
       <div className="lore-heading connection-heading" id="descargas"><span className="lore-kicker">BLACKOUT · 3.3.5a</span><h2>{c.downloads}</h2><p>{c.downloadIntro}</p></div>
-      <div className="connect-steps connection-paths connection-guided-downloads">{c.paths.map((path,i)=><article key={path.id} id={`instalacion-${path.id}`} aria-labelledby={`instalacion-${path.id}-title`}>
-        <div className="connection-option-heading"><span className="connection-option-icon" aria-hidden="true"><WarcraftSigil kind={i === 0 ? "shield" : "key"}/></span><span className="lore-kicker connection-option">{c.optionLabel} {i+1}</span></div><h2 id={`instalacion-${path.id}-title`}>{path.title}</h2><p className="connection-path-intro">{path.intro}</p>
-        <ol>{path.steps.map(step=><li key={step.title}>
-          <h3>{step.title}</h3><p>{step.text}</p>
-          {step.download === "client" && <div className="connection-download-actions"><a href={links.en} target="_blank" rel="noopener noreferrer">{c.clientEn}<span aria-hidden="true">↓</span></a><a href={links.es} target="_blank" rel="noopener noreferrer">{c.clientEs}<span aria-hidden="true">↓</span></a></div>}
-          {step.download === "patch" && <DownloadSources file={step.title} sources={patchSources}/>}
-          {step.download === "addons" && <>
-            <DownloadSources file="AIO" sources={links.aio}/>
-            <DownloadSources file="Druid C Fix" sources={links.fix}/>
-          </>}
-          {step.download === "realmlist" && <a className="connection-realm-link" href="#realmlist">{c.realmLink}<span aria-hidden="true">↑</span></a>}
-        </li>)}</ol>
-      </article>)}</div>
+      <div className="connect-steps connection-paths connection-guided-downloads">
+        {c.paths.map((path,i) => <article key={path.id} id={`instalacion-${path.id}`} aria-labelledby={`instalacion-${path.id}-title`}>
+          <header>
+            <div className="connection-option-heading">
+              <span className="connection-option-icon" aria-hidden="true"><WarcraftSigil kind={i === 0 ? "shield" : "key"}/></span>
+              <span className="lore-kicker connection-option">{c.optionLabel} {i+1}</span>
+            </div>
+            <h2 id={`instalacion-${path.id}-title`}>{path.title}</h2>
+            <p className="connection-path-intro">{path.intro}</p>
+          </header>
+          <ol>{path.steps.map(step => <li key={step.title}>
+            <div className="connection-step">
+              <h3>{step.title}</h3>
+              <InstallationText text={step.text}/>
+              {step.download === "client" && <DownloadSources title={step.title} sources={clients}/>}
+              {step.download === "patch" && <DownloadSources title={step.title} sources={patchSources}/>}
+              {step.download === "addons" && <DownloadSources title={step.title} sources={addons}/>}
+              {step.download === "realmlist" && <div className="connection-realm"><RealmCommand copy={c}/></div>}
+            </div>
+          </li>)}</ol>
+        </article>)}
+      </div>
       <p className="connection-updates connection-download-updates">{c.updatesIntro}{" "}<a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">{c.updatesLink}<span aria-hidden="true"> ↗</span></a>.</p>
       <ConnectTutorial/>
       <details className="connection-filemap" aria-labelledby="filemap-title">
