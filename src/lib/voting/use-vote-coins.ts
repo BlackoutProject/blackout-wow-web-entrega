@@ -37,26 +37,26 @@ export function latestSummary(previous: VoteClickSummary | null, incoming: VoteC
     ? previous : incoming;
 }
 
-export async function startVoteLink(accessToken: string, provider: VoteDirectoryKey, signal: AbortSignal) {
-  const site = voteDirectory.find(s => s.key === provider);
-  if (!site) throw new VoteCoinsRequestError("provider_unavailable");
-  const response = await fetch("/api/voting/start/" + provider, {
-    method: "POST", cache: "no-store", keepalive: true, signal: accountSignal(11000, signal),
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!response.ok) {
-    if (response.status === 401) throw new VoteCoinsRequestError("session_expired");
-    throw new VoteCoinsRequestError((await response.json()).code || "temporarily_unavailable");
+export async function recordVoteClick(accessToken: string, provider: VoteDirectoryKey, requestId: string, signal: AbortSignal) {
+  const body = JSON.stringify({ provider, requestId });
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch("/api/vote-coins", {
+        method: "POST", cache: "no-store", body, signal: accountSignal(11000, signal),
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      });
+      return await readVoteCoinsResponse(response);
+    } catch (error) {
+      if (error instanceof VoteCoinsRequestError) {
+        if (error.message === "cooldown" && error.summary) return error.summary;
+        if (!["busy", "temporarily_unavailable"].includes(error.message)) throw error;
+      }
+      if (signal.aborted || attempt) throw error;
+      // One bounded retry uses the exact same receipt, even if the first write succeeded.
+      await new Promise(resolve => setTimeout(resolve, 350));
+      signal.throwIfAborted?.();
+    }
   }
-  const data = await response.json();
-  if (data?.code !== "pending" || data.credited !== false || typeof data.url !== "string")
-    throw new VoteCoinsRequestError("invalid_vote");
-  const destination = new URL(data.url);
-  if (destination.protocol !== "https:" || destination.port || destination.username || destination.password ||
-    destination.hostname.replace(/^www\./, "") !== new URL(site.url).hostname.replace(/^www\./, ""))
-    throw new VoteCoinsRequestError("invalid_vote");
-  const { url, ...body } = data;
-  return { url: String(url), summary: await readVoteCoinsResponse(new Response(JSON.stringify(body))) };
 }
 
 /** Read the server ledger again when returning from a voting page; never store a balance locally. */
@@ -68,7 +68,6 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
     error: string | null;
   }>({ token: accessToken, summary: null, status: accessToken ? "loading" : "unavailable", error: null });
   const request = useRef<AbortController | null>(null);
-  const checking = useRef<{ token: string; games: boolean; x100: boolean } | null>(null);
   const channel = useRef<BroadcastChannel | null>(null);
 
   const refresh = useCallback(async () => {
@@ -77,24 +76,11 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
     request.current = controller;
     setState(previous => ({ token: accessToken, summary: previous.token === accessToken ? previous.summary : null, status: "loading", error: null }));
     try {
-      const pending = checking.current?.token === accessToken ? checking.current : null;
-      const read = async (site?: "x100top"|"gamestop200") => {
-        const response = await fetch(site ? "/api/voting/check/"+site : "/api/vote-coins", {
-          method:site ? "POST" : "GET", headers:{ Authorization: "Bearer "+accessToken },
-          cache:"no-store", signal:accountSignal(10000,controller.signal),
-        });
-        return readVoteCoinsResponse(response);
-      };
-      const checks = [];
-      if (pending?.games) checks.push(read("gamestop200"));
-      if (pending?.x100) checks.push(read("x100top"));
-      const results = await Promise.allSettled(checks);
-      let verified: VoteClickSummary | null = null;
-      for (const result of results) {
-        if (result.status === "fulfilled") verified = latestSummary(verified,result.value);
-        else if (result.reason instanceof VoteCoinsRequestError && result.reason.message === "session_expired") throw result.reason;
-      }
-      const summary = verified ?? await read();
+      const response = await fetch("/api/vote-coins", {
+        headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store",
+        signal: accountSignal(10000, controller.signal),
+      });
+      const summary = await readVoteCoinsResponse(response);
       if (!controller.signal.aborted) setState(previous => ({
         token: accessToken, summary: latestSummary(previous.token === accessToken ? previous.summary : null, summary),
         status: "ready", error: null,
@@ -124,7 +110,6 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
     };
     window.addEventListener("focus", onReturn);
     window.addEventListener("online", onReturn);
-    window.addEventListener("pageshow", onReturn);
     document.addEventListener("visibilitychange", onReturn);
     // Messages carry no identity or balance; every tab re-reads its authenticated account.
     let updates: BroadcastChannel | null = null;
@@ -139,32 +124,11 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
       request.current = null;
       window.removeEventListener("focus", onReturn);
       window.removeEventListener("online", onReturn);
-      window.removeEventListener("pageshow", onReturn);
       document.removeEventListener("visibilitychange", onReturn);
       updates?.close();
       if (channel.current === updates) channel.current = null;
     };
   }, [refresh]);
-
-  const active = state.token === accessToken ? state.summary?.providers : undefined;
-  const needsCheck = !!active?.some(site => site.key === "gamestop200" && site.pendingUntil);
-  const x100 = !!active?.some(site => site.key === "x100top" && site.lookup === true && site.pendingUntil);
-  const hasPending = !!active?.some(site => site.pendingUntil);
-  useEffect(() => {
-    checking.current = { token:accessToken, games:needsCheck, x100 };
-    if (!hasPending) return;
-    // Returning in the same tab can mount a new wallet after pageshow.
-    const first = needsCheck || x100 ? window.setTimeout(() => {
-      if (document.visibilityState === "visible") void refresh();
-    }, 1800) : undefined;
-    let attempts = 0;
-    const id = window.setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      void refresh();
-      if (++attempts >= 8) window.clearInterval(id);
-    }, 15000);
-    return () => { window.clearTimeout(first); window.clearInterval(id); };
-  }, [accessToken, hasPending, needsCheck, x100, refresh]);
 
   const updateSummary = (summary: VoteClickSummary) => {
     request.current?.abort();

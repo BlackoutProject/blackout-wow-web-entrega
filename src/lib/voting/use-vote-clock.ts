@@ -7,7 +7,7 @@ import type { VoteClickSummary } from "./directory";
 export function useVoteClock(summary: VoteClickSummary | null) {
   const [clock, setClock] = useState<{summary: VoteClickSummary | null; elapsed: number}>({summary: null, elapsed: 0});
   useEffect(() => {
-    if (!summary?.providers.some(site => site.nextVoteAt || site.pendingUntil)) return;
+    if (!summary?.providers.some(site => site.nextVoteAt)) return;
     const started = performance.now();
     const tick = () => {
       if (document.visibilityState === "visible") setClock({summary, elapsed: performance.now() - started});

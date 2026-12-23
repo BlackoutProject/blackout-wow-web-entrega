@@ -6,11 +6,7 @@ function site<K extends string>(key: K, name: string, listing: string, form: "" 
 export const voteDirectory = [
   site("topg", "TopG", "https://www.topg.org/wow-private-servers/server-686666", "#vote"),
   site("gtop100", "GTop100", "https://gtop100.com/World-of-Warcraft/server-106096"),
-  {
-    key: "gametop", name: "GameTop.gg",
-    listing: "https://gametop.gg/servers/world-of-warcraft/blackout-wow",
-    url: "https://gametop.gg/vote/blackout-wow",
-  },
+  site("gametop", "GameTop.gg", "https://gametop.gg/servers/world-of-warcraft/blackout-wow"),
   site("ggserverlist", "GGServerList", "https://ggserverlist.com/wow/server/blackout-wow-custom", "/vote"),
   site("gamestop200", "GamesTop200", "https://www.gamestop200.com/details/937", "/vote"),
   site("topserver", "TopServer.live", "https://topserver.live/blackout-wow-custom-wotlk-335", "/vote"),
@@ -26,10 +22,18 @@ export const voteDirectory = [
 ] as const;
 export type VoteDirectoryKey = typeof voteDirectory[number]["key"];
 
+export function newVoteRequestId(source: Crypto = globalThis.crypto): string {
+  if (typeof source.randomUUID === "function") return source.randomUUID();
+  const bytes = source.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
+}
 export type VoteClickSummary = {
   balance: string;
   alias?: string;
   history: {id:string;provider:string;at:string;points:number}[];
   serverNow: string;
-  providers: {key: VoteDirectoryKey; nextVoteAt: string | null; verifiable?: boolean; lookup?: boolean; pendingUntil?: string | null}[];
+  providers: {key: VoteDirectoryKey; nextVoteAt: string | null}[];
 };

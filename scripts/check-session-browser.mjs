@@ -64,7 +64,7 @@ async function scenario(mode) {
     page.setDefaultTimeout(15500);
     page.on("pageerror",err=>errors.push(err.message));
     await page.goto(base+"/votar",{waitUntil:"domcontentloaded",timeout:35000});
-    const cards=page.locator("main a[data-provider]");
+    const cards=page.locator("main button[data-provider]");
     const warning=page.locator("main [role=alert]");
     if(noScripts){
       const retry=page.locator("main .session-startup-help a");

@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { voteDatabase } from "./database";
-import { digest, parseProviderConfig, validProviders, VoteError, voteLink } from "./protocol";
+import { digest, parseProviderConfig, VoteError, voteLink } from "./protocol";
 import type { VerifiedVote, VoteProviderConfig, VoteSummary } from "./types";
 import { AccountSessionError, accountAuthorization, requireAccountSession } from "../account-session";
 import { isSameRequestOrigin } from "./request-origin";
@@ -12,7 +12,7 @@ type ProviderRow = RowDataPacket & { provider_key: string; display_name: string;
 type IntentRow = RowDataPacket & { id: string; portal_user_id: string; provider_key: string; created_at: Date; expires_at: Date };
 
 export function providerConfig(key: string) {
-  const config = validProviders(process.env.VOTING_PROVIDERS_JSON)[key];
+  const config = parseProviderConfig(process.env.VOTING_PROVIDERS_JSON)[key];
   if (!config) throw new VoteError("provider_unavailable", 409);
   return config;
 }

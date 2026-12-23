@@ -17,12 +17,12 @@ const summary = {
   serverNow: "2026-12-12T00:00:00Z",
   history: [{ id: "1", provider: "X100Top", points: 1, at: "2026-12-12T00:00:00Z" }],
   providers: voteDirectory.map(({ key }) => ({
-    key, verifiable:true, nextVoteAt: key === "x100top" ? "2026-12-12T12:00:00Z" : null,
+    key, nextVoteAt: key === "x100top" ? "2026-12-12T12:00:00Z" : null,
   })),
 };
 const render = (props = {}) => renderToStaticMarkup(createElement(VoteWallet, {
   language: "en", summary, remaining: () => 42277, status: "", failed: false,
-  busy: false, onRefresh() {}, ...props,
+  busy: false, blocked: null, onRefresh() {}, onOpen() {}, ...props,
 }));
 
 test("the receipt belongs to the displayed balance and availability counts sites", () => {
@@ -43,22 +43,22 @@ test("the receipt belongs to the displayed balance and availability counts sites
 });
 
 test("available sites are distinct from the balance even before the first vote", () => {
-  const providers = voteDirectory.map(({key}) => ({key,verifiable:key==='gamestop200',nextVoteAt:null}));
+  const providers = voteDirectory.map(({key}) => ({key,nextVoteAt:null}));
   const html = render({language:"es",summary:{...summary, balance:"0",history:[],providers}});
-  assert.match(html, /Único sitio con puntos <a[^>]+href="#vote-gamestop200">GamesTop200/);
+  assert.match(html, /Puedes ganar 1 Vote Coin en cada sitio/);
   assert.doesNotMatch(html, /11 de 11|<time|incluida/);
 });
 
 test("when all sites are waiting, show the earliest reward and keep the last coin in the balance", () => {
   const providers = voteDirectory.map(({key}) => ({
-    key, verifiable:true, nextVoteAt: key === "topg" ? "2026-12-12T01:00:00Z" : "2026-12-12T12:00:00Z",
+    key, nextVoteAt: key === "topg" ? "2026-12-12T01:00:00Z" : "2026-12-12T12:00:00Z",
   }));
   const data = {...summary, providers, balance:"21", history:[{...summary.history[0],provider:"PrivateServerIndex"}]};
   const remaining = next => (Date.parse(next) - Date.parse(summary.serverNow))/1000;
   const html = render({language:"es", summary:data, remaining});
   assert.match(html, /<strong>21<\/strong> <span>Vote Coins/);
   assert.match(html, /\+1 Vote Coin de PrivateServerIndex/);
-  assert.match(html, /Próxima moneda en/);
+  assert.match(html, /Ya recibiste una moneda de cada sitio/);
   assert.match(html, /01:00:00/);
   assert.doesNotMatch(html, /12:00:00|En espera|Punto guardado/);
   const unlocked = render({language:"es",summary:data,remaining:next=>remaining(next)-3600});
@@ -66,12 +66,11 @@ test("when all sites are waiting, show the earliest reward and keep the last coi
   assert.doesNotMatch(unlocked, /<time/);
 });
 
-test("an older click on a support-only site is not presented as a verified vote", () => {
-  const providers = summary.providers.map(p => ({ ...p, verifiable: false }));
-  const html = render({ summary: {...summary, providers} });
-  assert.doesNotMatch(html, /\+1|X100Top|Next coin in/);
-  assert.match(html, /No sites award points right now/);
-  assert.match(html, /<strong>1<\/strong> <span>Vote Coin/);
+test("a blocked tab offers exactly one direct link and never awards another coin", () => {
+  const html = render({ blocked: "x100top" });
+  assert.equal(html.match(/target="_blank"/g)?.length, 1);
+  assert.ok(html.includes(voteDirectory.find(site => site.key === "x100top").url));
+  assert.equal(html.match(/\+1/g)?.length, 1);
 });
 
 test("empty, expired and unavailable balances never claim a new credit", () => {

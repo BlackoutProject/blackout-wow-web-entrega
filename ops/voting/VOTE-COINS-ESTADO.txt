@@ -1,85 +1,80 @@
-BLACKOUT | VOTE COINS | VOTOS CONFIRMADOS
+BLACKOUT | VOTE COINS | ESTADO ACTUAL 12/12/2026
 
-La web conserva el historial acumulado. Los movimientos antiguos proceden
-del sistema anterior y no demuestran que se completara un voto externo.
-El saldo, el historial y la clasificación leen los mismos movimientos.
+COMPORTAMIENTO SOLICITADO
+Cada clic disponible concede 1 Vote Coin a toda la cuenta WEB autenticada.
+El punto se guarda antes de abrir el directorio. Después el jugador completa
+el voto allí. No se verifica ese voto externo; no hay canjes ni compras.
+Saldo e historial de los últimos 20 movimientos: /cuenta#vote-coins y /votar.
+Cada tarjeta bloquea nuevos puntos hasta que termine SU contador.
+Recargar, cambiar de pestaña o alterar el reloj del dispositivo no elimina
+la espera: la decide el servidor con el historial guardado.
 
-Un jugador inicia sesión y abre el enlace desde /votar. Se guarda un intento
-durante 30 minutos. Solo una confirmación válida permite abonar una moneda
-e iniciar la espera. Ni el clic ni el regreso a la web conceden puntos.
-El POST anterior de /api/vote-coins está retirado. No activar VOTE_CLICKS_ENABLED.
-Los sitios sin integración siguen disponibles como apoyo sin recompensa.
+PLAZOS POR DIRECTORIO
+TopG                 6 horas   https://www.topg.org/faq
+GTop100             24 horas   https://gtop100.com/site/tos
+GameTop.gg          12 horas   https://gametop.gg/faq
+GGServerList        24 horas   https://ggserverlist.com/help
+GamesTop200         12 horas   https://www.gamestop200.com/how-it-works
+EpicTop100          12 horas   https://epictop100.com/faq
+X100Top             12 horas   https://x100top.com/vote-rewards/
+TopServer.live      12 horas   https://topserver.live/faq
+PrivateServerIndex  12 horas   https://privateserverindex.com/tos
+PrivateServerHub    1 al mes   https://www.privateserverhub.com/faq
 
-PRODUCCIÓN
-BLACKOUT_VOTES_STORE_ID identifica el almacén privado actual. Conservar su valor.
-GamesTop200 consulta los votos recientes de la ficha 937 al verificar un intento.
-Requiere la misma IP pública que al abrir el enlace. La fecha del voto debe ser
-posterior al intento. En redes compartidas solo se admite una cuenta por vez.
-La IP identifica la conexión y no garantiza la identidad individual. No se
-envían direcciones de jugadores a través de la URL de verificación.
-https://www.gamestop200.com/api
+Reglas oficiales consultadas el 12/12/2026. EpicTop100 indica normalmente 12 h.
+PrivateServerHub publica reinicio el día 1 sin zona horaria: el contador de
+puntos de Blackout usa el día 1 a las 00:00 UTC, indicado en la interfaz.
+La espera empieza con el clic guardado en Blackout. Los directorios también
+pueden limitar el voto por IP/cuenta o haber recibido votos fuera de Blackout;
+el contador web no certifica que un voto externo vaya a ser aceptado.
+Las reglas se pueden consultar desde la propia página de votación.
 
-CONEXIONES EN MI CUENTA
-Entrar con la cuenta propietaria en /cuenta y desplegar «Conexiones de voto».
-El servicio comprueba tanto el identificador de cuenta como el usuario.
-Abrir el sitio desde el panel, verificar la ficha y guardar allí la dirección.
-Para TopG, EpicTop100, GGServerList, XtremeTop100 y TopServer.live, crear la
-dirección privada y copiarla completa. El directorio debe conservar la clave.
-GTop100, GameTop.gg y PrivateServerIndex usan su propia clave de confirmación.
-Introducirla solo en el panel privado. Para los dos últimos, añadir el ID de la
-ficha. No enviar claves ni URL privadas por chat, correo o capturas de pantalla.
+CONEXIÓN REAL PENDIENTE
+La configuración local carece de VOTE_DB_* y VOTE_CLICKS_ENABLED=true.
+Sin ella no se guardan puntos reales. Las tarjetas quedan desactivadas y el
+saldo muestra «no disponible», nunca un cero inventado. No se recuperan clics
+anteriores que no se guardaron. La configuración publicada no se ha cambiado.
 
-«Preparar prueba» habilita el enlace con seguimiento únicamente para el dueño.
-Votar de forma normal desde /votar cuando el directorio lo permita. Un clic
-o una notificación de prueba no validan la integración. La primera confirmación
-real con el identificador correcto habilita los puntos para los jugadores.
-Si no llega, revisar la ficha y si mantiene el parámetro. En TopServer y
-XtremeTop100 comprobar el formato de seguimiento antes de anunciar puntos.
-«Desconectar» deshabilita la conexión y conserva el historial. No se pueden
-recuperar las claves desde Blackout. Volver a prepararla para cambiar la clave.
-El archivo privado de la primera partición del saldo guarda solo la huella de
-las claves del panel. No restaurar la partición sin conciliar sus movimientos.
+PARA ACTIVAR, EL PROPIETARIO DEBE:
+1. Ejecutar completo 06-Vote-Coins-Por-Clic.sql en acore_auth.
+   Si la tabla ya existe, no hay que recrearla ni vaciarla para los contadores.
+2. Si todavía no existe la cuenta limitada, ejecutar 02-Crear-Conexion-Limitada.sql
+   desde MySQL local en el VPS o mediante TLS verificado. Guarda su contraseña
+   directamente en el servidor web; no la pegues en chat ni en el repositorio.
+3. Ejecutar 07-Permiso-Vote-Coins.sql. Seguir 03-Habilitar-Conexion-Segura.sql
+   para habilitar la cuenta limitada únicamente después de verificar TLS.
+4. Completar las variables privadas de 08-Vote-Coins-Variables.example.txt.
+   VOTE_DB_HOST debe coincidir con el certificado de MySQL; conservar la
+   validación de identidad y la CA correspondiente. La conexión de armería
+   de solo lectura no sustituye a la conexión de puntos.
+5. Habilitar VOTE_CLICKS_ENABLED=true en el entorno de prueba autorizado.
+   VOTING_ENABLED puede seguir false. No hacen falta callbacks, claves de
+   directorios ni NEXT_PUBLIC_VOTING_ENABLED para este modo.
+6. Probar con una cuenta autorizada: saldo inicial, clic disponible, saldo +1,
+   botón bloqueado con contador, recarga y nueva sesión conservando el saldo.
+   Otra cuenta debe conservar su saldo independiente.
+7. Revisar la vista previa y publicar solo cuando el propietario lo solicite.
 
-CONFIGURACIÓN ALTERNATIVA DESDE EL SERVIDOR
-Las variables del servidor tienen prioridad sobre la configuración del panel.
-Configurar cada ficha desde el panel de propietario y probar su modo real antes
-de habilitar recompensas. En Vercel, VOTING_PROVIDERS_JSON es un objeto privado
-con una entrada por sitio. Cada entrada contiene voteUrl con un único {token},
-secret (24 a 512 caracteres) y serverId cuando se indica. Usar secretos distintos.
-La ruta es https://blackout-wow.com/api/voting/callback/ seguida de la clave
-del directorio. Usar el dominio canónico, sin redirecciones. En los servicios
-que solo admiten una URL, añadir ?key=SECRETO a la URL privada de retorno.
-Excluir estas URLs de registros y rotar el secreto si se expone. Nunca incluir
-el secreto en voteUrl, el repositorio ni variables públicas.
+ACCESO Y CONSISTENCIA
+- Iniciar sesión es obligatorio para votos y Donor, también por URL directa.
+- Las API comprueban la identidad y no aceptan un dueño o importe del navegador.
+- La misma petición reenviada no concede otro punto. Peticiones simultáneas
+  de una cuenta se serializan antes de consultar la espera e insertar el punto.
+- El saldo se consulta al volver a la pestaña y con Actualizar saldo.
+- No se guarda el saldo en localStorage ni se mezcla con los puntos Donor.
+- Si se bloquean las ventanas emergentes, queda un enlace para completar el
+  voto ya registrado, sin conceder otro punto.
+- La tabla blackout_vote_click conserva este modo; blackout_vote_ledger sigue
+  reservado al antiguo flujo de votos confirmados, que permanece inactivo.
+- Hay 11 sitios de votación. XtremeTop100 usa la ficha 1132379044 con un
+  plazo de 12 horas independiente de X100Top. GamingTop100 sigue fuera
+  porque su enlace redirige a una página sin votación.
 
-- topg. Usar https://www.topg.org/wow-private-servers/server-686666-{token}#vote
-  En Dashboard → Edit de la ficha 686666, guardar el retorno privado con key.
-  Comprobar que conserva la clave y envía p_resp. https://topg.org/voting_check
-- ggserverlist, epictop100. GET privado con key y p_resp. Comprobar en el panel
-  el enlace de incentivo con ?p={token} y que el directorio conserva la clave.
-- xtremetop100. Ficha 1132379044. GET privado con key y custom. Verificar el
-  formato exacto en Edit Account antes de activar el postback. La URL pública
-  sin identificador no permite asociar un voto.
-- gametop. POST JSON, serverId, secret e Idempotency-Key. Usar el enlace
-  del panel con username={token}. https://gametop.gg/vote-api
-- gtop100. Usar formulario o JSON con hasta 50 entradas de la ficha 106096.
-  Configurar pingbackkey como secret.
-  https://gtop100.com/World-of-Warcraft/server-106096?vote=1&pingUsername={token}
-  Confirmar el formato en https://gtop100.com/test/pingback
-- privateserverindex. GET con credencial Bearer, serverId y userid={token}.
-  https://privateserverindex.com/docs/vote-callback
-- x100top. En las fichas que permitan retorno firmado, configurar serverId y la
-  clave de firma. Enlace con user={token}. https://x100top.com/vote-rewards/
-  Como alternativa sin Gold, guardar la clave privada de Blackout en la
-  variable X100TOP_VOTE_KEY del servidor y no crear la entrada x100top en
-  VOTING_PROVIDERS_JSON. La consulta identifica al jugador por un código
-  de intento aleatorio. Nunca enviar la dirección IP del jugador.
-- topserver. POST a la URL privada con key y reward. Confirmar primero que el
-  enlace de la ficha envía el identificador de seguimiento de Blackout.
-- privateserverhub. Mantener sin recompensa hasta disponer de una confirmación
-  autenticada que identifique el voto y la cuenta.
-
-Al cambiar variables del servidor, desplegar y comprobar con una cuenta de prueba.
-Abrir y cerrar sin votar conserva el saldo. Tras el voto válido debe aparecer
-una sola moneda y su contador. Los avisos repetidos no suman otra moneda.
-No probar con votos de jugadores ni exponer datos de las cuentas.
+VALIDACIÓN LOCAL
+- MySQL aislado: 18 comprobaciones de concurrencia, idempotencia, cuenta,
+  permisos y distintos plazos. 30 peticiones distintas simultáneas al mismo
+  directorio conceden un único punto. No se modificó ninguna base remota.
+- Navegador aislado: saldo, recarga, dos pestañas, caducidad, fallo de red,
+  conflicto, bloqueo de ventanas, reloj incorrecto y acceso sin sesión.
+- Capturas y resultados: .qa/vote-cooldowns-2026-12-12.
+- Todo preparado localmente. La conexión real y la publicación siguen pendientes.

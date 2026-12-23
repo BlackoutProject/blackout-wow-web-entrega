@@ -11,7 +11,6 @@ import type { MyAccountStatus } from "@/lib/account-status";
 import styles from "./AccountStatusPanel.module.css";
 import dynamic from "next/dynamic";
 
-const OwnerVoting = dynamic(() => import("./OwnerVoting"));
 const OwnerActivity = dynamic(() => import("./OwnerActivity"));
 
 function duration(seconds: number, language: string) {
@@ -222,7 +221,6 @@ export function AccountStatusPanel({token, language, children, renderInfo, refre
       </div>}
       {data && <AccountStatusDetails language={language} data={data}/>}
     </section>
-    {data?.canViewActivity === true && <OwnerVoting key={token} token={token} language={language}/>}
     {data?.canViewActivity === true && <OwnerActivity token={token} language={language}/>}
     {renderInfo(rows)}
   </>;

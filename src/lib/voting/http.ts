@@ -11,8 +11,8 @@ export function voteFailure(error: unknown) {
   return voteJson({ code: "temporarily_unavailable" }, 503);
 }
 
-async function limitedBody(request: Request, type: string, limit = 8192) {
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== type) throw new VoteError("invalid_request", 415);
+export async function limitedJson(request: Request) {
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) throw new VoteError("invalid_request", 415);
   if (!request.body) throw new VoteError("invalid_request");
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -22,19 +22,10 @@ async function limitedBody(request: Request, type: string, limit = 8192) {
       const { value, done } = await reader.read();
       if (done) break;
       total += value.byteLength;
-      if (total > limit) { await reader.cancel(); throw new VoteError("invalid_request", 413); }
+      if (total > 8192) { await reader.cancel(); throw new VoteError("invalid_request", 413); }
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
-  return Buffer.concat(chunks).toString("utf8");
-}
-
-export async function limitedForm(request: Request) {
-  return new URLSearchParams(await limitedBody(request, "application/x-www-form-urlencoded"));
-}
-
-export async function limitedJson(request: Request, limit = 8192) {
-  const content = await limitedBody(request, "application/json", limit);
-  try { return JSON.parse(content) as unknown; }
+  try { return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown; }
   catch { throw new VoteError("invalid_request"); }
 }

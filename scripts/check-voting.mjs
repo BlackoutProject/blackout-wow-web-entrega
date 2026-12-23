@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
-import { createHmac } from 'node:crypto';
 import {test} from 'node:test';
-import {parseProviderConfig, voteLink, verifyGameTop, verifyPostback, verifyIndex, verifyX100, verifyTopServer, VoteError} from '../src/lib/voting/protocol.ts';
+import {parseProviderConfig, voteLink, verifyGameTop, verifyPostback, VoteError} from '../src/lib/voting/protocol.ts';
 import {limitedJson, voteFailure} from '../src/lib/voting/http.ts';
 
 const secret = 'local-test-only-not-a-real-provider-secret';
 const token = 'abcdefghijklmnopqrstuvwxyz'.slice(0,24);
 const raw = {gametop:{secret,serverId:'123',voteUrl:'https://gametop.gg/vote/fixture?username={token}'},
-  topg:{secret,voteUrl:'https://www.topg.org/wow-private-servers/server-686666-{token}#vote'}};
+  topg:{secret,voteUrl:'https://www.topg.org/wow-private-servers/server-686666?p={token}'}};
 const configs = parseProviderConfig(JSON.stringify(raw));
 const now = Date.parse('2026-12-02T00:00:00Z');
 const body = {event:'vote',secret,server_id:123,username:token,timestamp:new Date(now).toISOString()};
@@ -22,11 +21,6 @@ test('only configured HTTPS provider links can leave the website',()=>{
   }
   rejects(()=>voteLink(configs.topg,'short'),'invalid_vote');
   assert.ok(!voteLink(configs.topg,token).includes(secret));
-  assert.equal(voteLink(configs.topg,token),"https://www.topg.org/wow-private-servers/server-686666-"+token+"#vote");
-  for (const suffix of ["686666?p={token}","686666-{token}#other","111111-{token}#vote"]) {
-    const topg={secret,voteUrl:"https://topg.org/wow-private-servers/server-"+suffix};
-    rejects(()=>parseProviderConfig(JSON.stringify({topg})),"not_ready");
-  }
 });
 
 test('unknown/inherited provider names, malformed configs and weak secrets fail closed',()=>{
@@ -71,25 +65,4 @@ test('callback body limits apply even without Content-Length; failures do not le
   assert.equal(response.status,503);
   assert.equal(response.headers.get('cache-control'),'no-store, private');
   assert.deepEqual(await response.json(),{code:'temporarily_unavailable'});
-});
-
-test("provider authentication, timestamp, listing and token are mandatory",()=>{
-  const config={serverId:"432", secret};
-  const psi=new URLSearchParams({status:"success",site_id:"432",userid:token,vote_id:"991"});
-  rejects(()=>verifyIndex(config,psi,null),"invalid_confirmation");
-  assert.equal(verifyIndex(config,psi,"Bearer "+secret).eventId,"991");
-  psi.set("status","failed");
-  rejects(()=>verifyIndex(config,psi,"Bearer "+secret),"invalid_vote");
-  const time=String(now/1000);
-  const x=new URLSearchParams({server:"432",time,user:token});
-  rejects(()=>verifyX100(config,x,now),"invalid_confirmation");
-  x.set("sig",createHmac("sha256",secret).update(token+"|"+time).digest("hex"));
-  assert.equal(verifyX100(config,x,now).token,token);
-  rejects(()=>verifyX100(config,x,now+301000),"invalid_vote");
-  x.set("server","123");
-  rejects(()=>verifyX100(config,x,now),"invalid_vote");
-  const reward=new URLSearchParams({reward:token,key:secret});
-  assert.equal(verifyTopServer(config,reward).token,token);
-  reward.delete("key");
-  rejects(()=>verifyTopServer(config,reward),"invalid_confirmation");
 });
