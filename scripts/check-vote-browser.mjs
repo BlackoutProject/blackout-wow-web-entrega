@@ -116,6 +116,17 @@ try {
     }
     await wallet.locator('[aria-live="polite"] strong',{hasText:/^0$/}).waitFor();
     const game=voteDirectory.find(s=>s.key==="gamestop200"),vote=card(game.key);
+    for(const key of ["topg","gtop100"]){
+      const label={es:"Sin puntos",en:"No points",pt:"Sem pontos"}[lang];
+      assert.ok((await card(key).innerText()).includes(label));
+      assert.ok((await card(key).getAttribute("aria-label")).includes(label));
+      assert.equal(await card(key).getAttribute("data-reward"),"none");
+    }
+    const jump=wallet.locator('a[href="#vote-gamestop200"]');
+    await jump.click();
+    assert.equal(await vote.getAttribute("data-reward"),"verified");
+    assert.equal(await vote.getAttribute("id"),"vote-gamestop200");
+    assert.equal(posts.length,0,"Showing the reward site must not start a vote");
     if(denyStart){
       await open(game);
       await vote.locator("..").locator('[role=status]').waitFor();
@@ -134,13 +145,18 @@ try {
     await page.reload({waitUntil:"domcontentloaded"});
     await wallet.locator('[aria-live="polite"] strong',{hasText:/^0$/}).waitFor();
     assert.equal(await amount(),"0","A return from the site is insufficient");
+    // Exercise the button while the directory is still waiting. Once a receipt
+    // arrives on focus or an automatic poll, the button is correctly removed.
+    const manualCheck=page.waitForResponse(r=>new URL(r.url()).pathname==="/api/voting/check/gamestop200");
+    await vote.locator("..").getByRole("button").click();
+    await manualCheck;
+    assert.equal(await amount(),"0","A manual check without a receipt cannot grant a point");
     const {token}=[...files.values()].flatMap(({ledger})=>Object.values(ledger.accounts))
       .map(w=>w.pending?.gamestop200).find(Boolean);
     const proof={token,eventId:token,votedAt:null};
     await ledger.confirm(game.key,proof);
     await ledger.confirm(game.key,proof);
-    if(width===390)await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
-    else await vote.locator("..").getByRole("button").click();
+    await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
     await waitForCoin(game.key);
     assert.ok(checkCount>0);
     assert.equal(await amount(),"1");

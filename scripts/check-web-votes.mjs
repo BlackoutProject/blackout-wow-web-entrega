@@ -124,6 +124,30 @@ test("GameTop event ids cannot credit two accounts even in separate shards",asyn
   assert.equal(result.filter(r=>r.status==="fulfilled").length,1);
   assert.equal(result.find(r=>r.status==="rejected").reason.code,"duplicate_vote");
 });
+test("TopG and GTop100 need separate receipts for both Blackout votes",async()=>{
+  const {store}=setup();
+  const providers=parseProviderConfig(JSON.stringify({
+    topg:{secret:randomUUID(),voteUrl:"https://www.topg.org/wow-private-servers/server-686666-{token}#vote"},
+    gtop100:{secret:randomUUID(),voteUrl:"https://gtop100.com/World-of-Warcraft/server-106096?vote=1&pingUsername={token}"},
+  }));
+  const api=webLedger(store,undefined,providers);
+  const a=await api.start("1","topg"),b=await api.start("1","gtop100");
+  const p_resp=new URL(a.url).pathname.split("-").pop();
+  const pingUsername=new URL(b.url).searchParams.get("pingUsername");
+  assert.notEqual(p_resp,pingUsername);
+  assert.equal((await api.balance("1")).balance,"0");
+  const first=verifyPostback(providers.topg,new URLSearchParams({p_resp,key:providers.topg.secret,ip:"203.0.113.1"}));
+  const second=verifyGTop100(providers.gtop100,new URLSearchParams({Successful:"0",pingUsername,pingbackkey:providers.gtop100.secret}));
+  await assert.rejects(api.confirm("gtop100",first),{code:"unknown_vote"});
+  assert.equal((await api.confirm("topg",first)).credited,true);
+  assert.equal((await api.confirm("topg",first)).credited,false);
+  assert.equal((await api.balance("1")).balance,"1");
+  assert.equal((await api.confirm("gtop100",second)).credited,true);
+  const wallet=await api.balance("1");
+  assert.equal(wallet.balance,"2");
+  assert.deepEqual(wallet.history.map(row=>row.provider),["GTop100","TopG"]);
+  assert.equal((await api.balance("2")).balance,"0");
+});
 test("XtremeTop100 and GTop100 only accept their own authenticated success format", async()=>{
   const {api}=setup();
   const secret=randomUUID();

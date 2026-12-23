@@ -65,3 +65,12 @@
   .directory .intro { font-size:14px; line-height:1.6; }
   .directory .provider small { font-size:12px; }
 }
+.tile>.destination { scroll-margin-block:120px 24px; }
+.tile>.destination[data-reward="none"] .cardBottom>span { color:#c0cbd2; font-weight:500; }
+.tile>.destination[data-reward="verified"][data-cooldown=false] {
+  border-color:#c49b58; background:linear-gradient(125deg,#382f23,#1c222a);
+}
+.tile>.destination[data-reward="verified"][data-cooldown=false] .cardBottom>span {
+  color:#ffda8b; font-size:14px; font-weight:650;
+}
+.tile>.destination:target { outline:2px solid #ffd891; outline-offset:3px; }

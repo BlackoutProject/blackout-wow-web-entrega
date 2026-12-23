@@ -20,9 +20,10 @@ const copy = {
   es: {
     title:"Tu voto.", accent:"Nuestro reino.", intro:"Ayuda a más jugadores a descubrir Blackout.",
     support:"VOTACIÓN · COMUNIDAD", site:"sitio para votar", sites:"sitios para votar",
-    how:"Elige un sitio y completa el voto allí. Cada sitio fija su propio plazo para volver a votar.",
-    timer:"Solo los sitios marcados con +1 Vote Coin pueden confirmar tu voto y darte una moneda.",
-    check:"Apoyar al reino", here:"Abrir en esta pestaña", verify:"Ya voté · Comprobar",
+    how:"Completa el voto en el sitio que elijas. Los votos sin puntos apoyan al reino y no cambian tu saldo.",
+    timer:"Busca +1 Vote Coin. La moneda se suma cuando el sitio confirma tu voto.", looking:"Verificando puntos…", unknown:"Puntos no disponibles",
+    supportOnly:"Este sitio no confirma votos a Blackout. Tu saldo no cambiará.",
+    check:"Sin puntos", here:"Abrir en esta pestaña", verify:"Ya voté · Comprobar",
     failed:"No se pudo preparar la recompensa. Puedes abrir el sitio para votar o reintentar la verificación.", saving:"Preparando…",
     home:"Mi cuenta", voting:"Votación", newTab:"Votar", open:"Votar en", foot:"Blackout crece con su comunidad.",
     loading:"Consultando tus Vote Coins…", profile:"Ver ficha del servidor",
@@ -34,9 +35,10 @@ const copy = {
   en: {
     title:"Your vote.", accent:"Our realm.", intro:"Help more players discover Blackout.",
     support:"VOTING · COMMUNITY", site:"voting site", sites:"voting sites",
-    how:"Pick a site and finish voting there. Each site sets its own waiting period.",
-    timer:"Only sites marked +1 Vote Coin can confirm your vote and award a coin.",
-    check:"Support Blackout", here:"Open in this tab", verify:"I voted · Check",
+    how:"Finish voting on the site you choose. Votes without points support the realm and leave your balance unchanged.",
+    timer:"Look for +1 Vote Coin. You earn it when the site confirms your vote.", looking:"Checking rewards…", unknown:"Rewards unavailable",
+    supportOnly:"This site doesn’t confirm votes to Blackout. Your balance won’t change.",
+    check:"No points", here:"Open in this tab", verify:"I voted · Check",
     failed:"We couldn’t set up the reward. You can still open the site to vote or retry verification.", saving:"Preparing…",
     home:"My account", voting:"Voting", newTab:"Vote", open:"Vote on", foot:"Blackout grows with its community.",
     loading:"Loading your Vote Coins…", profile:"View server listing",
@@ -48,9 +50,10 @@ const copy = {
   pt: {
     title:"Seu voto.", accent:"Nosso reino.", intro:"Ajude mais jogadores a descobrir Blackout.",
     support:"VOTAÇÃO · COMUNIDADE", site:"site para votar", sites:"sites para votar",
-    how:"Escolha um site e vote nele. Cada site define o prazo para votar novamente.",
-    timer:"Somente sites marcados com +1 Vote Coin podem confirmar seu voto e dar uma moeda.",
-    check:"Apoiar o reino", here:"Abrir nesta aba", verify:"Já votei · Verificar",
+    how:"Conclua o voto no site escolhido. Votos sem pontos apoiam o reino e não alteram seu saldo.",
+    timer:"Procure +1 Vote Coin. Você ganha a moeda quando o site confirma seu voto.", looking:"Verificando pontos…", unknown:"Pontos indisponíveis",
+    supportOnly:"Este site não confirma votos para o Blackout. Seu saldo não mudará.",
+    check:"Sem pontos", here:"Abrir nesta aba", verify:"Já votei · Verificar",
     failed:"Não foi possível preparar a recompensa. Você ainda pode abrir o site para votar ou tentar a verificação de novo.", saving:"Preparando…",
     home:"Minha conta", voting:"Votação", newTab:"Votar", open:"Votar em", foot:"Blackout cresce com sua comunidade.",
     loading:"Carregando seus Vote Coins…", profile:"Ver página do servidor",
@@ -70,7 +73,7 @@ type CardProps = {
   accessToken: string;
   next: string | null;
   seconds: number;
-  verifiable: boolean;
+  verifiable: boolean | undefined;
   pending: boolean;
   loading: boolean;
   onRefresh: () => void;
@@ -86,7 +89,9 @@ function VoteCard({site,index,c,accessToken,next,seconds,verifiable,pending,load
   const saving = action === "saving";
   const failed = !waiting && (action === "failed" || action === "session" || action === "network");
   const rule = voteCooldowns[site.key];
-  const label = waiting ? c.locked : saving ? c.saving : failed ? c.retry : pending ? c.checking : verifiable ? c.point : c.check;
+  const supportOnly = verifiable === false;
+  const label = waiting ? c.locked : saving ? c.saving : failed ? c.retry : pending ? c.checking : verifiable ? c.point :
+    supportOnly ? c.check : loading ? c.looking : c.unknown;
   // GamesTop200 checks the vote on return. Only callback sites need a
   // personalized URL before navigation, and only while a reward is possible.
   const trackedLink = verifiable && site.key !== "gamestop200" && !waiting;
@@ -120,7 +125,8 @@ function VoteCard({site,index,c,accessToken,next,seconds,verifiable,pending,load
   }
 
   return <div className={styles.tile} data-reveal={index % 2}>
-    <a className={styles.destination} data-provider={site.key} data-cooldown={waiting}
+    <a id={`vote-${site.key}`} className={styles.destination} data-provider={site.key}
+      data-reward={verifiable ? "verified" : supportOnly ? "none" : "unknown"} data-cooldown={waiting}
       href={site.url} target={trackedLink ? "_self" : "_blank"} rel="noopener noreferrer"
       onClick={click} onAuxClick={event => { if (event.button === 1) void click(event); }} aria-label={`${c.open} ${site.name} · ${label}`}
       aria-describedby={waiting ? `vote-countdown-${site.key}` : failed ? `vote-error-${site.key}` : undefined}>
@@ -138,6 +144,7 @@ function VoteCard({site,index,c,accessToken,next,seconds,verifiable,pending,load
     {pending && !waiting && <button className={styles.reopen} type="button" onClick={onRefresh} disabled={loading}>
       <ArrowClockwise size={16}/>{loading ? c.loading : c.verify}
     </button>}
+    {opened && supportOnly && <p role="status" className={styles.hint}>{c.supportOnly}</p>}
     {opened && site.key === "gtop100" && <p className={styles.hint}>{c.gtop}</p>}
     {opened && (!trackedLink || failed) && <a className={styles.profile} href={site.url} rel="noreferrer"
       aria-label={`${c.here} · ${site.name}`}>{c.here}<ArrowUpRight size={14}/></a>}
@@ -171,13 +178,14 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
     const availability = summary?.providers.find(provider => provider.key === site.key);
     const next = availability?.nextVoteAt ?? null;
     return <VoteCard key={site.key} site={site} index={index} c={c} accessToken={accessToken}
-      next={next} seconds={remaining(next)} verifiable={availability?.verifiable === true}
+      next={next} seconds={remaining(next)} verifiable={availability ? availability.verifiable === true : undefined}
       loading={wallet.status === "loading"} pending={remaining(availability?.pendingUntil ?? null) > 0}
       onRefresh={refresh}
       onReceipt={wallet.updateSummary}/>;
   }
 
   const siteCount: number = voteDirectory.length;
+  const hasRewards = summary?.providers.some(site => site.verifiable);
   return <section id="votos" className={styles.directory} aria-labelledby="vote-directory-title">
     <nav className={styles.breadcrumb} aria-label={c.voting}><Link href="/cuenta">{c.home}</Link><span>/</span><span>{c.voting}</span></nav>
     <header className={styles.heading} data-reveal="0">
@@ -191,7 +199,9 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
       <div className={styles.destinations}>
         <h2 className={styles.sectionHeading} id="vote-sites-title"><span>{siteCount}</span> {siteCount === 1 ? c.site : c.sites}</h2>
         <p className={styles.how}>{c.how}</p>
-        <p className={styles.timerNote}><Clock size={16} aria-hidden/>{c.timer}</p>
+        <div className={styles.timerNote}>
+          {hasRewards && <><Coins size={18} aria-hidden/><span>{c.timer}</span></>}
+        </div>
         <div className={styles.grid}>{voteDirectory.map(renderCard)}</div>
         <details className={styles.rules}><summary>{c.rules}</summary><p>{c.rulesNote}</p><ul>{voteDirectory.map(site => {const rule=voteCooldowns[site.key]; return <li key={site.key}><a href={rule.source} target="_blank" rel="noopener noreferrer">{site.name}<ArrowUpRight size={12}/></a><span>{"hours" in rule ? `${rule.hours} h` : c.monthlyNote}</span></li>;})}</ul></details>
         <LeaderboardLink votes/>

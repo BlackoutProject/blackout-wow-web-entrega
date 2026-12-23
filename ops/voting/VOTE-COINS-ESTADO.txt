@@ -30,9 +30,11 @@ que solo admiten una URL, añadir ?key=SECRETO a la URL privada de retorno.
 Excluir estas URLs de registros y rotar el secreto si se expone. Nunca incluir
 el secreto en voteUrl, el repositorio ni variables públicas.
 
-- topg, ggserverlist, epictop100. GET privado con key y p_resp. Comprobar
-  en el panel el enlace de incentivo con sufijo -{token} en TopG o ?p={token}
-  en GGServerList y EpicTop100. Confirmar que el directorio conserva la clave.
+- topg. Usar https://www.topg.org/wow-private-servers/server-686666-{token}#vote
+  En Dashboard → Edit de la ficha 686666, guardar el retorno privado con key.
+  Comprobar que conserva la clave y envía p_resp. https://topg.org/voting_check
+- ggserverlist, epictop100. GET privado con key y p_resp. Comprobar en el panel
+  el enlace de incentivo con ?p={token} y que el directorio conserva la clave.
 - xtremetop100. Ficha 1132379044. GET privado con key y custom. Verificar el
   formato exacto en Edit Account antes de activar el postback. La URL pública
   sin identificador no permite asociar un voto.
@@ -40,6 +42,7 @@ el secreto en voteUrl, el repositorio ni variables públicas.
   del panel con username={token}. https://gametop.gg/vote-api
 - gtop100. Elegir POST de formulario, no JSON. Configurar pingbackkey como secret.
   https://gtop100.com/World-of-Warcraft/server-106096?vote=1&pingUsername={token}
+  Confirmar el formato en https://gtop100.com/test/pingback
 - privateserverindex. GET con credencial Bearer, serverId y userid={token}.
   https://privateserverindex.com/docs/vote-callback
 - x100top. En las fichas que permitan retorno firmado, configurar serverId y la

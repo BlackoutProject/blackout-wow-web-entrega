@@ -7,7 +7,7 @@ import {limitedJson, voteFailure} from '../src/lib/voting/http.ts';
 const secret = 'local-test-only-not-a-real-provider-secret';
 const token = 'abcdefghijklmnopqrstuvwxyz'.slice(0,24);
 const raw = {gametop:{secret,serverId:'123',voteUrl:'https://gametop.gg/vote/fixture?username={token}'},
-  topg:{secret,voteUrl:'https://www.topg.org/wow-private-servers/server-686666?p={token}'}};
+  topg:{secret,voteUrl:'https://www.topg.org/wow-private-servers/server-686666-{token}#vote'}};
 const configs = parseProviderConfig(JSON.stringify(raw));
 const now = Date.parse('2026-12-02T00:00:00Z');
 const body = {event:'vote',secret,server_id:123,username:token,timestamp:new Date(now).toISOString()};
@@ -22,6 +22,11 @@ test('only configured HTTPS provider links can leave the website',()=>{
   }
   rejects(()=>voteLink(configs.topg,'short'),'invalid_vote');
   assert.ok(!voteLink(configs.topg,token).includes(secret));
+  assert.equal(voteLink(configs.topg,token),"https://www.topg.org/wow-private-servers/server-686666-"+token+"#vote");
+  for (const suffix of ["686666?p={token}","686666-{token}#other","111111-{token}#vote"]) {
+    const topg={secret,voteUrl:"https://topg.org/wow-private-servers/server-"+suffix};
+    rejects(()=>parseProviderConfig(JSON.stringify({topg})),"not_ready");
+  }
 });
 
 test('unknown/inherited provider names, malformed configs and weak secrets fail closed',()=>{

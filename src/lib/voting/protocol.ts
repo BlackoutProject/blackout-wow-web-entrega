@@ -41,7 +41,12 @@ export function parseProviderConfig(raw: string | undefined): Record<string, Vot
       v.voteUrl.split("{token}").length !== 2) throw new VoteError("not_ready", 503);
     let url: URL;
     try { url = new URL(v.voteUrl.replace("{token}", "test")); } catch { throw new VoteError("not_ready", 503); }
-    if (url.protocol !== "https:" || !known.hosts.includes(url.hostname) || url.username || url.password || url.port || url.hash)
+    // TopG uses the server ID suffix for attribution and #vote to open its form.
+    const topgPopup = key === "topg" && url.hash === "#vote";
+    if (key === "topg" && (url.pathname !== "/wow-private-servers/server-686666-test" || url.search ||
+      !v.voteUrl.endsWith("-{token}" + (topgPopup ? "#vote" : "")))) throw new VoteError("not_ready", 503);
+    if (url.protocol !== "https:" || !known.hosts.includes(url.hostname) || url.username || url.password || url.port ||
+      (url.hash && !topgPopup))
       throw new VoteError("not_ready", 503);
     if (["gametop","privateserverindex","x100top"].includes(key) && !/^[1-9][0-9]*$/.test(String(v.serverId ?? ""))) throw new VoteError("not_ready", 503);
     if (v.voteUrl.includes(v.secret) || !v.secret.trim() || v.secret !== v.secret.trim())

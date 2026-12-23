@@ -12,19 +12,19 @@ const labels = {
   es: {
     balance: "Saldo de tu cuenta", credit: "+1 Vote Coin de", included: "Ya está incluida en tu saldo.",
     ready: (count: number, total: number) => `Puedes ganar monedas en ${count} de ${total} sitios.`,
-    next: "Próxima moneda en",
+    next: "Próxima moneda en", only: "Único sitio con puntos", pending: "Voto pendiente de confirmación", none: "Ahora mismo ningún sitio da puntos.",
     link: "Ver historial",
   },
   en: {
     balance: "Account balance", credit: "+1 Vote Coin from", included: "Already included in your balance.",
     ready: (count: number, total: number) => `You can earn coins on ${count} of ${total} sites.`,
-    next: "Next coin in",
+    next: "Next coin in", only: "Only site with rewards", pending: "Waiting for vote confirmation", none: "No sites award points right now.",
     link: "View history",
   },
   pt: {
     balance: "Saldo da sua conta", credit: "+1 Vote Coin de", included: "Já está incluída no seu saldo.",
     ready: (count: number, total: number) => `Você pode ganhar moedas em ${count} de ${total} sites.`,
-    next: "Próxima moeda em",
+    next: "Próxima moeda em", only: "Único site que dá pontos", pending: "Voto aguardando confirmação", none: "Nenhum site dá pontos agora.",
     link: "Ver histórico",
   },
 };
@@ -42,7 +42,9 @@ type Props = {
 export function VoteWallet({language,summary,remaining,busy,status,failed,onRefresh}:Props) {
   const c = labels[language], wallet = voteWalletCopy(language);
   const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente"}[language];
-  const timers = summary?.providers.filter(site => site.verifiable && !site.pendingUntil).map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0) ?? [];
+  const rewards = summary?.providers.filter(site => site.verifiable) ?? [];
+  const single = rewards.length === 1 ? voteDirectory.find(site => site.key === rewards[0].key) : undefined;
+  const timers = rewards.filter(site => !site.pendingUntil).map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0);
   const available = timers.filter(seconds => seconds === 0).length;
   const soonest = timers.length ? Math.min(...timers) : 0;
   const latest = summary?.history[0];
@@ -72,12 +74,14 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
           <CheckCircle weight="fill" size={20} aria-hidden/>
           <div><strong>{c.credit} {site.name}</strong><p>{c.included}</p></div>
         </div>}
-      {timers.length > 0 && <div className={styles.sites}>
-        <p>{available ? c.ready(available, voteDirectory.length) : c.next}</p>
+      <div className={styles.sites}>
+        {single && <p>{c.only}{" "}<a className={styles.jump} href={`#vote-${single.key}`}>{single.name} <ArrowRight size={16} aria-hidden/></a></p>}
+        {!rewards.length ? <p>{c.none}</p> : !timers.length ? <p>{c.pending}</p> :
+          soonest > 0 ? <p>{c.next}</p> : !single && <p>{c.ready(available, voteDirectory.length)}</p>}
         {soonest > 0 && <div className={styles.timer}>
           <Clock size={16} aria-hidden/> <time dateTime={`PT${soonest}S`}>{formatVoteCountdown(soonest)}</time>
         </div>}
-      </div>}
+      </div>
     </>}
     {summary?.alias && <p className={styles.alias}>{wallet.alias} <span>{summary.alias}</span></p>}
     <Link className={styles.history} href="/cuenta#vote-coins">{c.link}<ArrowRight size={16} aria-hidden="true"/></Link>

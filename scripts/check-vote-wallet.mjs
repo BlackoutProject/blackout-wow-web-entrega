@@ -45,7 +45,7 @@ test("the receipt belongs to the displayed balance and availability counts sites
 test("available sites are distinct from the balance even before the first vote", () => {
   const providers = voteDirectory.map(({key}) => ({key,verifiable:key==='gamestop200',nextVoteAt:null}));
   const html = render({language:"es",summary:{...summary, balance:"0",history:[],providers}});
-  assert.match(html, /Puedes ganar monedas en 1 de 11 sitios/);
+  assert.match(html, /Único sitio con puntos <a[^>]+href="#vote-gamestop200">GamesTop200/);
   assert.doesNotMatch(html, /11 de 11|<time|incluida/);
 });
 
@@ -70,6 +70,7 @@ test("an older click on a support-only site is not presented as a verified vote"
   const providers = summary.providers.map(p => ({ ...p, verifiable: false }));
   const html = render({ summary: {...summary, providers} });
   assert.doesNotMatch(html, /\+1|X100Top|Next coin in/);
+  assert.match(html, /No sites award points right now/);
   assert.match(html, /<strong>1<\/strong> <span>Vote Coin/);
 });
 
