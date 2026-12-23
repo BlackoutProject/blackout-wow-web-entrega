@@ -6,7 +6,7 @@ type Labels = {
   back: string; retry: string; profile: string;
 };
 
-/** Reserve the new tab during the click, before waiting for the account receipt. */
+/** Reserve the new tab during the click, before requesting the tracking link. */
 export function reserveVoteTab(site: Site, c: Labels) {
   const popup = window.open("about:blank", "_blank");
   if (!popup) return null;
@@ -51,7 +51,7 @@ export function reserveVoteTab(site: Site, c: Labels) {
     }
     return {
       close,
-      open() {
+      open(url: string = site.url) {
         if (!reserved()) return false;
         status.textContent = c.opening + " " + site.name + "…";
         const note = doc.createElement("p");
@@ -69,10 +69,10 @@ export function reserveVoteTab(site: Site, c: Labels) {
           if (!reserved()) return;
           popup.stop();
           status.textContent = c.slow;
-          link(c.retry, site.url);
+          link(c.retry, url);
           if (site.url !== site.listing) link(c.profile, site.listing);
         }, 10000);
-        popup.location.replace(site.url);
+        popup.location.replace(url);
         return true;
       },
     };

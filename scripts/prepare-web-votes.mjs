@@ -10,10 +10,11 @@ async function checkWrites(options, store) {
   const account = 'check-' + randomUUID();
   const events = Array.from({length: 96}, (_, i) => [i + 1, 'topg', randomUUID()]);
   const fixture = { version:1, accounts:{ ['0'.repeat(64)]: { alias:'VC-0000000000', events } } };
+  const configs = Object.fromEntries(["topg","gtop100"].map(key => [key, { key, voteUrl:"https://example.invalid/?p={token}" }]));
   const isolated = webLedger({
     read: () => store.read(path),
     replace: (_, ledger, etag) => store.replace(path, ledger, etag),
-  });
+  }, undefined, configs);
   const created = await put(path, JSON.stringify(fixture), {
     ...options, contentType:'application/json', addRandomSuffix:false, allowOverwrite:false,
   });
@@ -23,10 +24,16 @@ async function checkWrites(options, store) {
     const before = await store.read(path);
     console.log('Vote write check: default weak=%s, default matches=%s, identity matches=%s',
       raw?.blob.etag.startsWith('W/'), raw?.blob.etag === created.etag, before.etag === created.etag);
-    const request = { provider:'topg', requestId:randomUUID() };
-    const receipt = await isolated.credit(account, request);
-    const replay = await isolated.credit(account, request);
-    const next = await isolated.credit(account, { provider:'gtop100', requestId:randomUUID() });
+    async function prepare(key) {
+      const pending = await isolated.start(account, key);
+      if (pending.credited || pending.providers.find(site => site.key === key).nextVoteAt) throw Error("Early reward");
+      const token = new URL(pending.url).searchParams.get("p");
+      return { token, eventId: token, votedAt: null };
+    }
+    const proof = await prepare("topg");
+    const receipt = await isolated.confirm("topg", proof);
+    const replay = await isolated.confirm("topg", proof);
+    const next = await isolated.confirm("gtop100", await prepare("gtop100"));
     const saved = await isolated.balance(account);
     if (!receipt.credited || replay.code !== 'already_recorded' || !next.credited ||
         saved.balance !== '2' || saved.history.length !== 2 ||

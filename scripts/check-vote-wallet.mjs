@@ -17,7 +17,7 @@ const summary = {
   serverNow: "2026-12-12T00:00:00Z",
   history: [{ id: "1", provider: "X100Top", points: 1, at: "2026-12-12T00:00:00Z" }],
   providers: voteDirectory.map(({ key }) => ({
-    key, nextVoteAt: key === "x100top" ? "2026-12-12T12:00:00Z" : null,
+    key, verifiable:true, nextVoteAt: key === "x100top" ? "2026-12-12T12:00:00Z" : null,
   })),
 };
 const render = (props = {}) => renderToStaticMarkup(createElement(VoteWallet, {
@@ -43,22 +43,22 @@ test("the receipt belongs to the displayed balance and availability counts sites
 });
 
 test("available sites are distinct from the balance even before the first vote", () => {
-  const providers = voteDirectory.map(({key}) => ({key,nextVoteAt:null}));
+  const providers = voteDirectory.map(({key}) => ({key,verifiable:key==='gamestop200',nextVoteAt:null}));
   const html = render({language:"es",summary:{...summary, balance:"0",history:[],providers}});
-  assert.match(html, /Puedes ganar 1 Vote Coin en cada sitio/);
+  assert.match(html, /Puedes ganar monedas en 1 de 11 sitios/);
   assert.doesNotMatch(html, /11 de 11|<time|incluida/);
 });
 
 test("when all sites are waiting, show the earliest reward and keep the last coin in the balance", () => {
   const providers = voteDirectory.map(({key}) => ({
-    key, nextVoteAt: key === "topg" ? "2026-12-12T01:00:00Z" : "2026-12-12T12:00:00Z",
+    key, verifiable:true, nextVoteAt: key === "topg" ? "2026-12-12T01:00:00Z" : "2026-12-12T12:00:00Z",
   }));
   const data = {...summary, providers, balance:"21", history:[{...summary.history[0],provider:"PrivateServerIndex"}]};
   const remaining = next => (Date.parse(next) - Date.parse(summary.serverNow))/1000;
   const html = render({language:"es", summary:data, remaining});
   assert.match(html, /<strong>21<\/strong> <span>Vote Coins/);
   assert.match(html, /\+1 Vote Coin de PrivateServerIndex/);
-  assert.match(html, /Ya recibiste una moneda de cada sitio/);
+  assert.match(html, /Próximo sitio disponible en/);
   assert.match(html, /01:00:00/);
   assert.doesNotMatch(html, /12:00:00|En espera|Punto guardado/);
   const unlocked = render({language:"es",summary:data,remaining:next=>remaining(next)-3600});
@@ -67,9 +67,9 @@ test("when all sites are waiting, show the earliest reward and keep the last coi
 });
 
 test("a blocked tab offers exactly one direct link and never awards another coin", () => {
-  const html = render({ blocked: "x100top" });
+  const html = render({ blocked: {key:"x100top",url:"https://x100top.com/vote/blackout-wow-custom/?user=opaque"} });
   assert.equal(html.match(/target="_blank"/g)?.length, 1);
-  assert.ok(html.includes(voteDirectory.find(site => site.key === "x100top").url));
+  assert.ok(html.includes("/vote/blackout-wow-custom/?user=opaque"));
   assert.equal(html.match(/\+1/g)?.length, 1);
 });
 

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {randomUUID,randomBytes} from 'node:crypto';
 import mysql from 'mysql2/promise';
-import {clickSummary,creditClick} from '../src/lib/voting/clicks.ts';
+import {creditClick} from './legacy-vote-fixture.ts';
+import {clickSummary} from '../src/lib/voting/clicks.ts';
 import {voteDirectory} from '../src/lib/voting/directory.ts';
 import {nextVoteTime} from '../src/lib/voting/cooldowns.ts';
 

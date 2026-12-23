@@ -12,23 +12,20 @@ import styles from "./VoteWallet.module.css";
 const labels = {
   es: {
     balance: "Saldo de tu cuenta", credit: "+1 Vote Coin de", included: "Ya está incluida en tu saldo.",
-    allReady: "Puedes ganar 1 Vote Coin en cada sitio.",
     ready: (count: number, total: number) => `Puedes ganar monedas en ${count} de ${total} sitios.`,
-    complete: "Ya recibiste una moneda de cada sitio.", next: "Próximo sitio disponible en",
+    next: "Próximo sitio disponible en",
     link: "Ver historial", open: "Abrir", blocked: "La pestaña no se abrió.",
   },
   en: {
     balance: "Account balance", credit: "+1 Vote Coin from", included: "Already included in your balance.",
-    allReady: "You can earn 1 Vote Coin on each site.",
     ready: (count: number, total: number) => `You can earn coins on ${count} of ${total} sites.`,
-    complete: "You’ve earned a coin on every site.", next: "Next site available in",
+    next: "Next site available in",
     link: "View history", open: "Open", blocked: "The tab didn’t open.",
   },
   pt: {
     balance: "Saldo da sua conta", credit: "+1 Vote Coin de", included: "Já está incluída no seu saldo.",
-    allReady: "Você pode ganhar 1 Vote Coin em cada site.",
     ready: (count: number, total: number) => `Você pode ganhar moedas em ${count} de ${total} sites.`,
-    complete: "Você já recebeu uma moeda de cada site.", next: "Próximo site disponível em",
+    next: "Próximo site disponível em",
     link: "Ver histórico", open: "Abrir", blocked: "A aba não abriu.",
   },
 };
@@ -41,20 +38,20 @@ type Props = {
   status: string;
   failed: boolean;
   onRefresh: () => void;
-  blocked: VoteDirectoryKey | null;
+  blocked: { key: VoteDirectoryKey; url: string } | null;
   onOpen: () => void;
 };
 
 export function VoteWallet({language,summary,remaining,busy,status,failed,onRefresh,blocked,onOpen}:Props) {
   const c = labels[language], wallet = voteWalletCopy(language);
   const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente"}[language];
-  const timers = summary?.providers.map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0) ?? [];
+  const timers = summary?.providers.filter(site => site.verifiable && !site.pendingUntil).map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0) ?? [];
   const available = timers.filter(seconds => seconds === 0).length;
   const soonest = timers.length ? Math.min(...timers) : 0;
   const latest = summary?.history[0];
   const site = voteDirectory.find(site => site.name === latest?.provider || site.key === latest?.provider);
   const next = summary?.providers.find(provider => provider.key === site?.key)?.nextVoteAt;
-  const retrySite = voteDirectory.find(site => site.key === blocked);
+  const retrySite = voteDirectory.find(site => site.key === blocked?.key);
   const fallback = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     // On small screens the wallet can be far above the clicked directory.
@@ -83,16 +80,16 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
           <CheckCircle weight="fill" size={20} aria-hidden/>
           <div><strong>{c.credit} {site.name}</strong><p>{c.included}</p></div>
         </div>}
-      <div className={styles.sites}>
-        <p>{available === timers.length ? c.allReady : available ? c.ready(available, timers.length) : c.complete}</p>
+      {timers.length > 0 && <div className={styles.sites}>
+        <p>{available ? c.ready(available, voteDirectory.length) : c.next}</p>
         {soonest > 0 && <div className={styles.timer}>
-          <Clock size={16} aria-hidden/>{c.next} <time dateTime={`PT${soonest}S`}>{formatVoteCountdown(soonest)}</time>
+          <Clock size={16} aria-hidden/> <time dateTime={`PT${soonest}S`}>{formatVoteCountdown(soonest)}</time>
         </div>}
-      </div>
+      </div>}
     </>}
     {retrySite && <div className={styles.popup}>
       <p>{c.blocked}</p>
-      <a ref={fallback} href={retrySite.url} target="_blank" rel="noopener noreferrer" onClick={onOpen}>{c.open} {retrySite.name}<ArrowUpRight size={16}/></a>
+      <a ref={fallback} href={blocked?.url} target="_blank" rel="noopener noreferrer" onClick={onOpen}>{c.open} {retrySite.name}<ArrowUpRight size={16}/></a>
     </div>}
     {summary?.alias && <p className={styles.alias}>{wallet.alias} <span>{summary.alias}</span></p>}
     <Link className={styles.history} href="/cuenta#vote-coins">{c.link}<ArrowRight size={16} aria-hidden="true"/></Link>

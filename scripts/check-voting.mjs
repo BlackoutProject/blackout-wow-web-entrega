@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import {test} from 'node:test';
-import {parseProviderConfig, voteLink, verifyGameTop, verifyPostback, VoteError} from '../src/lib/voting/protocol.ts';
+import {parseProviderConfig, voteLink, verifyGameTop, verifyPostback, verifyIndex, verifyX100, verifyTopServer, VoteError} from '../src/lib/voting/protocol.ts';
 import {limitedJson, voteFailure} from '../src/lib/voting/http.ts';
 
 const secret = 'local-test-only-not-a-real-provider-secret';
@@ -65,4 +66,25 @@ test('callback body limits apply even without Content-Length; failures do not le
   assert.equal(response.status,503);
   assert.equal(response.headers.get('cache-control'),'no-store, private');
   assert.deepEqual(await response.json(),{code:'temporarily_unavailable'});
+});
+
+test("provider authentication, timestamp, listing and token are mandatory",()=>{
+  const config={serverId:"432", secret};
+  const psi=new URLSearchParams({status:"success",site_id:"432",userid:token,vote_id:"991"});
+  rejects(()=>verifyIndex(config,psi,null),"invalid_confirmation");
+  assert.equal(verifyIndex(config,psi,"Bearer "+secret).eventId,"991");
+  psi.set("status","failed");
+  rejects(()=>verifyIndex(config,psi,"Bearer "+secret),"invalid_vote");
+  const time=String(now/1000);
+  const x=new URLSearchParams({server:"432",time,user:token});
+  rejects(()=>verifyX100(config,x,now),"invalid_confirmation");
+  x.set("sig",createHmac("sha256",secret).update(token+"|"+time).digest("hex"));
+  assert.equal(verifyX100(config,x,now).token,token);
+  rejects(()=>verifyX100(config,x,now+301000),"invalid_vote");
+  x.set("server","123");
+  rejects(()=>verifyX100(config,x,now),"invalid_vote");
+  const reward=new URLSearchParams({reward:token,key:secret});
+  assert.equal(verifyTopServer(config,reward).token,token);
+  reward.delete("key");
+  rejects(()=>verifyTopServer(config,reward),"invalid_confirmation");
 });

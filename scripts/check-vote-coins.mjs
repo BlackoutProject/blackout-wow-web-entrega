@@ -1,62 +1,40 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {randomUUID} from 'node:crypto';
-import {parseClick} from '../src/lib/voting/clicks.ts';
+import {parseClick} from './legacy-vote-fixture.ts';
 import {voteDirectory} from '../src/lib/voting/directory.ts';
 import {isSameRequestOrigin} from '../src/lib/voting/request-origin.ts';
 import {nextVoteTime} from '../src/lib/voting/cooldowns.ts';
-import {latestSummary,readVoteCoinsResponse,recordVoteClick} from '../src/lib/voting/use-vote-coins.ts';
+import {latestSummary,readVoteCoinsResponse,startVoteLink} from '../src/lib/voting/use-vote-coins.ts';
 import {webLedger} from '../src/lib/voting/web-ledger.ts';
 
-function isolatedWallet() {
-  let ledger = {version:1, accounts:{}};
-  return webLedger({
-    async read() { return {ledger:structuredClone(ledger), etag:"isolated"}; },
-    async replace(path, next) { ledger=next; return true; },
+test("opening the tracked link only starts an attempt and refuses unexpected hosts",async t=>{
+  let ledger={version:1,accounts:{}};
+  const api=webLedger({
+    async read(){return {ledger:structuredClone(ledger),etag:"isolated"};},
+    async replace(path,next){ledger=next;return true;},
+  },undefined,{topg:{voteUrl:"https://topg.org/wow-private-servers/server-686666-{token}"}});
+  let mode="ok";
+  t.mock.method(globalThis,"fetch",async(path,options)=>{
+    assert.equal(path,"/api/voting/start/topg");
+    assert.equal(options.method,"POST");
+    assert.equal(options.body,undefined);
+    if(mode==="session")return new Response(null,{status:401});
+    const result=await api.start("1","topg");
+    return Response.json(mode==="bad"?{...result,url:"https://example.invalid/"}:result);
   });
-}
-
-test('a failed wallet read does not gate the first click and a lost receipt cannot double credit', async t=>{
-  const ledger=isolatedWallet(), requests=[];
-  t.mock.method(globalThis,'fetch',async (path,options)=>{
-    assert.equal(path,'/api/vote-coins');
-    assert.equal(options.method,'POST');
-    assert.equal(options.headers.Authorization,'Bearer test');
-    requests.push(options.body);
-    const data=await ledger.credit("11",JSON.parse(options.body));
-    if(requests.length===1)throw new TypeError("response lost");
-    return Response.json(data);
-  });
-  const receipt=await recordVoteClick('test','topg',randomUUID(),new AbortController().signal);
-  assert.equal(receipt.balance,'1');
-  assert.equal(receipt.history.length,1);
-  assert.equal(requests.length,2);
-  assert.equal(requests[0],requests[1]);
-  assert.equal(receipt.providers.filter(p=>p.nextVoteAt).length,1);
-  assert.equal((await ledger.balance("12")).balance,'0');
+  const open=()=>startVoteLink("token","topg",new AbortController().signal);
+  const {summary,url}=await open();
+  assert.ok(url.startsWith("https://topg.org/"));
+  assert.equal(summary.balance,"0");
+  assert.equal(summary.history.length,0);
+  assert.equal((await open()).url,url);
+  mode="bad";await assert.rejects(open(),/invalid_vote/);
+  mode="session";await assert.rejects(open(),/session_expired/);
 });
-
-test('a click during a slow refresh obeys the server cooldown and never retries a refused session',async t=>{
-  const ledger=isolatedWallet();
-  await ledger.credit("11",{provider:'topg',requestId:randomUUID()});
-  const fetch=t.mock.method(globalThis,'fetch',async (path,options)=>{
-    if(options.headers.Authorization!=='Bearer test')return new Response(null,{status:401});
-    const data=await ledger.credit("11",JSON.parse(options.body));
-    return Response.json(data,{status:data.code==='cooldown'?409:200});
-  });
-  const click=token=>recordVoteClick(token,'topg',randomUUID(),new AbortController().signal);
-  const receipt=await click('test');
-  assert.equal(receipt.balance,'1');
-  assert.ok(receipt.providers.find(p=>p.key==='topg').nextVoteAt);
-  await assert.rejects(click('expired'),/session_expired/);
-  assert.equal(fetch.mock.callCount(),2);
-});
-
 test('an earlier response cannot remove a coin or restore a timer after another directory responds',async()=>{
-  const ledger=isolatedWallet();
-  const empty=await ledger.balance("11");
-  const first=await ledger.credit("11",{provider:'topg',requestId:randomUUID()});
-  const second=await ledger.credit("11",{provider:'gametop',requestId:randomUUID()});
+  const empty={balance:"0",providers:[],serverNow:"2026-12-01T00:00:00Z"};
+  const first={...empty,balance:"1"},second={...empty,balance:"2"};
   const reset={...second,serverNow:'2099-01-01T00:00:00Z',providers:second.providers.map(p=>({...p,nextVoteAt:null}))};
   assert.equal(latestSummary(null,empty),empty);
   assert.equal(latestSummary(first,second),second);
@@ -102,7 +80,7 @@ test('direct voting routes keep a same-site fallback and never carry account par
     assert.equal(new URL(listing).hash,'');
   }
 });
-test('the browser cannot select an owner, a coin amount or an arbitrary destination',()=>{
+test('historical fixtures cannot select an owner, a coin amount or an arbitrary destination',()=>{
   const valid={provider:'gtop100',requestId:randomUUID()};
   for(const invalid of [null,[],{}, {...valid,provider:'constructor'},{...valid,provider:'__proto__'},{...valid,provider:'https://example.com'},{...valid,points:100},{...valid,portal_user_id:1},{...valid,accountId:1},{...valid,requestId:'same-click'}])assert.throws(()=>parseClick(invalid));
   assert.equal(parseClick({...valid,requestId:valid.requestId.toUpperCase()}).requestId,valid.requestId);
