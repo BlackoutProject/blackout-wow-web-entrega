@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Coins, Heart, Clock, CheckCircle, Sparkle } from "@phosphor-icons/react";
+import { ArrowUpRight, Coins, Heart, Clock, ArrowClockwise, Sparkle } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { voteDirectory, type VoteClickSummary } from "@/lib/voting/directory";
-import { reserveVoteTab } from "@/lib/voting/vote-tab";
 import { voteCooldowns } from "@/lib/voting/cooldowns";
 import { startVoteLink, useVoteCoins, VoteCoinsRequestError } from "@/lib/voting/use-vote-coins";
 import { formatVoteCountdown, useVoteClock } from "@/lib/voting/use-vote-clock";
@@ -21,42 +20,42 @@ const copy = {
   es: {
     title:"Tu voto.", accent:"Nuestro reino.", intro:"Ayuda a más jugadores a descubrir Blackout.",
     support:"VOTACIÓN · COMUNIDAD", site:"sitio para votar", sites:"sitios para votar",
-    how:"Completa el voto en la página que se abre. Solo recibirás 1 Vote Coin cuando el sitio confirme tu voto.",
-    timer:"Los sitios sin recompensa permiten apoyar al reino, pero no confirman votos a Blackout.",
+    how:"Elige un sitio y completa el voto allí. Cada sitio fija su propio plazo para volver a votar.",
+    timer:"Solo los sitios marcados con +1 Vote Coin pueden confirmar tu voto y darte una moneda.",
+    check:"Apoyar al reino", here:"Abrir en esta pestaña", verify:"Ya voté · Comprobar",
+    failed:"No se pudo preparar la recompensa. Puedes abrir el sitio para votar o reintentar la verificación.", saving:"Preparando…",
     home:"Mi cuenta", voting:"Votación", newTab:"Votar", open:"Votar en", foot:"Blackout crece con su comunidad.",
-    loading:"Consultando tus Vote Coins…", saving:"Abriendo…",
-    opening:"Abriendo", saved:"Termina de votar en el sitio para que pueda confirmar tu voto.",
-    slow:"La página tarda en responder", back:"Volver a Blackout", profile:"Ver ficha del servidor",
+    loading:"Consultando tus Vote Coins…", profile:"Ver ficha del servidor",
     gtop:"Espera unos segundos a que GTop100 active el botón «Vote».",
-    failed:"No se pudo iniciar el voto. Actualiza el saldo e inténtalo de nuevo.", retry:"Reintentar", reopen:"Volver a abrir", check:"Sin recompensa",
+    retry:"Reintentar", reopen:"Volver a abrir",
     point:"+1 Vote Coin", wait:"Próxima moneda en", checking:"Por confirmar", locked:"Recibida", unavailable:"Solo se puede verificar una cuenta a la vez en esta red. Inténtalo más tarde.",
     monthly:"1 al mes", monthlyNote:"Nuevo voto el día 1 a las 00:00 UTC", every:"Cada", rules:"Plazos de los directorios", rulesNote:"Dispones de 30 minutos para completar el voto. El reloj comienza al recibir la confirmación. En GamesTop200, vuelve con la misma conexión y actualiza el saldo.",
   },
   en: {
     title:"Your vote.", accent:"Our realm.", intro:"Help more players discover Blackout.",
     support:"VOTING · COMMUNITY", site:"voting site", sites:"voting sites",
-    how:"Finish voting on the page that opens. You’ll get 1 Vote Coin only after the site confirms your vote.",
-    timer:"Sites without rewards let you support the realm but don’t confirm votes to Blackout.",
+    how:"Pick a site and finish voting there. Each site sets its own waiting period.",
+    timer:"Only sites marked +1 Vote Coin can confirm your vote and award a coin.",
+    check:"Support Blackout", here:"Open in this tab", verify:"I voted · Check",
+    failed:"We couldn’t set up the reward. You can still open the site to vote or retry verification.", saving:"Preparing…",
     home:"My account", voting:"Voting", newTab:"Vote", open:"Vote on", foot:"Blackout grows with its community.",
-    loading:"Loading your Vote Coins…", saving:"Opening…",
-    opening:"Opening", saved:"Finish voting on the site so it can confirm your vote.",
-    slow:"This site is taking a while to respond", back:"Back to Blackout", profile:"View server listing",
+    loading:"Loading your Vote Coins…", profile:"View server listing",
     gtop:"Wait a few seconds for GTop100 to enable the Vote button.",
-    failed:"Couldn’t start the vote. Refresh your balance and try again.", retry:"Retry", reopen:"Reopen site", check:"No reward",
+    retry:"Retry", reopen:"Reopen site",
     point:"+1 Vote Coin", wait:"Next coin in", checking:"Pending", locked:"Credited", unavailable:"Only one account can be verified at a time on this network. Please try later.",
     monthly:"1 per month", monthlyNote:"Next vote on the 1st at 00:00 UTC", every:"Every", rules:"Directory intervals", rulesNote:"You have 30 minutes to finish voting. The timer starts on confirmation. For GamesTop200, return on the same connection and refresh your balance.",
   },
   pt: {
     title:"Seu voto.", accent:"Nosso reino.", intro:"Ajude mais jogadores a descobrir Blackout.",
     support:"VOTAÇÃO · COMUNIDADE", site:"site para votar", sites:"sites para votar",
-    how:"Conclua o voto na página que abrir. Você só recebe 1 Vote Coin quando o site confirmar o voto.",
-    timer:"Sites sem recompensa permitem apoiar o reino, mas não confirmam votos para o Blackout.",
+    how:"Escolha um site e vote nele. Cada site define o prazo para votar novamente.",
+    timer:"Somente sites marcados com +1 Vote Coin podem confirmar seu voto e dar uma moeda.",
+    check:"Apoiar o reino", here:"Abrir nesta aba", verify:"Já votei · Verificar",
+    failed:"Não foi possível preparar a recompensa. Você ainda pode abrir o site para votar ou tentar a verificação de novo.", saving:"Preparando…",
     home:"Minha conta", voting:"Votação", newTab:"Votar", open:"Votar em", foot:"Blackout cresce com sua comunidade.",
-    loading:"Carregando seus Vote Coins…", saving:"Abrindo…",
-    opening:"Abrindo", saved:"Conclua o voto no site para que ele possa confirmá-lo.",
-    slow:"O site está demorando para responder", back:"Voltar ao Blackout", profile:"Ver página do servidor",
+    loading:"Carregando seus Vote Coins…", profile:"Ver página do servidor",
     gtop:"Aguarde alguns segundos até o GTop100 ativar o botão Vote.",
-    failed:"Não foi possível iniciar o voto. Atualize o saldo e tente novamente.", retry:"Tentar de novo", reopen:"Reabrir site", check:"Sem recompensa",
+    retry:"Tentar de novo", reopen:"Reabrir site",
     point:"+1 Vote Coin", wait:"Próxima moeda em", checking:"Pendente", locked:"Recebida", unavailable:"Só é possível verificar uma conta por vez nesta rede. Tente mais tarde.",
     monthly:"1 por mês", monthlyNote:"Novo voto no dia 1 às 00:00 UTC", every:"A cada", rules:"Prazos dos diretórios", rulesNote:"Você tem 30 minutos para concluir o voto. O prazo começa na confirmação. No GamesTop200, volte pela mesma conexão e atualize o saldo.",
   },
@@ -76,73 +75,54 @@ type CardProps = {
   loading: boolean;
   onRefresh: () => void;
   onReceipt: (data: VoteClickSummary) => void;
-  onBlocked: (link: {key:Site["key"]; url:string} | null) => void;
 };
 
-function VoteCard({site,index,c,accessToken,next,seconds,verifiable,pending,loading,onRefresh,onReceipt,onBlocked}:CardProps) {
+function VoteCard({site,index,c,accessToken,next,seconds,verifiable,pending,loading,onRefresh,onReceipt}:CardProps) {
   const { refreshSession } = useAuth();
   const [action, setAction] = useState<"idle"|"saving"|"failed"|"session"|"network">("idle");
   const request = useRef<AbortController | null>(null);
-  const tab = useRef<ReturnType<typeof reserveVoteTab>>(null);
+  const [opened, setOpened] = useState(false);
   const waiting = verifiable && !!next && seconds > 0;
   const saving = action === "saving";
   const failed = !waiting && (action === "failed" || action === "session" || action === "network");
   const rule = voteCooldowns[site.key];
-  const label = waiting ? c.locked : saving ? c.saving : failed ? c.retry : loading ? "…" : pending ? c.checking : verifiable ? c.point : c.check;
+  const label = waiting ? c.locked : saving ? c.saving : failed ? c.retry : pending ? c.checking : verifiable ? c.point : c.check;
+  // GamesTop200 checks the vote on return. Only callback sites need a
+  // personalized URL before navigation, and only while a reward is possible.
+  const trackedLink = verifiable && site.key !== "gamestop200" && !waiting;
 
-  useEffect(() => () => {
-    request.current?.abort();
-    tab.current?.close();
-  }, []);
-  async function click() {
-    if (!accessToken || loading || waiting || request.current) return;
-    onBlocked(null);
-    if (!verifiable) {
-      const popup = reserveVoteTab(site, { ...c, saved: c.check });
-      if (!popup?.open()) onBlocked({ key: site.key, url: site.url });
-      return;
-    }
+  useEffect(() => () => request.current?.abort(), []);
+  async function click(event: React.MouseEvent<HTMLAnchorElement>) {
+    setOpened(true);
+    if (waiting || !accessToken) return;
+    if (trackedLink) event.preventDefault();
+    if (request.current || (!trackedLink && (site.key !== "gamestop200" || pending))) return;
     const controller = new AbortController();
     request.current = controller;
     setAction("saving");
     try {
-      try {
-        tab.current = reserveVoteTab(site, c);
-      } catch {
-        tab.current?.close();
-        tab.current = null;
-      }
       const data = await startVoteLink(accessToken, site.key, controller.signal);
       if (controller.signal.aborted) return;
       onReceipt(data.summary);
       setAction("idle");
-      try {
-        if (!tab.current?.open(data.url)) onBlocked({ key: site.key, url: data.url });
-      } catch {
-        tab.current?.close();
-        onBlocked({ key: site.key, url: data.url });
-      }
+      if (trackedLink) window.location.assign(data.url);
     } catch (error) {
-      tab.current?.close();
       if (controller.signal.aborted) return;
       const code = error instanceof VoteCoinsRequestError ? error.message : "temporarily_unavailable";
       if (code === "cooldown" || code === "provider_unavailable") onRefresh();
-      if (code === "session_expired") {
-        await refreshSession(accessToken);
-        // Never replay a click across sessions. A new token remounts this directory.
-      }
+      if (code === "session_expired") await refreshSession(accessToken);
       if (!controller.signal.aborted) setAction(
         code === "network_pending" ? "network" : code === "session_expired" ? "session" : "failed"
       );
     } finally {
-      tab.current = null;
       request.current = null;
     }
   }
 
   return <div className={styles.tile} data-reveal={index % 2}>
-    <button type="button" data-provider={site.key} data-cooldown={waiting} disabled={waiting || loading || saving}
-      onClick={click} aria-label={`${c.open} ${site.name} · ${label}`}
+    <a className={styles.destination} data-provider={site.key} data-cooldown={waiting}
+      href={site.url} target={trackedLink ? "_self" : "_blank"} rel="noopener noreferrer"
+      onClick={click} onAuxClick={event => { if (event.button === 1) void click(event); }} aria-label={`${c.open} ${site.name} · ${label}`}
       aria-describedby={waiting ? `vote-countdown-${site.key}` : failed ? `vote-error-${site.key}` : undefined}>
       <span className={styles.providerMark} aria-hidden="true">{marks[site.key]}</span>
       <span className={styles.provider}><strong>{site.name}</strong><small>{"hours" in rule ? `${c.every} ${rule.hours} h` : c.monthly}</small></span>
@@ -151,16 +131,17 @@ function VoteCard({site,index,c,accessToken,next,seconds,verifiable,pending,load
         {waiting ? <span className={styles.countdown} id={`vote-countdown-${site.key}`}>
           <Clock size={17}/><span><small>{c.wait}</small><time dateTime={`PT${seconds}S`}>{formatVoteCountdown(seconds)}</time></span>
         </span> : <span aria-live="polite">{verifiable ? <Coins size={15}/> : <Heart size={15}/>}{label}</span>}
-        {!saving && <b>{waiting ? c.locked : pending ? c.reopen : c.newTab}{waiting ? <CheckCircle size={17} weight="fill"/> : <ArrowUpRight size={17}/>}</b>}
+        <b>{waiting || pending ? c.reopen : c.newTab}<ArrowUpRight size={17}/></b>
       </span>
-    </button>
+    </a>
     {failed && <p className={styles.failure} role="status" id={`vote-error-${site.key}`}>{action === "network" ? c.unavailable : c.failed}</p>}
-    {pending && site.key === "gtop100" && <p className={styles.hint}>{c.gtop}</p>}
-    {waiting && <a className={styles.reopen} href={site.url} target="_blank" rel="noopener noreferrer"
-      aria-label={`${c.reopen} · ${site.name}`}>
-      {c.reopen} <ArrowUpRight size={16} aria-hidden="true"/>
-    </a>}
-    {waiting && site.url !== site.listing &&
+    {pending && !waiting && <button className={styles.reopen} type="button" onClick={onRefresh} disabled={loading}>
+      <ArrowClockwise size={16}/>{loading ? c.loading : c.verify}
+    </button>}
+    {opened && site.key === "gtop100" && <p className={styles.hint}>{c.gtop}</p>}
+    {opened && (!trackedLink || failed) && <a className={styles.profile} href={site.url} rel="noreferrer"
+      aria-label={`${c.here} · ${site.name}`}>{c.here}<ArrowUpRight size={14}/></a>}
+    {opened && site.url !== site.listing &&
       <a className={styles.profile} href={site.listing} target="_blank" rel="noopener noreferrer"
         aria-label={`${c.profile} · ${site.name}`}>{c.profile} <ArrowUpRight size={14}/></a>}
   </div>;
@@ -169,7 +150,6 @@ function VoteCard({site,index,c,accessToken,next,seconds,verifiable,pending,load
 export function VotingDirectory({accessToken}:{accessToken:string}) {
   const { refreshSession } = useAuth();
   const {i18n} = useTranslation(), language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = copy[language];
-  const [blocked,setBlocked] = useState<{key:Site["key"];url:string}|null>(null);
   const wallet = useVoteCoins(accessToken, refreshSession);
   const {summary,refresh} = wallet;
   const remaining = useVoteClock(summary);
@@ -192,9 +172,9 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
     const next = availability?.nextVoteAt ?? null;
     return <VoteCard key={site.key} site={site} index={index} c={c} accessToken={accessToken}
       next={next} seconds={remaining(next)} verifiable={availability?.verifiable === true}
-      loading={ !summary && wallet.status === "loading" } pending={remaining(availability?.pendingUntil ?? null) > 0}
+      loading={wallet.status === "loading"} pending={remaining(availability?.pendingUntil ?? null) > 0}
       onRefresh={refresh}
-      onReceipt={wallet.updateSummary} onBlocked={setBlocked}/>;
+      onReceipt={wallet.updateSummary}/>;
   }
 
   const siteCount: number = voteDirectory.length;
@@ -207,8 +187,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
     </header>
     <div className={styles.layout}>
       <VoteWallet language={language} summary={summary} remaining={remaining} status={statusText}
-        busy={wallet.status === "loading"} failed={wallet.status === "unavailable"} onRefresh={refresh}
-        blocked={blocked} onOpen={()=>setBlocked(null)}/>
+        busy={wallet.status === "loading"} failed={wallet.status === "unavailable"} onRefresh={refresh}/>
       <div className={styles.destinations}>
         <h2 className={styles.sectionHeading} id="vote-sites-title"><span>{siteCount}</span> {siteCount === 1 ? c.site : c.sites}</h2>
         <p className={styles.how}>{c.how}</p>

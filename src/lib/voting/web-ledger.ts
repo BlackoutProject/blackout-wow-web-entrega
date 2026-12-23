@@ -173,13 +173,14 @@ export function webLedger(store: Store, clock = () => new Date(), configs = sett
 
   return {
     balance, confirm,
-    async start(accountId: string, provider: string, ipHash?: string) {
+    async start(accountId: string, provider: string, ipHash?: string, received?: number) {
       const site = voteDirectory.find(s => s.key === provider);
       const config = Object.hasOwn(configs, provider) ? configs[provider] : undefined;
       const network = provider === "gamestop200" ? ipHash : undefined;
       if (!site || !(provider === "gamestop200" ? network : config)) throw new VoteError("provider_unavailable", 409);
       const { path, key } = address(accountId);
-      const created = clock().getTime();
+      // Direct voting and session validation run concurrently. Use server arrival time only.
+      const created = network && received !== undefined ? received : clock().getTime();
       if (network) {
         const { ledger } = await store.read(path);
         const wallet = ledger.accounts[key];

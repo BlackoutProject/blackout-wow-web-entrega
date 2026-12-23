@@ -71,6 +71,9 @@ test('direct voting routes keep a same-site fallback and never carry account par
     if(key==='xtremetop100'){
       assert.equal(listing,'https://www.xtremetop100.com/sitedetails-1132379044');
       assert.equal(url,'https://www.xtremetop100.com/in.php?site=1132379044');
+    }else if(key==='gametop'){
+      assert.equal(listing,'https://gametop.gg/servers/world-of-warcraft/blackout-wow');
+      assert.equal(url,'https://gametop.gg/vote/blackout-wow');
     }else{
       assert.equal(url,listing+(suffixes[key]??''));
       assert.equal(new URL(url).search,'');

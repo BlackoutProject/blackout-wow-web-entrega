@@ -22,7 +22,7 @@ const summary = {
 };
 const render = (props = {}) => renderToStaticMarkup(createElement(VoteWallet, {
   language: "en", summary, remaining: () => 42277, status: "", failed: false,
-  busy: false, blocked: null, onRefresh() {}, onOpen() {}, ...props,
+  busy: false, onRefresh() {}, ...props,
 }));
 
 test("the receipt belongs to the displayed balance and availability counts sites", () => {
@@ -58,7 +58,7 @@ test("when all sites are waiting, show the earliest reward and keep the last coi
   const html = render({language:"es", summary:data, remaining});
   assert.match(html, /<strong>21<\/strong> <span>Vote Coins/);
   assert.match(html, /\+1 Vote Coin de PrivateServerIndex/);
-  assert.match(html, /Próximo sitio disponible en/);
+  assert.match(html, /Próxima moneda en/);
   assert.match(html, /01:00:00/);
   assert.doesNotMatch(html, /12:00:00|En espera|Punto guardado/);
   const unlocked = render({language:"es",summary:data,remaining:next=>remaining(next)-3600});
@@ -66,11 +66,11 @@ test("when all sites are waiting, show the earliest reward and keep the last coi
   assert.doesNotMatch(unlocked, /<time/);
 });
 
-test("a blocked tab offers exactly one direct link and never awards another coin", () => {
-  const html = render({ blocked: {key:"x100top",url:"https://x100top.com/vote/blackout-wow-custom/?user=opaque"} });
-  assert.equal(html.match(/target="_blank"/g)?.length, 1);
-  assert.ok(html.includes("/vote/blackout-wow-custom/?user=opaque"));
-  assert.equal(html.match(/\+1/g)?.length, 1);
+test("an older click on a support-only site is not presented as a verified vote", () => {
+  const providers = summary.providers.map(p => ({ ...p, verifiable: false }));
+  const html = render({ summary: {...summary, providers} });
+  assert.doesNotMatch(html, /\+1|X100Top|Next coin in/);
+  assert.match(html, /<strong>1<\/strong> <span>Vote Coin/);
 });
 
 test("empty, expired and unavailable balances never claim a new credit", () => {

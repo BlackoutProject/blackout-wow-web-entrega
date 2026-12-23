@@ -6,7 +6,11 @@ function site<K extends string>(key: K, name: string, listing: string, form: "" 
 export const voteDirectory = [
   site("topg", "TopG", "https://www.topg.org/wow-private-servers/server-686666", "#vote"),
   site("gtop100", "GTop100", "https://gtop100.com/World-of-Warcraft/server-106096"),
-  site("gametop", "GameTop.gg", "https://gametop.gg/servers/world-of-warcraft/blackout-wow"),
+  {
+    key: "gametop", name: "GameTop.gg",
+    listing: "https://gametop.gg/servers/world-of-warcraft/blackout-wow",
+    url: "https://gametop.gg/vote/blackout-wow",
+  },
   site("ggserverlist", "GGServerList", "https://ggserverlist.com/wow/server/blackout-wow-custom", "/vote"),
   site("gamestop200", "GamesTop200", "https://www.gamestop200.com/details/937", "/vote"),
   site("topserver", "TopServer.live", "https://topserver.live/blackout-wow-custom-wotlk-335", "/vote"),

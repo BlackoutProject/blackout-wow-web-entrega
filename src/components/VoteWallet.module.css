@@ -14,7 +14,7 @@
   overflow-wrap:anywhere;
 }
 .wallet::before { content:""; position:absolute; inset:-1px 14% auto; height:1px; background:linear-gradient(90deg,transparent,#f3d9a1,transparent); }
-.total,.timer,.alias,.history,.popup a { display:flex; align-items:center; }
+.total,.timer,.alias,.history { display:flex; align-items:center; }
 .total { gap:16px; }
 .coin {
   width:66px; height:66px; display:grid; place-items:center; flex:none; position:relative;
@@ -28,7 +28,7 @@
 .amount p { font-size:11px; font-weight:600; letter-spacing:.12em; color:#d5c6ad; text-transform:uppercase; }
 .amount strong { display:inline-block; font-size:40px; line-height:1.1; color:#fff1cf; font-weight:650; letter-spacing:-.03em; margin:4px 0; }
 .amount span { white-space:nowrap; color:#e4bd7b; font-weight:600; font-size:14px; }
-.refresh,.history,.popup a,.status button {
+.refresh,.history,.status button {
   background:#e9bd740c; border:1px solid #e6b97045; border-radius:8px;
   color:#f2d299; cursor:pointer; transition:background .2s,border-color .2s;
 }
@@ -44,12 +44,11 @@
 .timer { margin-top:8px; gap:5px; flex-wrap:wrap; color:#c6cfd8; font-size:13px; }
 .timer svg { color:#e4bd7b; }
 .timer time { color:#ffda8b; font-size:16px; font-weight:600; letter-spacing:.02em; }
-.status,.popup { margin:16px 0; font-size:14px; color:#d1d9e2; line-height:1.6; }
+.status { margin:16px 0; font-size:14px; color:#d1d9e2; line-height:1.6; }
 .status button { display:block; margin-top:10px; padding:9px 16px; }
 .alias { margin-top:16px; font-size:12px; color:#afbaca; }
 .alias span { color:#d5dce1; letter-spacing:.03em; }
-.history,.popup a { min-height:44px; margin-top:18px; justify-content:center; gap:8px; padding:10px; font-size:14px; font-weight:600; }
-.popup a { margin-top:6px; scroll-margin-block:125px 24px; }
+.history { min-height:44px; margin-top:18px; justify-content:center; gap:8px; padding:10px; font-size:14px; font-weight:600; }
 .wallet :is(a,button):hover { background:#e9bc751b; border-color:#ecc98991; }
 @keyframes floatCoin { 50% { transform:translateY(-2px); } }
 @keyframes spin { to { transform:rotate(360deg); } }

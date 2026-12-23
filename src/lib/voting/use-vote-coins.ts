@@ -41,7 +41,7 @@ export async function startVoteLink(accessToken: string, provider: VoteDirectory
   const site = voteDirectory.find(s => s.key === provider);
   if (!site) throw new VoteCoinsRequestError("provider_unavailable");
   const response = await fetch("/api/voting/start/" + provider, {
-    method: "POST", cache: "no-store", signal: accountSignal(11000, signal),
+    method: "POST", cache: "no-store", keepalive: true, signal: accountSignal(11000, signal),
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (!response.ok) {
@@ -56,7 +56,7 @@ export async function startVoteLink(accessToken: string, provider: VoteDirectory
     destination.hostname.replace(/^www\./, "") !== new URL(site.url).hostname.replace(/^www\./, ""))
     throw new VoteCoinsRequestError("invalid_vote");
   const { url, ...body } = data;
-  return { url: String(url), summary: await readVoteCoinsResponse(Response.json(body)) };
+  return { url: String(url), summary: await readVoteCoinsResponse(new Response(JSON.stringify(body))) };
 }
 
 /** Read the server ledger again when returning from a voting page; never store a balance locally. */
@@ -85,7 +85,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
         headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store",
         signal: accountSignal(10000, controller.signal),
       });
-      const summary = await readVoteCoinsResponse(check && response.status === 404 ?
+      const summary = await readVoteCoinsResponse(check && (response.status === 404 || response.status >= 500) ?
         await fetch("/api/vote-coins", { cache: "no-store", signal: accountSignal(10000, controller.signal),
           headers: { Authorization: `Bearer ${accessToken}` } }) : response);
       if (!controller.signal.aborted) setState(previous => ({
@@ -117,6 +117,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
     };
     window.addEventListener("focus", onReturn);
     window.addEventListener("online", onReturn);
+    window.addEventListener("pageshow", onReturn);
     document.addEventListener("visibilitychange", onReturn);
     // Messages carry no identity or balance; every tab re-reads its authenticated account.
     let updates: BroadcastChannel | null = null;
@@ -131,6 +132,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
       request.current = null;
       window.removeEventListener("focus", onReturn);
       window.removeEventListener("online", onReturn);
+      window.removeEventListener("pageshow", onReturn);
       document.removeEventListener("visibilitychange", onReturn);
       updates?.close();
       if (channel.current === updates) channel.current = null;
@@ -143,13 +145,17 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
   useEffect(() => {
     checking.current = needsCheck ? accessToken : null;
     if (!hasPending) return;
+    // Returning in the same tab can mount a new wallet after pageshow.
+    const first = needsCheck ? window.setTimeout(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 1800) : undefined;
     let attempts = 0;
     const id = window.setInterval(() => {
       if (document.visibilityState !== "visible") return;
       void refresh();
       if (++attempts >= 8) window.clearInterval(id);
     }, 15000);
-    return () => window.clearInterval(id);
+    return () => { window.clearTimeout(first); window.clearInterval(id); };
   }, [accessToken, hasPending, needsCheck, refresh]);
 
   const updateSummary = (summary: VoteClickSummary) => {

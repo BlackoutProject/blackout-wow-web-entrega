@@ -23,8 +23,8 @@ try {
         return true;
       }
     };
-    const configs={xtremetop100:{voteUrl:"https://www.xtremetop100.com/in.php?site=1132379044&postback={token}"}};
-    const ledger=webLedger(store,undefined,configs);
+    const network="b".repeat(64);
+    const ledger=webLedger(store,undefined,{});
     const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"});
     await context.addCookies([{name:"lang",value:lang,url:base}]);
     await context.addInitScript(allowPopups=>{
@@ -33,31 +33,38 @@ try {
         if(!allowPopups)window.open=()=>null;
       }
     },!!popups);
-    const posts=[], visits=[];
+    const posts=[];
     let outage=!popups;
     const stalled=Promise.withResolvers();
-    let stall=!!popups;
+    let denyStart=width===390;
+    let checkCount=0;
     await context.route("**/*",async route=>{
       const req=route.request(), url=new URL(req.url());
       if (url.pathname==="/api/v1/me/game-account")return route.fulfill({json:{username:"test",accountId:1,portalRole:"PLAYER"}});
       if (url.pathname==="/api/vote-coins") {
         assert.equal(req.headers().authorization,"Bearer isolated");
         assert.equal(req.method(),"GET","No client write to the wallet");
+        if(popups)await stalled.promise;
         if(outage)return route.fulfill({status:503,json:{code:"temporarily_unavailable"}});
-        return route.fulfill({json:await ledger.balance("1")});
+        return route.fulfill({json:await ledger.balance("1",network)});
+      }
+      if(url.pathname==="/api/voting/check/gamestop200"){
+        assert.equal(req.method(),"POST");
+        assert.equal(req.headers().authorization,"Bearer isolated");
+        checkCount++;
+        return route.fulfill({json:await ledger.balance("1",network)});
       }
       if(url.pathname.startsWith("/api/voting/start/")){
         assert.equal(req.method(),"POST");
         assert.equal(req.headers().authorization,"Bearer isolated");
-        const data=await ledger.start("1",url.pathname.split("/").pop());
+        if(denyStart)return route.fulfill({status:409,json:{code:"network_pending"}});
+        const data=await ledger.start("1",url.pathname.split("/").pop(),network);
         posts.push(data);
         return route.fulfill({json:data});
       }
       // Fragments such as #vote only reach the browser. Never contact the real directories.
       if(posts.some(p=>p.url===url.href)||voteDirectory.some(s=>[s.url.split("#")[0],s.listing].includes(url.href))){
-        visits.push(url.href);
         assert.equal(req.headers().authorization,undefined);
-        if(stall && url.hostname==="privateserverindex.com"){await stalled.promise;return route.abort().catch(()=>{});}
         return route.fulfill({contentType:"text/html",body:"Test directory"});
       }
       if(url.origin!==base||req.method()!=="GET"||url.pathname.startsWith("/api/")||req.headers().authorization)return route.abort();
@@ -71,7 +78,7 @@ try {
     const wallet=page.locator('#votos section:has(header [aria-live="polite"])');
     const amount=()=>wallet.locator('[aria-live="polite"] strong').innerText();
     const siteCount=voteDirectory.length;
-    const enabled=()=>page.locator("[data-provider]:enabled").count();
+    const enabled=()=>page.locator("a[data-provider][href]").count();
     await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
     await card("topg").waitFor();
     const checkDirectory=async()=>{
@@ -84,6 +91,23 @@ try {
       assert.equal(await page.locator("#slow-directories").count(),0);
     };
     await checkDirectory();
+    const open=async site=>{
+      const opened=context.waitForEvent("page",{timeout:12000});
+      await card(site.key).click();
+      const tab=await opened;
+      await tab.getByText("Test directory").waitFor({timeout:8000});
+      assert.equal(tab.url(),site.url);
+      assert.equal(await tab.evaluate(()=>window.opener),null);
+      await tab.close();
+      assert.equal(await card(site.key).locator("..").locator("a:not([target])").getAttribute("href"),site.url);
+    };
+    assert.equal(await enabled(),siteCount);
+    const xtreme=voteDirectory.find(s=>s.key==="xtremetop100");
+    // Open a page while the balance read is stalled or unavailable.
+    if(outage)await page.locator("#votos section[aria-label] [role=status] button").waitFor();
+    await open(xtreme);
+    assert.equal(posts.length,0);
+    stalled.resolve();
     if(outage) {
       const retry=page.locator("#votos section[aria-label] [role=status] button");
       await retry.waitFor();
@@ -91,46 +115,39 @@ try {
       await retry.click();
     }
     await wallet.locator('[aria-live="polite"] strong',{hasText:/^0$/}).waitFor();
-    assert.equal(await enabled(),siteCount);
-    const vote=card("xtremetop100");
-    for (const site of (popups ? voteDirectory : voteDirectory.filter(s=>s.key==="xtremetop100"))) {
-      const opened=popups ? context.waitForEvent("page") : null;
-      await card(site.key).click();
-      if(popups) {
-        const tab=await opened;
-        if(site.key==="privateserverindex"){
-          await tab.getByText("La página tarda en responder").waitFor({timeout:18000});
-          assert.equal(await tab.getByRole("link",{name:"Reintentar"}).getAttribute("href"),site.url);
-          stall=false;stalled.resolve();
-          await tab.getByRole("link",{name:"Reintentar"}).click();
-        }
-        await tab.getByText("Test directory").waitFor();
-        assert.equal(tab.url(),site.key==="xtremetop100"?posts[0].url:site.url);
-        assert.equal(await tab.evaluate(()=>window.opener),null);
-        await tab.close();
-      }else{
-        const retry=wallet.locator('a[target="_blank"]');
-        await retry.waitFor();
-        assert.equal(await retry.getAttribute("href"),posts[0].url);
-      }
+    const game=voteDirectory.find(s=>s.key==="gamestop200"),vote=card(game.key);
+    if(denyStart){
+      await open(game);
+      await vote.locator("..").locator('[role=status]').waitFor();
       assert.equal(await amount(),"0");
-      assert.equal((await ledger.balance("1")).balance,"0");
+      denyStart=false;
     }
+    for (const site of (popups ? voteDirectory : [game])) {
+      await open(site);
+      assert.equal(await amount(),"0");
+      assert.equal((await ledger.balance("1",network)).balance,"0");
+    }
+    await vote.locator("..").getByRole("button").waitFor();
     assert.equal(posts.length,1);
     assert.equal(await vote.getAttribute("data-cooldown"),"false");
     assert.ok((await vote.innerText()).includes({es:"Por confirmar",en:"Pending",pt:"Pendente"}[lang]));
-    const token=new URL(posts[0].url).searchParams.get("postback");
     await page.reload({waitUntil:"domcontentloaded"});
     await wallet.locator('[aria-live="polite"] strong',{hasText:/^0$/}).waitFor();
     assert.equal(await amount(),"0","A return from the site is insufficient");
+    const {token}=[...files.values()].flatMap(({ledger})=>Object.values(ledger.accounts))
+      .map(w=>w.pending?.gamestop200).find(Boolean);
     const proof={token,eventId:token,votedAt:null};
-    await ledger.confirm("xtremetop100",proof);
-    await ledger.confirm("xtremetop100",proof);
-    await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
-    await waitForCoin("xtremetop100");
-    assert.equal(await vote.isDisabled(),true);
+    await ledger.confirm(game.key,proof);
+    await ledger.confirm(game.key,proof);
+    if(width===390)await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+    else await vote.locator("..").getByRole("button").click();
+    await waitForCoin(game.key);
+    assert.ok(checkCount>0);
     assert.equal(await amount(),"1");
-    assert.equal(await enabled(),siteCount-1);
+    assert.equal(await enabled(),siteCount);
+    await open(game);
+    assert.equal(posts.length,1,"Reopening during cooldown cannot start a second reward");
+    assert.equal(await amount(),"1");
     assert.equal((await ledger.balance("2")).balance,"0");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     await verifyVoteAccounting(store);
