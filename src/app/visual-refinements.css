@@ -397,6 +397,17 @@
 .connection-sources { margin-top: 16px; }
 .connection-source-name { display: block; margin-bottom: 6px; color: #f0d7ae; font-size: 14px; }
 .connection-sources .connection-download-actions { margin-top: 0; }
+.connection-sources .connection-providers { grid-template-columns: repeat(auto-fit, minmax(min(100%, 154px), 1fr)); }
+.connection-guided-downloads .connection-sources .connection-providers a {
+  justify-content: flex-start;
+  padding: 12px;
+  gap: 7px;
+  font: 600 14px/1.4 var(--font-geist-sans), system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.connection-providers a svg { flex: none; color: var(--ui-gold, #e5bd80); }
+.connection-providers a span { margin-left: auto; }
 .connection-guided-downloads .connection-realm-link { display: inline-flex; align-items: center; gap: 14px; margin: 14px 0 0; padding: 0; border: 0; }
 .connection-download-updates { margin: 28px 0 0; color: #bfc3ca; font-size: 13px; line-height: 1.8; }
 @media (max-width: 1050px) { .connection-download-actions { grid-template-columns: 1fr; } }

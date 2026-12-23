@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
+import {CloudArrowDown, GoogleDriveLogo, HardDrives} from "@phosphor-icons/react";
 import {useAuth} from "@/context/AuthContext";
 import {SiteShell} from "./SiteShell";
 import {DISCORD_INVITE_URL,realmlistCommand} from "@/lib/site-config";
@@ -11,10 +12,11 @@ import {ConnectTutorial} from "./ConnectTutorial";
 import {WarcraftSigil} from "./WarcraftSigil";
 
 const patchDownloadUrl = process.env.NEXT_PUBLIC_PATCH_DOWNLOAD_URL?.trim() || "";
+type DownloadSource = { provider: string; url: string; icon?: typeof GoogleDriveLogo };
 const links = {
   patch: [
-    { provider: "Storage.to", url: "https://storage.to/vhvKWq4Mr" },
-    { provider: "Google Drive", url: "https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing" }
+    { provider: "Storage.to", url: "https://storage.to/vhvKWq4Mr", icon: HardDrives },
+    { provider: "Google Drive", url: "https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing", icon: GoogleDriveLogo }
   ],
   aio: [
     { provider: "Google Drive", url: "https://drive.google.com/file/d/1-w4jnu1TxzwASASyO-qEkN_JURE8NPk-/view?usp=sharing" }
@@ -28,13 +30,15 @@ const links = {
 
 function DownloadSources({ file, sources }: {
   file: string;
-  sources: { provider: string; url: string }[];
+  sources: DownloadSource[];
 }) {
+  const chooseSource = sources.length > 1;
   return <div className="connection-sources" role="group" aria-label={file}>
-    <div className="connection-download-actions">
-      {sources.map(({ provider, url }) =>
+    <div className={chooseSource ? "connection-download-actions connection-providers" : "connection-download-actions"}>
+      {sources.map(({ provider, url, icon: Icon = CloudArrowDown }) =>
         <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${file} · ${provider}`}>
-          {file}{sources.length > 1 && ` · ${provider}`}<span aria-hidden="true">↓</span>
+          {chooseSource ? <><Icon size={22} weight="duotone" aria-hidden="true"/>{provider}</> : file}
+          <span aria-hidden="true">↓</span>
         </a>
       )}
     </div>
@@ -45,7 +49,7 @@ export default function ConnectContent() {
   const {t, i18n} = useTranslation();
   const {accessToken} = useAuth();
   const c = connectionCopy[isSupportedLanguage(i18n.language) ? i18n.language : defaultLng];
-  const patchSources = [...links.patch];
+  const patchSources: DownloadSource[] = [...links.patch];
   if (/^https:\/\//i.test(patchDownloadUrl) && !patchSources.some(source => source.url === patchDownloadUrl)) {
     patchSources.push({ provider: c.otherSource, url: patchDownloadUrl });
   }
@@ -82,7 +86,7 @@ export default function ConnectContent() {
         <ol>{path.steps.map(step=><li key={step.title}>
           <h3>{step.title}</h3><p>{step.text}</p>
           {step.download === "client" && <div className="connection-download-actions"><a href={links.en} target="_blank" rel="noopener noreferrer">{c.clientEn}<span aria-hidden="true">↓</span></a><a href={links.es} target="_blank" rel="noopener noreferrer">{c.clientEs}<span aria-hidden="true">↓</span></a></div>}
-          {step.download === "patch" && <DownloadSources file={c.patch} sources={patchSources}/>}
+          {step.download === "patch" && <DownloadSources file={step.title} sources={patchSources}/>}
           {step.download === "addons" && <>
             <DownloadSources file="AIO" sources={links.aio}/>
             <DownloadSources file="Druid C Fix" sources={links.fix}/>

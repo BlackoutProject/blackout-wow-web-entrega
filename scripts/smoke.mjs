@@ -111,10 +111,16 @@ for(const id of ['https://storage.to/aBsjp0NA6','https://storage.to/t02fgrgCn'])
 for(const id of ['1-w4jnu1TxzwASASyO-qEkN_JURE8NPk-','1_lURvxnmrZYuwzT5L7uGLgRV4G0CzIjd'])assert.ok(existingClientPath.includes(id) && !freshClientPath.includes(id), 'Separate addon download must stay inside the existing-client option: '+id);
 assert.ok(!downloads.includes('mega.nz'), 'Addon downloads must only use their Google Drive links');
 for (const path of [freshClientPath, existingClientPath]) {
-  for (const url of [
-    'https://storage.to/vhvKWq4Mr',
-    'https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing'
-  ]) assert.equal(path.split('href="'+url+'"').length - 1, 1, 'Expected one patch link per installation choice: '+url);
+  const providers = path.match(/<div[^>]*role="group" aria-label="Parches \+ WoW\.exe">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(providers, 'Expected a separate patch download group in each guide');
+  for (const [label, url] of [
+    ['Storage.to', 'https://storage.to/vhvKWq4Mr'],
+    ['Google Drive', 'https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing']
+  ]) {
+    assert.equal(path.split('href="'+url+'"').length - 1, 1, 'Expected one patch link per installation choice: '+url);
+    const link = [...providers.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].find(match=>match[1]===url);
+    assert.equal(link?.[2].replace(/<[^>]*>|↓/g,'').trim(),label,'Show the platform name directly on the patch button');
+  }
 }
 assert.ok(!downloads.includes('class="connect-downloads"'), 'Downloads must be attached to their installation option, not a separate list');
 console.log('PASS: client and addon downloads appear only in the relevant installation choice; patches appear in both');

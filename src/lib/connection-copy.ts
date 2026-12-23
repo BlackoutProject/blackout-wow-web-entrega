@@ -1,3 +1,21 @@
+const patchStep = {
+  es: {
+    title: "Parches + WoW.exe",
+    text: "Descarga el paquete desde una de las dos plataformas. Descomprímelo, copia los parches en Data y coloca WoW.exe en la carpeta principal del juego, junto a Data e Interface.",
+    download: "patch"
+  },
+  en: {
+    title: "Patches + WoW.exe",
+    text: "Download the package from either site. Extract it, copy the patches into Data and place WoW.exe in the main game folder alongside Data and Interface.",
+    download: "patch"
+  },
+  pt: {
+    title: "Patches + WoW.exe",
+    text: "Baixe o pacote por uma das duas plataformas. Descompacte o arquivo, copie os patches para Data e coloque o WoW.exe na pasta principal do jogo, ao lado de Data e Interface.",
+    download: "patch"
+  }
+};
+
 export const connectionCopy = {
   "es": {
     "badge": "GUÍA OFICIAL · CLIENTE 3.3.5a",
@@ -16,7 +34,7 @@ export const connectionCopy = {
       { "path": "Interface / AddOns", "title": "AIO y Druid C Fix", "text": "Coloca aquí las carpetas descomprimidas de ambos addons. Los clientes de Blackout ya los incluyen." }
     ],
     "downloads": "Descargas e instalación",
-    "downloadIntro": "Ambas opciones requieren los parches y WoW.exe de Blackout. Descarga cada archivo desde uno de sus enlaces disponibles y sigue las instrucciones de tu opción.",
+    "downloadIntro": "Ambas opciones requieren los parches y WoW.exe de Blackout.",
     "paths": [
       {
         "id": "nuevo",
@@ -28,11 +46,7 @@ export const connectionCopy = {
             "text": "Elige enUS (inglés) o esES (español). Descarga el archivo y descomprímelo en una carpeta de tu equipo.",
             "download": "client"
           },
-          {
-            "title": "Añade los parches y WoW.exe",
-            "text": "Descarga y descomprime el paquete de Blackout. Copia los archivos de parche en Data y coloca WoW.exe en la carpeta principal del juego, junto a Data e Interface.",
-            "download": "patch"
-          },
+          patchStep.es,
           {
             "title": "Entra a jugar",
             "text": "Cuando hayas instalado los parches y WoW.exe, abre el juego con el ejecutable de Blackout e inicia sesión. En la selección de personaje, comprueba que AIO y Druid C Fix estén activados. No necesitas descargarlos por separado ni cambiar el realmlist.",
@@ -45,11 +59,7 @@ export const connectionCopy = {
         "title": "Ya tengo un cliente 3.3.5a",
         "intro": "Usa tu instalación de World of Warcraft 3.3.5a. Cierra el juego antes de añadir los archivos de Blackout.",
         "steps": [
-          {
-            "title": "Instala los parches y WoW.exe",
-            "text": "Descarga y descomprime el paquete. Copia los archivos de parche en Data y coloca WoW.exe en la carpeta principal del juego, junto a Data e Interface.",
-            "download": "patch"
-          },
+          patchStep.es,
           {
             "title": "Instala los dos addons obligatorios",
             "text": "Descarga AIO y Druid C Fix. Descomprime ambos archivos y copia las carpetas de los addons en Interface/AddOns. Actívalos en la pantalla de selección de personaje.",
@@ -63,7 +73,6 @@ export const connectionCopy = {
         ]
       }
     ],
-    "patch": "Parches + WoW.exe",
     "otherSource": "Otro enlace de descarga",
     "clientEs": "CLIENTE esES · ESPAÑOL",
     "clientEn": "CLIENTE enUS · INGLÉS",
@@ -96,7 +105,7 @@ export const connectionCopy = {
       { "path": "Interface / AddOns", "title": "AIO and Druid C Fix", "text": "Place the extracted folders for both addons here. Blackout clients already include them." }
     ],
     "downloads": "Downloads and installation",
-    "downloadIntro": "Both options require the Blackout patches and WoW.exe. Download each file using one of its available links and follow the instructions for your option.",
+    "downloadIntro": "Both options require the Blackout patches and WoW.exe.",
     "paths": [
       {
         "id": "nuevo",
@@ -108,11 +117,7 @@ export const connectionCopy = {
             "text": "Choose enUS (English) or esES (Spanish). Download the archive and extract it into a folder on your computer.",
             "download": "client"
           },
-          {
-            "title": "Add the patches and WoW.exe",
-            "text": "Download and extract the Blackout package. Copy the patch files into Data and place WoW.exe in the main game folder, alongside Data and Interface.",
-            "download": "patch"
-          },
+          patchStep.en,
           {
             "title": "Enter the game",
             "text": "Once the patches and WoW.exe are installed, launch the game using the Blackout executable and sign in. On the character selection screen, make sure AIO and Druid C Fix are enabled. You don't need to download them separately or change the realmlist.",
@@ -125,11 +130,7 @@ export const connectionCopy = {
         "title": "I already have a 3.3.5a client",
         "intro": "Use your World of Warcraft 3.3.5a installation. Close the game before adding the Blackout files.",
         "steps": [
-          {
-            "title": "Install the patches and WoW.exe",
-            "text": "Download and extract the package. Copy the patch files into Data and place WoW.exe in the main game folder, alongside Data and Interface.",
-            "download": "patch"
-          },
+          patchStep.en,
           {
             "title": "Install both required addons",
             "text": "Download AIO and Druid C Fix. Extract both archives and copy the addon folders into Interface/AddOns. Enable both on the character selection screen.",
@@ -143,7 +144,6 @@ export const connectionCopy = {
         ]
       }
     ],
-    "patch": "Patches + WoW.exe",
     "otherSource": "Alternative download",
     "clientEs": "esES CLIENT · SPANISH",
     "clientEn": "enUS CLIENT · ENGLISH",
@@ -176,7 +176,7 @@ export const connectionCopy = {
       { "path": "Interface / AddOns", "title": "AIO e Druid C Fix", "text": "Coloque aqui as pastas extraídas dos dois addons. Os clientes do Blackout já os incluem." }
     ],
     "downloads": "Downloads e instalação",
-    "downloadIntro": "As duas opções exigem os patches e o WoW.exe do Blackout. Baixe cada arquivo por um dos links disponíveis e siga as instruções da sua opção.",
+    "downloadIntro": "As duas opções exigem os patches e o WoW.exe do Blackout.",
     "paths": [
       {
         "id": "nuevo",
@@ -188,11 +188,7 @@ export const connectionCopy = {
             "text": "Escolha enUS (inglês) ou esES (espanhol). Baixe o arquivo e extraia o conteúdo para uma pasta no seu computador.",
             "download": "client"
           },
-          {
-            "title": "Adicione os patches e o WoW.exe",
-            "text": "Baixe e descompacte o pacote do Blackout. Copie os arquivos de patch para Data e coloque WoW.exe na pasta principal do jogo, junto de Data e Interface.",
-            "download": "patch"
-          },
+          patchStep.pt,
           {
             "title": "Entre no jogo",
             "text": "Depois de instalar os patches e o WoW.exe, abra o jogo pelo executável do Blackout e entre com sua conta. Na seleção de personagem, verifique se AIO e Druid C Fix estão ativados. Não é necessário baixá-los separadamente nem alterar o realmlist.",
@@ -205,11 +201,7 @@ export const connectionCopy = {
         "title": "Já tenho um cliente 3.3.5a",
         "intro": "Use sua instalação de World of Warcraft 3.3.5a. Feche o jogo antes de adicionar os arquivos do Blackout.",
         "steps": [
-          {
-            "title": "Instale os patches e o WoW.exe",
-            "text": "Baixe e descompacte o pacote. Copie os arquivos de patch para Data e coloque WoW.exe na pasta principal do jogo, junto de Data e Interface.",
-            "download": "patch"
-          },
+          patchStep.pt,
           {
             "title": "Instale os dois addons obrigatórios",
             "text": "Baixe AIO e Druid C Fix. Descompacte os dois arquivos e copie as pastas dos addons para Interface/AddOns. Ative ambos na tela de seleção de personagem.",
@@ -223,7 +215,6 @@ export const connectionCopy = {
         ]
       }
     ],
-    "patch": "Patches + WoW.exe",
     "otherSource": "Outro link de download",
     "clientEs": "CLIENTE esES · ESPANHOL",
     "clientEn": "CLIENTE enUS · INGLÊS",
