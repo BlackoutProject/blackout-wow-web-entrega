@@ -165,8 +165,10 @@
 .site-footer .site-footer-top { padding-bottom:28px; gap:24px; align-items:center; }
 .site-footer .site-footer-top>p { font-size:13px; font-weight:600; color:#f1ddba; letter-spacing:.04em; }
 .site-footer .site-footer-top>p>span { font-size:12px; color:#bdc7d2; letter-spacing:.01em; font-weight:400; }
-.site-footer .site-socials { gap:10px; }
-.site-footer .site-socials .site-community { border-radius:5px; background:#212832; border:1px solid #99a7bd42; min-height:44px; font-size:11px; }
+.site-footer .site-socials { display:grid; grid-template-columns:auto repeat(6,44px); gap:6px; }
+.site-footer .site-socials .site-community svg { width:22px; height:22px; }
+.site-footer .site-socials .site-community:first-child { padding-inline:14px; color:#ffe1ae; border-color:#cba66880; background:#30291f; text-transform:uppercase; }
+.site-footer .site-socials .site-community { padding:0; justify-content:center; border-radius:5px; background:#212832; border:1px solid #99a7bd42; min-height:44px; font-size:11px; }
 .site-footer .site-socials .site-community:is(:hover,:focus-visible) { color:#ffdda7; background:#2b3340; border-color:#c8a265; }
 .site-footer .site-footer-links { border-top:1px solid #c9b17c33; margin-block:0; justify-content:flex-start; padding-block:16px; gap:6px 26px; }
 .site-footer .site-footer-links :is(a,button) { font-family:var(--font-geist-sans),sans-serif; display:inline-flex; align-items:center; min-height:44px; font-size:13px; color:#c0c8d1; }
@@ -194,6 +196,10 @@
  .site-header-inner:has(.site-nav a[href^="/dashboard/"]) { gap:14px; }
  .site-header .site-nav:has(a[href^="/dashboard/"]) { gap:13px; }
 }
+@media(min-width:761px) and (max-width:1024px) {
+ .site-footer .site-footer-top { display:grid; grid-template-columns:1fr auto; }
+ .site-footer .site-socials { grid-column:1/-1; justify-self:center; }
+}
 @media(max-width:760px) {
  .portal-page[data-route='/cuenta'] .account-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:10px; }
  .portal-page[data-route='/cuenta'] .account-shortcuts a { padding:12px 10px; gap:7px; text-align:left; }
@@ -208,9 +214,9 @@
  .site-footer .site-footer-top>p { text-align:center; }
  .site-footer .site-footer-links { justify-content:center; gap:8px 18px; }
  .site-footer .site-footer-bottom { padding-block:16px 0; flex-wrap:nowrap; }
- .site-footer .site-socials { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:min(100%,430px); margin-top:5px; }
+ .site-footer .site-socials { grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(4px,1.3vw,8px); width:min(100%,390px); margin-top:5px; }
+ .site-footer .site-socials .site-community:first-child { grid-column:1/-1; }
  .site-footer .site-socials .site-community { justify-content:center; gap:6px; padding-inline:4px; font-size:clamp(10px,2.7vw,12px); letter-spacing:.04em; }
- .site-footer .site-socials .site-community span[aria-hidden] {display:none}
  .site-shell .wc-home-feature:hover { transform:none; }
  .site-header .site-account { font-size:11px; padding-inline:12px; }
  .site-header .site-mobile-menu a { font-family:var(--font-geist-sans),sans-serif; font-size:14px; }

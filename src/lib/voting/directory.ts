@@ -56,6 +56,46 @@ export const voteDirectory = [
     url: "https://www.topmmo.online/vote/blackout-wow-255",
   },
   site("mutop100", "MuTop100", "https://www.mutop100.com/wow/blackout-wow-255-659"),
+  site("playserverlist", "PlayServerList", "https://playserverlist.com/world-of-warcraft/blackout-wow-255"),
+  {
+    key: "topforge", name: "TopForge",
+    listing: "https://topforge.live/server/blackout-wow-255",
+    url: "https://topforge.live/vote/blackout-wow-255",
+  },
+  {
+    key: "gametoor", name: "Gametoor",
+    listing: "https://gametoor.com/world-of-warcraft/blackout-wow-25/3313",
+    url: "https://gametoor.com/in/3313",
+  },
+  site("privateserversio", "PrivateServers.io", "https://privateservers.io/category/toplist/blackout-wow-255/"),
+  site("rankmu", "RankMU", "https://rankmu.com/server/blackout-wow-255", "#vote"),
+  {
+    key: "mtop", name: "MTop",
+    listing: "https://mtop.site/page/details/siteid/377291798211361970615",
+    url: "https://mtop.site/page/vote/site/377291798211361970615",
+  },
+  {
+    key: "gameservertop", name: "GameServerTop",
+    listing: "https://gameservertop.com/en/server/blackout-wow-255",
+    url: "https://gameservertop.com/en/vote/blackout-wow-255",
+  },
+  site("bestservers", "BestServers.com", "https://bestservers.com/server/4082", "/vote"),
+  site("privategameservers", "PrivateGameServers", "https://privategameservers.com/game/blackout-wow-255", "/vote"),
+  {
+    key: "etopgames", name: "eTopGames",
+    listing: "https://www.etopgames.com/details/BlackoutWoW/",
+    url: "https://www.etopgames.com/index.php?a=in&u=BlackoutWoW",
+  },
+  {
+    key: "elitetop100x", name: "EliteTop100x",
+    listing: "https://www.elitetop100x.com/server/2325",
+    url: "https://www.elitetop100x.com/vote/2325",
+  },
+  {
+    key: "silkroadtop", name: "SilkroadTopServers",
+    listing: "https://silkroadtopservers.com/sitedetails.php?id=437",
+    url: "https://silkroadtopservers.com/server.php?id=437",
+  },
 ] as const;
 export type VoteDirectoryKey = typeof voteDirectory[number]["key"];
 

@@ -105,7 +105,7 @@ test('concurrent accounts, duplicate requests and provider cooldowns never doubl
 });
 test('retired directories retain receipts and scores but cannot issue coins or show timers',async()=>{
   const {api,store}=setup();
-  const retired={"privateserverhub":"PrivateServerHub","serverlist101":"ServerList101","nostalgic":"Nostalgic.gg","privateservers":"PrivateServers.com","wowservers":"WoWServers.net","mmorpgtop":"MMORPG.top","top100arena":"Top100Arena","arenatop100":"ArenaTop100","silkroadtop":"SilkroadTopServers"};
+  const retired={"privateserverhub":"PrivateServerHub","serverlist101":"ServerList101","nostalgic":"Nostalgic.gg","privateservers":"PrivateServers.com","wowservers":"WoWServers.net","mmorpgtop":"MMORPG.top","top100arena":"Top100Arena","arenatop100":"ArenaTop100"};
   const {votePaths}=await import('../src/lib/voting/web-ledger.ts');
   await api.credit("8",click());
   for(const path of votePaths){
@@ -121,11 +121,12 @@ test('retired directories retain receipts and scores but cannot issue coins or s
     assert.throws(()=>validateVoteLedger(ledger),{code:"invalid_ledger"});
   }
   const wallet=await api.balance("8");
-  assert.equal(wallet.balance,"10");
+  const total = Object.keys(retired).length + 1;
+  assert.equal(wallet.balance,String(total));
   assert.deepEqual(wallet.history.map(r=>r.provider),[...Object.values(retired).reverse(),"TopG"]);
   assert.ok(wallet.providers.every(p=>!(p.key in retired)));
-  assert.equal((await api.ranking("2026-12")).entries[0].score,"10");
-  assert.equal((await api.credit("8",click("gtop100"))).balance,"11");
+  assert.equal((await api.ranking("2026-12")).entries[0].score,String(total));
+  assert.equal((await api.credit("8",click("gtop100"))).balance,String(total+1));
 });
 test('month transitions keep the account balance and rank ten distinct anonymous aliases',async()=>{
   const {api,tick}=setup();

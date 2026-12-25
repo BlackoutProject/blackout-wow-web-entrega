@@ -81,7 +81,7 @@ test('client rejects missing or duplicate cooldown state and accepts authoritati
 });
 
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,24);
+  assert.equal(voteDirectory.length,36);
   assert.equal(new Set(voteDirectory.map(p=>new URL(p.url).hostname)).size,voteDirectory.length);
   assert.ok(voteDirectory.every(p=>/^[a-z0-9]{1,32}$/.test(p.key)));
   assert.equal(new Set(voteDirectory.map(p=>p.key)).size,voteDirectory.length);
@@ -89,7 +89,8 @@ test('every configured directory has a unique key and an HTTPS destination',()=>
   for(const provider of voteDirectory){const parsed=parseClick({provider:provider.key,requestId:randomUUID()});assert.equal(parsed.provider.url,provider.url);const url=new URL(provider.url);assert.equal(url.protocol,'https:');assert.equal(url.username,'');}
 });
 test('direct voting routes keep a same-site fallback and never carry account parameters',()=>{
-  const suffixes={topg:'#vote',ggserverlist:'/vote',gamestop200:'/vote',topserver:'/vote',privateserverindex:'/vote', topofmmos:"/vote", serveurprive:"/vote", privateservernet:"/vote"};
+  const suffixes={topg:'#vote',ggserverlist:'/vote',gamestop200:'/vote',topserver:'/vote',privateserverindex:'/vote', topofmmos:"/vote", serveurprive:"/vote", privateservernet:"/vote",
+    rankmu:"#vote",bestservers:"/vote",privategameservers:"/vote"};
   const direct = {
     x100top: "https://x100top.com/vote/blackout-wow-custom/",
     rankedprivate: "https://rankedprivateservers.com/vote?id=180",
@@ -97,8 +98,15 @@ test('direct voting routes keep a same-site fallback and never carry account par
     supremetop100: "https://supremetop100.com/vote/70055ae4-82ac-45b6-b615-f3f330208adb",
     mmotop100: "https://mmotop100.com/vote/46",
     topmmo: "https://www.topmmo.online/vote/blackout-wow-255",
+    topforge: "https://topforge.live/vote/blackout-wow-255",
+    gametoor: "https://gametoor.com/in/3313",
+    mtop: "https://mtop.site/page/vote/site/377291798211361970615",
+    gameservertop: "https://gameservertop.com/en/vote/blackout-wow-255",
+    etopgames: "https://www.etopgames.com/index.php?a=in&u=BlackoutWoW",
+    elitetop100x: "https://www.elitetop100x.com/vote/2325",
+    silkroadtop: "https://silkroadtopservers.com/server.php?id=437",
   };
-  const queries = {privateserverws:"?a=in&u=BlackoutWoW"};
+  const queries = {privateserverws:"?a=in&u=BlackoutWoW",silkroadtop:"?id=437"};
   for(const {key,url,listing} of voteDirectory){
     if(key==='xtremetop100'){
       assert.equal(listing,'https://www.xtremetop100.com/sitedetails-1132379044');

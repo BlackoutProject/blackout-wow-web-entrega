@@ -16,7 +16,6 @@ export const voteHistoryNames: ReadonlyMap<string, string> = new Map<string, str
   ["mmorpgtop", "MMORPG.top"],
   ["top100arena", "Top100Arena"],
   ["arenatop100", "ArenaTop100"],
-  ["silkroadtop", "SilkroadTopServers"],
 ]);
 
 export function parseClick(body: unknown) {

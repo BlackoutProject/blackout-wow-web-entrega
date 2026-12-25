@@ -18,7 +18,7 @@ import styles from "./VotingDirectory.module.css";
 const copy = {
   es: {
     filters: ["Todos", "Disponibles", "En espera"], search: "Buscar sitio", none: "No hay sitios con estos filtros.",
-    clear: "Mostrar todos", intervals: "Cuándo puedes volver a votar",
+    clear: "Mostrar todos", intervals: "Cuándo puedes ganar otra moneda",
     title:"Vota por", how:"Pulsa «Votar» para ganar 1 Vote Coin. Confirma tu voto en el sitio que se abre.", site:"sitio para votar", sites:"sitios para votar",
     rank:"Top 10 de votos", pending:"Guardando…",
     home:"Mi cuenta", voting:"Votación", newTab:"Votar", open:"Votar en",
@@ -27,11 +27,11 @@ const copy = {
     slow:"La página tarda en responder", back:"Volver a Blackout", profile:"Ver ficha del servidor",
     failed:"No pudimos confirmar el punto. Reintenta sin duplicarlo.", retry:"Reintentar", check:"Comprobar y votar",
     point:"+1 Vote Coin", wait:"Próxima moneda en", locked:"Recibida",
-    every:"Cada", rulesNote:"El reloj indica cuándo puedes ganar otra moneda en Blackout. Algunos sitios piden el nombre de tu personaje o un captcha y aplican sus propios límites por conexión.",
+    every:"Cada", rulesNote:"Cada sitio tiene su propio plazo. Si no publica uno, Blackout aplica 24 h. Algunos sitios piden el nombre del personaje o un captcha.",
   },
   en: {
     filters: ["All", "Available", "On cooldown"], search: "Search sites", none: "No sites match these filters.",
-    clear: "Show all", intervals: "When you can vote again",
+    clear: "Show all", intervals: "When you can earn another coin",
     title:"Vote for", how:"Select “Vote” to earn 1 Vote Coin. Finish voting on the page that opens.", site:"voting site", sites:"voting sites",
     rank:"Top 10 voters", pending:"Saving…",
     home:"My account", voting:"Voting", newTab:"Vote", open:"Vote on",
@@ -40,11 +40,11 @@ const copy = {
     slow:"This site is taking a while to respond", back:"Back to Blackout", profile:"View server listing",
     failed:"We couldn’t confirm the coin. Retry without double counting.", retry:"Retry", check:"Check and vote",
     point:"+1 Vote Coin", wait:"Next coin in", locked:"Credited",
-    every:"Every", rulesNote:"The timer shows when you can earn another coin on Blackout. Some sites ask for your character name or a CAPTCHA and set their own voting limits per connection.",
+    every:"Every", rulesNote:"Each site has its own cooldown. Blackout uses 24 hours if none is listed. Some sites ask for your character name or a CAPTCHA.",
   },
   pt: {
     filters: ["Todos", "Disponíveis", "Em espera"], search: "Buscar site", none: "Nenhum site corresponde aos filtros.",
-    clear: "Mostrar todos", intervals: "Quando você pode votar de novo",
+    clear: "Mostrar todos", intervals: "Quando você pode ganhar outra moeda",
     title:"Vote no", how:"Clique em “Votar” para ganhar 1 Vote Coin. Conclua o voto na página que abrir.", site:"site para votar", sites:"sites para votar",
     rank:"Top 10 de votos", pending:"Salvando…",
     home:"Minha conta", voting:"Votação", newTab:"Votar", open:"Votar em",
@@ -53,7 +53,7 @@ const copy = {
     slow:"O site está demorando para responder", back:"Voltar ao Blackout", profile:"Ver página do servidor",
     failed:"Não foi possível confirmar o ponto. Tente de novo sem duplicá-lo.", retry:"Tentar de novo", check:"Verificar e votar",
     point:"+1 Vote Coin", wait:"Próxima moeda em", locked:"Recebida",
-    every:"A cada", rulesNote:"O relógio indica quando você pode ganhar outra moeda no Blackout. Alguns sites pedem o nome do personagem ou um captcha e aplicam limites por conexão.",
+    every:"A cada", rulesNote:"Cada site tem seu próprio intervalo. Se não houver um prazo publicado, o Blackout usa 24 h. Alguns sites pedem o nome do personagem ou um captcha.",
   },
 } as const;
 const marks: Record<Site["key"], string> = {topg:"TG",gtop100:"G¹⁰⁰",gametop:"GT",ggserverlist:"GG",gamestop200:"G²⁰⁰",epictop100:"E",x100top:"X¹⁰⁰",topserver:"TS",privateserverindex:"PSI",xtremetop100:"XT",
@@ -71,6 +71,18 @@ const marks: Record<Site["key"], string> = {topg:"TG",gtop100:"G¹⁰⁰",gameto
   topprivateservers:"TP",
   topmmo:"TM",
   mutop100:"MU",
+  playserverlist:"PL",
+  topforge:"TF",
+  gametoor:"GR",
+  privateserversio:"IO",
+  rankmu:"RM",
+  mtop:"MP",
+  gameservertop:"GST",
+  bestservers:"BS",
+  privategameservers:"PG",
+  etopgames:"EG",
+  elitetop100x:"EX",
+  silkroadtop:"SR",
 };
 
 function interval(key: Site["key"], c: CardProps["c"]) {
