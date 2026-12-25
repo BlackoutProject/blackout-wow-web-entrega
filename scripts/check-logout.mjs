@@ -42,7 +42,9 @@ const { AuthProvider } = await load('src/context/AuthContext.tsx', authMocks);
 const auth = AuthProvider({ children: null }).props.value;
 const navigation = [];
 const { resources } = await load('src/i18n/resources.ts');
-for (const language of ['es', 'en', 'pt']) {
+const settings = await load('src/i18n/settings.ts');
+const languages = [...settings.supportedLngs];
+for (const language of languages) {
   const { LogoutButton } = await load('src/components/LogoutButton.tsx', {
     '@/context/AuthContext': { useAuth: () => auth },
     'next/navigation': { useRouter: () => ({ replace: path => {
@@ -63,14 +65,14 @@ for (const language of ['es', 'en', 'pt']) {
   button.props.onClick();
 }
 assert.deepEqual(state.slice(0, 3), [null, null, null]);
-assert.deepEqual(navigation, ['/login', '/login', '/login']);
+assert.deepEqual(navigation, languages.map(() => '/login'));
 const { LogoutButton: GuestButton } = await load('src/components/LogoutButton.tsx', {
   '@/context/AuthContext': { useAuth: () => ({ accessToken: null }) },
   'next/navigation': { useRouter: () => ({}) },
   'react-i18next': { useTranslation: () => ({ t: () => '' }) },
 });
 assert.equal(GuestButton(), null);
-console.log('PASS: logout clears access/refresh tokens and role before returning to login; ES/EN/PT labels and guest visibility verified with a synthetic session.');
+console.log('PASS: logout clears access/refresh tokens and role before returning to login; ES/EN/PT-BR/RU/IT/DE labels and guest visibility verified with a synthetic session.');
 
 // Exercise the real provider with synthetic API responses. No network calls.
 const {loginFields}=await load('src/lib/account-access.ts');
@@ -117,8 +119,7 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { showroomCopy } = await load('src/lib/donor/showroom-copy.ts');
 const { armoryCopy } = await load('src/lib/armory/copy.ts');
-const { voteCopy } = await load('src/lib/voting/copy.ts');
-const settings = await load('src/i18n/settings.ts');
+const { voteCopy } = await load('src/lib/voting/copy.ts', { '@/i18n/settings': settings });
 let signedIn = false;
 let language = 'es';
 const componentMocks = {
@@ -145,7 +146,7 @@ const { StoreShowcase } = await load('src/components/StoreShowcase.tsx', {
     return React.createElement('section', { id: 'private-showroom' });
   } },
 });
-for (language of ['es', 'en', 'pt']) {
+for (language of languages) {
   signedIn = false;
   assert.equal(renderToStaticMarkup(React.createElement(StoreShowcase)), '', 'Guest must not see Donor details');
   signedIn = true;
@@ -157,7 +158,7 @@ console.log('PASS: showroom stays hidden from guests and opens with a retryable 
 
 // Account navigation must remain accessible even while the account API is loading.
 const perksCopy=await load('src/lib/store-showcase-copy.ts');
-const statusCopy = await load('src/lib/account-status-copy.ts');
+const statusCopy = await load('src/lib/account-status-copy.ts', { '@/i18n/settings': settings });
 const {AccountStatusDetails} = await load('src/components/AccountStatusPanel.tsx',{
   ...componentMocks,
   '@phosphor-icons/react':Object.assign({},...await Promise.all(
@@ -167,7 +168,7 @@ const {AccountStatusDetails} = await load('src/components/AccountStatusPanel.tsx
   '@/lib/store-showcase-copy':perksCopy,
 });
 const statusSample={checkedAt:1797161000,playedSeconds:912300,highestLevel:255,vipLevel:0,gmLevel:0,ban:null,mute:null};
-for (const lang of ['es','pt','en']) {
+for (const lang of languages) {
   const c=statusCopy.accountCopy(lang);
   const htmlFor=data=>renderToStaticMarkup(React.createElement(AccountStatusDetails,{data:{...statusSample,...data},language:lang}));
   const plain=htmlFor({});
@@ -195,7 +196,7 @@ for (const lang of ['es','pt','en']) {
   assert.ok(temp.includes(c.temporary) && temp.includes(c.until) && temp.includes('UTC'));
   assert.ok(!htmlFor({vipLevel:3}).includes(c.plus));
 }
-console.log('PASS: VIP status, bans and private account details in ES/EN/PT.');
+console.log('PASS: VIP status, bans and private account details in ES/EN/PT-BR/RU/IT/DE.');
 const navigationMocks = {
   ...componentMocks,
   '@/lib/use-interface-copy': { useInterfaceCopy: () => text => text },
@@ -217,7 +218,7 @@ const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
   '@phosphor-icons/react':Object.assign({},...await Promise.all(
     ['CalendarBlank','ClockCounterClockwise','GameController','LinkSimple','UsersThree']
       .map(icon=>import('@phosphor-icons/react/dist/ssr/'+icon)))),
-  '@/lib/account-status-copy': await load('src/lib/account-status-copy.ts'),
+  '@/lib/account-status-copy': statusCopy,
   '@/components/AccountStatusPanel': {AccountStatusPanel: ({children}) => React.createElement('section', {id:'private-account-status'},children)},
   '@/lib/account-access': await load('src/lib/account-access.ts'),
   '@/components/AccountAccessNotice': { AccountAccessNotice: () => null },
@@ -232,7 +233,7 @@ const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
   '@/components/VoteCoinsPanel': { VoteCoinsPanel: () => null },
   '@/components/LogoutButton': { LogoutButton: () => null },
 });
-for (language of ['es', 'en', 'pt']) {
+for (language of languages) {
   for (signedIn of [false, true]) {
     const shell = renderToStaticMarkup(React.createElement(SiteShell, null));
     const mobile = shell.match(/<nav id="site-mobile-menu"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
@@ -257,7 +258,7 @@ for (language of ['es', 'en', 'pt']) {
 // A loaded synthetic account must not expose historical balance/order data in the UI.
 signedIn = true;
 accountFixture = { username: 'SyntheticPlayer', email: 'test@example.invalid', accountId: 42, characterCount: 3, online: false, joinDate: '2021-08-03', lastLogin: '2026-12-13T23:15:00-03:00', donationPointsBalance: 123456789, recentOrders: [{ id: 'synthetic-order', productName: 'Obsolete catalog item' }] };
-for (language of ['es', 'en', 'pt']) {
+for (language of languages) {
   accountStateIndex = 0;
   const account = renderToStaticMarkup(React.createElement(AccountPage));
   const text = account.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
@@ -270,4 +271,4 @@ for (language of ['es', 'en', 'pt']) {
   assert.ok(!text.includes(resources[language].translation.account.navPurchases), 'Purchase history must not render');
   assert.ok(text.includes(resources[language].translation.account.navAccountInfo) && text.includes(resources[language].translation.account.navSecurity.replaceAll('&', '&amp;')), 'Account information and security remain available');
 }
-console.log('PASS: account showroom link, loading/loaded account states and guest visibility verified in ES/EN/PT; no store, donation balance, redemption or purchase history.');
+console.log('PASS: account showroom link, loading/loaded account states and guest visibility verified in ES/EN/PT-BR/RU/IT/DE; no store, donation balance, redemption or purchase history.');
