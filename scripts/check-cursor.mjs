@@ -5,6 +5,16 @@ import vm from 'node:vm';
 import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
+// The pointer must be available before hydration and while a dialog is open.
+const icon = (await readFile('public/warcraft/cursor-red.svg', 'utf8')).trim().replace(/>\s+</g, '><');
+const css = await readFile('src/app/blackout.css', 'utf8');
+const painted = await readFile('src/app/blackout-cinematic.css', 'utf8');
+const inlineIcon = css.match(/--blackout-gauntlet:\s*url\("data:image\/svg\+xml,([^"]+)"\)/);
+assert.ok(inlineIcon);
+assert.equal(decodeURIComponent(inlineIcon[1]).replaceAll("'", '"'), icon);
+assert.match(css, /--blackout-cursor:\s*var\(--blackout-gauntlet\) 5 4,/);
+assert.match(painted, /transform-origin: 5px 4px/);
+assert.match(painted, /background: var\(--blackout-gauntlet\)/);
 const source = await readFile('src/components/BlackoutCursor.tsx', 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
 const events = new Map();
@@ -15,7 +25,7 @@ class Element {
   constructor(kind) { this.kind = kind; }
   closest(selector) {
     if (selector === ".blackout-engineer") return this.kind === "workshop" ? this : null;
-    if (selector.startsWith('input')) return this.kind === 'input' ? this : null;
+    if (selector.startsWith('input')) return this.kind === 'input' || (selector.includes(':disabled') && this.kind === 'disabled') ? this : null;
     if (selector.startsWith('.site-shell')) return this.kind === 'art' ? this : null;
     return this.kind === 'button' || this.kind === 'art' ? this : null;
   }
@@ -43,9 +53,11 @@ const pointer = (type, extra = {}) => {
 pointer('pointermove');
 assert.equal(root.dataset.blackoutCursor, 'painted');
 assert.equal(cursor.dataset.visible, 'true');
+assert.equal(cursor.dataset.interactive, 'true');
 assert.equal(cursor.style.transform, 'translate3d(145px,96px,0)');
 for (let i = 0; i < 30; i++) {
   pointer('pointerdown');
+  assert.equal(cursor.dataset.pressed, 'true');
   assert.equal(root.dataset.blackoutCursor, 'painted', 'Press must never restore the native white cursor');
   assert.equal(cursor.dataset.visible, 'true');
   target = new Element('button'); // replacement content after a tab or route changes
@@ -55,6 +67,9 @@ for (let i = 0; i < 30; i++) {
   assert.equal(cursor.dataset.pressed, 'false');
   assert.equal(root.dataset.blackoutCursor, 'painted');
 }
+target = new Element('disabled'); pointer('pointerover');
+assert.equal(cursor.dataset.visible, 'false', 'Disabled controls keep the unavailable pointer');
+target = new Element('button'); pointer('pointerover');
 target = new Element('input'); pointer('pointerover');
 assert.equal(cursor.dataset.visible, 'false', 'Editable fields retain their native caret');
 assert.equal(root.dataset.blackoutCursor, undefined);

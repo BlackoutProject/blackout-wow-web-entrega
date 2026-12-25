@@ -27,7 +27,7 @@ export function BlackoutCursor() {
       // A fixed element cannot paint above the browser's modal layer.
       if (element?.closest(".blackout-engineer")) { hide(); return; }
       // Keep the OS caret and native dropdown/iframe behavior where they are useful.
-      const native = element?.closest('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"],select,iframe');
+      const native = element?.closest('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"],select,iframe,:disabled,[aria-disabled="true"]');
       cursor.style.transform = `translate3d(${x - 5}px,${y - 4}px,0)`;
       cursor.dataset.visible = String(!native);
       cursor.dataset.pressed = String(pressed);
@@ -88,5 +88,5 @@ export function BlackoutCursor() {
       highContrast.removeEventListener("change", hide);
     };
   }, []);
-  return <div ref={ref} className="blackout-cursor" aria-hidden="true" data-visible="false"><svg width="32" height="32" viewBox="0 0 32 32"><path d="M5 4 25 12 16 16 12 25Z" fill="none" stroke="#e23830" strokeWidth="5" strokeLinejoin="round" opacity=".16"/><path d="M5 4 25 12 16 16 12 25Z" fill="#110b0c" stroke="#f34b42" strokeWidth="1.8" strokeLinejoin="round"/></svg></div>;
+  return <div ref={ref} className="blackout-cursor" aria-hidden="true" data-visible="false" />;
 }
