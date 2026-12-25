@@ -1,8 +1,8 @@
 "use client";
 
-import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CaretLeft, CaretRight, CheckCircle, Clock, MagnifyingGlass, Trophy, X } from "@phosphor-icons/react";
+import { ArrowUpRight, CaretRight, CheckCircle, Clock, MagnifyingGlass, Trophy, X } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { newVoteRequestId, voteDirectory, type VoteClickSummary } from "@/lib/voting/directory";
@@ -20,7 +20,7 @@ const copy = {
     filters: ["Todos", "Disponibles", "En espera"], search: "Buscar sitio", none: "No hay sitios con estos filtros.",
     clear: "Mostrar todos", intervals: "Cuándo puedes volver a votar",
     title:"Vota por", how:"Pulsa «Votar» para ganar 1 Vote Coin. Confirma tu voto en el sitio que se abre.", site:"sitio para votar", sites:"sitios para votar",
-    prev:"Anterior", next:"Siguiente", page:"Página", rank:"Top 10 de votos", pending:"Guardando…",
+    rank:"Top 10 de votos", pending:"Guardando…",
     home:"Mi cuenta", voting:"Votación", newTab:"Votar", open:"Votar en",
     loading:"Consultando tus Vote Coins…", saving:"Guardando tu Vote Coin…",
     opening:"Abriendo", saved:"Tu Vote Coin ya está guardada. Puedes volver a Blackout y elegir otra página.",
@@ -33,7 +33,7 @@ const copy = {
     filters: ["All", "Available", "On cooldown"], search: "Search sites", none: "No sites match these filters.",
     clear: "Show all", intervals: "When you can vote again",
     title:"Vote for", how:"Select “Vote” to earn 1 Vote Coin. Finish voting on the page that opens.", site:"voting site", sites:"voting sites",
-    prev:"Previous", next:"Next", page:"Page", rank:"Top 10 voters", pending:"Saving…",
+    rank:"Top 10 voters", pending:"Saving…",
     home:"My account", voting:"Voting", newTab:"Vote", open:"Vote on",
     loading:"Loading your Vote Coins…", saving:"Saving your Vote Coin…",
     opening:"Opening", saved:"Your Vote Coin is saved. You can return to Blackout and choose another site.",
@@ -46,7 +46,7 @@ const copy = {
     filters: ["Todos", "Disponíveis", "Em espera"], search: "Buscar site", none: "Nenhum site corresponde aos filtros.",
     clear: "Mostrar todos", intervals: "Quando você pode votar de novo",
     title:"Vote no", how:"Clique em “Votar” para ganhar 1 Vote Coin. Conclua o voto na página que abrir.", site:"site para votar", sites:"sites para votar",
-    prev:"Anterior", next:"Próxima", page:"Página", rank:"Top 10 de votos", pending:"Salvando…",
+    rank:"Top 10 de votos", pending:"Salvando…",
     home:"Minha conta", voting:"Votação", newTab:"Votar", open:"Votar em",
     loading:"Carregando seus Vote Coins…", saving:"Salvando seu Vote Coin…",
     opening:"Abrindo", saved:"Seu Vote Coin já foi registrado. Você pode voltar ao Blackout e escolher outro site.",
@@ -182,17 +182,6 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
   </div>;
 });
 
-// Keep page size and grid columns together, including after rotating a phone.
-function columns() {
-  const width = document.documentElement.clientWidth;
-  return width >= 1270 ? 4 : width >= 970 ? 3 : 2;
-}
-
-function watchWidth(notify: () => void) {
-  window.addEventListener("resize", notify);
-  return () => window.removeEventListener("resize", notify);
-}
-
 const normalize = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export function VotingDirectory({accessToken}:{accessToken:string}) {
@@ -201,11 +190,6 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
   const [blocked,setBlocked] = useState<Site["key"]|null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(0);
-  const cols = useSyncExternalStore(watchWidth, columns, () => 2);
-  const pageSize = cols * 3;
-  const [offset, setOffset] = useState(0);
-  const panel = useRef<HTMLDivElement>(null);
-  const swipe = useRef<{x: number; y: number} | null>(null);
   const wallet = useVoteCoins(accessToken, refreshSession);
   const {summary,refresh} = wallet;
   const remaining = useVoteClock(summary);
@@ -239,24 +223,9 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
     counts[0]++;
     counts[card.status]++;
   }
-  const results = cards.filter(card => card.match && (!active || active === card.status));
-  const pages = Math.ceil(results.length / pageSize);
-  const page = Math.max(0, Math.min(Math.floor(offset / pageSize), pages - 1));
-  const start = page * pageSize;
-  const visible = new Set(results.slice(start, start + pageSize));
-
-  function goTo(index: number) {
-    if (index < 0 || index >= pages || index === page) return;
-    setOffset(index * pageSize);
-    if (panel.current && panel.current.getBoundingClientRect().top < 76) {
-      panel.current.scrollIntoView({block: "start", behavior: "instant"});
-    }
-  }
-
   function reset() {
     setQuery("");
     setFilter(0);
-    setOffset(0);
   }
 
   return <section id="votos" className={styles.directory} aria-labelledby="vote-directory-title">
@@ -271,58 +240,30 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
         blocked={blocked} onOpen={()=>setBlocked(null)}/>
     </div>
 
-    <div className={styles.panel} ref={panel}>
+    <div className={styles.panel}>
       <h2 className={styles.sr} id="vote-sites-title">{siteCount} {siteCount === 1 ? c.site : c.sites}</h2>
       <div className={styles.tools}>
         <div className={styles.filters} role="group" aria-labelledby="vote-sites-title">
           {c.filters.map((name, i) => <button key={i} type="button" aria-pressed={i === active}
-            disabled={i > 0 && !canFilter} onClick={() => {setFilter(i); setOffset(0);}}>
+            disabled={i > 0 && !canFilter} onClick={() => setFilter(i)}>
             {name} <span>{i === 0 || canFilter ? counts[i] : "–"}</span>
           </button>)}
         </div>
         <div className={styles.search}>
           <MagnifyingGlass size={18} aria-hidden/>
           <input type="text" autoComplete="off" maxLength={70} value={query} aria-label={c.search} placeholder={c.search}
-            onChange={event => {setQuery(event.target.value); setOffset(0);}} />
+            onChange={event => setQuery(event.target.value)} />
           {query && <button type="button" aria-label={c.clear} onClick={reset}><X size={18}/></button>}
         </div>
       </div>
-      {!results.length && <p role="status" className={styles.empty}>{c.none} <button type="button" onClick={reset}>{c.clear}</button></p>}
-      {/* Keep the original buttons mounted so swiping never cancels a pending receipt or its tab. */}
-      <div className={styles.grid} id="vote-grid" style={{gridTemplateColumns: `repeat(${cols},minmax(0,1fr))`}}
-        onTouchStart={event => {
-          const finger = event.touches[0];
-          swipe.current = event.touches.length === 1 ? {x:finger.clientX, y:finger.clientY} : null;
-        }}
-        onTouchCancel={() => {swipe.current = null;}}
-        onTouchEnd={event => {
-          const point = swipe.current;
-          swipe.current = null;
-          if (!point || event.touches.length) return;
-          const finger = event.changedTouches[0];
-          const dx = finger.clientX - point.x;
-          if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(finger.clientY - point.y) * 2) {
-            goTo(page + (dx < 0 ? 1 : -1));
-          }
-        }}>
+      {counts[active] === 0 && <p role="status" className={styles.empty}>{c.none} <button type="button" onClick={reset}>{c.clear}</button></p>}
+      {/* Keep pending requests alive even when a filter hides their buttons. */}
+      <div className={styles.grid} id="vote-grid">
         {cards.map(card => <VoteCard key={card.site.key} site={card.site} c={c} accessToken={accessToken}
-          hidden={!visible.has(card)} next={card.next} seconds={card.seconds}
+          hidden={!card.match || (active !== 0 && active !== card.status)} next={card.next} seconds={card.seconds}
           confirmed={canFilter && card.seconds === 0} onReceipt={wallet.updateSummary} onBlocked={setBlocked}/>)}
       </div>
       <div className={styles.bottom}>
-        <span className={styles.range} aria-live="polite" aria-atomic="true">
-          {results.length ? `${start + 1}–${Math.min(start + pageSize, results.length)} / ${results.length}` : "0"}
-        </span>
-        {pages > 1 && <nav className={styles.pager} aria-label={c.sites}>
-          <button type="button" aria-label={c.prev} aria-controls="vote-grid" disabled={page === 0} onClick={()=>goTo(page-1)}>
-            <CaretLeft size={18} weight="bold"/>
-          </button>
-          {Array.from({length:pages}, (_,i) => <button key={i} type="button" aria-label={c.page + " " + (i+1)}
-            aria-current={page === i ? "page" : undefined} aria-controls="vote-grid" onClick={()=>goTo(i)}>{i+1}</button>)}
-          <button type="button" aria-label={c.next} aria-controls="vote-grid" disabled={page === pages-1} onClick={()=>goTo(page+1)}>
-            <CaretRight size={18} weight="bold"/>
-          </button>
-        </nav>}
         <Link href="/armeria/clasificaciones?category=votes"><Trophy size={18} weight="duotone"/>{c.rank}<ArrowUpRight size={14}/></Link>
       </div>
     </div>
