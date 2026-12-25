@@ -130,7 +130,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
     };
   }, [refresh]);
 
-  const updateSummary = (summary: VoteClickSummary) => {
+  const updateSummary = useCallback((summary: VoteClickSummary) => {
     request.current?.abort();
     request.current = null;
     setState(previous => ({
@@ -138,7 +138,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
       status: "ready", error: null,
     }));
     try { channel.current?.postMessage("changed"); } catch { /* Notification is optional. */ }
-  };
+  }, [accessToken]);
 
   // A changed session must never render the previous account's balance, even for one frame.
   const visible = state.token === accessToken ? state : {

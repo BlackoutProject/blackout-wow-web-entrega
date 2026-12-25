@@ -82,25 +82,48 @@ test('client rejects missing or duplicate cooldown state and accepts authoritati
 });
 
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,11);
+  assert.equal(voteDirectory.length,33);
+  assert.equal(new Set(voteDirectory.map(p=>new URL(p.url).hostname)).size,voteDirectory.length);
+  assert.ok(voteDirectory.every(p=>/^[a-z0-9]{1,32}$/.test(p.key)));
   assert.equal(new Set(voteDirectory.map(p=>p.key)).size,voteDirectory.length);
   assert.throws(()=>parseClick({provider:'gamingtop100',requestId:randomUUID()}));
   for(const provider of voteDirectory){const parsed=parseClick({provider:provider.key,requestId:randomUUID()});assert.equal(parsed.provider.url,provider.url);const url=new URL(provider.url);assert.equal(url.protocol,'https:');assert.equal(url.username,'');}
 });
 test('direct voting routes keep a same-site fallback and never carry account parameters',()=>{
-  const suffixes={topg:'#vote',ggserverlist:'/vote',gamestop200:'/vote',topserver:'/vote',privateserverhub:'#vote',privateserverindex:'/vote'};
+  const suffixes={topg:'#vote',ggserverlist:'/vote',gamestop200:'/vote',topserver:'/vote',privateserverhub:'#vote',privateserverindex:'/vote', topofmmos:"/vote", top100arena:"/vote", serveurprive:"/vote", privateservernet:"/vote", privateservers:"#vote"};
+  const direct = {
+    serverlist101: "https://serverlist101.com/vote/blackout-wow-255",
+    rankedprivate: "https://rankedprivateservers.com/vote?id=180",
+    voterank: "https://voterank.net/vote/blackout-wow-255-wotlk-3-3-5a-custom",
+    supremetop100: "https://supremetop100.com/vote/70055ae4-82ac-45b6-b615-f3f330208adb",
+    mmotop100: "https://mmotop100.com/vote/46",
+    topmmo: "https://www.topmmo.online/vote/blackout-wow-255",
+  };
+  const queries = {privateserverws:"?a=in&u=BlackoutWoW",silkroadtop:"?id=437"};
   for(const {key,url,listing} of voteDirectory){
     if(key==='xtremetop100'){
       assert.equal(listing,'https://www.xtremetop100.com/sitedetails-1132379044');
       assert.equal(url,'https://www.xtremetop100.com/in.php?site=1132379044');
+    }else if(direct[key]){
+      assert.equal(url,direct[key]);
     }else{
       assert.equal(url,listing+(suffixes[key]??''));
-      assert.equal(new URL(url).search,'');
+      assert.equal(new URL(url).search,queries[key]??'');
     }
+    assert.doesNotMatch(url,/\/(?:login|edit|dashboard|submit)(?:\/|$)/);
     assert.equal(new URL(url).origin,new URL(listing).origin);
-    assert.equal(new URL(listing).search,'');
+    assert.equal(new URL(listing).search,queries[key]??'');
     assert.equal(new URL(listing).hash,'');
   }
+});
+test('fixed resets use UTC boundaries, rolling intervals use the actual click',async()=>{
+  const {nextVoteTime} = await import('../src/lib/voting/cooldowns.ts');
+  const next=(key,time)=>nextVoteTime(key,new Date(time)).toISOString();
+  assert.equal(next('privateservers','2026-12-31T23:59:59Z'),'2027-01-01T00:00:00.000Z');
+  assert.equal(next('nostalgic','2026-12-31T11:59:59Z'),'2026-12-31T12:00:00.000Z');
+  assert.equal(next('nostalgic','2026-12-31T12:00:00Z'),'2027-01-01T00:00:00.000Z');
+  assert.equal(next('serveurprive','2026-12-31T23:45:00Z'),'2027-01-01T01:15:00.000Z');
+  assert.equal(next('top100arena','2026-12-31T23:45:00Z'),'2027-01-01T21:45:00.000Z');
 });
 test('the browser cannot select an owner, a coin amount or an arbitrary destination',()=>{
   const valid={provider:'gtop100',requestId:randomUUID()};

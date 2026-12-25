@@ -1,4 +1,8 @@
 export const metadataTranslations = {
+  "/guia": {
+    en: { title: "Realm guide", description: "Find a World Boss, plan your next gear tier and organize a Blackout-WoW arena group on Discord." },
+    pt: { title: "Guia do reino", description: "Encontre um World Boss, planeje o próximo tier e organize um grupo de arena do Blackout-WoW pelo Discord." },
+  },
   "/armeria/clasificaciones": {
     en: { title: "Monthly leaderboards", description: "Blackout-WoW monthly top 10 for PvP, creatures, votes and time played." },
     pt: { title: "Classificações mensais", description: "Top 10 mensal do Blackout-WoW em PvP, criaturas, votos e horas jogadas." },

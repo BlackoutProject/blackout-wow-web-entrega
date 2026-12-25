@@ -5,6 +5,7 @@ const now = new Date();
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
+    { url: withBaseUrl("/guia"), lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: withBaseUrl("/armeria/clasificaciones"), lastModified: now, changeFrequency: "daily", priority: 0.7 },
     { url: withBaseUrl("/armeria"), lastModified: now, changeFrequency: "daily", priority: 0.8 },
     {

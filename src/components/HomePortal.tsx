@@ -1,19 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Coins, DownloadSimple, Shield, UserCircle } from "@phosphor-icons/react";
+import { ArrowRight, Coins, Compass, DownloadSimple, Shield, UserCircle } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
 import styles from "./HomePortal.module.css";
 
 const copy = {
-  es: { label: "Tu aventura en Blackout", items: [["Armería", "Explora los personajes del reino"], ["Vota por Blackout", "Apoya al reino con tu voto"], ["Empieza a jugar", "Cliente, parches y conexión"]] },
-  en: { label: "Your Blackout adventure", items: [["Armory", "Explore the realm's characters"], ["Vote for Blackout", "Support the realm with your vote"], ["Start playing", "Client, patches and connection"]] },
-  pt: { label: "Sua aventura no Blackout", items: [["Arsenal", "Explore os personagens do reino"], ["Vote no Blackout", "Apoie o reino com seu voto"], ["Comece a jogar", "Cliente, patches e conexão"]] },
+  es: { label: "Tu aventura en Blackout", items: [["Armería", "Explora los personajes del reino"], ["Vota por Blackout", "Apoya al reino con tu voto"], ["Empieza a jugar", "Cliente, parches y conexión"], ["Guía del reino", "Jefes, equipo y arenas"]] },
+  en: { label: "Your Blackout adventure", items: [["Armory", "Explore the realm's characters"], ["Vote for Blackout", "Support the realm with your vote"], ["Start playing", "Client, patches and connection"], ["Realm guide", "Bosses, gear and arenas"]] },
+  pt: { label: "Sua aventura no Blackout", items: [["Arsenal", "Explore os personagens do reino"], ["Vote no Blackout", "Apoie o reino com seu voto"], ["Comece a jogar", "Cliente, patches e conexão"], ["Guia do reino", "Chefes, equipamentos e arenas"]] },
 };
-const destinations = ["/armeria", "/votar", "/como-conectarme"];
-const icons = [Shield, Coins, DownloadSimple];
+const destinations = ["/armeria", "/votar", "/como-conectarme", "/guia"];
+const icons = [Shield, Coins, DownloadSimple, Compass];
 
 export function HomePortal() {
   const { i18n } = useTranslation();

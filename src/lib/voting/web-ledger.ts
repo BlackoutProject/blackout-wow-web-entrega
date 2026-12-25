@@ -19,6 +19,8 @@ type Store = {
 };
 export const votePaths = Array.from({length: 4}, (_, i) => `votes/v1/${i}.json`);
 
+const directoryKeys = new Set(voteDirectory.map(site => site.key));
+
 function validate(ledger: Ledger) {
   if (ledger?.version !== 1 || !ledger.accounts || typeof ledger.accounts !== "object" || Array.isArray(ledger.accounts))
     throw new VoteError("invalid_ledger", 503);
@@ -27,7 +29,7 @@ function validate(ledger: Ledger) {
       throw new VoteError("invalid_ledger", 503);
     for (const event of wallet.events) {
       if (!Array.isArray(event) || event.length !== 3 || !Number.isSafeInteger(event[0]) || event[0] <= 0 ||
-        !voteDirectory.some(site => site.key === event[1]) || !/^[0-9a-f-]{36}$/.test(event[2]))
+        !directoryKeys.has(event[1]) || !/^[0-9a-f-]{36}$/.test(event[2]))
         throw new VoteError("invalid_ledger", 503);
     }
   }
@@ -69,6 +71,11 @@ export function privateStore(storeId: string): Store {
 
 function summary(wallet: Wallet | undefined, now: Date): VoteClickSummary {
   const events = wallet?.events ?? [];
+  const latest = new Map<VoteDirectoryKey, number>();
+  for (let i = events.length - 1; i >= 0 && latest.size < directoryKeys.size; i--) {
+    const [at, key] = events[i];
+    if (!latest.has(key)) latest.set(key, at);
+  }
   return {
     balance: String(events.length), alias: wallet?.alias, serverNow: now.toISOString(),
     history: events.slice(-20).reverse().map(([at, key], index) => ({
@@ -76,8 +83,8 @@ function summary(wallet: Wallet | undefined, now: Date): VoteClickSummary {
       at: new Date(at).toISOString(), points: 1,
     })),
     providers: voteDirectory.map(({key}) => {
-      const last = events.findLast(event => event[1] === key);
-      const next = last && nextVoteTime(key, new Date(last[0]));
+      const last = latest.get(key);
+      const next = last === undefined ? null : nextVoteTime(key, new Date(last));
       return { key, nextVoteAt: next && next > now ? next.toISOString() : null };
     }),
   };

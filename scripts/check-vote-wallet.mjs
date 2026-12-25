@@ -12,6 +12,7 @@ require.extensions[".css"] = module => { module.exports = {}; };
 const { VoteWallet } = require("../src/components/VoteWallet.tsx");
 delete require.extensions[".css"];
 
+const count = voteDirectory.length;
 const summary = {
   balance: "1",
   serverNow: "2026-12-12T00:00:00Z",
@@ -27,9 +28,9 @@ const render = (props = {}) => renderToStaticMarkup(createElement(VoteWallet, {
 
 test("the receipt belongs to the displayed balance and availability counts sites", () => {
   for (const [language, saved, available] of [
-    ["es", "Ya está incluida en tu saldo.", "10 de 11 sitios"],
-    ["en", "Already included in your balance.", "10 of 11 sites"],
-    ["pt", "Já está incluída no seu saldo.", "10 de 11 sites"],
+    ["es", "Ya está incluida en tu saldo.", `${count-1} de ${count} sitios`],
+    ["en", "Already included in your balance.", `${count-1} of ${count} sites`],
+    ["pt", "Já está incluída no seu saldo.", `${count-1} de ${count} sites`],
   ]) {
     const html = render({ language });
     assert.ok(html.includes(saved));
@@ -46,7 +47,8 @@ test("available sites are distinct from the balance even before the first vote",
   const providers = voteDirectory.map(({key}) => ({key,nextVoteAt:null}));
   const html = render({language:"es",summary:{...summary, balance:"0",history:[],providers}});
   assert.match(html, /Puedes ganar 1 Vote Coin en cada sitio/);
-  assert.doesNotMatch(html, /11 de 11|<time|incluida/);
+  assert.ok(!html.includes(`${count} de ${count}`));
+  assert.doesNotMatch(html, /<time|incluida/);
 });
 
 test("when all sites are waiting, show the earliest reward and keep the last coin in the balance", () => {
@@ -62,7 +64,7 @@ test("when all sites are waiting, show the earliest reward and keep the last coi
   assert.match(html, /01:00:00/);
   assert.doesNotMatch(html, /12:00:00|En espera|Punto guardado/);
   const unlocked = render({language:"es",summary:data,remaining:next=>remaining(next)-3600});
-  assert.match(unlocked, /1 de 11 sitios/);
+  assert.ok(unlocked.includes(`1 de ${count} sitios`));
   assert.doesNotMatch(unlocked, /<time/);
 });
 

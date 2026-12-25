@@ -110,6 +110,8 @@ try {
         assert.equal(await card(site.key).locator("..").getByRole("link").count(),0);
       }
       assert.equal(posts.length,siteCount);
+      assert.equal((await ledger.balance("1")).history.length, Math.min(20,siteCount));
+      await verifyVoteAccounting(store);
       assert.equal(await wallet.locator("time").count(),1);
       assert.ok(await wallet.getByText("Ya recibiste una moneda de cada sitio.").isVisible());
       if(process.env.VOTE_QA_OUTPUT)await wallet.screenshot({path:process.env.VOTE_QA_OUTPUT+"/wallet.png",animations:"disabled"});
@@ -171,6 +173,22 @@ try {
     await waitForCoin("x100top");
     await checkDirectory();
     assert.equal(await amount(),"4");
+    const filters = page.locator('#votos [role=group][aria-labelledby="vote-sites-title"] button');
+    const visible = page.locator("#votos [data-provider]:visible");
+    await filters.nth(1).click();
+    assert.equal(await visible.count(),siteCount-4);
+    await filters.nth(2).click();
+    assert.equal(await visible.count(),4);
+    const search = page.locator('#votos input[type=text]');
+    await search.fill("gTop 100");
+    assert.equal(await visible.count(),1);
+    assert.equal(await visible.getAttribute("data-provider"),"gtop100");
+    await search.fill("ZZZ");
+    assert.equal(await visible.count(),0);
+    await search.fill("");
+    await filters.first().click();
+    assert.equal(await visible.count(),siteCount);
+    assert.equal(await page.locator("#votos [data-provider]").evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),true);
     assert.equal(await enabled(),siteCount-4);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     assert.equal((await ledger.balance("2")).balance,"0");
