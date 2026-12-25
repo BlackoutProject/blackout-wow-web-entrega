@@ -48,7 +48,6 @@ export async function recordVoteClick(accessToken: string, provider: VoteDirecto
       return await readVoteCoinsResponse(response);
     } catch (error) {
       if (error instanceof VoteCoinsRequestError) {
-        if (error.message === "cooldown" && error.summary) return error.summary;
         if (!["busy", "temporarily_unavailable"].includes(error.message)) throw error;
       }
       if (signal.aborted || attempt) throw error;
@@ -110,6 +109,8 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
     };
     window.addEventListener("focus", onReturn);
     window.addEventListener("online", onReturn);
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) onReturn(); };
+    window.addEventListener("pageshow", restored);
     document.addEventListener("visibilitychange", onReturn);
     // Messages carry no identity or balance; every tab re-reads its authenticated account.
     let updates: BroadcastChannel | null = null;
@@ -124,6 +125,7 @@ export function useVoteCoins(accessToken: string, refreshSession: (token: string
       request.current = null;
       window.removeEventListener("focus", onReturn);
       window.removeEventListener("online", onReturn);
+      window.removeEventListener("pageshow", restored);
       document.removeEventListener("visibilitychange", onReturn);
       updates?.close();
       if (channel.current === updates) channel.current = null;

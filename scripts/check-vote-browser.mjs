@@ -34,6 +34,7 @@ try {
     },!!popups);
     let mode=popups?"normal":"outage";
     const stalled=Promise.withResolvers();
+    const verifyExpiry=Promise.withResolvers();
     const posts=[], visits=[];
     const postStarted=Promise.withResolvers(),firstRead=Promise.withResolvers(), delayedPost=Promise.withResolvers();
     await context.route("**/*",async route=>{
@@ -44,6 +45,15 @@ try {
         if(req.method()==="GET"){
           if(mode==="outage")return route.fulfill({status:503,json:{code:"temporarily_unavailable"}});
           const data=await ledger.balance("1");
+          const topg=data.providers.find(site=>site.key==="topg");
+          if(mode==="expires") {
+            topg.nextVoteAt=new Date(Date.parse(data.serverNow)+1300).toISOString();
+            mode="checkingExpiry";
+          } else if(mode==="checkingExpiry") {
+            await verifyExpiry.promise;
+          } else if(mode==="stale") {
+            topg.nextVoteAt=null;
+          }
           if(mode==="slow")await firstRead.promise;
           return route.fulfill({json:data}).catch(()=>{});
         }
@@ -144,6 +154,25 @@ try {
       await checkDirectory();
       assert.equal(await page.locator("[data-provider] time").count(),voteDirectory.length);
       if(process.env.VOTE_QA_OUTPUT)await page.locator('#votos').screenshot({path:process.env.VOTE_QA_OUTPUT+"/"+width+".png",animations:"disabled"});
+      mode="expires";
+      await page.reload({waitUntil:"domcontentloaded"});
+      await card("topg").getByText("Comprobando…").waitFor();
+      assert.equal(await card("topg").isDisabled(),true,"client clock must not release a site");
+      mode="normal";
+      verifyExpiry.resolve();
+      await card("topg").locator("time").waitFor();
+      assert.equal(await enabled(),0);
+      mode="stale";
+      await page.reload({waitUntil:"domcontentloaded"});
+      await card("topg").getByText("Abrir",{exact:true}).waitFor();
+      mode="normal";
+      const before=visits.length;
+      await card("topg").click();
+      await card("topg").locator("time").waitFor();
+      await page.waitForTimeout(300);
+      assert.equal(visits.length,before,"a server cooldown must not navigate to the voting site");
+      assert.equal(context.pages().length,1,"the reserved blank tab closes on conflict");
+      assert.equal(await amount(),String(siteCount));
       assert.deepEqual(errors,[]);
       console.log("PASS single scrolling grid,",siteCount,"destinations, slow connection, retry, clean cards, credits and timers");
       await context.close();

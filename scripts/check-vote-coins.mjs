@@ -45,9 +45,12 @@ test('a click during a slow refresh obeys the server cooldown and never retries 
     return Response.json(data,{status:data.code==='cooldown'?409:200});
   });
   const click=token=>recordVoteClick(token,'topg',randomUUID(),new AbortController().signal);
-  const receipt=await click('test');
-  assert.equal(receipt.balance,'1');
-  assert.ok(receipt.providers.find(p=>p.key==='topg').nextVoteAt);
+  await assert.rejects(click('test'),error=>{
+    assert.equal(error.message,'cooldown');
+    assert.equal(error.summary.balance,'1');
+    assert.ok(error.summary.providers.find(p=>p.key==='topg').nextVoteAt);
+    return true;
+  });
   await assert.rejects(click('expired'),/session_expired/);
   assert.equal(fetch.mock.callCount(),2);
 });

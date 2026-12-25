@@ -17,82 +17,82 @@ import styles from "./VotingDirectory.module.css";
 
 const copy = {
   es: {
-    filters: ["Todos", "Disponibles", "En espera"], search: "Buscar sitio", none: "No hay sitios con estos filtros.",
+    filters: ["Todos", "Con moneda", "En espera"], search: "Buscar sitio", none: "No hay sitios con estos filtros.",
     clear: "Mostrar todos", intervals: "Cuándo puedes ganar otra moneda",
-    title:"Vota por", how:"Pulsa «Votar» para ganar 1 Vote Coin. Confirma tu voto en el sitio que se abre.", site:"sitio para votar", sites:"sitios para votar",
+    title:"Vota por", how:"Al abrir un sitio con moneda ganas 1 Vote Coin. Completa el voto allí. El reloj indica cuándo puedes ganar otra moneda en Blackout.", site:"sitio para votar", sites:"sitios para votar",
     rank:"Top 10 de votos", pending:"Guardando…",
-    home:"Mi cuenta", voting:"Votación", newTab:"Votar", open:"Votar en",
+    home:"Mi cuenta", voting:"Votación", newTab:"Abrir", checking:"Comprobando…", daily:"Un voto al día", typical:"Cada 12 h aprox.", open:"Votar en",
     loading:"Consultando tus Vote Coins…", saving:"Guardando tu Vote Coin…",
     opening:"Abriendo", saved:"Tu Vote Coin ya está guardada. Puedes volver a Blackout y elegir otra página.",
     slow:"La página tarda en responder", back:"Volver a Blackout", profile:"Ver ficha del servidor",
-    failed:"No pudimos confirmar el punto. Reintenta sin duplicarlo.", retry:"Reintentar", check:"Comprobar y votar",
+    failed:"No pudimos confirmar el punto. Reintenta sin duplicarlo.", retry:"Reintentar", check:"Comprobar",
     point:"+1 Vote Coin", wait:"Próxima moneda en", locked:"Recibida",
-    every:"Cada", rulesNote:"Cada sitio tiene su propio plazo. Si no publica uno, Blackout aplica 24 h. Algunos sitios piden el nombre del personaje o un captcha.",
+    every:"Cada", rulesNote:"El sitio puede contar desde que terminas de votar o aplicar un límite por conexión. Si marca otra hora, sigue su reloj. «Blackout» indica un plazo propio para la moneda.",
   },
   en: {
-    filters: ["All", "Available", "On cooldown"], search: "Search sites", none: "No sites match these filters.",
+    filters: ["All", "Earn coins", "On cooldown"], search: "Search sites", none: "No sites match these filters.",
     clear: "Show all", intervals: "When you can earn another coin",
-    title:"Vote for", how:"Select “Vote” to earn 1 Vote Coin. Finish voting on the page that opens.", site:"voting site", sites:"voting sites",
+    title:"Vote for", how:"Open an eligible site to earn 1 Vote Coin, then vote there. The timer shows when you can earn another coin on Blackout.", site:"voting site", sites:"voting sites",
     rank:"Top 10 voters", pending:"Saving…",
-    home:"My account", voting:"Voting", newTab:"Vote", open:"Vote on",
+    home:"My account", voting:"Voting", newTab:"Open", checking:"Checking…", daily:"One vote a day", typical:"About 12 h", open:"Vote on",
     loading:"Loading your Vote Coins…", saving:"Saving your Vote Coin…",
     opening:"Opening", saved:"Your Vote Coin is saved. You can return to Blackout and choose another site.",
     slow:"This site is taking a while to respond", back:"Back to Blackout", profile:"View server listing",
-    failed:"We couldn’t confirm the coin. Retry without double counting.", retry:"Retry", check:"Check and vote",
+    failed:"We couldn’t confirm the coin. Retry without double counting.", retry:"Retry", check:"Check",
     point:"+1 Vote Coin", wait:"Next coin in", locked:"Credited",
-    every:"Every", rulesNote:"Each site has its own cooldown. Blackout uses 24 hours if none is listed. Some sites ask for your character name or a CAPTCHA.",
+    every:"Every", rulesNote:"A site may count from when you finish voting or limit votes per connection. Follow its timer if it differs. “Blackout” marks a coin interval set by us.",
   },
   pt: {
-    filters: ["Todos", "Disponíveis", "Em espera"], search: "Buscar site", none: "Nenhum site corresponde aos filtros.",
+    filters: ["Todos", "Com moeda", "Em espera"], search: "Buscar site", none: "Nenhum site corresponde aos filtros.",
     clear: "Mostrar todos", intervals: "Quando você pode ganhar outra moeda",
-    title:"Vote no", how:"Clique em “Votar” para ganhar 1 Vote Coin. Conclua o voto na página que abrir.", site:"site para votar", sites:"sites para votar",
+    title:"Vote no", how:"Abra um site com moeda para ganhar 1 Vote Coin e conclua o voto lá. O relógio indica quando você pode ganhar outra moeda no Blackout.", site:"site para votar", sites:"sites para votar",
     rank:"Top 10 de votos", pending:"Salvando…",
-    home:"Minha conta", voting:"Votação", newTab:"Votar", open:"Votar em",
+    home:"Minha conta", voting:"Votação", newTab:"Abrir", checking:"Verificando…", daily:"Um voto por dia", typical:"Cerca de 12 h", open:"Votar em",
     loading:"Carregando seus Vote Coins…", saving:"Salvando seu Vote Coin…",
     opening:"Abrindo", saved:"Seu Vote Coin já foi registrado. Você pode voltar ao Blackout e escolher outro site.",
     slow:"O site está demorando para responder", back:"Voltar ao Blackout", profile:"Ver página do servidor",
-    failed:"Não foi possível confirmar o ponto. Tente de novo sem duplicá-lo.", retry:"Tentar de novo", check:"Verificar e votar",
+    failed:"Não foi possível confirmar o ponto. Tente de novo sem duplicá-lo.", retry:"Tentar de novo", check:"Verificar",
     point:"+1 Vote Coin", wait:"Próxima moeda em", locked:"Recebida",
-    every:"A cada", rulesNote:"Cada site tem seu próprio intervalo. Se não houver um prazo publicado, o Blackout usa 24 h. Alguns sites pedem o nome do personagem ou um captcha.",
+    every:"A cada", rulesNote:"O site pode contar a partir da confirmação do voto ou limitar votos por conexão. Se o prazo for diferente, siga o relógio do site. «Blackout» indica um intervalo definido por nós para a moeda.",
   },
   ru: {
-    filters: ["Все", "Доступны", "Ожидание"], search: "Найти сайт", none: "Нет подходящих сайтов.",
+    filters: ["Все", "С монетой", "Ожидание"], search: "Найти сайт", none: "Нет подходящих сайтов.",
     clear: "Показать все", intervals: "Когда можно получить ещё монету",
-    title:"Голосовать за", how:"Нажми «Голосовать», чтобы получить 1 Vote Coin. Заверши голосование на открывшейся странице.", site:"сайт для голосования", sites:"сайтов для голосования",
+    title:"Голосовать за", how:"Открой сайт с монетой, чтобы получить 1 Vote Coin, и проголосуй там. Таймер показывает, когда можно снова получить монету на Blackout.", site:"сайт для голосования", sites:"сайтов для голосования",
     rank:"Топ-10 по голосам", pending:"Сохранение…",
-    home:"Мой аккаунт", voting:"Голосование", newTab:"Голосовать", open:"Голосовать на",
+    home:"Мой аккаунт", voting:"Голосование", newTab:"Открыть", checking:"Проверяем…", daily:"Один голос в день", typical:"Около 12 ч", open:"Голосовать на",
     loading:"Загрузка баланса…", saving:"Начисляем Vote Coin…",
     opening:"Открываем", saved:"Монета начислена. Вернись в Blackout, чтобы выбрать другой сайт.",
     slow:"Сайт долго не отвечает", back:"Вернуться в Blackout", profile:"Страница сервера",
-    failed:"Начисление не подтверждено. Повторная попытка не добавит лишнюю монету.", retry:"Повторить", check:"Проверить и голосовать",
+    failed:"Начисление не подтверждено. Повторная попытка не добавит лишнюю монету.", retry:"Повторить", check:"Проверить",
     point:"+1 Vote Coin", wait:"Следующая монета через", locked:"Начислено",
-    every:"Каждые", rulesNote:"У каждого сайта свой интервал. Если он не указан, на Blackout действует пауза в 24 часа. Некоторые сайты запрашивают имя персонажа или CAPTCHA.",
+    every:"Каждые", rulesNote:"Сайт может вести отсчёт с момента голосования или учитывать все голоса с одного IP. Если таймеры отличаются, ориентируйся на таймер сайта. «Blackout» означает, что интервал для монеты задали мы.",
   },
   it: {
-    filters: ["Tutti", "Disponibili", "In attesa"], search: "Cerca un sito", none: "Nessun sito corrisponde ai filtri.",
+    filters: ["Tutti", "Con moneta", "In attesa"], search: "Cerca un sito", none: "Nessun sito corrisponde ai filtri.",
     clear: "Mostra tutti", intervals: "Quando puoi ottenere un’altra moneta",
-    title:"Vota per", how:"Premi «Vota» per ottenere 1 Vote Coin. Completa il voto sulla pagina che si apre.", site:"sito di voto", sites:"siti di voto",
+    title:"Vota per", how:"Apri un sito con una moneta disponibile per ottenere 1 Vote Coin e vota lì. Il timer indica quando puoi ottenere un’altra moneta su Blackout.", site:"sito di voto", sites:"siti di voto",
     rank:"I 10 utenti più attivi", pending:"Salvataggio…",
-    home:"Il mio account", voting:"Votazione", newTab:"Vota", open:"Vota su",
+    home:"Il mio account", voting:"Votazione", newTab:"Apri", checking:"Verifica…", daily:"Un voto al giorno", typical:"Circa 12 h", open:"Vota su",
     loading:"Caricamento delle Vote Coins…", saving:"Accredito della Vote Coin…",
     opening:"Apertura", saved:"Vote Coin accreditata. Torna su Blackout e scegli un altro sito.",
     slow:"Il sito tarda a rispondere", back:"Torna a Blackout", profile:"Scheda del server",
-    failed:"Accredito non confermato. Puoi riprovare senza duplicare la moneta.", retry:"Riprova", check:"Verifica e vota",
+    failed:"Accredito non confermato. Puoi riprovare senza duplicare la moneta.", retry:"Riprova", check:"Verifica",
     point:"+1 Vote Coin", wait:"Prossima moneta tra", locked:"Accreditata",
-    every:"Ogni", rulesNote:"Ogni sito ha il suo intervallo. Se non è indicato, Blackout applica 24 ore. Alcuni siti richiedono il nome del personaggio o un CAPTCHA.",
+    every:"Ogni", rulesNote:"Il sito può contare dalla conferma del voto o limitare i voti per connessione. Se i tempi sono diversi, segui il timer del sito. «Blackout» indica un intervallo deciso da noi per la moneta.",
   },
   de: {
-    filters: ["Alle", "Verfügbar", "Wartezeit"], search: "Seiten suchen", none: "Keine passenden Seiten gefunden.",
+    filters: ["Alle", "Mit Münze", "Wartezeit"], search: "Seiten suchen", none: "Keine passenden Seiten gefunden.",
     clear: "Alle anzeigen", intervals: "Wann du die nächste Münze erhalten kannst",
-    title:"Stimme für", how:"Klicke auf „Abstimmen“, um 1 Vote Coin zu erhalten. Schließe die Abstimmung auf der geöffneten Seite ab.", site:"Abstimmungsseite", sites:"Abstimmungsseiten",
+    title:"Stimme für", how:"Öffne eine Seite mit verfügbarer Münze, um 1 Vote Coin zu erhalten. Stimme dort ab. Der Timer zeigt, wann du auf Blackout die nächste Münze erhalten kannst.", site:"Abstimmungsseite", sites:"Abstimmungsseiten",
     rank:"Top 10 nach Stimmen", pending:"Speichern…",
-    home:"Mein Konto", voting:"Abstimmung", newTab:"Abstimmen", open:"Abstimmen auf",
+    home:"Mein Konto", voting:"Abstimmung", newTab:"Öffnen", checking:"Prüfung…", daily:"Eine Stimme pro Tag", typical:"Etwa 12 Std.", open:"Abstimmen auf",
     loading:"Vote Coins werden geladen…", saving:"Vote Coin wird gutgeschrieben…",
     opening:"Öffne", saved:"Dein Vote Coin wurde gutgeschrieben. Auf Blackout kannst du eine weitere Seite auswählen.",
     slow:"Diese Seite antwortet langsam", back:"Zurück zu Blackout", profile:"Servereintrag ansehen",
-    failed:"Gutschrift nicht bestätigt. Beim erneuten Versuch wird nichts doppelt gezählt.", retry:"Wiederholen", check:"Prüfen und abstimmen",
+    failed:"Gutschrift nicht bestätigt. Beim erneuten Versuch wird nichts doppelt gezählt.", retry:"Wiederholen", check:"Prüfen",
     point:"+1 Vote Coin", wait:"Nächste Münze in", locked:"Gutgeschrieben",
-    every:"Alle", rulesNote:"Jede Seite hat eine eigene Wartezeit. Fehlt die Angabe, gelten auf Blackout 24 Stunden. Einige Seiten fragen nach deinem Charakternamen oder zeigen ein CAPTCHA.",
+    every:"Alle", rulesNote:"Die Seite kann ab der Stimmabgabe zählen oder Stimmen pro Anschluss begrenzen. Bei Abweichungen gilt ihr Timer. „Blackout“ kennzeichnet eine von uns festgelegte Wartezeit für die Münze.",
   },
 } as const;
 const marks: Record<Site["key"], string> = {topg:"TG",gtop100:"G¹⁰⁰",gametop:"GT",ggserverlist:"GG",gamestop200:"G²⁰⁰",epictop100:"E",x100top:"X¹⁰⁰",topserver:"TS",privateserverindex:"PSI",xtremetop100:"XT",
@@ -126,7 +126,10 @@ const marks: Record<Site["key"], string> = {topg:"TG",gtop100:"G¹⁰⁰",gameto
 
 function interval(key: Site["key"], c: CardProps["c"]) {
   const rule = voteCooldowns[key];
-  return c.every + " " + (rule.hours === 1.5 ? "1 h 30 min" : rule.hours + " h");
+  const duration = rule.hours === 1.5 ? "1 h 30 min" : rule.hours + " h";
+  if (rule.local) return "Blackout · " + duration;
+  if (rule.typical) return c.typical;
+  return c.every + " " + duration;
 }
 type Site = typeof voteDirectory[number];
 
@@ -150,10 +153,12 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
   const pending = useRef<string | null>(null);
   const request = useRef<AbortController | null>(null);
   const tab = useRef<ReturnType<typeof reserveVoteTab>>(null);
-  const waiting = !!next && seconds > 0;
+  // Only a new server snapshot can release a previously locked site.
+  const checking = !!next && seconds === 0;
+  const waiting = !!next;
   const saving = action === "saving";
   const failed = !waiting && (action === "failed" || action === "session");
-  const label = waiting ? c.locked : saving ? c.saving : failed ? c.retry : confirmed ? c.point : c.check;
+  const label = checking ? c.checking : waiting ? c.locked : saving ? c.saving : failed ? c.retry : confirmed ? c.point : c.check;
 
   useEffect(() => () => {
     request.current?.abort();
@@ -186,8 +191,6 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
       pending.current = null;
       onReceipt(data);
       setAction("idle");
-      // A server-confirmed cooldown also permits reopening the public listing.
-      // It never creates another receipt.
       try {
         if (!tab.current?.open()) onBlocked(site.key);
       } catch {
@@ -197,6 +200,14 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
     } catch (error) {
       tab.current?.close();
       if (controller.signal.aborted) return;
+      // A slow read or another device may have shown an outdated balance.
+      // Keep the real deadline, without navigating or claiming a new coin.
+      if (error instanceof VoteCoinsRequestError && error.message === "cooldown" && error.summary) {
+        pending.current = null;
+        onReceipt(error.summary);
+        setAction("idle");
+        return;
+      }
       const code = error instanceof VoteCoinsRequestError ? error.message : "temporarily_unavailable";
       if (code === "session_expired") {
         await refreshSession(accessToken);
@@ -221,12 +232,13 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
           <span key={i}>{i > 0 && <wbr/>}{part}</span>)}</strong>
         <small>{interval(site.key, c)}</small>
       </span>
-      {waiting ? <span className={styles.countdown} id={`vote-countdown-${site.key}`}>
+      {checking ? <span id={`vote-countdown-${site.key}`} className={styles.countdown} role="status">{c.checking}</span>
+      : waiting ? <span className={styles.countdown} id={`vote-countdown-${site.key}`}>
         <small><CheckCircle size={14} weight="fill" aria-hidden/>{c.locked}</small>
         <span className={styles.sr}>{c.wait}</span>
         <time dateTime={`PT${seconds}S`}>{formatVoteCountdown(seconds)}</time>
       </span> : <span className={styles.action} aria-live="polite">
-        {saving ? c.pending : failed ? c.retry : c.newTab}{!saving && <ArrowUpRight size={15} weight="bold" aria-hidden/>}
+        {saving ? c.pending : failed ? c.retry : confirmed ? c.newTab : c.check}{!saving && <ArrowUpRight size={15} weight="bold" aria-hidden/>}
       </span>}
     </button>
     {failed && <p className={styles.failure} role="status" id={`vote-error-${site.key}`}>{c.failed}</p>}
@@ -267,7 +279,9 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
     const next = state.get(site.key) ?? null;
     const seconds = remaining(next);
     const match = normalize(site.name).includes(search);
-    return {site, next, seconds, match, status: seconds > 0 ? 2 : 1};
+    // If a verification fails, allow a server-checked retry, never promise a reward.
+    const deadline = seconds === 0 && wallet.status === "unavailable" ? null : next;
+    return {site, next:deadline, seconds, match, status: deadline ? 2 : 1};
   });
   const counts = [0, 0, 0];
   for (const card of cards) if (card.match) {
@@ -312,7 +326,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
       <div className={styles.grid} id="vote-grid">
         {cards.map(card => <VoteCard key={card.site.key} site={card.site} c={c} accessToken={accessToken}
           hidden={!card.match || (active !== 0 && active !== card.status)} next={card.next} seconds={card.seconds}
-          confirmed={canFilter && card.seconds === 0} onReceipt={wallet.updateSummary} onBlocked={setBlocked}/>)}
+          confirmed={wallet.status === "ready" && !card.next} onReceipt={wallet.updateSummary} onBlocked={setBlocked}/>)}
       </div>
       <div className={styles.bottom}>
         <Link href="/armeria/clasificaciones?category=votes"><Trophy size={18} weight="duotone"/>{c.rank}<ArrowUpRight size={14}/></Link>
@@ -322,7 +336,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
       <p>{c.rulesNote}</p>
       <ul>{voteDirectory.map(site => <li key={site.key}>
         <a href={voteCooldowns[site.key].source} target="_blank" rel="noopener noreferrer">{site.name}<ArrowUpRight size={12}/></a>
-        <span>{interval(site.key, c)}</span>
+        <span>{voteCooldowns[site.key].daily && c.daily + " · "}{interval(site.key, c)}</span>
       </li>)}</ul>
     </details>
   </section>;

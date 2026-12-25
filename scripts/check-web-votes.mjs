@@ -36,6 +36,30 @@ function setup() {
   };
   return { api:webLedger(store,()=>new Date(time)), store, tick:ms=>{time+=ms;} };
 }
+test('every Blackout coin deadline blocks through the last millisecond and opens once at expiry',async()=>{
+  const windows = [
+    [90, 'serveurprive privateservernet'],
+    [120, 'rankserveur'],
+    [360, 'topg'],
+    [720, 'gametop gamestop200 epictop100 x100top topserver privateserverindex xtremetop100 voterank mmotopforge supremetop100 mmotop100 gtopservers topprivateservers topmmo mutop100 topforge rankmu gameservertop privategameservers elitetop100x silkroadtop'],
+    [1440, 'gtop100 ggserverlist topofmmos rankedprivate privateserverws playserverlist gametoor mtop bestservers etopgames topserverssite'],
+  ];
+  assert.deepEqual(windows.flatMap(([,keys])=>keys.split(' ')).sort(),voteDirectory.map(s=>s.key).sort());
+  for (const [minutes,keys] of windows) for (const key of keys.split(' ')) {
+    const {api,tick}=setup();
+    const receipt=await api.credit('1',click(key));
+    const deadline=summary=>summary.providers.find(site=>site.key===key).nextVoteAt;
+    assert.equal(Date.parse(deadline(receipt))-Date.parse(receipt.serverNow),minutes*60000,key);
+    tick(minutes*60000-1);
+    const early=await api.credit('1',click(key));
+    assert.equal(early.code,'cooldown',key);
+    assert.equal(deadline(early),deadline(receipt),key);
+    tick(1);
+    assert.equal(deadline(await api.balance('1')),null,key);
+    assert.equal((await api.credit('1',click(key))).balance,'2',key);
+    assert.equal((await api.credit('1',click(key))).code,'cooldown',key);
+  }
+});
 test('XtremeTop100 and X100Top have independent 12-hour timers and share one account balance',async()=>{
   const {api,tick}=setup();
   await api.credit("1",click("x100top"));

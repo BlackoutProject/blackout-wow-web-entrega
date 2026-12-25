@@ -63,7 +63,12 @@ test("when all sites are waiting, show the earliest reward and keep the last coi
   assert.match(html, /Ya recibiste una moneda de cada sitio/);
   assert.match(html, /01:00:00/);
   assert.doesNotMatch(html, /12:00:00|En espera|Punto guardado/);
-  const unlocked = render({language:"es",summary:data,remaining:next=>remaining(next)-3600});
+  const atDeadline = next => remaining(next)-3600;
+  const checking = render({language:"es",summary:data,remaining:atDeadline});
+  assert.ok(!checking.includes(`1 de ${count} sitios`));
+  assert.doesNotMatch(checking, /<time/);
+  const refreshed = {...data,providers:providers.map(p=>p.key==="topg"?{...p,nextVoteAt:null}:p)};
+  const unlocked = render({language:"es",summary:refreshed,remaining:atDeadline});
   assert.ok(unlocked.includes(`1 de ${count} sitios`));
   assert.doesNotMatch(unlocked, /<time/);
 });

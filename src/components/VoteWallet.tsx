@@ -14,42 +14,42 @@ const labels = {
     balance: "Saldo de tu cuenta", credit: "+1 Vote Coin de", included: "Ya está incluida en tu saldo.",
     allReady: "Puedes ganar 1 Vote Coin en cada sitio.",
     ready: (count: number, total: number) => `Puedes ganar monedas en ${count} de ${total} sitios.`,
-    complete: "Ya recibiste una moneda de cada sitio.", next: "Próximo sitio disponible en",
+    complete: "Ya recibiste una moneda de cada sitio.", next: "Próxima moneda en",
     link: "Ver historial", open: "Abrir", blocked: "La pestaña no se abrió.",
   },
   en: {
     balance: "Account balance", credit: "+1 Vote Coin from", included: "Already included in your balance.",
     allReady: "You can earn 1 Vote Coin on each site.",
     ready: (count: number, total: number) => `You can earn coins on ${count} of ${total} sites.`,
-    complete: "You’ve earned a coin on every site.", next: "Next site available in",
+    complete: "You’ve earned a coin on every site.", next: "Next coin in",
     link: "View history", open: "Open", blocked: "The tab didn’t open.",
   },
   pt: {
     balance: "Saldo da sua conta", credit: "+1 Vote Coin de", included: "Já está incluída no seu saldo.",
     allReady: "Você pode ganhar 1 Vote Coin em cada site.",
     ready: (count: number, total: number) => `Você pode ganhar moedas em ${count} de ${total} sites.`,
-    complete: "Você já recebeu uma moeda de cada site.", next: "Próximo site disponível em",
+    complete: "Você já recebeu uma moeda de cada site.", next: "Próxima moeda em",
     link: "Ver histórico", open: "Abrir", blocked: "A aba não abriu.",
   },
   ru: {
     balance: "Баланс аккаунта", credit: "+1 Vote Coin за", included: "Монета уже на балансе.",
     allReady: "На каждом сайте можно получить 1 Vote Coin.",
     ready: (count: number, total: number) => `Монеты доступны на ${count} из ${total} сайтов.`,
-    complete: "Монеты получены со всех сайтов.", next: "Следующий сайт будет доступен через",
+    complete: "Монеты получены со всех сайтов.", next: "До монеты",
     link: "История", open: "Открыть", blocked: "Вкладка не открылась.",
   },
   it: {
     balance: "Saldo dell’account", credit: "+1 Vote Coin da", included: "Già inclusa nel saldo.",
     allReady: "Puoi ottenere 1 Vote Coin per sito.",
     ready: (count: number, total: number) => `Puoi ottenere monete su ${count} siti su ${total}.`,
-    complete: "Hai ricevuto una moneta da ogni sito.", next: "Prossimo sito disponibile tra",
+    complete: "Hai ricevuto una moneta da ogni sito.", next: "Prossima moneta tra",
     link: "Cronologia", open: "Apri", blocked: "La scheda non si è aperta.",
   },
   de: {
     balance: "Kontostand", credit: "+1 Vote Coin von", included: "Bereits im Guthaben enthalten.",
     allReady: "Du kannst auf jeder Seite 1 Vote Coin erhalten.",
     ready: (count: number, total: number) => `Auf ${count} von ${total} Seiten kannst du Münzen erhalten.`,
-    complete: "Du hast auf jeder Seite eine Münze erhalten.", next: "Nächste Seite verfügbar in",
+    complete: "Du hast auf jeder Seite eine Münze erhalten.", next: "Nächste Münze in",
     link: "Verlauf anzeigen", open: "Öffnen", blocked: "Der Tab wurde nicht geöffnet.",
   },
 };
@@ -70,7 +70,7 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
   const c = labels[language], wallet = voteWalletCopy(language);
   const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente", ru: "Повторить", it: "Riprova", de: "Erneut versuchen"}[language];
   const timers = summary?.providers.map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0) ?? [];
-  const available = timers.filter(seconds => seconds === 0).length;
+  const available = summary?.providers.filter(site => !site.nextVoteAt).length ?? 0;
   const soonest = timers.length ? Math.min(...timers) : 0;
   const latest = summary?.history[0];
   const site = voteDirectory.find(site => site.name === latest?.provider || site.key === latest?.provider);
