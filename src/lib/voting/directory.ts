@@ -67,7 +67,6 @@ export const voteDirectory = [
     listing: "https://gametoor.com/world-of-warcraft/blackout-wow-25/3313",
     url: "https://gametoor.com/in/3313",
   },
-  site("privateserversio", "PrivateServers.io", "https://privateservers.io/category/toplist/blackout-wow-255/"),
   site("rankmu", "RankMU", "https://rankmu.com/server/blackout-wow-255", "#vote"),
   {
     key: "mtop", name: "MTop",

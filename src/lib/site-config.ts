@@ -19,5 +19,3 @@ export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Blackout-WoW-255";
 export const TIKTOK_PROFILE_URL = "https://www.tiktok.com/@blackoutwow2026";
 export const FACEBOOK_PAGE_URL = "https://www.facebook.com/BlackoutWoW255/";
 export const X_PROFILE_URL = "https://x.com/Blackoutwow255";
-export const TELEGRAM_CHANNEL_URL = "https://t.me/BlackoutWoW255";
-export const REDDIT_PROFILE_URL = "https://www.reddit.com/user/Blackout-WoW/";

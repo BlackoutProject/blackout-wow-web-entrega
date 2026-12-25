@@ -30,7 +30,6 @@ export const voteCooldowns: Record<VoteDirectoryKey, Rule> = {
   playserverlist: {hours: 24, source: "https://playserverlist.com/faq"},
   topforge: {hours: 12, source: "https://topforge.live/vote/blackout-wow-255"},
   gametoor: {hours: 24, local: true, source: "https://gametoor.com/world-of-warcraft/blackout-wow-25/3313"},
-  privateserversio: {hours: 24, source: "https://privateservers.io/category/toplist/blackout-wow-255/"},
   rankmu: {hours: 12, source: "https://rankmu.com/server/blackout-wow-255"},
   mtop: {hours: 24, local: true, source: "https://mtop.site/page/details/siteid/377291798211361970615"},
   gameservertop: {hours: 12, source: "https://gameservertop.com/en/vote/blackout-wow-255"},

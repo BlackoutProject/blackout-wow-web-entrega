@@ -74,7 +74,6 @@ const marks: Record<Site["key"], string> = {topg:"TG",gtop100:"G¹⁰⁰",gameto
   playserverlist:"PL",
   topforge:"TF",
   gametoor:"GR",
-  privateserversio:"IO",
   rankmu:"RM",
   mtop:"MP",
   gameservertop:"GST",

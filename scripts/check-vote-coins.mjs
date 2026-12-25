@@ -81,7 +81,8 @@ test('client rejects missing or duplicate cooldown state and accepts authoritati
 });
 
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,36);
+  assert.equal(voteDirectory.length,35);
+  assert.ok(voteDirectory.every(site => ![site.listing,site.url].some(url => /(^|\.)privateservers\.io$/.test(new URL(url).hostname))));
   assert.equal(new Set(voteDirectory.map(p=>new URL(p.url).hostname)).size,voteDirectory.length);
   assert.ok(voteDirectory.every(p=>/^[a-z0-9]{1,32}$/.test(p.key)));
   assert.equal(new Set(voteDirectory.map(p=>p.key)).size,voteDirectory.length);

@@ -12,6 +12,7 @@ export const voteHistoryNames: ReadonlyMap<string, string> = new Map<string, str
   ["serverlist101", "ServerList101"],
   ["nostalgic", "Nostalgic.gg"],
   ["privateservers", "PrivateServers.com"],
+  ["privateserversio", "PrivateServers.io"],
   ["wowservers", "WoWServers.net"],
   ["mmorpgtop", "MMORPG.top"],
   ["top100arena", "Top100Arena"],
