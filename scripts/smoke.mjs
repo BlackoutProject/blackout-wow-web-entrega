@@ -66,7 +66,7 @@ assert.ok(!sitemap.includes('/cuenta'), 'Private account routes must not appear 
 console.log('PASS: retired shop routes redirect to the account showroom, private metadata and sound control');
 // Headings may split their visible text across decorative spans.
 const homeSummary = home.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-for(const fact of ['255','45 World Bosses','Evocador','Cazador de demonios','Monje','10 hechizos exclusivos','Paragon','pase de batalla','Desata el caos.'])assert.ok(homeSummary.includes(fact),'Missing home summary fact: '+fact);
+for(const fact of ['255','45 World Bosses','Evocador','Cazador de demonios','Monje','10 hechizos exclusivos','Paragon','pase de batalla'])assert.ok(homeSummary.includes(fact),'Missing home summary fact: '+fact);
 const hero=home.match(/<section[^>]*aria-labelledby="hero-title"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 assert.ok(hero && !/<dl\b|T1–T35|V1–V10/.test(hero), "Progression details belong in the server guide");
 assert.ok(hero.includes('href="/como-conectarme"') && hero.includes('href="/registro"'),"Keep both getting-started actions in the hero");
@@ -145,14 +145,15 @@ for(const [lang,phrases] of Object.entries(policyChecks)){
 }
 console.log('PASS: seven rule categories and sanctions in ES/EN/PT; mandatory patches and both installation paths');
 
-const languages={es:'Desata el',en:'Unleash',pt:'Liberte o'};
-await Promise.all(Array.from({length:4},()=>Object.entries(languages)).flat().map(async([lang,label])=>{
+const languages={es:'Desata el caos',en:'Unleash chaos',pt:'Liberte o caos',ru:'Пробуди хаос',it:'Scatena il caos',de:'Entfessle das Chaos'};
+await Promise.all(Array.from({length:2},()=>Object.entries(languages)).flat().map(async([lang,label])=>{
   const response=await fetch(base+'/',{headers:{cookie:'lang='+lang},signal:AbortSignal.timeout(60000)});
   const html=await response.text();
-  assert.ok(html.includes('<html lang="'+lang+'"'),'Wrong HTML language: '+lang);
-  assert.ok(html.includes(label),'SSR language leaked across requests: '+lang);
+  assert.ok(html.includes('<html lang="'+(lang==='pt'?'pt-BR':lang)+'"'),'Wrong HTML language: '+lang);
+  const heading=html.match(/<h1\b[^>]*id="hero-title"[^>]*>([\s\S]*?)<\/h1>/)?.[1];
+  assert.equal(heading?.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(),label,'Unexpected homepage slogan: '+lang);
 }));
-console.log('PASS: 12 concurrent requests keep ES/EN/PT content isolated');
+console.log('PASS: 12 concurrent requests return the correct homepage slogan across all six locales');
 const assets=new Set();
 for(const html of pages.values())for(const match of html.matchAll(/(?:src|poster|href)="([^"]+)"/g)){
   const path=match[1];
