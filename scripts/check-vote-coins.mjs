@@ -81,7 +81,7 @@ test('client rejects missing or duplicate cooldown state and accepts authoritati
 });
 
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,35);
+  assert.equal(voteDirectory.length,36);
   assert.ok(voteDirectory.every(site => ![site.listing,site.url].some(url => /(^|\.)privateservers\.io$/.test(new URL(url).hostname))));
   assert.equal(new Set(voteDirectory.map(p=>new URL(p.url).hostname)).size,voteDirectory.length);
   assert.ok(voteDirectory.every(p=>/^[a-z0-9]{1,32}$/.test(p.key)));
@@ -106,6 +106,7 @@ test('direct voting routes keep a same-site fallback and never carry account par
     etopgames: "https://www.etopgames.com/index.php?a=in&u=BlackoutWoW",
     elitetop100x: "https://www.elitetop100x.com/vote/2325",
     silkroadtop: "https://silkroadtopservers.com/server.php?id=437",
+    topserverssite: "https://topservers.site/wow/listings/blackout-wow-255#listing-overview:~:text=Vote%20for%20this%20listing",
   };
   const queries = {privateserverws:"?a=in&u=BlackoutWoW",silkroadtop:"?id=437"};
   for(const {key,url,listing} of voteDirectory){
@@ -128,6 +129,7 @@ test('short and long cooldowns cross day and year boundaries',async()=>{
   const {nextVoteTime} = await import('../src/lib/voting/cooldowns.ts');
   const next=(key,time)=>nextVoteTime(key,new Date(time)).toISOString();
   assert.equal(next('serveurprive','2026-12-31T23:45:00Z'),'2027-01-01T01:15:00.000Z');
+  assert.equal(next('topserverssite','2026-12-31T23:45:00Z'),'2027-01-01T23:45:00.000Z');
   assert.equal(next('rankedprivate','2026-12-31T23:45:00Z'),'2027-01-01T23:45:00.000Z');
 });
 test('the browser cannot select an owner, a coin amount or an arbitrary destination',()=>{

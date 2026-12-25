@@ -95,6 +95,12 @@ export const voteDirectory = [
     listing: "https://silkroadtopservers.com/sitedetails.php?id=437",
     url: "https://silkroadtopservers.com/server.php?id=437",
   },
+  {
+    key: "topserverssite", name: "TopServers.Site",
+    listing: "https://topservers.site/wow/listings/blackout-wow-255",
+    // The vote form is on the listing. Browsers without text fragments use the overview.
+    url: "https://topservers.site/wow/listings/blackout-wow-255#listing-overview:~:text=Vote%20for%20this%20listing",
+  },
 ] as const;
 export type VoteDirectoryKey = typeof voteDirectory[number]["key"];
 

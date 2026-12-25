@@ -82,6 +82,7 @@ const marks: Record<Site["key"], string> = {topg:"TG",gtop100:"G¹⁰⁰",gameto
   etopgames:"EG",
   elitetop100x:"EX",
   silkroadtop:"SR",
+  topserverssite:"TSS",
 };
 
 function interval(key: Site["key"], c: CardProps["c"]) {

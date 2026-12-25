@@ -38,6 +38,7 @@ export const voteCooldowns: Record<VoteDirectoryKey, Rule> = {
   etopgames: {hours: 24, local: true, source: "https://www.etopgames.com/details/BlackoutWoW/"},
   elitetop100x: {hours: 12, source: "https://www.elitetop100x.com/vote/2325"},
   silkroadtop: {hours: 12, source: "https://silkroadtopservers.com/"},
+  topserverssite: {hours: 24, source: "https://topservers.site/wow/listings/blackout-wow-255"},
 };
 
 export function nextVoteTime(key: VoteDirectoryKey, latest: Date): Date {
