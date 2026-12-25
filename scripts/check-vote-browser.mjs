@@ -13,7 +13,7 @@ const base = new URL(process.argv[2] || "http://127.0.0.1:4197").origin;
 const browser = await chromium.launch({executablePath:process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined),headless:true});
 const errors=[];
 try {
-  for (const [width,lang,popups] of [[1280,"es",true],[390,"es"],[1024,"pt"],[768,"en"],[1366,"en"],[320,"pt"]]) {
+  for (const [width,lang,popups] of [[1280,"es",true],[390,"es"],[1024,"pt"],[768,"en"],[1366,"en"],[320,"pt"],[360,"ru"],[390,"it"],[1280,"de"]]) {
     const files=new Map();
     const store={
       async read(k){return structuredClone(files.get(k)??{ledger:{version:1,accounts:{}},etag:"0"});},
@@ -92,7 +92,7 @@ try {
     };
     const checkDirectory=async()=>{
       const cards=page.locator("#votos [data-provider]");
-      const siteLabel={es:"sitios para votar",en:"voting sites",pt:"sites para votar"}[lang];
+      const siteLabel={es:"sitios para votar",en:"voting sites",pt:"sites para votar",ru:"сайтов для голосования",it:"siti di voto",de:"Abstimmungsseiten"}[lang];
       assert.equal(await page.locator("#vote-sites-title").textContent(), `${await cards.count()} ${siteLabel}`);
       assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.provider)),voteDirectory.map(site=>site.key));
       assert.equal(await cards.evaluateAll(nodes=>new Set(nodes.map(n=>n.parentElement.parentElement)).size),1,

@@ -20,7 +20,7 @@ import "./blackout-refinement.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { InterfaceSoundProvider } from "@/components/InterfaceSound";
 import { LanguageProvider } from "@/components/LanguageProvider";
-import { languageCookieName, resolveAppLanguage } from "@/i18n/settings";
+import { languageCookieName, resolveAppLanguage, supportedLngs, languageTag } from "@/i18n/settings";
 import { metadataTranslations } from "@/lib/metadata-copy";
 import {
   BRAND_LOGO_PATH,
@@ -89,7 +89,7 @@ const websiteJsonLd = {
   alternateName: ["Blackout WoW", "Blackout-WoW 255"],
   url: SITE_URL,
   description: SITE_DESCRIPTION,
-  inLanguage: ["es", "en", "pt"],
+  inLanguage: supportedLngs.map(languageTag),
   publisher: {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
@@ -113,7 +113,7 @@ export default async function RootLayout({
   const lang = resolveAppLanguage(cookieStore.get(languageCookieName)?.value);
 
   return (
-    <html lang={lang} data-scroll-behavior="smooth">
+    <html lang={languageTag(lang)} data-scroll-behavior="smooth">
       <body
         className={`${geistSans.variable} ${cinzel.variable} antialiased`}
       >

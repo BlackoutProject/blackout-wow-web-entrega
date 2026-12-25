@@ -1,4 +1,5 @@
 "use client";
+import { resolveAppLanguage } from "@/i18n/settings";
 import {useInterfaceCopy} from "@/lib/use-interface-copy";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -192,11 +193,14 @@ const emptyRewardForm: RewardForm = {
 export default function DashboardProductsPage() {
  const ui=useInterfaceCopy();
   const { i18n } = useTranslation();
-  const lang = i18n.language?.startsWith("en") ? "en" : i18n.language?.startsWith("pt") ? "pt" : "es";
+  const lang = resolveAppLanguage(i18n.language);
   const tx = {
     es: { title: "Administración del reino", subtitle: "Gestiona los productos, canjes y pedidos de tu comunidad." },
     en: { title: "Realm administration", subtitle: "Manage your community’s products, rewards and orders." },
     pt: { title: "Administração do reino", subtitle: "Gerencie os produtos, resgates e pedidos da sua comunidade." },
+    ru: { title: "Администрация Королевства", subtitle: "Регулируйте свою общину, продукты, награды и заказы." },
+    it: { title: "Amministrazione del regno", subtitle: "Gestisci la tua comunità prodotti, ricompense e ordini." },
+    de: { title: "Verwaltung", subtitle: "Verwalten Sie Ihre Community-Produkte, Belohnungen und Bestellungen." },
   }[lang];
   const { accessToken, isAuthReady, canManageDashboard } = useAuth();
   const router = useRouter();

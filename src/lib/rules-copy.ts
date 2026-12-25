@@ -236,5 +236,242 @@ export const rulesCopy = {
         ]
       }
     ]
+  },
+  ru: {
+    "badge": "Официальные правила",
+    "title": "Правила Blackout",
+    "intro": "Уважай других и играй честно. Правила обязательны для всех участников сообщества.",
+    "scopeLabel": "Сфера применения",
+    "scope": "Правила действуют в игре и Discord, в том числе в общих каналах, группах, гильдиях и личных сообщениях.",
+    "ctaConnect": "Как играть",
+    "rulesHeading": "Правила сервера",
+    "disclaimer": "Важно",
+    "end": "Незнание правил не освобождает от ответственности. Blackout-WoW может менять правила для стабильной работы сервера и комфорта игроков.",
+    "sanctionsTitle": "Санкции",
+    "sanctionsIntro": "В зависимости от тяжести нарушения санкции могут включать:",
+    "sanctions": [
+      "Ограничение доступа к чату.",
+      "Потеря наград, очков чести или рейтинга.",
+      "Исключение, временная или постоянная блокировка."
+    ],
+    "sections": [
+      {
+        "id": "respeto",
+        "title": "Уважение и поведение",
+        "rules": [
+          "Запрещены грубые оскорбления, травля, угрозы, дискриминация, материалы NSFW и переход на личности.",
+          "Уважай игроков и команду сервера. Не мешай другим играть и проводить мероприятия."
+        ]
+      },
+      {
+        "id": "publicidad",
+        "title": "Спам и реклама",
+        "rules": [
+          "Спам, флуд и злоупотребление упоминаниями запрещены.",
+          "Запрещена реклама других игровых серверов, серверов Discord и услуг, в том числе в личных сообщениях."
+        ]
+      },
+      {
+        "id": "multiboxing",
+        "title": "Multiboxing",
+        "rules": [
+          "Управлять несколькими персонажами одновременно запрещено.",
+          "Дополнительных персонажей разрешено оставлять только в Mall. Они не могут сражаться, фармить, помогать другим или участвовать в PvP."
+        ]
+      },
+      {
+        "id": "pvp-exploits",
+        "title": "PvP и уязвимости",
+        "rules": [
+          "Запрещено намеренно бездействовать, договариваться о победах или убийствах, нечестно получать честь и награды.",
+          "Запрещено помогать противникам и манипулировать очередями, матчами или их результатами.",
+          "Запрещено использовать ошибки игры, сервера или рельефа в своих интересах и дублировать предметы. Сообщай об ошибках команде сервера."
+        ]
+      },
+      {
+        "id": "loot",
+        "title": "Раздел добычи",
+        "rules": [
+          "Выбирай «Нужно» только для текущей роли или специализации.",
+          "Для второй специализации выбирай «Не откажусь», если заранее не договорились об ином.",
+          "Не выбирай «Нужно» ради передачи предмета другому игроку или манипуляций с добычей."
+        ]
+      },
+      {
+        "id": "cuentas-comercio",
+        "title": "Читы, аккаунты и торговля",
+        "rules": [
+          "Запрещены хаки, боты, читы и сторонние программы, влияющие на игровой процесс.",
+          "Запрещено покупать и продавать аккаунты, золото, предметы, жетоны или услуги за реальные деньги (RMT).",
+          "Не передавай доступ к аккаунту. Санкции действуют, даже если правила нарушил другой человек с доступом к аккаунту.",
+          "Нельзя выдавать себя за сотрудника сервера. Команда никогда не попросит у тебя пароль."
+        ]
+      },
+      {
+        "id": "privacidad",
+        "title": "Личные данные",
+        "rules": [
+          "Запрещено распространять личные данные других пользователей."
+        ]
+      }
+    ]
+  },
+  it: {
+    "badge": "Regole ufficiali",
+    "title": "Regole di Blackout",
+    "intro": "Rispetto e gioco leale sono alla base della comunità. Le regole valgono per tutti i giocatori.",
+    "scopeLabel": "Campo di applicazione",
+    "scope": "Le regole valgono in gioco e su Discord, anche nei canali globali, nei gruppi, nelle gilde e nei messaggi privati.",
+    "ctaConnect": "Come giocare",
+    "rulesHeading": "Regole del server",
+    "disclaimer": "Importante",
+    "end": "Ignorare le regole non esonera dalle sanzioni. Blackout-WoW può aggiornarle per tutelare la stabilità del server e la comunità.",
+    "sanctionsTitle": "Sanzioni",
+    "sanctionsIntro": "A seconda della gravità della violazione, le sanzioni possono includere:",
+    "sanctions": [
+      "Sospensione della chat.",
+      "Perdita di ricompense, punti onore o indice PvP.",
+      "Espulsione, sospensione temporanea o ban permanente."
+    ],
+    "sections": [
+      {
+        "id": "respeto",
+        "title": "Rispetto e condotta",
+        "rules": [
+          "Sono vietati insulti gravi, molestie, minacce, discriminazioni, contenuti NSFW e attacchi personali.",
+          "Rispetta gli altri giocatori e lo staff. Non ostacolare di proposito il gioco o gli eventi altrui."
+        ]
+      },
+      {
+        "id": "publicidad",
+        "title": "Spam e pubblicità",
+        "rules": [
+          "Sono vietati spam, flood e uso eccessivo delle menzioni.",
+          "È vietato pubblicizzare altri server di gioco, server Discord o servizi, anche in privato."
+        ]
+      },
+      {
+        "id": "multiboxing",
+        "title": "Multiboxing",
+        "rules": [
+          "È vietato controllare più personaggi contemporaneamente.",
+          "I personaggi aggiuntivi possono restare solo nella Mall. Non possono combattere, farmare, aiutare altri giocatori o partecipare al PvP."
+        ]
+      },
+      {
+        "id": "pvp-exploits",
+        "title": "PvP ed exploit",
+        "rules": [
+          "Sono vietati l’inattività intenzionale, lo scambio di vittorie, le uccisioni concordate e il guadagno illecito di onore o ricompense.",
+          "È vietato aiutare gli avversari o manipolare code, partite o risultati.",
+          "È vietato sfruttare bug, errori del server o difetti del terreno e duplicare oggetti. Segnala i bug allo staff."
+        ]
+      },
+      {
+        "id": "loot",
+        "title": "Distribuzione del bottino",
+        "rules": [
+          "Scegli Necessità solo per il ruolo o la specializzazione attiva.",
+          "Per la specializzazione secondaria scegli Bramosia, salvo accordi precedenti.",
+          "Non scegliere Necessità per regalare oggetti o manipolare la distribuzione del bottino."
+        ]
+      },
+      {
+        "id": "cuentas-comercio",
+        "title": "Trucchi, account e scambi",
+        "rules": [
+          "Sono vietati hack, bot, trucchi e strumenti esterni che alterano il gioco.",
+          "È vietato scambiare account, oro, oggetti, gettoni o servizi per denaro reale (RMT).",
+          "È vietato condividere l’account. Le sanzioni valgono anche se la violazione è stata commessa da un’altra persona con accesso all’account.",
+          "È vietato fingersi membri dello staff. Lo staff non ti chiederà mai la password."
+        ]
+      },
+      {
+        "id": "privacidad",
+        "title": "Privacy",
+        "rules": [
+          "È vietato condividere le informazioni private di altri utenti."
+        ]
+      }
+    ]
+  },
+  de: {
+    "badge": "Offizielle Regeln",
+    "title": "Blackout-Regeln",
+    "intro": "Respekt und Fairplay sind die Grundlage unserer Gemeinschaft. Die Regeln gelten für alle Spieler.",
+    "scopeLabel": "Anwendungsbereich",
+    "scope": "Die Regeln gelten im Spiel und auf Discord, auch in globalen Kanälen, Gruppen, Gilden und privaten Nachrichten.",
+    "ctaConnect": "Spielstart",
+    "rulesHeading": "Serverregeln",
+    "disclaimer": "Wichtig",
+    "end": "Unwissenheit schützt nicht vor Sanktionen. Blackout-WoW kann die Regeln zum Schutz der Serverstabilität und der Community ändern.",
+    "sanctionsTitle": "Sanktionen",
+    "sanctionsIntro": "Je nach Schwere des Verstoßes können Sanktionen Folgendes umfassen:",
+    "sanctions": [
+      "Chatsperre.",
+      "Verlust von Belohnungen, Ehre oder Wertung.",
+      "Ausschluss, vorübergehende oder dauerhafte Sperre."
+    ],
+    "sections": [
+      {
+        "id": "respeto",
+        "title": "Respekt und Verhalten",
+        "rules": [
+          "Grobe Beleidigungen, Belästigung, Drohungen, Diskriminierung, NSFW-Inhalte und persönliche Angriffe sind verboten.",
+          "Respektiere andere Spieler und das Team. Störe niemanden absichtlich beim Spielen oder bei Events."
+        ]
+      },
+      {
+        "id": "publicidad",
+        "title": "Spam und Werbung",
+        "rules": [
+          "Spam, Flooding und der Missbrauch von Erwähnungen sind verboten.",
+          "Werbung für andere Spielserver, Discord-Server oder Dienste ist auch in privaten Nachrichten verboten."
+        ]
+      },
+      {
+        "id": "multiboxing",
+        "title": "Multiboxing",
+        "rules": [
+          "Es ist verboten, mehrere Charaktere gleichzeitig zu steuern.",
+          "Weitere Charaktere dürfen nur in der Mall bleiben. Sie dürfen weder kämpfen noch farmen, anderen helfen oder am PvP teilnehmen."
+        ]
+      },
+      {
+        "id": "pvp-exploits",
+        "title": "PvP und Exploits",
+        "rules": [
+          "Absichtliche Inaktivität, abgesprochene Siege oder Kills sowie das Erschleichen von Ehre oder Belohnungen sind verboten.",
+          "Du darfst Gegnern nicht helfen oder Warteschlangen, Partien und Ergebnisse manipulieren.",
+          "Das Ausnutzen von Spiel-, Server- oder Geländefehlern und das Duplizieren von Gegenständen sind verboten. Melde Fehler dem Team."
+        ]
+      },
+      {
+        "id": "loot",
+        "title": "Beute",
+        "rules": [
+          "Wähle Bedarf nur für deine aktuelle Rolle oder Spezialisierung.",
+          "Wähle für deine Zweitspezialisierung Gier, sofern vorher nichts anderes vereinbart wurde.",
+          "Wähle Bedarf nicht, um Gegenstände zu verschenken oder die Beuteverteilung zu beeinflussen."
+        ]
+      },
+      {
+        "id": "cuentas-comercio",
+        "title": "Cheats, Konten und Handel",
+        "rules": [
+          "Hacks, Bots, Cheats und externe Programme, die das Spielgeschehen verändern, sind verboten.",
+          "Der Handel mit Konten, Gold, Gegenständen, Marken oder Diensten gegen echtes Geld (RMT) ist verboten.",
+          "Du darfst dein Konto nicht teilen. Sanktionen gelten auch, wenn jemand anderes mit Zugang zu deinem Konto gegen die Regeln verstößt.",
+          "Du darfst dich nicht als Teammitglied ausgeben. Das Team fragt dich nie nach deinem Passwort."
+        ]
+      },
+      {
+        "id": "privacidad",
+        "title": "Datenschutz",
+        "rules": [
+          "Du darfst keine privaten Informationen anderer Nutzer weitergeben."
+        ]
+      }
+    ]
   }
 };

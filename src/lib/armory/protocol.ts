@@ -1,3 +1,4 @@
+import { isSupportedLanguage } from "../../i18n/settings";
 import { statKeys, type ArmoryCharacter, type ArmoryItem, type CharacterStats } from "./types";
 
 export class ArmoryError extends Error {
@@ -18,8 +19,10 @@ export function parseSearch(params: URLSearchParams) {
   return { search, page: Number(rawPage), language: parseLanguage(params.get("lang")) };
 }
 export function parseLanguage(value: string | null) {
-  if (value && !["es", "en", "pt"].includes(value)) throw new ArmoryError("invalid_request", 400);
-  return (value || "es") as "es" | "en" | "pt";
+  if (value && !isSupportedLanguage(value)) throw new ArmoryError("invalid_request", 400);
+  // The realm supplies item names in Spanish, Portuguese and English only.
+  if (!value || value === "es") return "es" as const;
+  return value === "pt" ? "pt" as const : "en" as const;
 }
 export function parseGuid(value: string) {
   if (!/^[1-9]\d{0,9}$/.test(value) || Number(value) > 4294967295) throw new ArmoryError("invalid_request", 400);

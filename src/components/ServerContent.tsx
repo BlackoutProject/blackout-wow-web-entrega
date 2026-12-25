@@ -38,7 +38,7 @@ export default function ServerContent() {
         <div className="lore-actions">
           <Link className="lore-button" href={accessToken ? "/cuenta" : "/registro"}>{accessToken ? t("nav.account") : c.join}<span aria-hidden="true">→</span></Link>
           <Link href="/como-conectarme">{c.download}<span aria-hidden="true"> →</span></Link>
-          <Link href="/guia">{{es:"Guía del reino", en:"Realm guide", pt:"Guia do reino"}[language]}<span aria-hidden="true"> →</span></Link>
+          <Link href="/guia">{{es:"Guía del reino", en:"Realm guide", pt:"Guia do reino", ru: "Гид по серверу", it: "Guida al reame", de: "Realm-Guide"}[language]}<span aria-hidden="true"> →</span></Link>
         </div>
       </section>
       <section className="lore-container server-overview">

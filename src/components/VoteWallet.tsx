@@ -31,6 +31,27 @@ const labels = {
     complete: "Você já recebeu uma moeda de cada site.", next: "Próximo site disponível em",
     link: "Ver histórico", open: "Abrir", blocked: "A aba não abriu.",
   },
+  ru: {
+    balance: "Баланс аккаунта", credit: "+1 Vote Coin за", included: "Монета уже на балансе.",
+    allReady: "На каждом сайте можно получить 1 Vote Coin.",
+    ready: (count: number, total: number) => `Монеты доступны на ${count} из ${total} сайтов.`,
+    complete: "Монеты получены со всех сайтов.", next: "Следующий сайт будет доступен через",
+    link: "История", open: "Открыть", blocked: "Вкладка не открылась.",
+  },
+  it: {
+    balance: "Saldo dell’account", credit: "+1 Vote Coin da", included: "Già inclusa nel saldo.",
+    allReady: "Puoi ottenere 1 Vote Coin per sito.",
+    ready: (count: number, total: number) => `Puoi ottenere monete su ${count} siti su ${total}.`,
+    complete: "Hai ricevuto una moneta da ogni sito.", next: "Prossimo sito disponibile tra",
+    link: "Cronologia", open: "Apri", blocked: "La scheda non si è aperta.",
+  },
+  de: {
+    balance: "Kontostand", credit: "+1 Vote Coin von", included: "Bereits im Guthaben enthalten.",
+    allReady: "Du kannst auf jeder Seite 1 Vote Coin erhalten.",
+    ready: (count: number, total: number) => `Auf ${count} von ${total} Seiten kannst du Münzen erhalten.`,
+    complete: "Du hast auf jeder Seite eine Münze erhalten.", next: "Nächste Seite verfügbar in",
+    link: "Verlauf anzeigen", open: "Öffnen", blocked: "Der Tab wurde nicht geöffnet.",
+  },
 };
 
 type Props = {
@@ -47,7 +68,7 @@ type Props = {
 
 export function VoteWallet({language,summary,remaining,busy,status,failed,onRefresh,blocked,onOpen}:Props) {
   const c = labels[language], wallet = voteWalletCopy(language);
-  const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente"}[language];
+  const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente", ru: "Повторить", it: "Riprova", de: "Erneut versuchen"}[language];
   const timers = summary?.providers.map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0) ?? [];
   const available = timers.filter(seconds => seconds === 0).length;
   const soonest = timers.length ? Math.min(...timers) : 0;

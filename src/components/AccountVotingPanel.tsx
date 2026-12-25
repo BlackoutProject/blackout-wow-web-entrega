@@ -1,4 +1,5 @@
 "use client";
+import { locales, resolveAppLanguage } from "@/i18n/settings";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { voteCopy } from "@/lib/voting/copy";
@@ -7,7 +8,7 @@ import type { VoteSummary } from "@/lib/voting/types";
 export function AccountVotingPanel({ accessToken }: { accessToken: string }) {
   const { i18n } = useTranslation();
   const c = voteCopy(i18n.language);
-  const locale = i18n.language.startsWith("pt") ? "pt-BR" : i18n.language.startsWith("en") ? "en-US" : "es-ES";
+  const locale = locales[resolveAppLanguage(i18n.language)];
   const [summary, setSummary] = useState<VoteSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

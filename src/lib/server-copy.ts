@@ -205,5 +205,212 @@ export const serverCopy = {
     "communityText": "Siga o guia para configurar seu cliente 3.3.5a e se conectar ao Blackout. Se precisar de ajuda, fale com a gente no Discord.",
     "discord": "ENTRAR NO DISCORD",
     "rules": "CONSULTAR AS REGRAS"
+  },
+  ru: {
+    "eyebrow": "СЕРВЕР · WOTLK 3.3.5a",
+    "title": "Открой для себя",
+    "accent": "Blackout 255.",
+    "intro": "Здесь собраны классы, заклинания, развитие экипировки, PvP и варианты внешности персонажа.",
+    "join": "СОЗДАТЬ АККАУНТ",
+    "download": "КАК НАЧАТЬ",
+    "labels": [
+      "МАКС. УРОВЕНЬ",
+      "ВСЕГО РЕЙДОВ",
+      "АВТОРСКИЕ РЕЙДЫ",
+      "НОВЫЕ КАРТЫ"
+    ],
+    "customRaidsNote": "Из 35 рейдов",
+    "experience": "Рейды, мировые боссы и PvP.",
+    "features": [
+      {
+        "title": "Рейды и открытый мир.",
+        "tag": "PVE",
+        "items": [
+          "Более 45 мировых боссов.",
+          "Экипировка от Т1 до Т35.",
+          "Легендарное оружие V1–V10.",
+          "Ключи для доступа к контенту."
+        ]
+      },
+      {
+        "title": "Арены и поля боя.",
+        "tag": "PVP",
+        "items": [
+          "1v1, 2v2, 3v3 и 5v5 арены.",
+          "Боевые площадки с новыми и обновленными картами, событиями и дуэли.",
+          "ПВП рейтинги.",
+          "Классы сбалансированы для уровня 255 и для перекрестного действия PvP."
+        ]
+      },
+      {
+        "title": "Сделай каждую битву своей.",
+        "tag": "ПЕРСОНАЖ",
+        "items": [
+          "3 новых класса — пробудитель, охотник на демонов и монах.",
+          "Новые билды, бой с оружием в каждой руке и «Хватка титана».",
+          "Более 500 особых средств передвижения, питомцев и обликов.",
+          "Уникальные комплекты, крылья, ауры и визуальные эффекты."
+        ]
+      },
+      {
+        "title": "Уникальные системы.",
+        "tag": "СИСТЕМЫ",
+        "items": [
+          "Комплексные системы АИО и заказный магазин.",
+          "Пассивные способности Paragon и боевой пропуск.",
+          "Более 100 000 обликов для трансмогрификации.",
+          "Настройка цветов форм и обликов друида.",
+          "Телепорт, новая зона Mall и локации для развития персонажа.",
+          "Уникальные задания, торговцы и жетоны.",
+          "Мгновенное освоение профессий, усиления и полезные команды.",
+          "Обычный интерфейс, вход и экраны загрузки."
+        ]
+      }
+    ],
+    "fair": "Соревнование с четкими правилами.",
+    "fairText": "Правила охватывают добычу, мультибоксинг и PvP. Читы, договорные победы и использование ошибок запрещены.",
+    "communityTag": "ВОЙТИ В БОЙ",
+    "community": "Твой следующий персонаж ждет.",
+    "communityText": "Настрой клиент 3.3.5a по инструкции и подключись к Blackout. Если нужна помощь, напиши нам в Discord.",
+    "discord": "ВОЙТИ В DISCORD",
+    "rules": "ЧИТАТЬ ПРАВИЛА"
+  },
+  it: {
+    "eyebrow": "SERVER · WOTLK 3.3.5a",
+    "title": "Scopri",
+    "accent": "Blackout 255.",
+    "intro": "Scopri classi, incantesimi, progressione, PvP e personalizzazione del personaggio.",
+    "join": "CREA ACCOUNT",
+    "download": "COME GIOCARE",
+    "labels": [
+      "LIVELLO MASSIMO",
+      "INCURSIONI",
+      "INCURSIONI ESCLUSIVE",
+      "MAPPE ESCLUSIVE"
+    ],
+    "customRaidsNote": "Incluse nelle 35 incursioni",
+    "experience": "Incursioni, boss mondiali e PvP.",
+    "features": [
+      {
+        "title": "Incursioni e mondo aperto.",
+        "tag": "PVE",
+        "items": [
+          "Oltre 45 boss mondiali.",
+          "Equipaggiamento dal T1 al T35.",
+          "Armi leggendarie V1–V10.",
+          "Chiavi di accesso ai contenuti."
+        ]
+      },
+      {
+        "title": "Arene e campi di battaglia.",
+        "tag": "PVP",
+        "items": [
+          "1v1, 2v2, 3v3 e 5v5 arene.",
+          "Campi di battaglia con nuove e aggiornate mappe, eventi e zone di duello.",
+          "Classifica PvP.",
+          "Classi bilanciate per livello 255 e PvP cross-faction."
+        ]
+      },
+      {
+        "title": "Fai di ogni battaglia la tua.",
+        "tag": "PERSONAGGIO",
+        "items": [
+          "3 classi esclusive, Evocatore, Cacciatore di Demoni e Monaco.",
+          "Nuove configurazioni, doppia arma e Presa dei Titani.",
+          "Oltre 500 tra cavalcature, mascotte e trasformazioni personalizzate.",
+          "Set, ali, aure ed effetti visivi personalizzati."
+        ]
+      },
+      {
+        "title": "Sistemi unici.",
+        "tag": "SISTEMI",
+        "items": [
+          "Sistemi AIO integrati e un negozio personalizzato.",
+          "Abilità passive Paragon e Pass Battaglia.",
+          "Oltre 100.000 aspetti per la trasmogrificazione.",
+          "Colori personalizzabili per le forme e le trasformazioni del Druido.",
+          "Teletrasporto, nuova Mall e zone di progressione.",
+          "Missioni, mercanti e gettoni esclusivi.",
+          "Professioni istantanee, potenziamenti e comandi utili.",
+          "Interfaccia personalizzata, login e schermate di caricamento."
+        ]
+      }
+    ],
+    "fair": "Concorrenza con regole chiare.",
+    "fairText": "Le regole disciplinano bottino, multiboxing e PvP. Vietano trucchi, vittorie concordate e abuso di bug.",
+    "communityTag": "ENTRA NEL COMBATTIMENTO",
+    "community": "Il tuo prossimo personaggio ti aspetta.",
+    "communityText": "Segui la guida per configurare il client 3.3.5a e connetterti a Blackout. Per assistenza raggiungici su Discord.",
+    "discord": "UNISCITI A DISCORD",
+    "rules": "LEGGI LE REGOLE"
+  },
+  de: {
+    "eyebrow": "SERVER · WOTLK 3.3.5a",
+    "title": "Entdecke",
+    "accent": "Blackout 255.",
+    "intro": "Erkunde Klassen, Zauber, Ausrüstungsstufen, PvP und die Gestaltung deines Charakters.",
+    "join": "KONTO ERSTELLEN",
+    "download": "SPIELSTART",
+    "labels": [
+      "MAX. STUFE",
+      "RAIDS INSGESAMT",
+      "EIGENE RAIDS",
+      "EIGENE KARTEN"
+    ],
+    "customRaidsNote": "In den 35 Raids enthalten",
+    "experience": "Raids, Weltbosse und PvP.",
+    "features": [
+      {
+        "title": "Raids und offene Welt.",
+        "tag": "PVE",
+        "items": [
+          "Über 45 Weltbosse.",
+          "Ausrüstung von T1 bis T35.",
+          "Legendäre Waffen V1–V10.",
+          "Zugangsschlüssel für Inhalte."
+        ]
+      },
+      {
+        "title": "Arenen und Schlachtfelder.",
+        "tag": "PVP",
+        "items": [
+          "1v1, 2v2, 3v3 und 5v5 Arenen.",
+          "Schlachtfelder mit neuen und aktualisierten Karten, Ereignissen und Duellzonen.",
+          "Die PvP-Rankings.",
+          "Klassen ausgeglichen für Level 255 und Cross-Faction PvP."
+        ]
+      },
+      {
+        "title": "Machen Sie jeden Kampf zu Ihrem eigenen.",
+        "tag": "CHARAKTER",
+        "items": [
+          "3 eigene Klassen – Rufer, Dämonenjäger und Mönch.",
+          "Neue Builds, Beidhändigkeit und Titanengriff.",
+          "Über 500 eigene Reittiere, Haustiere und Verwandlungen.",
+          "Eigene Sets, Flügel, Auren und visuelle Effekte."
+        ]
+      },
+      {
+        "title": "Einzigartige Systeme.",
+        "tag": "SYSTEME",
+        "items": [
+          "Integrierte AIO-Systeme und ein Custom Shop.",
+          "Passive Paragon-Fähigkeiten und Battle Pass.",
+          "Über 100.000 eigene Transmog-Vorlagen.",
+          "Anpassbare Farben für Druidenformen und Verwandlungen.",
+          "Teleporter, neue Mall und Fortschrittsgebiete.",
+          "Eigene Quests, Händler und Marken.",
+          "Sofort verfügbare Berufe, Buffs und nützliche Befehle.",
+          "Benutzerdefinierte Schnittstelle, Login und Laden Bildschirme."
+        ]
+      }
+    ],
+    "fair": "Wettbewerb mit klaren Regeln.",
+    "fairText": "Die Regeln betreffen Beute, Multiboxing und PvP. Cheats, abgesprochene Siege und das Ausnutzen von Fehlern sind verboten.",
+    "communityTag": "BETRETET DEN KAMPF",
+    "community": "Dein nächster Charakter wartet.",
+    "communityText": "Folge der Anleitung, um deinen Client 3.3.5a einzurichten und dich mit Blackout zu verbinden. Hilfe findest du auf Discord.",
+    "discord": "DISCORD BEITRETEN",
+    "rules": "LESEN SIE DIE REGELN"
   }
 };

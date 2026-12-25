@@ -1,3 +1,4 @@
+import { resolveAppLanguage } from "@/i18n/settings";
 export const accountStatusCopy = {
   es: {
     title: "Estado de mi cuenta", access: "Cuenta de juego", normal: "Activa", clear: "Sin baneo activo",
@@ -52,9 +53,63 @@ export const accountStatusCopy = {
     review: "Para revisar esta restrição, entre em contato com a equipe do Blackout. Nunca compartilhe sua senha ou códigos.",
     stale: "Não foi possível atualizar. Os dados são da última consulta.", unknown: "Indisponível",
     web: "Perfil do site", connection: "Conexão com o jogo", help: "Recuperar acesso por e-mail"
+  },
+  ru: {
+    title: "Состояние аккаунта", access: "Игровой аккаунт", normal: "Активен", clear: "Нет активной блокировки",
+    gm: "Права ГМа", yes: "Да", no: "Нет", player: "Игрок", moderator: "Модератор", master: "Гейм-мастер", admin: "Администратор",
+    permanent: "Бессрочная блокировка", temporary: "Временная блокировка", since: "С", until: "До", reason: "Причина",
+    plan: "Статус VIP", standard: "Без VIP", standardInfo: "Обычный аккаунт",
+    level: "Уровень", vip: "VIP", plus: "VIP Plus", accountWide: "Для всех твоих персонажей",
+    vipTitle: "Преимущества VIP", plusTitle: "Преимущества VIP Plus", compare: "Сравнить VIP и VIP Plus",
+    basePerks: "Входит в VIP", extras: "Дополнительно в VIP Plus", close: "Закрыть", commands: "Введи эти команды в игровом чате.",
+    benefits: "Посмотреть преимущества", play: "Время в игре", highest: "Максимальный уровень", total: "Все персонажи текущего сервера",
+    support: "Связаться в Discord", refreshed: "Проверено", refresh: "Обновить", checking: "Проверяем сервер…",
+    unavailable: "Не удалось проверить статус аккаунта. Нажми «Обновить», чтобы повторить попытку.",
+    linked: "Привязанный аккаунт",
+    profileStale: "Не смог освежить ваш профиль, показав последние известные детали.",
+    pending: "Площадь еще не делилась с веб-сайтом статусом VIP, разрешениями ГМ, запретами или игровым временем.",
+    review: "Чтобы пересмотреть это ограничение, обратитесь к команде Blackout.",
+    stale: "Не мог освежиться, показывал последний известный статус.", unknown: "Недоступно",
+    web: "Профиль на сайте", connection: "Подключение к игре", help: "Восстановить доступ по почте"
+  },
+  it: {
+    title: "Stato dell’account", access: "Account di gioco", normal: "Attivo", clear: "Nessun ban attivo",
+    gm: "Permessi GM", yes: "Sì", no: "No", player: "Giocatore", moderator: "Moderatore", master: "Game Master", admin: "Amministratore",
+    permanent: "Ban permanente", temporary: "Ban temporaneo", since: "Dal", until: "Fino al", reason: "Motivo",
+    plan: "Stato VIP", standard: "Nessun VIP", standardInfo: "Account standard",
+    level: "Livello", vip: "VIP", plus: "VIP Plus", accountWide: "Per tutti i tuoi personaggi",
+    vipTitle: "Vantaggi VIP", plusTitle: "Vantaggi VIP Plus", compare: "Confronta VIP e VIP Plus",
+    basePerks: "Incluso con VIP", extras: "Extra VIP Plus", close: "Chiudi", commands: "Digita questi comandi nella chat di gioco.",
+    benefits: "Vedi vantaggi", play: "Tempo di gioco", highest: "Livello più alto", total: "Tutti i personaggi del reame attuale",
+    support: "Contattaci su Discord", refreshed: "Verificato", refresh: "Aggiorna", checking: "Verifica del reame…",
+    unavailable: "Non è stato possibile verificare lo stato dell’account. Premi Aggiorna per riprovare.",
+    linked: "Account collegato",
+    profileStale: "Impossibile aggiornare il tuo profilo. Mostrando gli ultimi dettagli noti.",
+    pending: "Il regno non è stato di condivisione VIP, permessi GM, divieti o tempo di gioco con il sito web ancora.",
+    review: "Per rivedere questa restrizione, contattare il team Blackout. Non condividere mai password o codici.",
+    stale: "Impossibile aggiornare. Mostrare l'ultimo stato noto.", unknown: "Non disponibile",
+    web: "Profilo web", connection: "Connessione al gioco", help: "Recupera accesso via email"
+  },
+  de: {
+    title: "Kontostatus", access: "Spielkonto", normal: "Aktiv", clear: "Keine aktive Sperre",
+    gm: "GM-Rechte", yes: "Ja", no: "Nein", player: "Spieler", moderator: "Moderator", master: "Game Master", admin: "Administrator",
+    permanent: "Dauerhaft gesperrt", temporary: "Vorübergehend gesperrt", since: "Von", until: "Bis", reason: "Grund",
+    plan: "VIP-Status", standard: "Kein VIP", standardInfo: "Standardkonto",
+    level: "Stufe", vip: "VIP", plus: "VIP Plus", accountWide: "Für alle deine Charaktere",
+    vipTitle: "VIP-Vorteile", plusTitle: "VIP-Plus-Vorteile", compare: "VIP und VIP Plus vergleichen",
+    basePerks: "In VIP enthalten", extras: "Extras für VIP Plus", close: "Schließen", commands: "Gib diese Befehle im Spielchat ein.",
+    benefits: "Vorteile ansehen", play: "Spielzeit", highest: "Höchste Stufe", total: "Alle Charaktere des aktuellen Realms",
+    support: "Kontakt über Discord", refreshed: "Geprüft", refresh: "Aktualisieren", checking: "Realm wird geprüft…",
+    unavailable: "Der Kontostatus konnte nicht geprüft werden. Wähle „Aktualisieren“, um es erneut zu versuchen.",
+    linked: "Verknüpftes Konto",
+    profileStale: "Ich konnte dein Profil nicht aktualisieren und die letzten bekannten Details anzeigen.",
+    pending: "Das Reich ist nicht teilen VIP-Status, GM-Berechtigungen, Verbote oder Spielzeit mit der Website noch.",
+    review: "Um diese Einschränkung zu überprüfen, kontaktieren Sie das Blackout-Team. Teilen Sie niemals Passwörter oder Codes.",
+    stale: "Ich konnte mich nicht erfrischen und den letzten bekannten Status zeigen.", unknown: "Nicht verfügbar",
+    web: "Webprofil", connection: "Spielverbindung", help: "Zugang per E-Mail wiederherstellen"
   }
 } as const;
 
 export function accountCopy(language: string) {
-  return accountStatusCopy[language.startsWith("es") ? "es" : language.startsWith("pt") ? "pt" : "en"];
+  return accountStatusCopy[resolveAppLanguage(language)];
 }

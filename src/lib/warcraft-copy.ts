@@ -202,5 +202,209 @@ export const warcraftCopy = {
     "more": "EXPLORAR TODOS OS SISTEMAS",
     "discord": "ENTRAR NO DISCORD",
     "announcement": "Blackout evolui por fases. Acompanhe as novidades e os anúncios oficiais no Discord."
+  },
+  ru: {
+    "soon": "НОВАЯ ЭРА",
+    "edition": "BLACKOUT · CUSTOM 255",
+    "title": "Пробуди",
+    "accent": "хаос.",
+    "intro": "Открой WotLK 3.3.5a на 255-м уровне. Три новых класса, особые способности и экипировка от Т1 до Т35.",
+    "realmProfile": "Быстрая прокачка · Высокие характеристики",
+    "create": "СОЗДАТЬ АККАУНТ",
+    "play": "КАК НАЧАТЬ",
+    "explore": "ОТКРЫТЬ BLACKOUT",
+    "scene": "СМОТРЕТЬ РОЛИК",
+    "close": "Закрыть ролик",
+    "fair": "PvE и PvP · Новый баланс классов и билдов",
+    "statLabels": [
+      "МАКС. УРОВЕНЬ",
+      "ВСЕГО РЕЙДОВ",
+      "МИРОВЫЕ БОССЫ",
+      "ЭКИПИРОВКА"
+    ],
+    "chapter": "ВЫБЕРИ ПУТЬ",
+    "worldTitle": "Один мир. Вечная битва.",
+    "worldIntro": "Рейды, поля боя и испытания за пределами классики. Выбери новую цель на Blackout.",
+    "pve": "Покори невозможное.",
+    "pveText": "Собери гильдию для похода в 19 авторских рейдов. Исследуй более 30 новых карт.",
+    "pvp": "Пусть твоё имя внушает страх.",
+    "pvpText": "Новые и обновлённые поля боя, рейтинги PvP и классы с балансом для 255-го уровня.",
+    "details": "УЗНАТЬ БОЛЬШЕ",
+    "classesTag": "3 НОВЫХ КЛАССА",
+    "classNames": [
+      "Пробудитель",
+      "Охотник на демонов",
+      "Монах"
+    ],
+    "chooseClass": "ВЫБЕРИ КЛАСС",
+    "classDescriptions": [
+      "Пробуди силу драконов. Направляй древнюю энергию драконьих стай через дыхание и заклинания.",
+      "Овладей скверной и бросься в ближний бой. Ловкость, боевые клинки и демоническая сила станут твоим оружием.",
+      "Сочетай боевые искусства, ловкость и духовную энергию. Равновесие тела и разума придаёт ударам точность и плавность."
+    ],
+    "classTypes": [
+      "МАГИЯ ДРАКОНОВ",
+      "ДЕМОНИЧЕСКАЯ СИЛА",
+      "ДУХ И ДИСЦИПЛИНА"
+    ],
+    "spells": "10 новых заклинаний на класс",
+    "spellsText": "Новые умения десяти классов WotLK учитывают особенности каждого класса и баланс Blackout.",
+    "spellsLink": "ЗАКЛИНАНИЯ КЛАССОВ WOTLK",
+    "progressionTag": "РАЗВИТИЕ ПЕРСОНАЖА",
+    "progressionTitle": "Новый уровень",
+    "progressionAccent": "меняет всё.",
+    "progressionText": "Развивай персонажа с помощью пассивных умений, наград и настроек внешности на каждом этапе.",
+    "progressionLabels": [
+      "ЛЕГЕНДАРНОЕ ОРУЖИЕ",
+      "ОСОБЫЕ ОБЛИКИ",
+      "ТРАНСПОРТ, ПИТОМЦЫ И ОБЛИКИ"
+    ],
+    "systems": [
+      "Системы AIO",
+      "Игровой магазин",
+      "Парагон пассивный",
+      "Battle Pass",
+      "Система трансмогрификации",
+      "Цвета форм друида"
+    ],
+    "more": "ВСЕ СИСТЕМЫ",
+    "discord": "ВОЙТИ В DISCORD",
+    "announcement": "Blackout развивается поэтапно. Следи за обновлениями и официальными объявлениями в Discord."
+  },
+  it: {
+    "soon": "NUOVA ERA",
+    "edition": "BLACKOUT · CUSTOM 255",
+    "title": "Scatena",
+    "accent": "il caos.",
+    "intro": "Vivi WotLK 3.3.5a al livello 255 con tre classi esclusive, nuove abilità ed equipaggiamento dal T1 al T35.",
+    "realmProfile": "Progressione rapida · Statistiche elevate",
+    "create": "CREA ACCOUNT",
+    "play": "COME GIOCARE",
+    "explore": "ESPLORA BLACKOUT",
+    "scene": "GUARDA IL VIDEO",
+    "close": "Chiudi filmato",
+    "fair": "PvE e PvP · Classi e configurazioni ribilanciate",
+    "statLabels": [
+      "LIVELLO MASSIMO",
+      "INCURSIONI",
+      "BOSS MONDIALI",
+      "EQUIPAGGIAMENTO"
+    ],
+    "chapter": "SCEGLI LA TUA STRADA",
+    "worldTitle": "Un mondo. Battaglie infinite.",
+    "worldIntro": "Incursioni, campi di battaglia e sfide oltre il gioco classico. Trova il tuo obiettivo su Blackout.",
+    "pve": "Conquista l’impossibile.",
+    "pveText": "Affronta 19 incursioni esclusive con la tua gilda ed esplora oltre 30 nuove mappe.",
+    "pvp": "Fai tremare i tuoi rivali.",
+    "pvpText": "Campi di battaglia nuovi e rinnovati, classifiche PvP e classi bilanciate per il livello 255.",
+    "details": "SCOPRI DI PIÙ",
+    "classesTag": "3 CLASSI ESCLUSIVE",
+    "classNames": [
+      "Evocatore",
+      "Cacciatore di Demoni",
+      "Monaco"
+    ],
+    "chooseClass": "SCEGLI LA TUA CLASSE",
+    "classDescriptions": [
+      "Risveglia il potere dei draghi. Incanala l’antica magia degli stormi draconici con il soffio e gli incantesimi.",
+      "Domina l’energia vile e affronta i nemici da vicino. Combina agilità, lame da guerra e potere demoniaco.",
+      "Unisci arti marziali, agilità ed energia spirituale per combattere con precisione, in equilibrio tra corpo e mente."
+    ],
+    "classTypes": [
+      "MAGIA DRACONICA",
+      "POTERE DEMONIACO",
+      "SPIRITO E DISCIPLINA"
+    ],
+    "spells": "10 nuovi incantesimi per classe",
+    "spellsText": "Nuove abilità per le dieci classi di WotLK, adattate a ogni stile di gioco e bilanciate per Blackout.",
+    "spellsLink": "INCANTESIMI DELLE CLASSI WOTLK",
+    "progressionTag": "PROGRESSIONE",
+    "progressionTitle": "Il prossimo livello",
+    "progressionAccent": "cambia tutto.",
+    "progressionText": "Plasma il personaggio con abilità passive, ricompense e personalizzazioni a ogni tappa.",
+    "progressionLabels": [
+      "ARMI LEGGENDARIE",
+      "TRASMOGRIFICAZIONI",
+      "CAVALCATURE, MASCOTTE E ASPETTI"
+    ],
+    "systems": [
+      "Sistemi AIO",
+      "Negozio di gioco",
+      "Paragon passivo",
+      "Battle Pass",
+      "Sistema di trasmogrificazione",
+      "Colori delle forme del Druido"
+    ],
+    "more": "TUTTI I SISTEMI",
+    "discord": "UNISCITI A DISCORD",
+    "announcement": "Blackout si evolve per fasi. Segui le novità e gli annunci ufficiali su Discord."
+  },
+  de: {
+    "soon": "NEUE ÄRA",
+    "edition": "BLACKOUT · CUSTOM 255",
+    "title": "Entfessle",
+    "accent": "das Chaos.",
+    "intro": "Erlebe WotLK 3.3.5a auf Stufe 255 mit drei eigenen Klassen, neuen Fähigkeiten und Ausrüstung von T1 bis T35.",
+    "realmProfile": "Schneller Aufstieg · Hohe Werte",
+    "create": "KONTO ERSTELLEN",
+    "play": "SPIELSTART",
+    "explore": "BLACKOUT ENTDECKEN",
+    "scene": "VIDEO ANSEHEN",
+    "close": "Video schließen",
+    "fair": "PvE und PvP · Neu abgestimmte Klassen und Builds",
+    "statLabels": [
+      "MAX. STUFE",
+      "RAIDS INSGESAMT",
+      "WELTBOSSE",
+      "AUSRÜSTUNG"
+    ],
+    "chapter": "WÄHLE DEINEN WEG",
+    "worldTitle": "Eine Welt. Endlose Kämpfe.",
+    "worldIntro": "Raids, Schlachtfelder und Herausforderungen jenseits des Klassikers. Finde dein nächstes Ziel auf Blackout.",
+    "pve": "Bezwinge das Unmögliche.",
+    "pveText": "Stelle dich mit deiner Gilde 19 eigenen Raids und erkunde über 30 neue Karten.",
+    "pvp": "Mach dir einen Namen.",
+    "pvpText": "Neue und überarbeitete Schlachtfelder, PvP-Ranglisten und auf Stufe 255 abgestimmte Klassen.",
+    "details": "MEHR ERFAHREN",
+    "classesTag": "3 EIGENE KLASSEN",
+    "classNames": [
+      "Rufer",
+      "Dämonenjäger",
+      "Mönch"
+    ],
+    "chooseClass": "WÄHLE DEINE KLASSE",
+    "classDescriptions": [
+      "Wecke die Macht der Drachen. Nutze Atem und Zauber, um die uralte Magie der Drachenschwärme zu bündeln.",
+      "Beherrsche Teufelsenergie und stelle dich dem Nahkampf. Verbinde Beweglichkeit, Kriegsgleven und dämonische Kräfte.",
+      "Verbinde Kampfkunst mit Beweglichkeit und geistiger Energie. Bringe Körper und Geist ins Gleichgewicht und lande präzise Treffer."
+    ],
+    "classTypes": [
+      "DRACHENMAGIE",
+      "DÄMONISCHE MACHT",
+      "GEIST UND DISZIPLIN"
+    ],
+    "spells": "10 neue Zauber pro Klasse",
+    "spellsText": "Neue Fähigkeiten für die zehn WotLK-Klassen, abgestimmt auf ihre Spielweise und die Balance auf Blackout.",
+    "spellsLink": "ZAUBER DER WOTLK-KLASSEN",
+    "progressionTag": "CHARAKTERFORTSCHRITT",
+    "progressionTitle": "Die nächste Stufe",
+    "progressionAccent": "ändert alles.",
+    "progressionText": "Gestalte deinen Charakter mit passiven Fähigkeiten, Belohnungen und Anpassungen auf jeder Stufe.",
+    "progressionLabels": [
+      "LEGENDÄRE WAFFEN",
+      "EIGENE TRANSMOGS",
+      "REITTIERE, HAUSTIERE UND GESTALTEN"
+    ],
+    "systems": [
+      "AIO-Systeme",
+      "Shop im Spiel",
+      "Paragon-Passivgeräte",
+      "Battle Pass",
+      "Transmogrifikation",
+      "Farben der Druidengestalten"
+    ],
+    "more": "ALLE SYSTEME",
+    "discord": "DISCORD BEITRETEN",
+    "announcement": "Blackout entwickelt sich in Phasen weiter. Aktuelle Updates und Ankündigungen findest du auf Discord."
   }
 };

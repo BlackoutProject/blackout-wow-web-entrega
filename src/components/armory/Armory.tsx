@@ -57,7 +57,7 @@ function RefreshStatus({ fetchedAt, stale, retry, refreshing }: { fetchedAt: str
     <p><span aria-hidden="true"/>{refreshCopy[language].automatic}</p>
     <p>{copy.checked}: <time dateTime={fetchedAt}>{new Date(fetchedAt).toLocaleString(language)}</time></p>
     <button className={styles.refreshButton} type="button" onClick={retry} disabled={refreshing} aria-busy={refreshing}>
-      <ArrowClockwise size={17} aria-hidden/>{({ es: "Actualizar", en: "Refresh", pt: "Atualizar" })[language]}
+      <ArrowClockwise size={17} aria-hidden/>{({ es: "Actualizar", en: "Refresh", pt: "Atualizar", ru: "Обновить", it: "Aggiorna", de: "Aktualisieren" })[language]}
     </button>
     {outdated && <p role="status">{refreshCopy[language].stale}</p>}
   </div>;
@@ -68,6 +68,9 @@ function SnapshotStatus({ snapshot }: { snapshot: ArmorySnapshot }) {
     es: ["Vista previa · Datos reales", "Datos exportados; sin actualización en directo."],
     en: ["Preview · Real data", "Exported data; not updated live."],
     pt: ["Prévia · Dados reais", "Dados exportados; sem atualização ao vivo."],
+    ru: ["Просмотр — реальные данные", "Экспортированные данные не обновляются."],
+    it: ["Anteprima · Dati reali", "Dati esportati; non aggiornati dal vivo."],
+    de: ["Vorschau · Reale Daten", "Exportierte Daten; nicht live aktualisiert."],
   }[language];
   return <aside className={styles.snapshot}><strong>{text[0]}</strong><p>{text[1]}</p><span className={styles.snapshotDates}><time dateTime={snapshot.exportedAt}>{new Date(snapshot.exportedAt).toLocaleString(language)}</time>{snapshot.transmogExportedAt && <span>Transmog · <time dateTime={snapshot.transmogExportedAt}>{new Date(snapshot.transmogExportedAt).toLocaleString(language)}</time></span>}</span></aside>;
 }
@@ -183,7 +186,7 @@ function Item({ slot, item, transmog }: { slot: number; item?: ArmoryItem; trans
   return <details className={styles.item} data-quality={quality}>
     <summary><span className={styles.slotIcon}>{item.displayId ? <ItemIcon displayId={item.displayId} size={34}/> : <SlotIcon size={25} weight="duotone" aria-hidden/>}</span><span><small>{label}</small><strong>{item.name || `${copy.unknownItem} #${item.entry}`}</strong></span><CaretDown className={styles.caret} size={16}/></summary>
     <div className={styles.itemBody}>
-      {transmog && <div className={styles.transmogDetail}><ItemIcon displayId={transmog.displayId} size={30}/><p><small>{{ es: "Transfigurado a", en: "Transmogrified to", pt: "Transmogrificado para" }[language]}</small><span>{transmog.name || `${copy.unknownItem} #${transmog.appearanceEntry}`}</span></p></div>}
+      {transmog && <div className={styles.transmogDetail}><ItemIcon displayId={transmog.displayId} size={30}/><p><small>{{ es: "Transfigurado a", en: "Transmogrified to", pt: "Transmogrificado para", ru: "Наложенный облик", it: "Aspetto applicato", de: "Vorlage" }[language]}</small><span>{transmog.name || `${copy.unknownItem} #${transmog.appearanceEntry}`}</span></p></div>}
       <ItemAttributes item={item} language={language}/>
     </div>
   </details>;
@@ -195,6 +198,9 @@ function EquipmentSummary({ equipment }: { equipment: ArmoryItem[] }) {
     es: ["Atributos del equipo", "Piezas equipadas", "Suma de los valores base disponibles. No incluye gemas, encantamientos ni efectos de conjunto."],
     en: ["Equipment stats", "Equipped items", "Sum of available base values. Gems, enchantments and set bonuses are excluded."],
     pt: ["Atributos dos equipamentos", "Itens equipados", "Soma dos valores básicos disponíveis. Não inclui gemas, encantamentos ou bônus de conjunto."],
+    ru: ["Характеристики экипировки", "Надетые предметы", "Сумма базовых характеристик без камней, чар и бонусов комплекта."],
+    it: ["Statistiche dell’equipaggiamento", "Oggetti equipaggiati", "Totale dei valori base, senza gemme, incantamenti e bonus del set."],
+    de: ["Ausrüstungswerte", "Angelegte Gegenstände", "Grundwerte ohne Edelsteine, Verzauberungen und Setboni."],
   }[language];
   return <section className={`${styles.stats} ${styles.gearSummary}`}>
     <div className={styles.sectionHeading}><h2>{labels[0]}</h2><Shield size={23} weight="duotone" aria-hidden/></div>

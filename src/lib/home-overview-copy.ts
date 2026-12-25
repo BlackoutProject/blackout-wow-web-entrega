@@ -151,5 +151,158 @@ export const homeOverviewCopy = {
     ],
     "systemsTitle": "Mais opções para seu personagem.",
     "characterTitle": "Personalização e efeitos próprios."
+  },
+  ru: {
+    "trailerTag": "Официальный трейлер",
+    "trailerTitle": "Blackout в действии",
+    "trailerLabel": "Официальный трейлер Blackout-WoW",
+    "trailerPlay": "Смотреть трейлер",
+    "trailerClose": "Закрыть видео",
+    "watchOnYouTube": "Смотреть на YouTube",
+    "overviewTag": "ЭТО BLACKOUT",
+    "overviewTitle": "Особые классы, рейды и механики.",
+    "overviewIntro": "Собери гильдию для битвы с боссами или испытай команду на арене.",
+    "pveTitle": "Рейды и мировые боссы.",
+    "pvpTitle": "Арены и поля боя.",
+    "pveText": "Сразись с более чем 45 мировыми боссами и пройди с гильдией авторские рейды.",
+    "pveFacts": ["Всего рейдов", "Авторские рейды", "Авторские карты"],
+    "customRaidsNote": "Входят в общее число рейдов (35)",
+    "pveLink": "ОТКРЫТЬ PVE",
+    "pvpLink": "ОТКРЫТЬ PVP",
+    "pvpText": "Поднимайся в рейтингах PvP. Бои на аренах и обновлённых полях боя сбалансированы для 255-го уровня.",
+    "detailsTitle": "Подробнее о Blackout.",
+    "detailsText": "Узнай о классах, заклинаниях, развитии персонажа, PvE, PvP и внешности в гиде по серверу.",
+    "detailsLink": "О СЕРВЕРЕ",
+    "highlights": [
+      {
+        "title": "3 новых класса.",
+        "text": "Освой магию пробудителя, скверну охотника на демонов или боевые искусства монаха. У каждого из десяти классов WotLK есть ещё 10 новых заклинаний.",
+        "href": "/servidor#clases"
+      },
+      {
+        "title": "Особые механики.",
+        "text": "Улучшай характеристики с Paragon, выполняй задания боевого пропуска и меняй облик экипировки и форм друида. Системы Blackout доступны через AIO в игре.",
+        "href": "/servidor#sistemas"
+      },
+      {
+        "title": "Твой персонаж. Твой стиль.",
+        "text": "Для классических рас WotLK доступно больше настроек. Предметы для смены облика дают на выбор 16 рас, в том числе пандаренов.",
+        "href": "/servidor#razas-y-morphs"
+      }
+    ],
+    "serverNavigation": "Информация о сервере",
+    "serverSections": [
+      "Новые классы",
+      "Новые заклинания",
+      "Развитие",
+      "PvE и PvP",
+      "Системы",
+      "Внешность",
+      "Перед началом"
+    ],
+    "systemsTitle": "Больше возможностей для персонажа.",
+    "characterTitle": "Особые облики и визуальные эффекты."
+  },
+  it: {
+    "trailerTag": "Trailer ufficiale",
+    "trailerTitle": "Blackout in azione",
+    "trailerLabel": "Trailer ufficiale di Blackout-WoW",
+    "trailerPlay": "Guarda il trailer",
+    "trailerClose": "Chiudi video",
+    "watchOnYouTube": "Guarda su YouTube",
+    "overviewTag": "QUESTO È BLACKOUT",
+    "overviewTitle": "Classi, incursioni e sistemi esclusivi.",
+    "overviewIntro": "Raduna la gilda per affrontare i boss del reame o metti alla prova la tua squadra in arena.",
+    "pveTitle": "Incursioni e boss mondiali.",
+    "pvpTitle": "Arene e campi di battaglia.",
+    "pveText": "Sfida oltre 45 boss mondiali e conquista le incursioni esclusive con la tua gilda.",
+    "pveFacts": ["Incursioni totali", "Incursioni esclusive", "Mappe esclusive"],
+    "customRaidsNote": "Incluse nelle 35 incursioni",
+    "pveLink": "ESPLORA IL PVE",
+    "pvpLink": "SCOPRI IL PVP",
+    "pvpText": "Scala le classifiche PvP nelle arene e nei campi di battaglia rinnovati, con classi bilanciate per il livello 255.",
+    "detailsTitle": "Scopri Blackout nel dettaglio.",
+    "detailsText": "Scopri classi, incantesimi, progressione, PvE, PvP e personalizzazione nella guida al server.",
+    "detailsLink": "ESPLORA IL SERVER",
+    "highlights": [
+      {
+        "title": "3 classi esclusive.",
+        "text": "Padroneggia la magia dell’Evocatore, il potere vile del Cacciatore di Demoni o le arti del Monaco. Le dieci classi di WotLK ricevono anche 10 nuovi incantesimi ciascuna.",
+        "href": "/servidor#clases"
+      },
+      {
+        "title": "Sistemi esclusivi.",
+        "text": "Migliora le statistiche con Paragon, completa gli obiettivi del Pass Battaglia e personalizza equipaggiamento e forme del Druido. Accedi ai sistemi di Blackout tramite AIO in gioco.",
+        "href": "/servidor#sistemas"
+      },
+      {
+        "title": "Il tuo personaggio. Il tuo stile.",
+        "text": "Personalizza le razze di WotLK e usa gli oggetti di trasformazione per giocare con 16 aspetti diversi, tra cui i Pandaren.",
+        "href": "/servidor#razas-y-morphs"
+      }
+    ],
+    "serverNavigation": "Informazioni sul server",
+    "serverSections": [
+      "Classi esclusive",
+      "Incantesimi esclusivi",
+      "Progressione",
+      "PvE e PvP",
+      "Sistemi",
+      "Personalizzazione",
+      "Prima di iniziare"
+    ],
+    "systemsTitle": "Più opzioni per il tuo personaggio.",
+    "characterTitle": "Aspetti ed effetti visivi esclusivi."
+  },
+  de: {
+    "trailerTag": "Offizieller Trailer",
+    "trailerTitle": "Blackout in Aktion",
+    "trailerLabel": "Offizieller Blackout-WoW-Trailer",
+    "trailerPlay": "Trailer ansehen",
+    "trailerClose": "Video schließen",
+    "watchOnYouTube": "Auf YouTube ansehen",
+    "overviewTag": "DAS IST BLACKOUT",
+    "overviewTitle": "Eigene Klassen, Raids und Systeme.",
+    "overviewIntro": "Besiege die Bosse des Realms mit deiner Gilde oder stelle dein Team in der Arena auf die Probe.",
+    "pveTitle": "Raids und Weltbosse.",
+    "pvpTitle": "Arenen und Schlachtfelder.",
+    "pveText": "Stelle dich über 45 Weltbossen und erobere mit deiner Gilde unsere eigenen Raids.",
+    "pveFacts": ["Raids insgesamt", "Eigene Raids", "Eigene Karten"],
+    "customRaidsNote": "In den 35 Raids enthalten",
+    "pveLink": "PVE ENTDECKEN",
+    "pvpLink": "PVP ENTDECKEN",
+    "pvpText": "Steige in den PvP-Ranglisten auf. Kämpfe in Arenen und auf überarbeiteten Schlachtfeldern mit Klassen, die auf Stufe 255 abgestimmt sind.",
+    "detailsTitle": "Blackout im Detail.",
+    "detailsText": "Im Server-Guide findest du Klassen, Zauber, Fortschritt, PvE, PvP und Anpassungsmöglichkeiten.",
+    "detailsLink": "SERVER ENTDECKEN",
+    "highlights": [
+      {
+        "title": "3 eigene Klassen.",
+        "text": "Entdecke die Magie des Rufers, die Teufelskräfte des Dämonenjägers oder die Kampfkunst des Mönchs. Auch jede der zehn WotLK-Klassen erhält 10 neue Zauber.",
+        "href": "/servidor#clases"
+      },
+      {
+        "title": "Eigene Systeme.",
+        "text": "Verbessere deine Werte mit Paragon, schließe Aufgaben im Battle Pass ab und passe Ausrüstung und Druidengestalten an. AIO öffnet die Blackout-Systeme direkt im Spiel.",
+        "href": "/servidor#sistemas"
+      },
+      {
+        "title": "Dein Charakter. Dein Stil.",
+        "text": "Passe die ursprünglichen WotLK-Völker an und nutze Verwandlungsgegenstände für 16 verschiedene Erscheinungsbilder, darunter Pandaren.",
+        "href": "/servidor#razas-y-morphs"
+      }
+    ],
+    "serverNavigation": "Serverinformationen",
+    "serverSections": [
+      "Eigene Klassen",
+      "Neue Zauber",
+      "Fortschritt",
+      "PvE und PvP",
+      "Systeme",
+      "Anpassung",
+      "Vor dem Start"
+    ],
+    "systemsTitle": "Mehr Möglichkeiten für deinen Charakter.",
+    "characterTitle": "Eigene Designs und visuelle Effekte."
   }
 };

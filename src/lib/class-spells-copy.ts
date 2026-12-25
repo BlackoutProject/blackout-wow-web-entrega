@@ -61,5 +61,68 @@ export const classSpellsCopy = {
     ],
     "origin": "HABILIDADES DE DIFERENTES EXPANSÕES",
     "more": "e mais"
+  },
+  ru: {
+    "eyebrow": "10 НОВЫХ ЗАКЛИНАНИЙ НА КЛАСС",
+    "title": "Новые умения",
+    "accent": "для твоего класса.",
+    "description": "Каждый из десяти классических классов WotLK получает 10 заклинаний из более поздних дополнений. Они адаптированы под стиль игры класса и баланс Blackout.",
+    "classesLabel": "Классы с новыми заклинаниями",
+    "classes": [
+      "Паладин",
+      "Воин",
+      "Рыцарь смерти",
+      "Маг",
+      "Разбойник",
+      "Жрец",
+      "Шаман",
+      "Друид",
+      "Охотник",
+      "Чернокнижник"
+    ],
+    "origin": "ЗАКЛИНАНИЯ ИЗ РАЗНЫХ ДОПОЛНЕНИЙ",
+    "more": "и другие"
+  },
+  it: {
+    "eyebrow": "10 NUOVI INCANTESIMI PER CLASSE",
+    "title": "Nuove abilità",
+    "accent": "per la tua classe.",
+    "description": "Ognuna delle dieci classi originali di WotLK riceve 10 incantesimi dalle espansioni successive, adattati al suo stile e bilanciati per Blackout.",
+    "classesLabel": "Classi con nuovi incantesimi",
+    "classes": [
+      "Paladino",
+      "Guerriero",
+      "Cavaliere della Morte",
+      "Mago",
+      "Ladro",
+      "Sacerdote",
+      "Sciamano",
+      "Druido",
+      "Cacciatore",
+      "Stregone"
+    ],
+    "origin": "ABILITÀ DA PIÙ ESPANSIONI",
+    "more": "e altri"
+  },
+  de: {
+    "eyebrow": "10 NEUE ZAUBER PRO KLASSE",
+    "title": "Neue Fähigkeiten",
+    "accent": "für deine Klasse.",
+    "description": "Jede der zehn ursprünglichen WotLK-Klassen erhält 10 Zauber aus späteren Erweiterungen, angepasst an ihre Spielweise und die Balance auf Blackout.",
+    "classesLabel": "Klassen mit neuen Zaubern",
+    "classes": [
+      "Paladin",
+      "Krieger",
+      "Todesritter",
+      "Magier",
+      "Schurke",
+      "Priester",
+      "Schamane",
+      "Druide",
+      "Jäger",
+      "Hexenmeister"
+    ],
+    "origin": "FÄHIGKEITEN AUS MEHREREN ERWEITERUNGEN",
+    "more": "und mehr"
   }
 };

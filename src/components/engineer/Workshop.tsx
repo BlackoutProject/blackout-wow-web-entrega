@@ -3,7 +3,7 @@
 import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
 import {ArrowUpRight, ArrowRight, ArrowCounterClockwise, Wrench, Copy, Check, X, PaperPlaneTilt,
   MagnifyingGlass, Trophy, Crown, Coins, UserCircle, Scroll, Compass, Translate, SquaresFour} from "@phosphor-icons/react";
-import {resolveAppLanguage, supportedLngs,type AppLanguage} from "@/i18n/settings";
+import {languageNames,resolveAppLanguage, supportedLngs,type AppLanguage} from "@/i18n/settings";
 import {guide,langIndex,subjects,initialTopics,type Answer,type Topic} from "@/lib/engineer/guide";
 import {answerFor} from "@/lib/engineer/intent";
 import {probeFor,type Probe} from "@/lib/engineer/probe";
@@ -17,7 +17,13 @@ const labels={
   en:{subtitle:"Gnome engineer · AI",close:"Close",reset:"New conversation",locale:"Chat language",send:"Send",
     ask:"Ask a question…",private:"Keep passwords and codes private.",copy:"Copy",done:"Copied",manual:"Select the line to copy it",hidden:"Private message hidden",topics:"Topics"},
   pt:{subtitle:"Engenheiro gnomo · IA",close:"Fechar",reset:"Nova conversa",locale:"Idioma do chat",send:"Enviar",
-    ask:"Digite sua pergunta…",private:"Não compartilhe senhas ou códigos.",copy:"Copiar",done:"Copiado",manual:"Selecione a linha para copiar",hidden:"Mensagem privada oculta",topics:"Temas"}
+    ask:"Digite sua pergunta…",private:"Não compartilhe senhas ou códigos.",copy:"Copiar",done:"Copiado",manual:"Selecione a linha para copiar",hidden:"Mensagem privada oculta",topics:"Temas"},
+  ru: {subtitle:"Гном-инженер · ИИ",close:"Закрыть",reset:"Новый диалог",locale:"Язык чата",send:"Отправить",
+    ask:"Задай вопрос…",private:"Не сообщай пароли и коды.",copy:"Копировать",done:"Скопировано",manual:"Выдели строку, чтобы скопировать",hidden:"Личное сообщение скрыто",topics:"Темы"},
+  it: {subtitle:"Gnomo ingegnere · IA",close:"Chiudi",reset:"Nuova conversazione",locale:"Lingua della chat",send:"Invia",
+    ask:"Fai una domanda…",private:"Non condividere password o codici.",copy:"Copia",done:"Copiato",manual:"Seleziona la riga per copiarla",hidden:"Messaggio privato nascosto",topics:"Argomenti"},
+  de: {subtitle:"Gnomingenieur · KI",close:"Schließen",reset:"Neues Gespräch",locale:"Chatsprache",send:"Senden",
+    ask:"Stell eine Frage…",private:"Behalte Passwörter und Codes für dich.",copy:"Kopieren",done:"Kopiert",manual:"Zeile zum Kopieren auswählen",hidden:"Private Nachricht ausgeblendet",topics:"Themen"}
 };
 const finder=["Buscar personaje","Find a character","Buscar personagem"];
 const podium=["Clasificaciones","Rankings","Classificações"];
@@ -145,7 +151,7 @@ export default function Workshop({opened,language,onClose}:{opened:boolean;langu
         <label className={css.lang}>
           <Translate aria-hidden="true"/><span>{lang.toUpperCase()}</span>
           <select aria-label={c.locale} value={lang} onChange={e=>setOverride(resolveAppLanguage(e.target.value))}>
-            {supportedLngs.map(key=><option key={key} value={key}>{{es:"Español",en:"English",pt:"Português"}[key]}</option>)}
+            {supportedLngs.map(key=><option key={key} value={key}>{languageNames[key]}</option>)}
           </select>
         </label>
         <button type="button" aria-label={c.close} onClick={onClose}><X weight="bold"/></button></div>

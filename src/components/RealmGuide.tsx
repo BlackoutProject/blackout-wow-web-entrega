@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Check, Copy, DiscordLogo, MagnifyingGlass, Shield, Skull, Sword, UsersThree } from "@phosphor-icons/react";
-import { resolveAppLanguage, type AppLanguage } from "@/i18n/settings";
+import { resolveAppLanguage, supportedLngs, languageNames, type AppLanguage } from "@/i18n/settings";
 import { worldBossEntries, worldBossName } from "@/lib/rankings/boss-catalog";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { realmGuideCopy } from "@/lib/realm-guide-copy";
@@ -167,7 +167,7 @@ export function RealmGuide() {
           <div className={styles.message}>
             <div className={styles.row}><h3>{c.preview}</h3>
               <select aria-label={c.messageLang} value={output} onChange={e=>setMessageLang(resolveAppLanguage(e.target.value))}>
-                <option value="es">ES</option><option value="en">EN</option><option value="pt">PT</option>
+                {supportedLngs.map(code=><option key={code} value={code} aria-label={languageNames[code]}>{code.toUpperCase()}</option>)}
               </select>
             </div>
             <p ref={preview} aria-live="polite">{display || c.none}</p>

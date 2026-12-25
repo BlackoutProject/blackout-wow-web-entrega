@@ -1,4 +1,5 @@
 "use client";
+import { resolveAppLanguage } from "@/i18n/settings";
 
 import {Fragment,useEffect,useState} from "react";
 import {ArrowClockwise, CaretDown, LockKey, DownloadSimple, Eye, UserPlus, ShieldPlus, Info} from "@phosphor-icons/react";
@@ -42,12 +43,45 @@ const copy = {
     coverage:"As visualizações são registradas desde",since:"Desde",info:"Como funciona",
     help:"Cada abertura ou recarga conta como uma visualização. Contamos os cadastros no site e os personagens de Blackout. “Desde” indica o início do registro. Um traço indica que não há dados.",
   },
+  ru: {
+    title:"Активность Blackout", only:"Личные данные", refresh:"Обновить", reading:"Загрузка статистики…",
+    failure:"Не удалось обновить данные. Попробуй ещё раз.", range:"Период", from:"С", to:"По",
+    error:"Выберите действительный диапазон дат, заканчивающийся сегодня или раньше.",date:"День",updated:"Обновлено",
+    presets:{today:"Сегодня",yesterday:"Вчера","3":"Последние 3 дня","5":"Последние 5 дней","7":"Последние 7 дней",thisMonth:"В этом месяце",previous:"Прошлый месяц",month:"За месяц",quarter:"За 3 месяца",all:"За всё время",custom:"Выбрать даты"},
+    web:"Аккаунты", characters:"Персонажи", views:"Просмотры страниц", short:"Просмотры", total:"Всего",
+    empty:"За этот период данных нет.",month:"Месяц",csv:"Скачать CSV",unavailable:"Нет данных",
+    registered:"Новые веб-аккаунты",recruits:"Новые персонажи",detail:"Активность по дням",
+    coverage:"Просмотры учитываются с",since:"С",info:"Как считаем",
+    help:"Каждое открытие и обновление страницы считается просмотром. Регистрации на сайте и создание персонажей учитываются отдельно. «С» обозначает начало сбора данных, прочерк — их отсутствие.",
+  },
+  it: {
+    title:"Attività di Blackout", only:"Privato", refresh:"Aggiorna", reading:"Caricamento delle statistiche…",
+    failure:"Impossibile aggiornare i dati. Riprova.", range:"Periodo", from:"Dal", to:"Al",
+    error:"Scegli un intervallo di date valido che termina oggi o prima.",date:"Giorno",updated:"Aggiornato",
+    presets:{today:"Oggi",yesterday:"Ieri","3":"Ultimi 3 giorni","5":"Ultimi 5 giorni","7":"Ultimi 7 giorni",thisMonth:"Questo mese",previous:"Mese precedente",month:"Ultimo mese",quarter:"Ultimi 3 mesi",all:"Dall’inizio",custom:"Scegli le date"},
+    web:"Account", characters:"Personaggi", views:"Visualizzazioni di pagina", short:"Visite", total:"Totale",
+    empty:"Nessun dato per questo periodo.",month:"Mese",csv:"Scarica CSV",unavailable:"Nessun dato",
+    registered:"Nuovi account web",recruits:"Nuovi personaggi",detail:"Attività giornaliera",
+    coverage:"Visualizzazioni registrate dal",since:"Dal",info:"Come funziona",
+    help:"Ogni apertura o ricarica di una pagina conta come una visualizzazione. Contiamo le registrazioni sul sito e i personaggi di Blackout. «Dal» indica l’inizio della raccolta, un trattino indica dati mancanti.",
+  },
+  de: {
+    title:"Blackout-Aktivität", only:"Privat", refresh:"Aktualisieren", reading:"Statistik wird geladen…",
+    failure:"Aktualisierung fehlgeschlagen. Versuche es erneut.", range:"Zeitraum", from:"Von", to:"Bis",
+    error:"Wählen Sie einen gültigen Datumsbereich, der heute oder früher endet.",date:"Tag",updated:"Aktualisiert",
+    presets:{today:"Heute",yesterday:"Gestern","3":"Letzte 3 Tage","5":"Letzte 5 Tage","7":"Letzte 7 Tage",thisMonth:"Diesen Monat",previous:"Vormonat",month:"Letzter Monat",quarter:"Letzte 3 Monate",all:"Gesamter Zeitraum",custom:"Zeitraum wählen"},
+    web:"Konten", characters:"Charaktere", views:"Seitenaufrufe", short:"Aufrufe", total:"Insgesamt",
+    empty:"Für diesen Zeitraum liegen keine Daten vor.",month:"Monat",csv:"CSV herunterladen",unavailable:"Keine Daten",
+    registered:"Neue Webkonten",recruits:"Neue Charaktere",detail:"Tagesübersicht",
+    coverage:"Seitenaufrufe erfasst seit",since:"Seit",info:"So funktioniert’s",
+    help:"Jeder Seitenaufruf zählt, auch beim Neuladen. Registrierungen und neue Charaktere werden getrennt gezählt. „Seit“ markiert den Beginn der Erfassung. Ein Strich bedeutet, dass Daten fehlen.",
+  },
 };
 type Language = keyof typeof copy;
 
 export default function OwnerActivity({token,language}:{token:string;language:string}) {
   const {refreshSession}=useAuth();
-  const lang:Language=language.startsWith("pt")?"pt":language.startsWith("en")?"en":"es";
+  const lang:Language=resolveAppLanguage(language);
   const c=copy[lang];
   const [data,setData] = useState<Activity|null>(null);
   const [state,setState]=useState<"loading"|"ready"|"failed"|"denied">("loading");

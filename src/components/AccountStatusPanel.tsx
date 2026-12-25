@@ -1,4 +1,5 @@
 "use client";
+import { resolveAppLanguage } from "@/i18n/settings";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { storeShowcaseCopy } from "@/lib/store-showcase-copy";
@@ -35,7 +36,7 @@ function statusLabels(data: MyAccountStatus, language: string) {
 function VipBenefits({level, language}: {level:number; language:string}) {
   const panel = useRef<HTMLDialogElement>(null);
   const c = accountCopy(language);
-  const vip = storeShowcaseCopy[language.startsWith("es") ? "es" : language.startsWith("pt") ? "pt" : "en"];
+  const vip = storeShowcaseCopy[resolveAppLanguage(language)];
   const active = level === 1 || level === 2;
   const title = level === 2 ? c.plusTitle : level === 1 ? c.vipTitle : c.compare;
   return <>
@@ -203,7 +204,7 @@ export function AccountStatusPanel({token, language, children, renderInfo, refre
         <h2 id="my-account-state">{c.title}</h2>
         {data?.canViewActivity===true && <a href="#actividad">
           <ChartBar aria-hidden="true" size={19} weight="duotone"/>
-          {language.startsWith("pt")?"Atividade do Blackout":language.startsWith("en")?"Blackout activity":"Actividad de Blackout"}
+          {{es:"Actividad de Blackout",en:"Blackout activity",pt:"Atividade do Blackout",ru:"Активность Blackout",it:"Attività di Blackout",de:"Blackout-Aktivität"}[resolveAppLanguage(language)]}
         </a>}
         <button type="button" onClick={()=>{
           onRefresh();

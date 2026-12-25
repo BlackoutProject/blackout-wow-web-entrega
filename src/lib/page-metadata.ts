@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { languageCookieName, resolveAppLanguage } from "@/i18n/settings";
+import { languageCookieName, resolveAppLanguage, locales } from "@/i18n/settings";
 import { buildPageMetadata } from "@/lib/seo";
 import { metadataTranslations } from "@/lib/metadata-copy";
 
@@ -10,6 +10,6 @@ export async function localizedPageMetadata(options: Parameters<typeof buildPage
   return buildPageMetadata({
     ...options,
     ...translated,
-    locale: { es: "es_ES", en: "en_US", pt: "pt_BR" }[language],
+    locale: locales[language].replace("-", "_"),
   });
 }

@@ -44,9 +44,32 @@ const examples:Partial<Record<Topic,string>>={
   thanks:"gracias|muchas gracias|hasta luego|adios|thanks|thank you|bye|obrigado|obrigada|valeu",
 };
 
+const moreExamples: Partial<Record<Topic,string>> = {
+  connect:"как подключиться|как играть|как начать играть|come mi connetto|come giocare|come si entra|wie verbinde ich mich|wie kann ich spielen|wie fange ich an",
+  fresh:"скачать игру|где скачать клиент|скачать wow|scaricare il gioco|scarica client|spiel herunterladen|client herunterladen",
+  existing:"у меня есть wow|ho gia wow|ich habe wow schon",
+  patch:"патчи|где скачать патчи|scaricare le patch|patches herunterladen",
+  stuck:"не подключается|не заходит в игру|non si connette|verbindung fehlgeschlagen",
+  register:"как создать аккаунт|регистрация|creare un account|registrazione|konto erstellen|registrierung",
+  login:"не могу войти|вход|non riesco ad accedere|problemi di accesso|anmeldung fehlgeschlagen|kann mich nicht anmelden",
+  recover:"забыл пароль|восстановить пароль|password dimenticata|recupero password|passwort vergessen|passwort zurucksetzen",
+  donate:"донат|как задонатить|как сделать пожертвование|хочу поддержать сервер|come donare|voglio donare|donazioni|wie kann ich spenden|spenden",
+  votes:"где голосовать|как проголосовать|голосовать|come votare|vota|wie stimme ich ab|abstimmen",
+  coins:"где мои монеты|баланс|не получил монету|saldo voti|non ho ricevuto punti|keine punkte|guthaben",
+  armory:"оружейная|мой персонаж|personaggi|cerca personaggio|charakter suchen",
+  progress:"экипировка|как улучшить снаряжение|equipaggiamento|ausrustung",
+  classes:"классы|заклинания|classi|incantesimi|klassen|zauber",
+  server:"что такое blackout|уровень|информация о сервере|che cos e blackout|livello massimo|was ist blackout|maximale stufe",
+  rules:"правила|regole|regeln", privacy:"конфиденциальность|datenschutz", ban:"бан|блокировка|gesperrt|bannato",
+  pve:"боссы|рейды|boss mondiali|incursioni|weltbosse",pvp:"арена|арены|пвп|arene|schlachtfelder",
+  discord:"поддержка|дискорд|assistenza|hilfe auf discord",
+  greet:"привет|приветствую|помощь|здравствуй|ciao|salve|aiuto|hallo|hilfe|guten tag",
+  thanks:"спасибо|пока|grazie|danke",
+};
+
 const clean = (s:string) => s.slice(0,320).toLowerCase().normalize("NFD")
   .replace(/[\u0300-\u036f]/g,"").replace(/3[., ]3[., ]5/g,"335")
-  .replace(/[^a-z0-9]+/g," ").trim();
+  .replace(/[^\p{L}0-9]+/gu," ").trim();
 const fillers = new Set(("como donde cuando cuanto puedo me mi la el los las se un una al a de del en para por con que " +
   "how can where do i the my to for is in you please what a o os da do em um uma quero eu " +
   "hola buenas quiero necesito dime quisiera favor saber blackout").split(" "));
@@ -74,7 +97,7 @@ function train() {
   const idf:Vector=new Map();
   const exact=new Map<string,Topic>();
   for (const id of Object.keys(examples) as Topic[]) {
-    const texts=new Set([...subjects[id],...examples[id]!.split("|")].map(simplify));
+    const texts=new Set([...subjects[id],...examples[id]!.split("|"),...(moreExamples[id]?.split("|")??[])].map(simplify));
     for (const text of texts) {
       if(!text) continue;
       exact.set(text,id);
@@ -118,6 +141,7 @@ function train() {
 let classifier:ReturnType<typeof train>|undefined;
 
 export function answerFor(input:string, last:Topic, related:Topic[]):Topic {
+  if(/(?:пароль|код|passwort|kennwort|codice|password)\s*(?:[:=]|(?:ist|мой|это|è)\s+\S+)/iu.test(input))return "sensitive";
   if(/@|https?:|(?:password|contras[eé][nñ]a|senha|clave|codigo|token)\s*(?:[:=]|(?:is|es|é)\s+\S+)|\d{7,}/i.test(input))return "sensitive";
   const words=clean(input);
   if (/\b(realmlist|realm list|realmist|realmlis)\b/.test(words))return "realm";
@@ -130,8 +154,8 @@ export function answerFor(input:string, last:Topic, related:Topic[]):Topic {
       !/\b(no|nao|cannot|cant|can t|won t|unable|error|stuck|fail|fails|not)\b/.test(words))return "connect";
   if (/^(ya lo tengo instalado|ja tenho instalado|already installed)$/.test(words))return "existing";
   if(last==="connect"){
-    if(/^(si|yes|sim|ya|tengo|i do|ja tenho|lo tengo|ya lo tengo|si lo tengo|instalado|ya lo tengo instalado)$/.test(words))return "existing";
-    if(/^(no|nope|nao|no lo tengo|no tengo|i don t|todavia no|ainda nao)$/.test(words))return "fresh";
+    if(/^(да|ja|si|yes|sim|ya|tengo|i do|ja tenho|lo tengo|ya lo tengo|si lo tengo|instalado|ya lo tengo instalado)$/.test(words))return "existing";
+    if(/^(нет|nein|no|nope|nao|no lo tengo|no tengo|i don t|todavia no|ainda nao)$/.test(words))return "fresh";
   }
   if(/^(y ahora|y luego|despues|siguiente|next|what next|e agora|depois)$/.test(words))return related[0]??"greet";
   if(/^(no funciona|no va|doesn t work|nao funciona)$/.test(words)){

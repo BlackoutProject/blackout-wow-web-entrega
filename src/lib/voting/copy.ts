@@ -1,3 +1,4 @@
+import { resolveAppLanguage } from "@/i18n/settings";
 export const votingCopy = {
   es: {
     nav: "Votar por Blackout", eyebrow: "TU APOYO CUENTA", title: "Haz crecer Blackout.",
@@ -53,7 +54,61 @@ export const votingCopy = {
     account: "Não foi possível vincular esta sessão à sua conta. Entre novamente ou entre em contato com o suporte.",
     point: "+1 ponto", confirmation: "Abrir o link não rende pontos: é necessário concluir um voto válido.",
   },
+  ru: {
+    nav: "Голосуй за Blackout", eyebrow: "ВАША ПОДДЕРЖКА СЧИТАЕТСЯ", title: "Помоги Blackout расти.",
+    intro: "Голосуйте за сервер и помогите большему числу игроков найти Blackout-WoW.",
+    balance: "Твой голос очко", rule: "Каждый подтверждённый голос приносит 1 очко.",
+    saving: "Сохраняй очки на этом аккаунте. Обмен на награды появится позже.",
+    refresh: "Обновленный остаток", loading: "Проверяю ваши голоса…", available: "Доступны",
+    vote: "Голосовать", opening: "Открытие…", waiting: "Голосуйте снова", upcoming: "Скоро иду",
+    noProviders: "Мы готовим страницы для голосования, они будут доступны, когда вы сможете заработать очки на них.",
+    pending: "Заканчивайте голосование на странице, которая только что открылась.",
+    continue: "Продолжение голосования", history: "Ваши последние голоса", empty: "У вас пока нет подтвержденных голосов.",
+    error: "Мы не смогли загрузить ваши голоса. Попробуйте еще раз через несколько минут.",
+    session: "Ваш сеанс закончился.",
+    cooldown: "Пожалуйста, подождите, прежде чем снова проголосовать на этой странице.",
+    attempts: "Вы начали несколько попыток подряд. Пожалуйста, подождите немного, прежде чем попробовать снова.",
+    unavailable: "Эта страница для голосования пока не доступна.", notReady: "Скоро будет проведено голосование.",
+    account: "Не удалось связать сеанс с аккаунтом. Войди снова или обратись в поддержку.",
+    point: "+1 точка", confirmation: "Открытие связи не заработает очков: вы должны завершить действительное голосование.",
+  },
+  it: {
+    nav: "Vota per Blackout", eyebrow: "IL TUO SUPPORTO CONTA", title: "Aiuta Blackout a crescere.",
+    intro: "Vota il server e aiuta più giocatori a scoprire Blackout-WoW.",
+    balance: "Punti di voto", rule: "Ogni voto confermato vale 1 punto.",
+    saving: "Accumula punti su questo account. Potrai riscattare le ricompense in seguito.",
+    refresh: "Aggiorna equilibrio", loading: "Controllare i voti…", available: "Disponibili",
+    vote: "Vota", opening: "Apertura…", waiting: "Votate ancora", upcoming: "Arriva presto",
+    noProviders: "Stiamo preparando le pagine di voto, che saranno disponibili quando potrai guadagnare punti su di esse.",
+    pending: "Completa il tuo voto sulla pagina appena aperta. Il tuo punto verrà aggiunto una volta ricevuta la conferma.",
+    continue: "Continuare a votare", history: "Le sue ultime votazioni", empty: "Non hai ancora una votazione confermata.",
+    error: "Non abbiamo potuto caricare i vostri voti, per favore riprovate tra pochi minuti.",
+    session: "La tua sessione è scaduta. Accedi di nuovo per controllare i tuoi punti.",
+    cooldown: "Attendere prego prima di votare su questa pagina ancora.",
+    attempts: "Hai aperto diversi tentativi di fila. Attendere un po' prima di riprovare.",
+    unavailable: "Questa pagina di voto non è ancora disponibile.", notReady: "La votazione sarà presto disponibile.",
+    account: "Impossibile collegare la sessione al tuo account. Accedi di nuovo o contatta l’assistenza.",
+    point: "+1 punto", confirmation: "L'apertura del link non guadagna punti: è necessario completare un voto valido.",
+  },
+  de: {
+    nav: "Für Blackout abstimmen", eyebrow: "IHRE UNTERSTÜTZUNG ZÄHLT", title: "Hilf Blackout zu wachsen.",
+    intro: "Stimmen Sie für den Server und helfen mehr Spieler entdecken Blackout-WoW.",
+    balance: "Ihre Abstimmungspunkte", rule: "Jede bestätigte Stimme bringt 1 Punkt.",
+    saving: "Sammle Punkte auf diesem Konto. Du kannst sie später gegen Belohnungen eintauschen.",
+    refresh: "Balance aktualisieren", loading: "Ich überprüfe Ihre Stimmen…", available: "Verfügbar",
+    vote: "Abstimmen", opening: "Öffnen…", waiting: "Stimmen Sie wieder ab", upcoming: "Kommt bald",
+    noProviders: "Wir bereiten die Abstimmungsseiten vor. Sie werden verfügbar werden, wenn Sie Punkte auf ihnen sammeln können.",
+    pending: "Vervollständigen Sie Ihre Abstimmung auf der gerade geöffneten Seite. Ihr Punkt wird hinzugefügt, sobald wir eine Bestätigung erhalten.",
+    continue: "Fortsetzung der Abstimmung", history: "Ihre jüngsten Abstimmungen", empty: "Sie haben noch keine Stimmen bestätigt.",
+    error: "Bitte versuchen Sie es in ein paar Minuten noch einmal.",
+    session: "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um Ihre Punkte zu überprüfen.",
+    cooldown: "Bitte warten Sie, bevor Sie wieder auf dieser Seite abstimmen.",
+    attempts: "Sie haben mehrere Versuche in Folge geöffnet. Bitte warten Sie eine Weile, bevor Sie es erneut versuchen.",
+    unavailable: "Diese Abstimmungsseite ist noch nicht verfügbar.", notReady: "Die Abstimmung findet in Kürze statt.",
+    account: "Die Sitzung konnte deinem Konto nicht zugeordnet werden. Melde dich erneut an oder kontaktiere den Support.",
+    point: "+1 Punkt", confirmation: "Das Öffnen des Links bringt keine Punkte: Sie müssen eine gültige Abstimmung abschließen.",
+  },
 } as const;
 export function voteCopy(language: string) {
-  return votingCopy[language.startsWith("en") ? "en" : language.startsWith("pt") ? "pt" : "es"];
+  return votingCopy[resolveAppLanguage(language)];
 }

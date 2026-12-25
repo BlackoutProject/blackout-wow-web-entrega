@@ -16,7 +16,7 @@ export function EngineerChat(){
   const language=resolveAppLanguage(i18n.language);
   const [opened,setOpened]=useState(false);
   const [mounted,setMounted]=useState(false);
-  const help={es:"Ayuda",en:"Help",pt:"Ajuda"}[language];
+  const help={es:"Ayuda",en:"Help",pt:"Ajuda", ru: "Помощь", it: "Aiuto", de: "Hilfe"}[language];
   // Keep the launcher in the header across screen sizes, including after navigation.
   const path=usePathname();
   const [slot,setSlot]=useState<HTMLElement|null>();

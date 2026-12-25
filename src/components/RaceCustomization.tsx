@@ -9,6 +9,9 @@ const appearances = {
   es: ["Elfo del Vacío", "Mecagnomo", "Dracthyr", "Humano de Kul Tiras", "Pandaren", "Enano Hierro Negro", "Draenei forjado por la Luz", "Nocheterna", "Vulpera", "Trol Zandalari", "Orco Mag’har", "Tauren Monte Alto"],
   en: ["Void Elf", "Mechagnome", "Dracthyr", "Kul Tiran", "Pandaren", "Dark Iron Dwarf", "Lightforged Draenei", "Nightborne", "Vulpera", "Zandalari Troll", "Mag’har Orc", "Highmountain Tauren"],
   pt: ["Elfo Caótico", "Gnomecânico", "Dracthyr", "Kultireno", "Pandaren", "Anão Ferro Negro", "Draenei Forjado a Luz", "Filhos da Noite", "Vulpera", "Troll Zandalari", "Orc Mag’har", "Tauren Altamontês"],
+  ru: ["Эльф Бездны", "Механогном", "Драктир", "Култирасец", "Пандарен", "Дворф Чёрного Железа", "Озарённый дреней", "Ночнорождённый", "Вульпера", "Зандаларский тролль", "Маг’хар", "Таурен Крутогорья"],
+  it: ["Elfo del Vuoto", "Meccagnomo", "Dracthyr", "Kul Tirano", "Pandaren", "Nano Ferroscuro", "Draenei Forgialuce", "Nobile Oscuro", "Vulpera", "Troll Zandalari", "Orco Mag’har", "Tauren di Alto Monte"],
+  de: ["Leerenelf", "Mechagnom", "Dracthyr", "Kul Tiraner", "Pandare", "Dunkeleisenzwerg", "Lichtgeschmiedeter Draenei", "Nachtgeborener", "Vulpera", "Zandalaritroll", "Mag’har-Orc", "Hochbergtaure"],
 };
 const copy = {
   es: {
@@ -37,6 +40,33 @@ const copy = {
     morphsTitle: "16 aparências raciais jogáveis",
     morphsText: "Use um item de morph custom para adotar a aparência de outra raça, como pandaren, e jogar com ela. Essas transformações visuais são aplicadas ao personagem e são independentes da raça base escolhida na criação.",
     more: "e mais…",
+  },
+  ru: {
+    eyebrow: "ТВОЙ ПЕРСОНАЖ · ТВОЙ СТИЛЬ",
+    title: "Создай свой образ.",
+    racesTitle: "Больше вариантов внешности для рас WotLK",
+    racesText: "Новые варианты внешности для классических рас WotLK дополняют возможности оригинального клиента.",
+    morphsTitle: "16 обликов игровых рас",
+    morphsText: "Предметы для смены облика позволяют играть в образе другой расы, например пандарена. Выбранная при создании раса не меняется.",
+    more: "и еще больше…",
+  },
+  it: {
+    eyebrow: "IL TUO PERSONAGGIO · IL TUO STILE",
+    title: "Scegli il tuo stile.",
+    racesTitle: "Più opzioni per le razze di WotLK",
+    racesText: "Personalizza le razze originali di WotLK con nuovi modelli e più opzioni rispetto al client classico.",
+    morphsTitle: "16 aspetti di razze giocabili",
+    morphsText: "Usa un oggetto di trasformazione per giocare con l’aspetto di un’altra razza, ad esempio un Pandaren. La razza scelta alla creazione rimane la stessa.",
+    more: "e di più…",
+  },
+  de: {
+    eyebrow: "DEIN CHARAKTER · DEIN STIL",
+    title: "Gestalte deinen eigenen Look.",
+    racesTitle: "Mehr Optionen für die Völker aus WotLK",
+    racesText: "Entdecke neue Modelle und zusätzliche Anpassungsmöglichkeiten für die klassischen Völker aus WotLK.",
+    morphsTitle: "16 spielbare Völkermodelle",
+    morphsText: "Mit Verwandlungsgegenständen kannst du etwa als Pandare auftreten. Das bei der Charaktererstellung gewählte Volk bleibt dabei erhalten.",
+    more: "und mehr…",
   },
 };
 

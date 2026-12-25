@@ -15,6 +15,9 @@ const copy = {
   es: { title: "Mis personajes de Blackout", open: "Probar equipo Donor", empty: "No hay personajes vinculados en el reino actual." },
   en: { title: "My Blackout characters", open: "Try on Donor gear", empty: "No characters linked on the current realm." },
   pt: { title: "Meus personagens de Blackout", open: "Experimentar itens Donor", empty: "Nenhum personagem vinculado no reino atual." },
+  ru: { title: "Мои персонажи Blackout", open: "Примерить Donor", empty: "На этом сервере нет привязанных персонажей." },
+  it: { title: "I miei personaggi di Blackout", open: "Prova equipaggiamento Donor", empty: "Nessun personaggio collegato nel reame attuale." },
+  de: { title: "Meine Blackout-Charaktere", open: "Donor-Ausrüstung anprobieren", empty: "Keine verknüpften Charaktere auf diesem Realm." },
 };
 
 export async function fetchCharacters(accessToken: string, signal: AbortSignal) {
