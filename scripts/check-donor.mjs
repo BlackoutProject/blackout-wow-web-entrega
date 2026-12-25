@@ -91,6 +91,10 @@ test('the comparison totals only selected pieces, including gains, losses and we
   ]);
   assert.ok(compareOutfits([helm,sword],[]).every(row=>row.candidate===0));
   assert.ok(compareOutfits([helm,sword],[helm,sword]).every(row=>row.delta===0));
+  const fraction={...sword,damageMin:692794,damageMax:692796,delay:1600};
+  const loss=compareOutfits([fraction],[]).find(r=>r.key==='dps:15');
+  assert.equal(loss.current,432996.88);
+  assert.equal(loss.delta,-432996.88);
 });
 
 test('gear trials work without a model and never mutate equipped items or add incompatible gear',()=>{

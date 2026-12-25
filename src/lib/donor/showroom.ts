@@ -82,7 +82,10 @@ export function compareOutfits(equipped: ArmoryItem[], trial: ArmoryItem[]): Com
   for (const slot of [15,16,17]) {
     const oldDps = weaponDps(equipped.find(item => item.slot === slot));
     const newDps = weaponDps(trial.find(item => item.slot === slot));
-    if (oldDps !== null && newDps !== null) add("dps:"+slot, oldDps, newDps);
+    if (oldDps !== null && newDps !== null) {
+      // Subtract the same two-decimal values the player sees in the table.
+      add("dps:"+slot, Math.round(oldDps*100)/100, Math.round(newDps*100)/100);
+    }
   }
   return rows;
 }

@@ -221,6 +221,7 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
   const activeSet = sets.find(([,items]) => items.every(({slot,item}) =>
     trial.some(piece => piece.slot === slot && piece.item.entry === item.entry)));
   const trialLabel = count ? count+" "+(count === 1 ? d.fittingOne : d.fitting) : l.blank;
+  const donorName = (item: DonorItem) => shortName(equipment.find(i=>i.entry===item.entry)?.name || item.name);
   const jump = () => {
     if (!window.matchMedia("(max-width: 930px)").matches) return;
     if ((stage.current?.getBoundingClientRect().top ?? 94) < 72) {
@@ -265,7 +266,10 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
               <span className={styles.itemText}>
                 <small>{a.slots[slot]}</small>
                 <strong>{item ? item.name ? shortName(item.name) : "#"+item.entry : a.emptySlot}</strong>
-                {look && <small className={styles.look} title={f.look}>{look.name ? shortName(look.name) : "#"+look.appearanceEntry}</small>}
+                {look && <small className={styles.look} title={[f.look, look.name].filter(Boolean).join(" · ")}>
+                  {look.name && !/^(?:Art Template |Monster - |Unused |Deprecated )|\bNYI\b/i.test(look.name)
+                    ? shortName(look.name) : f.look+" #"+look.appearanceEntry}
+                </small>}
               </span>
               {!!choices && <span className={styles.next} aria-hidden="true">›</span>}
             </button>;
@@ -296,8 +300,8 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
           {count > 0 && <>
             <div className={styles.chips}>
               {trial.map(({slot,item})=><button key={slot} type="button" onClick={()=>pick({slot,item})}
-                title={a.slots[slot]+" · "+shortName(item.name)}
-                aria-label={d.remove+" · "+a.slots[slot]+" · "+shortName(item.name)}>
+                title={a.slots[slot]+" · "+donorName(item)}
+                aria-label={d.remove+" · "+a.slots[slot]+" · "+donorName(item)}>
                 <ItemIcon displayId={item.displayId} size={31}/><X size={12}/></button>)}
             </div>
             <a className={styles.reset} href="#donor-stats">{l.stats} ↓</a>
@@ -337,7 +341,7 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
                 <ItemIcon displayId={item.displayId} size={38}/>
                 <span className={styles.itemText}>
                   <small>{a.slots[slot]}{!showsOnModel(item,slot) && " · "+l.accessory}</small>
-                  <strong>{shortName(item.name)}</strong>
+                  <strong>{donorName(item)}</strong>
                   {equipment.some(i=>i.entry===item.entry && i.slot===slot) && <small>{f.equipped}</small>}
                 </span>
                 <span className={styles.add} aria-hidden="true">{used ? <Check size={16} weight="bold"/> : <Plus size={16}/>}</span>
@@ -361,7 +365,12 @@ function Comparison({profile, items, language, showing}: {
   return <section className={styles.comparison} id="donor-stats" aria-labelledby="donor-comparison">
     <h2 id="donor-comparison">{l.stats}</h2>
     {!rows.length ? <p>{c.emptyStats}</p> : <table>
-      <thead><tr><th scope="col">{l.stat}</th><th scope="col">{l.current}</th><th scope="col">Donor</th><th scope="col">{c.difference}</th></tr></thead>
+      <thead><tr>
+        <th scope="col">{l.stat}</th>
+        <th scope="col">{l.current} ({profile.equipment.length})</th>
+        <th scope="col">Donor{showing && " ("+items.length+")"}</th>
+        <th scope="col">{c.difference}</th>
+      </tr></thead>
       <tbody>{rows.map(row=>{
         const label = row.statType !== undefined ? itemStatLabel(row.statType,language)
           : row.key === "armor" ? a.statLabels.armor : "DPS · "+a.slots[Number(row.key.slice(4))];
