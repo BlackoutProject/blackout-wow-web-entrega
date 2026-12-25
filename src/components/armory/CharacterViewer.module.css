@@ -14,10 +14,10 @@
 .stage {margin-bottom:38px}
 .stage .hint {top:100%;bottom:auto;margin:0;padding:4px 8px;line-height:1.35;color:#c3b9ab}
 .showroom .stage .floor {bottom:0}
-.showroom .stage {height:clamp(390px,calc(100svh - 405px),480px)}
+.showroom .stage {height:var(--room-height,clamp(350px,calc(100svh - 485px),480px))}
 .showroom .stage .hint {letter-spacing:normal;text-wrap:balance}
 @media(max-width:700px) {
-  .showroom .stage {height:clamp(300px,calc(100svh - 490px),375px)}
+  .showroom .stage {height:var(--room-height,clamp(300px,calc(100svh - 490px),375px))}
   .showroom .stage .hint {line-height:1.25}
 }
 .touchHint{display:none}

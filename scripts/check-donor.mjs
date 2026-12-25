@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { donorClassification, isClassAllowed, parseDonorCatalog } from '../src/lib/donor/catalog.ts';
-import { accountCharacters, compareItems, donorSets, fitSet, itemSlots, matchesCharacter, optionsBySlot, outfitEquipment, tryAppearance, tryOutfit } from '../src/lib/donor/showroom.ts';
+import { accountCharacters, compareItems, compareOutfits, donorOutfit, donorSets, fitSet, itemSlots, matchesCharacter, optionsBySlot, outfitEquipment, togglePiece, tryAppearance, tryOutfit } from '../src/lib/donor/showroom.ts';
 import { accountIdentities, currentChoices } from '../src/lib/donor/roster.ts';
 
 test('all compatible variants appear even with one shared model and no complete set',()=>{
@@ -58,6 +58,40 @@ const row = { entry:421092,template_entry:421092,name:"Blackout-WoW Donor Soulbi
   ...Object.fromEntries(Array.from({length:5},(_,i)=>[[`spellid_${i+1}`,0],[`spelltrigger_${i+1}`,0]]).flat()),
   stat_type1:5,stat_value1:163296,stat_type2:1,stat_value2:39519158 };
 const catalog = items => ({version:1,exportedAt:'2026-12-08T12:06:29Z',items});
+
+test('a fresh Donor trial strips gear and transmogs only from the preview',()=>{
+  const [item]=parseDonorCatalog(catalog([row])).items;
+  const profile={character:{classId:9,race:5,level:255},equipment:[{...item,slot:0,entry:900}],
+    appearance:{race:5,showHelm:false,preview:{savedAt:'2026-12-01'},items:[{slot:0,itemEntry:900,displayId:123}]},
+    transmogs:[{slot:0,appearanceEntry:98,displayId:432}]};
+  const original=structuredClone(profile);
+  const empty=donorOutfit(profile,[]);
+  assert.deepEqual(empty.equipment,[]);
+  assert.deepEqual(empty.appearance.items,[]);
+  assert.equal(empty.appearance.preview,undefined);
+  const head={slot:0,item},ring={slot:10,item:{...item,entry:24,inventoryType:11}};
+  const trial=donorOutfit(profile,[head,ring,{slot:3,item},{slot:0,item:{...item,allowableClass:1}}]);
+  assert.deepEqual(trial.equipment.map(i=>i.entry),[item.entry,24]);
+  assert.equal(trial.appearance.showHelm,true);
+  assert.deepEqual(trial.appearance.items,[{slot:0,itemEntry:item.entry,displayId:item.displayId,inventoryType:1,enchant:0}]);
+  const alt={slot:0,item:{...item,entry:43}};
+  const updated=togglePiece([head,ring],alt);
+  assert.deepEqual(updated,[ring,alt]);
+  assert.deepEqual(togglePiece(updated,alt),[ring]);
+  assert.deepEqual(profile,original);
+});
+
+test('the comparison totals only selected pieces, including gains, losses and weapon DPS',()=>{
+  const helm={slot:0,armor:12,stats:[{type:3,value:7},{type:3,value:2}]};
+  const sword={slot:15,armor:0,stats:[{type:4,value:8}],damageMin:20,damageMax:40,delay:2000};
+  const trial=[{slot:2,armor:5,stats:[{type:4,value:3},{type:5,value:11}]}];
+  const rows=compareOutfits([helm,sword],trial);
+  assert.deepEqual(rows.map(r=>[r.key,r.current,r.candidate,r.delta]),[
+    ['armor',12,5,-7],['stat:3',9,0,-9],['stat:4',8,3,-5],['stat:5',0,11,11],['dps:15',15,0,-15]
+  ]);
+  assert.ok(compareOutfits([helm,sword],[]).every(row=>row.candidate===0));
+  assert.ok(compareOutfits([helm,sword],[helm,sword]).every(row=>row.delta===0));
+});
 
 test('gear trials work without a model and never mutate equipped items or add incompatible gear',()=>{
   const [item]=parseDonorCatalog(catalog([row])).items;

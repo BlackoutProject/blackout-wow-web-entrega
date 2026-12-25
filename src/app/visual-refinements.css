@@ -48,6 +48,18 @@
   .site-header .language-trigger { min-height: 44px; }
 }
 
+@media (max-width: 349px) {
+  .site-shell .site-header-actions .site-account[href="/cuenta"] {
+    max-width: 82px;
+    min-width: 0;
+    padding-inline: 5px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+  }
+}
+
 .wc-hero-intro { font-size: 14px; line-height: 1.85; }
 .wc-hero .wc-actions { gap: 12px; }
 .wc-button:focus-visible,

@@ -1,5 +1,6 @@
 import type { ArmoryAppearance, ArmoryCharacter, ArmoryItem, ArmoryProfile } from "../armory/types";
 import { appearanceWithTransmogs } from "../armory/transmog";
+import { equipmentTotals } from "../armory/protocol";
 import { isClassAllowed, type DonorItem } from "./catalog";
 
 const slots: Record<number, number[]> = {1:[0],2:[1],3:[2],4:[3],5:[4],6:[5],7:[6],8:[7],9:[8],10:[9],11:[10,11],12:[12,13],13:[15,16],14:[16],15:[17],16:[14],17:[15,16],19:[18],20:[4],21:[15],22:[16],23:[16],25:[17],26:[17],28:[17]};
@@ -42,6 +43,49 @@ export function tryAppearance(profile: ArmoryProfile, item: DonorItem, slot: num
 
 export type ComparisonRow = {key:string; statType?:number; current:number; candidate:number; delta:number};
 export type FittingPiece = { item: DonorItem; slot: number };
+export const fittingSlots = [0,2,4,8,9,5,6,7,14,15,16,17,1,10,11,12,13,3,18];
+const hiddenSlots = new Set([1,10,11,12,13]);
+export const showsOnModel = (item: DonorItem, slot: number) =>
+  !!item.displayId && !hiddenSlots.has(slot) && item.inventoryType !== 28;
+
+export function togglePiece(pieces: FittingPiece[], next: FittingPiece) {
+  const other = pieces.filter(piece => piece.slot !== next.slot);
+  return pieces.some(piece => piece.slot === next.slot && piece.item.entry === next.item.entry)
+    ? other : [...other, next];
+}
+
+// The trial starts from the character's body. Neither the old gear nor its
+// appearance overrides may leak into the model or the trial totals.
+export function donorOutfit(profile: ArmoryProfile, pieces: FittingPiece[]) {
+  const selected = validPieces(profile, pieces);
+  const equipment = selected.map(({slot,item}) => ({...item,slot}));
+  const appearance: ArmoryAppearance | null = profile.appearance ? {
+    ...profile.appearance, showHelm:true, showCloak:true, preview:undefined,
+    items: selected.flatMap(({slot,item}) =>
+      item.displayId && showsOnModel(item,slot)
+        ? [{slot, itemEntry:item.entry, displayId:item.displayId, inventoryType:item.inventoryType, enchant:0}] : []),
+  } : null;
+  return {equipment, appearance};
+}
+
+export function compareOutfits(equipped: ArmoryItem[], trial: ArmoryItem[]): ComparisonRow[] {
+  const base = equipmentTotals(equipped), next = equipmentTotals(trial);
+  const before = new Map(base.stats), after = new Map(next.stats);
+  const rows: ComparisonRow[] = [];
+  function add(key:string, current:number, candidate:number, statType?:number) {
+    if(current || candidate) rows.push({key, current, candidate, delta:candidate-current, statType});
+  }
+  add("armor", base.armor, next.armor);
+  for (const id of new Set([...before.keys(), ...after.keys()])) {
+    add("stat:"+id, before.get(id) ?? 0, after.get(id) ?? 0, id);
+  }
+  for (const slot of [15,16,17]) {
+    const oldDps = weaponDps(equipped.find(item => item.slot === slot));
+    const newDps = weaponDps(trial.find(item => item.slot === slot));
+    if (oldDps !== null && newDps !== null) add("dps:"+slot, oldDps, newDps);
+  }
+  return rows;
+}
 const armorSlots = [0, 2, 4, 5, 6, 7, 8, 9];
 
 // Only offer complete, unambiguous families from the compatible catalog.
@@ -63,10 +107,19 @@ export function fitSet(previous: FittingPiece[], armor: FittingPiece[]) {
   return [...previous.filter(piece => !armorSlots.includes(piece.slot)), ...armor];
 }
 
+function validPieces(profile: ArmoryProfile, pieces: FittingPiece[]) {
+  const selected = new Map<number,FittingPiece>();
+  for (const piece of pieces) {
+    if (itemSlots(piece.item).includes(piece.slot) && matchesCharacter(piece.item,profile.character)) {
+      selected.set(piece.slot,piece);
+    }
+  }
+  return [...selected.values()].sort((a,b)=>a.slot-b.slot);
+}
+
 export function outfitEquipment(profile: ArmoryProfile, pieces: FittingPiece[]) {
   const slots = new Map(profile.equipment.map(item => [item.slot, item]));
-  for (const {item,slot} of pieces) {
-    if (!itemSlots(item).includes(slot) || !matchesCharacter(item, profile.character)) continue;
+  for (const {item,slot} of validPieces(profile, pieces)) {
     slots.set(slot, {...item,slot});
   }
   return [...slots.values()];
@@ -96,10 +149,16 @@ export function compareItems(current: ArmoryItem | undefined, candidate: DonorIt
   const before=values(current), after=values(candidate);
   const rows: ComparisonRow[]=[...new Set([...before.keys(),...after.keys()])].sort((a,b)=>a-b).map(type=>({key:`stat:${type}`,statType:type,current:before.get(type)??0,candidate:after.get(type)??0,delta:(after.get(type)??0)-(before.get(type)??0)}));
   if (candidate.armor!==null && (!current || current.armor!==null) && (candidate.armor || current?.armor)) rows.push({key:"armor",current:current?.armor??0,candidate:candidate.armor,delta:candidate.armor-(current?.armor??0)});
-  const dps=(item?:ArmoryItem) => !item ? 0 : item.damageMin!==null && item.damageMax!==null && item.delay!==null ? item.delay>0 ? (item.damageMin+item.damageMax)/2/(item.delay/1000) : item.damageMax===0 ? 0 : null : null;
-  const oldDps=dps(current), newDps=dps(candidate);
+  const oldDps=weaponDps(current), newDps=weaponDps(candidate);
   if(oldDps!==null && newDps!==null && (oldDps || newDps)) rows.push({key:"dps",current:oldDps,candidate:newDps,delta:newDps-oldDps});
   return rows;
+}
+
+function weaponDps(item?: ArmoryItem) {
+  if (!item) return 0;
+  if (item.damageMin === null || item.damageMax === null || item.delay === null) return null;
+  if (item.delay === 0) return item.damageMax === 0 ? 0 : null;
+  return (item.damageMin + item.damageMax) * 500 / item.delay;
 }
 
 export type CharacterChoice = {id:number;name:string;level:number};
