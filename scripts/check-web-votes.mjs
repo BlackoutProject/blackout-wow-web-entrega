@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { digest } from '../src/lib/voting/protocol.ts';
 import { rankingEligibility } from '../src/lib/rankings/eligibility.ts';
 import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
-import { webLedger, configuredWebLedger, writeVersion } from '../src/lib/voting/web-ledger.ts';
+import { webLedger, configuredWebLedger, validateVoteLedger, writeVersion } from '../src/lib/voting/web-ledger.ts';
 import { readVoteCoinsResponse } from '../src/lib/voting/use-vote-coins.ts';
 import { newVoteRequestId, voteDirectory } from '../src/lib/voting/directory.ts';
 import { GET, POST } from '../src/app/api/vote-coins/route.ts';
@@ -103,12 +103,36 @@ test('concurrent accounts, duplicate requests and provider cooldowns never doubl
   assert.equal(JSON.stringify(duplicate).includes(request.requestId),false);
   assert.deepEqual(await readVoteCoinsResponse(Response.json(duplicate)),duplicate);
 });
+test('retired directories retain receipts and scores but cannot issue coins or show timers',async()=>{
+  const {api,store}=setup();
+  const retired={"privateserverhub":"PrivateServerHub","serverlist101":"ServerList101","nostalgic":"Nostalgic.gg","privateservers":"PrivateServers.com","wowservers":"WoWServers.net","mmorpgtop":"MMORPG.top","top100arena":"Top100Arena","arenatop100":"ArenaTop100","silkroadtop":"SilkroadTopServers"};
+  const {votePaths}=await import('../src/lib/voting/web-ledger.ts');
+  await api.credit("8",click());
+  for(const path of votePaths){
+    const {ledger,etag}=await store.read(path);
+    const wallet=Object.values(ledger.accounts)[0];
+    if(!wallet)continue;
+    for(const key of Object.keys(retired)){
+      wallet.events.push([wallet.events[0][0],key,randomUUID()]);
+      await assert.rejects(api.credit("8",click(key)),{code:"invalid_request"});
+    }
+    await store.replace(path,validateVoteLedger(ledger),etag);
+    wallet.events.push([wallet.events[0][0],"not_a_provider",randomUUID()]);
+    assert.throws(()=>validateVoteLedger(ledger),{code:"invalid_ledger"});
+  }
+  const wallet=await api.balance("8");
+  assert.equal(wallet.balance,"10");
+  assert.deepEqual(wallet.history.map(r=>r.provider),[...Object.values(retired).reverse(),"TopG"]);
+  assert.ok(wallet.providers.every(p=>!(p.key in retired)));
+  assert.equal((await api.ranking("2026-12")).entries[0].score,"10");
+  assert.equal((await api.credit("8",click("gtop100"))).balance,"11");
+});
 test('month transitions keep the account balance and rank ten distinct anonymous aliases',async()=>{
   const {api,tick}=setup();
   for(let n=1;n<=13;n++) await api.credit(String(n),click());
-  const current=await api.credit('3',click('privateserverhub'));
+  const current=await api.credit('3',click('ggserverlist'));
   tick(60000);
-  assert.equal((await api.credit('3',click('privateserverhub'))).balance,'3');
+  assert.equal((await api.credit('3',click('epictop100'))).balance,'3');
   assert.equal((await api.credit('3',click())).code,'cooldown');
   const past=await api.ranking('2026-12'), now=await api.ranking('2027-01');
   assert.equal(past.entries.length,10);
@@ -128,7 +152,7 @@ test('December counts only elapsed UTC clicks, preserving the cumulative wallet'
   tick(Date.parse('2026-11-30T23:59:59.999Z')-Date.parse('2026-12-31T23:59:00Z'));
   await api.credit('4',click());
   tick(1);
-  await api.credit('4',click('privateserverhub'));
+  await api.credit('4',click('ggserverlist'));
   tick(1000);
   await api.credit('4',click('gtop100'));
   tick(-1000);
@@ -154,7 +178,7 @@ test('history is bounded but old retries never credit again',async()=>{
 test('omitting a staff wallet promotes the next player without losing personal votes or cooldown',async()=>{
   const {api}=setup();
   for(let i=1;i<=11;i++)await api.credit(String(i),click());
-  const owner=await api.credit('4',click('privateserverhub'));
+  const owner=await api.credit('4',click('ggserverlist'));
   const key=digest('blackout-web-v1:4').toString('hex');
   const codes=['check','wallet:'+key].map(t=>digest('blackout-omit-v1:test:'+t).toString('hex').slice(0,24));
   const allowed=rankingEligibility('test',codes);
@@ -172,7 +196,7 @@ test('omitting a staff wallet promotes the next player without losing personal v
 test('only ten wallets are looked up, links keep their score and never expose account keys',async()=>{
   const {api}=setup();
   for(let i=1;i<=13;i++)await api.credit(String(i),click());
-  const user=await api.credit('4',click('privateserverhub'));
+  const user=await api.credit('4',click('ggserverlist'));
   const key=digest('blackout-web-v1:4').toString('hex');
   const aliasOnly=await api.ranking('2026-12');
   let lookup;

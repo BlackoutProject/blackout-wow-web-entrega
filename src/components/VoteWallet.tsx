@@ -70,6 +70,7 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
           <span>{summary?.balance === "1" ? "Vote Coin" : "Vote Coins"}</span>
         </div>
       </div>
+      <Link className={styles.history} href="/cuenta#vote-coins">{c.link}<ArrowRight size={16} aria-hidden="true"/></Link>
       <button type="button" className={styles.refresh} disabled={busy} onClick={onRefresh}
         aria-label={failed ? retry : wallet.refresh} title={failed ? retry : wallet.refresh}>
         <ArrowClockwise size={18} weight="bold" aria-hidden/>
@@ -81,9 +82,9 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
       {site && latest && next && remaining(next) > 0 &&
         <div className={styles.receipt} key={latest.id} role="status">
           <CheckCircle weight="fill" size={20} aria-hidden/>
-          <div><strong>{c.credit} {site.name}</strong><p>{c.included}</p></div>
+          <div><strong>{c.credit} {site.name}</strong><p className={styles.hidden}>{c.included}</p></div>
         </div>}
-      <div className={styles.sites}>
+      <div className={soonest ? styles.sites : styles.hidden}>
         <p>{available === timers.length ? c.allReady : available ? c.ready(available, timers.length) : c.complete}</p>
         {soonest > 0 && <div className={styles.timer}>
           <Clock size={16} aria-hidden/>{c.next} <time dateTime={`PT${soonest}S`}>{formatVoteCountdown(soonest)}</time>
@@ -94,7 +95,5 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
       <p>{c.blocked}</p>
       <a ref={fallback} href={retrySite.url} target="_blank" rel="noopener noreferrer" onClick={onOpen}>{c.open} {retrySite.name}<ArrowUpRight size={16}/></a>
     </div>}
-    {summary?.alias && <p className={styles.alias}>{wallet.alias} <span>{summary.alias}</span></p>}
-    <Link className={styles.history} href="/cuenta#vote-coins">{c.link}<ArrowRight size={16} aria-hidden="true"/></Link>
   </section>;
 }

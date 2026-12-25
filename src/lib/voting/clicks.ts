@@ -4,6 +4,21 @@ import { digest, VoteError } from "./protocol";
 import { nextVoteTime } from "./cooldowns";
 
 type Row = RowDataPacket & Record<string, unknown>;
+// Old receipts remain valid for balances, history and rankings. Only voteDirectory
+// is eligible for new credits, including requests from an older browser tab.
+export const voteHistoryNames: ReadonlyMap<string, string> = new Map<string, string>([
+  ...voteDirectory.map(site => [site.key, site.name] as const),
+  ["privateserverhub", "PrivateServerHub"],
+  ["serverlist101", "ServerList101"],
+  ["nostalgic", "Nostalgic.gg"],
+  ["privateservers", "PrivateServers.com"],
+  ["wowservers", "WoWServers.net"],
+  ["mmorpgtop", "MMORPG.top"],
+  ["top100arena", "Top100Arena"],
+  ["arenatop100", "ArenaTop100"],
+  ["silkroadtop", "SilkroadTopServers"],
+]);
+
 export function parseClick(body: unknown) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw new VoteError("invalid_request");
   const input = body as Record<string,unknown>;
@@ -44,7 +59,7 @@ export async function clickSummary(db: Pool | PoolConnection, user: string): Pro
       const next = latest ? nextVoteTime(site.key, latest).getTime() : 0;
       return {key: site.key, nextVoteAt: next > now ? new Date(next).toISOString() : null};
     }),
-    history: history.map(row => ({id:String(row.id),provider:voteDirectory.find(site => site.key === row.provider_key)?.name ?? String(row.provider_key),at:(row.created_at as Date).toISOString(),points:Number(row.points)})),
+    history: history.map(row => ({id:String(row.id),provider:voteHistoryNames.get(String(row.provider_key)) ?? String(row.provider_key),at:(row.created_at as Date).toISOString(),points:Number(row.points)})),
   };
 }
 

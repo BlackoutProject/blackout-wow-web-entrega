@@ -2,15 +2,15 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { BlobPreconditionFailedError, get, head, put } from "@vercel/blob";
 import { monthOptions, rankedEntries, utcMonth, type MonthlyRanking } from "../rankings/protocol";
-import { parseClick } from "./clicks";
+import { parseClick, voteHistoryNames } from "./clicks";
 import { nextVoteTime } from "./cooldowns";
-import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./directory";
+import { voteDirectory, type VoteClickSummary } from "./directory";
 import { digest, VoteError } from "./protocol";
 import type { VoterDirectory } from "../rankings/voter-characters";
 
 // Each committed event is worth one coin. Eligibility, balance, history and the
 // leaderboard all derive from this same log, with no second write to reconcile.
-type Event = [number, VoteDirectoryKey, string];
+type Event = [number, string, string];
 type Wallet = { alias: string; events: Event[] };
 type Ledger = { version: 1; accounts: Record<string, Wallet> };
 type Store = {
@@ -19,9 +19,9 @@ type Store = {
 };
 export const votePaths = Array.from({length: 4}, (_, i) => `votes/v1/${i}.json`);
 
-const directoryKeys = new Set(voteDirectory.map(site => site.key));
+const activeKeys = new Set<string>(voteDirectory.map(site => site.key));
 
-function validate(ledger: Ledger) {
+export function validateVoteLedger(ledger: Ledger) {
   if (ledger?.version !== 1 || !ledger.accounts || typeof ledger.accounts !== "object" || Array.isArray(ledger.accounts))
     throw new VoteError("invalid_ledger", 503);
   for (const [key, wallet] of Object.entries(ledger.accounts)) {
@@ -29,7 +29,7 @@ function validate(ledger: Ledger) {
       throw new VoteError("invalid_ledger", 503);
     for (const event of wallet.events) {
       if (!Array.isArray(event) || event.length !== 3 || !Number.isSafeInteger(event[0]) || event[0] <= 0 ||
-        !directoryKeys.has(event[1]) || !/^[0-9a-f-]{36}$/.test(event[2]))
+        !voteHistoryNames.has(event[1]) || !/^[0-9a-f-]{36}$/.test(event[2]))
         throw new VoteError("invalid_ledger", 503);
     }
   }
@@ -52,7 +52,7 @@ export function privateStore(storeId: string): Store {
       const result = await get(path, { ...options, useCache: false, headers: { "accept-encoding": "identity" } });
       // Missing data must never silently become a new zero balance.
       if (!result || result.statusCode !== 200 || !result.blob.etag) throw new VoteError("not_ready", 503);
-      return { ledger: validate(await new Response(result.stream).json()), etag: result.blob.etag };
+      return { ledger: validateVoteLedger(await new Response(result.stream).json()), etag: result.blob.etag };
     },
     async replace(path, ledger, etag) {
       const version = await writeVersion(etag, () => head(path, { storeId }));
@@ -71,15 +71,15 @@ export function privateStore(storeId: string): Store {
 
 function summary(wallet: Wallet | undefined, now: Date): VoteClickSummary {
   const events = wallet?.events ?? [];
-  const latest = new Map<VoteDirectoryKey, number>();
-  for (let i = events.length - 1; i >= 0 && latest.size < directoryKeys.size; i--) {
+  const latest = new Map<string, number>();
+  for (let i = events.length - 1; i >= 0 && latest.size < voteDirectory.length; i--) {
     const [at, key] = events[i];
-    if (!latest.has(key)) latest.set(key, at);
+    if (!latest.has(key) && activeKeys.has(key)) latest.set(key, at);
   }
   return {
     balance: String(events.length), alias: wallet?.alias, serverNow: now.toISOString(),
     history: events.slice(-20).reverse().map(([at, key], index) => ({
-      id: String(events.length - index), provider: voteDirectory.find(site => site.key === key)!.name,
+      id: String(events.length - index), provider: voteHistoryNames.get(key)!,
       at: new Date(at).toISOString(), points: 1,
     })),
     providers: voteDirectory.map(({key}) => {

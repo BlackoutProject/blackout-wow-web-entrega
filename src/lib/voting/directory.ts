@@ -10,9 +10,12 @@ export const voteDirectory = [
   site("ggserverlist", "GGServerList", "https://ggserverlist.com/wow/server/blackout-wow-custom", "/vote"),
   site("gamestop200", "GamesTop200", "https://www.gamestop200.com/details/937", "/vote"),
   site("topserver", "TopServer.live", "https://topserver.live/blackout-wow-custom-wotlk-335", "/vote"),
-  site("privateserverhub", "PrivateServerHub", "https://www.privateserverhub.com/servers/blackout-wow", "#vote"),
   site("epictop100", "EpicTop100", "https://epictop100.com/vote/133"),
-  site("x100top", "X100Top", "https://x100top.com/server/blackout-wow-custom/"),
+  {
+    key: "x100top", name: "X100Top",
+    listing: "https://x100top.com/server/blackout-wow-custom/",
+    url: "https://x100top.com/vote/blackout-wow-custom/",
+  },
   site("privateserverindex", "PrivateServerIndex", "https://privateserverindex.com/server/blackout-wow", "/vote"),
   {
     key: "xtremetop100", name: "XtremeTop100",
@@ -20,13 +23,6 @@ export const voteDirectory = [
     url: "https://www.xtremetop100.com/in.php?site=1132379044",
   },
   site("topofmmos", "Top Of MMOs", "https://topofmmos.com/site/474", "/vote"),
-  {
-    key: "serverlist101", name: "ServerList101",
-    listing: "https://serverlist101.com/server/blackout-wow-255",
-    url: "https://serverlist101.com/vote/blackout-wow-255",
-  },
-  site("nostalgic", "Nostalgic.gg", "https://nostalgic.gg/en/world-of-warcraft/blackout-wow-255"),
-  site("top100arena", "Top100Arena", "https://www.top100arena.com/listing/102361", "/vote"),
   {
     key: "rankedprivate", name: "RankedPrivateServers",
     listing: "https://rankedprivateservers.com/server/wow-private-servers/blackout-wow-180",
@@ -41,7 +37,6 @@ export const voteDirectory = [
   },
   site("mmotopforge", "MMOTopForge", "https://mmotopforge.com/world-of-warcraft/d1567d64-208f-4795-b0a3-a2ce2e0c2614/details"),
   site("privateservernet", "Private-Server.net", "https://private-server.net/en/world-of-warcraft/blackout-wow-255-wotlk", "/vote"),
-  site("privateservers", "PrivateServers.com", "https://privateservers.com/games/world-of-warcraft/blackout-wow-255", "#vote"),
   {
     key: "supremetop100", name: "SupremeTop100",
     listing: "https://supremetop100.com/top-world-of-warcraft/blackout-wow-255",
@@ -60,11 +55,7 @@ export const voteDirectory = [
     listing: "https://www.topmmo.online/server/blackout-wow-255",
     url: "https://www.topmmo.online/vote/blackout-wow-255",
   },
-  site("silkroadtop", "SilkroadTopServers", "https://silkroadtopservers.com/sitedetails.php?id=437"),
   site("mutop100", "MuTop100", "https://www.mutop100.com/wow/blackout-wow-255-659"),
-  site("wowservers", "WoWServers.net", "https://wowservers.net/servers/blackout-wow-custom-wotlk-335-site-url-90931161"),
-  site("arenatop100", "ArenaTop100", "https://arenatop100.com/details/blackout-wow-255"),
-  site("mmorpgtop", "MMORPG.top", "https://wow.mmorpg.top/server/232"),
 ] as const;
 export type VoteDirectoryKey = typeof voteDirectory[number]["key"];
 

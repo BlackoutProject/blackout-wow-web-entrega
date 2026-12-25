@@ -53,10 +53,11 @@ try {
   assert.equal((await creditClick(db,'1',{provider:'gtop100',requestId:randomUUID()})).code,'cooldown');
   // An old UUID must not earn again or extend the new countdown, even after expiry.
   assert.equal((await creditClick(db,'1',original)).credited,false);
-  const monthlyBefore=await creditClick(db,'1',{provider:'privateserverhub',requestId:randomUUID()});
-  assert.equal(monthlyBefore.code,'cooldown');
-  await admin.query("UPDATE blackout_vote_click SET created_at=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 1 MONTH) WHERE portal_user_id=1 AND provider_key='privateserverhub'");
-  assert.equal((await creditClick(db,'1',{provider:'privateserverhub',requestId:randomUUID()})).credited,true);
+  await assert.rejects(creditClick(db,'1',{provider:'privateserverhub',requestId:randomUUID()}),{code:'invalid_request'});
+  await admin.execute("INSERT INTO blackout_vote_click (portal_user_id,provider_key,request_id,points) VALUES (1,'privateserverhub',?,1)",[randomUUID()]);
+  const historic=await clickSummary(db,'1');
+  assert.ok(historic.history.some(row=>row.provider==='PrivateServerHub'));
+  assert.ok(!historic.providers.some(row=>row.key==='privateserverhub'));
   await assert.rejects(creditClick(db,'999',{provider:'topg',requestId:randomUUID()}),error=>['ER_NO_REFERENCED_ROW','ER_NO_REFERENCED_ROW_2'].includes(error.code));
   await assert.rejects(db.execute('INSERT INTO blackout_vote_click (portal_user_id,provider_key,request_id,points) VALUES (1,\'topg\',?,2)',[randomUUID()]),error=>error.code==='ER_CHECK_CONSTRAINT_VIOLATED');
   await assert.rejects(db.execute('UPDATE blackout_vote_click SET points=1'),error=>error.code==='ER_TABLEACCESS_DENIED_ERROR');
@@ -67,7 +68,7 @@ try {
   assert.equal((await clickSummary(db,'1')).balance,String(voteDirectory.length + 17));
   assert.equal((await clickSummary(db,'1')).history.length,20);
   assert.equal((await clickSummary(db,'2')).balance,'1');
-  const report={checkedAt:new Date().toISOString(),fixture:'isolated local MySQL on 127.0.0.1:43317',checks:['20 concurrent retries = 1 coin','30 distinct concurrent same-site clicks = 1 coin, 29 cooldowns','independent cooldowns for all sites','retry keeps original deadline','6h and 24h sites expire independently','concurrent clicks after expiry = 1 new coin','monthly reset instead of rolling 30 days','expired UUID never earns twice','account isolation','same request ID isolated per account','conflicting retry rejected','client-supplied amount rejected','unknown account rejected by foreign key','database enforces 1 coin','UPDATE denied','DELETE denied','balance persists after reconnection','history limited to 20'],balances:{fixtureA:voteDirectory.length + 17,fixtureB:1},remoteDatabaseModified:false};
+  const report={checkedAt:new Date().toISOString(),fixture:'isolated local MySQL on 127.0.0.1:43317',checks:['20 concurrent retries = 1 coin','30 distinct concurrent same-site clicks = 1 coin, 29 cooldowns','independent cooldowns for all sites','retry keeps original deadline','6h and 24h sites expire independently','concurrent clicks after expiry = 1 new coin','retired links keep their receipts and cannot award new coins','expired UUID never earns twice','account isolation','same request ID isolated per account','conflicting retry rejected','client-supplied amount rejected','unknown account rejected by foreign key','database enforces 1 coin','UPDATE denied','DELETE denied','balance persists after reconnection','history limited to 20'],balances:{fixtureA:voteDirectory.length + 17,fixtureB:1},remoteDatabaseModified:false};
   await writeFile('.qa/vote-coins-validation.json',JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));
 } finally {

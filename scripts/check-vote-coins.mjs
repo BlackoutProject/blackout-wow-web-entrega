@@ -65,11 +65,10 @@ test('an earlier response cannot remove a coin or restore a timer after another 
   assert.equal(latestSummary(reset,second),reset);
 });
 
-test('provider rules use elapsed hours or calendar-month resets, including leap years',()=>{
+test('provider timers use the elapsed time since the last credit',()=>{
  const last=new Date('2026-12-12T10:15:30Z');
  for(const [key,hours] of Object.entries({topg:6,gtop100:24,gametop:12,ggserverlist:24,gamestop200:12,epictop100:12,x100top:12,topserver:12,privateserverindex:12,xtremetop100:12}))
   assert.equal(nextVoteTime(key,last).getTime()-last.getTime(),hours*3600000);
- for(const [from,to] of [['2026-12-31T23:59:59Z','2027-01-01T00:00:00.000Z'],['2028-02-01T00:00:00Z','2028-03-01T00:00:00.000Z'],['2028-02-29T23:59:59Z','2028-03-01T00:00:00.000Z']])assert.equal(nextVoteTime('privateserverhub',new Date(from)).toISOString(),to);
 });
 
 test('client rejects missing or duplicate cooldown state and accepts authoritative conflict state',async()=>{
@@ -82,7 +81,7 @@ test('client rejects missing or duplicate cooldown state and accepts authoritati
 });
 
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,33);
+  assert.equal(voteDirectory.length,24);
   assert.equal(new Set(voteDirectory.map(p=>new URL(p.url).hostname)).size,voteDirectory.length);
   assert.ok(voteDirectory.every(p=>/^[a-z0-9]{1,32}$/.test(p.key)));
   assert.equal(new Set(voteDirectory.map(p=>p.key)).size,voteDirectory.length);
@@ -90,16 +89,16 @@ test('every configured directory has a unique key and an HTTPS destination',()=>
   for(const provider of voteDirectory){const parsed=parseClick({provider:provider.key,requestId:randomUUID()});assert.equal(parsed.provider.url,provider.url);const url=new URL(provider.url);assert.equal(url.protocol,'https:');assert.equal(url.username,'');}
 });
 test('direct voting routes keep a same-site fallback and never carry account parameters',()=>{
-  const suffixes={topg:'#vote',ggserverlist:'/vote',gamestop200:'/vote',topserver:'/vote',privateserverhub:'#vote',privateserverindex:'/vote', topofmmos:"/vote", top100arena:"/vote", serveurprive:"/vote", privateservernet:"/vote", privateservers:"#vote"};
+  const suffixes={topg:'#vote',ggserverlist:'/vote',gamestop200:'/vote',topserver:'/vote',privateserverindex:'/vote', topofmmos:"/vote", serveurprive:"/vote", privateservernet:"/vote"};
   const direct = {
-    serverlist101: "https://serverlist101.com/vote/blackout-wow-255",
+    x100top: "https://x100top.com/vote/blackout-wow-custom/",
     rankedprivate: "https://rankedprivateservers.com/vote?id=180",
     voterank: "https://voterank.net/vote/blackout-wow-255-wotlk-3-3-5a-custom",
     supremetop100: "https://supremetop100.com/vote/70055ae4-82ac-45b6-b615-f3f330208adb",
     mmotop100: "https://mmotop100.com/vote/46",
     topmmo: "https://www.topmmo.online/vote/blackout-wow-255",
   };
-  const queries = {privateserverws:"?a=in&u=BlackoutWoW",silkroadtop:"?id=437"};
+  const queries = {privateserverws:"?a=in&u=BlackoutWoW"};
   for(const {key,url,listing} of voteDirectory){
     if(key==='xtremetop100'){
       assert.equal(listing,'https://www.xtremetop100.com/sitedetails-1132379044');
@@ -116,14 +115,11 @@ test('direct voting routes keep a same-site fallback and never carry account par
     assert.equal(new URL(listing).hash,'');
   }
 });
-test('fixed resets use UTC boundaries, rolling intervals use the actual click',async()=>{
+test('short and long cooldowns cross day and year boundaries',async()=>{
   const {nextVoteTime} = await import('../src/lib/voting/cooldowns.ts');
   const next=(key,time)=>nextVoteTime(key,new Date(time)).toISOString();
-  assert.equal(next('privateservers','2026-12-31T23:59:59Z'),'2027-01-01T00:00:00.000Z');
-  assert.equal(next('nostalgic','2026-12-31T11:59:59Z'),'2026-12-31T12:00:00.000Z');
-  assert.equal(next('nostalgic','2026-12-31T12:00:00Z'),'2027-01-01T00:00:00.000Z');
   assert.equal(next('serveurprive','2026-12-31T23:45:00Z'),'2027-01-01T01:15:00.000Z');
-  assert.equal(next('top100arena','2026-12-31T23:45:00Z'),'2027-01-01T21:45:00.000Z');
+  assert.equal(next('rankedprivate','2026-12-31T23:45:00Z'),'2027-01-01T23:45:00.000Z');
 });
 test('the browser cannot select an owner, a coin amount or an arbitrary destination',()=>{
   const valid={provider:'gtop100',requestId:randomUUID()};

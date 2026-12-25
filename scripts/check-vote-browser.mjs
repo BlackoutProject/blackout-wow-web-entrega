@@ -13,7 +13,7 @@ const base = new URL(process.argv[2] || "http://127.0.0.1:4197").origin;
 const browser = await chromium.launch({executablePath:process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined),headless:true});
 const errors=[];
 try {
-  for (const [width,lang,popups] of [[1280,"es",true],[390,"es"],[1366,"en"],[320,"pt"]]) {
+  for (const [width,lang,popups] of [[1280,"es",true],[390,"es"],[1024,"pt"],[768,"en"],[1366,"en"],[320,"pt"]]) {
     const files=new Map();
     const store={
       async read(k){return structuredClone(files.get(k)??{ledger:{version:1,accounts:{}},etag:"0"});},
@@ -76,6 +76,35 @@ try {
     const enabled=()=>page.locator("[data-provider]:enabled").count();
     await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
     await card("topg").waitFor();
+    const visible = page.locator("#votos [data-provider]:visible");
+    const pageButtons=page.locator('button[aria-controls="vote-grid"]');
+    const pageSize=width>=1270?12:width>=970?9:6;
+    const search=page.locator('#votos input[type=text]');
+    const checkPages=async expected=>{
+      const seen=[];
+      const totalPages=Math.ceil(expected.length/pageSize);
+      if(totalPages>1) assert.ok(await pageButtons.first().isDisabled());
+      for(let i=0;i<totalPages;i++) {
+        if(i>0) await pageButtons.last().click();
+        const keys=await visible.evaluateAll(nodes=>nodes.map(el=>el.dataset.provider));
+        assert.deepEqual(keys,expected.slice(i*pageSize,(i+1)*pageSize));
+        assert.equal(await visible.evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1&&n.getBoundingClientRect().height>=44)),true);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+        seen.push(...keys);
+      }
+      assert.deepEqual(seen,expected);
+      if (totalPages>1) {
+        assert.ok(await pageButtons.last().isDisabled());
+        await pageButtons.nth(1).click();
+      }
+    };
+    const swipe=async dx=>{
+      await page.locator("#vote-grid").evaluate((grid,dx)=>{
+        const touch=x=>new Touch({identifier:1,target:grid,clientX:x,clientY:100});
+        grid.dispatchEvent(new TouchEvent("touchstart",{bubbles:true,touches:[touch(145)]}));
+        grid.dispatchEvent(new TouchEvent("touchend",{bubbles:true,changedTouches:[touch(145+dx)]}));
+      },dx);
+    };
     const checkDirectory=async()=>{
       const cards=page.locator("#votos [data-provider]");
       const siteLabel={es:"sitios para votar",en:"voting sites",pt:"sites para votar"}[lang];
@@ -87,8 +116,24 @@ try {
       assert.equal(await page.locator("#votos [data-provider] ~ a").count(),0,"No secondary links on voting cards");
     };
     await checkDirectory();
+    assert.equal(await visible.evaluateAll(nodes=>nodes.filter(n=>n.getBoundingClientRect().top===nodes[0].getBoundingClientRect().top).length),pageSize/3);
+    await checkPages(voteDirectory.map(s=>s.key));
+    if(width<640){
+      await swipe(-100);
+      await card(voteDirectory[pageSize].key).waitFor();
+      await swipe(100);
+      await card("topg").waitFor();
+      assert.equal(posts.length,0);
+    }
+    await search.fill("MMORPG");
+    assert.equal(await visible.count(),0);
+    await search.fill("Mu Top 100");
+    assert.equal(await visible.count(),1);
+    assert.equal(await visible.getAttribute("data-provider"),"mutop100");
+    await search.fill("");
     if(popups) {
       for (const site of voteDirectory) {
+        if(!await card(site.key).isVisible())await pageButtons.last().click();
         const slow=site.key==="privateserverindex";
         if(slow)mode="stall";
         const opened=context.waitForEvent("page",{timeout:15000});
@@ -121,7 +166,7 @@ try {
       assert.equal(await page.locator("[data-provider] time").count(),voteDirectory.length);
       if(process.env.VOTE_QA_OUTPUT)await page.locator('#votos').screenshot({path:process.env.VOTE_QA_OUTPUT+"/"+width+".png",animations:"disabled"});
       assert.deepEqual(errors,[]);
-      console.log("PASS one grid,",siteCount,"destinations, slow connection, retry, clean cards, credits and timers");
+      console.log("PASS paged grid,",siteCount,"destinations, slow connection, retry, clean cards, credits and timers");
       await context.close();
       continue;
     }
@@ -167,19 +212,18 @@ try {
     const second=await context.newPage();
     await second.goto(base+"/votar",{waitUntil:"domcontentloaded"});
     await second.locator("[data-provider=topg][data-cooldown=true]").waitFor();
+    await second.locator('#votos input[type=text]').fill("x100top");
     await second.locator("[data-provider=x100top]").click();
     await second.locator("[data-provider=x100top][data-cooldown=true]").waitFor();
     await page.bringToFront();
-    await waitForCoin("x100top");
+    await page.locator('[data-provider=x100top][data-cooldown=true]').waitFor({state:"attached"});
     await checkDirectory();
     assert.equal(await amount(),"4");
     const filters = page.locator('#votos [role=group][aria-labelledby="vote-sites-title"] button');
-    const visible = page.locator("#votos [data-provider]:visible");
     await filters.nth(1).click();
-    assert.equal(await visible.count(),siteCount-4);
+    await checkPages(voteDirectory.map(s=>s.key).filter(key=>!["topg","gtop100","gametop","x100top"].includes(key)));
     await filters.nth(2).click();
     assert.equal(await visible.count(),4);
-    const search = page.locator('#votos input[type=text]');
     await search.fill("gTop 100");
     assert.equal(await visible.count(),1);
     assert.equal(await visible.getAttribute("data-provider"),"gtop100");
@@ -187,7 +231,7 @@ try {
     assert.equal(await visible.count(),0);
     await search.fill("");
     await filters.first().click();
-    assert.equal(await visible.count(),siteCount);
+    assert.equal(await visible.count(),pageSize);
     assert.equal(await page.locator("#votos [data-provider]").evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)),true);
     assert.equal(await enabled(),siteCount-4);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
