@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { BlobError } from '@vercel/blob';
+import mysql from 'mysql2/promise';
+import { rankingPrize } from '../src/lib/rankings/protocol.ts';
 import { digest } from '../src/lib/voting/protocol.ts';
 import { rankingEligibility } from '../src/lib/rankings/eligibility.ts';
 import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
@@ -298,6 +300,56 @@ function mockSql(){
   }});
   return {run,importCount:()=>imports};
 }
+test('vote rankings authenticate each reader and keep GM status out of the shared cache',async t=>{
+  const config={
+    BLACKOUT_VOTES_STORE_ID:'store_test',VERCEL_ENV:'production',VOTE_CLICKS_ENABLED:'false',
+    RANKINGS_ENABLED:'true', ARMORY_ENABLED:'true', ARMORY_DB_HOST:'localhost', ARMORY_DB_PORT:'3306',
+    ARMORY_DB_USER:'qa', ARMORY_DB_PASSWORD:'qa', BLACKOUT_MYSQL_TLS_PROFILE:''
+  };
+  const original={...process.env};
+  t.after(()=>Object.keys(config).forEach(k=>{
+    if(original[k]==null)delete process.env[k];else process.env[k]=original[k];
+  }));
+  Object.assign(process.env,config);
+  const {run}=mockSql();
+  const archive={read:async()=>{throw new BlobError('unavailable');}};
+  const ledger=webLedger(mysqlVoteStore(archive,votePaths,validateVoteLedger,run,run));
+  await ledger.credit('4',click());
+  const staff=digest('blackout-web-v1:4').toString('hex');
+  const codes=['check','wallet:'+staff].map(tag=>({code:digest('blackout-omit-v1:test:'+tag).toString('hex').slice(0,24)}));
+  let queries=0;
+  t.mock.method(mysql,'createConnection',async()=>({
+    async end(){},
+    async execute(sql,params){
+      if(sql.includes('@@server_uuid AS server_id'))return [[{server_id:'test',live:1}]];
+      if(sql.includes('read_ranking_exclusions()'))return [[codes]];
+      assert.match(sql,/web_vote_read_v1/);
+      queries++;
+      return run(db=>db.execute(sql,params));
+    }
+  }));
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    assert.equal(url,'https://api.blackout-wow.com/api/v1/me/game-account');
+    const token=init.headers.Authorization;
+    if(token==='Bearer expired')return new Response(null,{status:401});
+    return Response.json({accountId:token==='Bearer staff'?4:5,username:'Test'});
+  });
+  const read=token=>ranking(new Request('https://blackout-wow.com/api/rankings?category=votes',
+    {headers:token?{Authorization:'Bearer '+token}:{}}));
+  for(const token of ['staff','player','staff']){
+    const response=await read(token);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('cache-control'),'private, no-store');
+    const body=await response.json();
+    assert.equal(body.voteArchivePending,true);
+    assert.equal(body.viewerExcluded,token==='staff'?true:undefined);
+    assert.deepEqual(body.entries,[]);
+    assert.ok(!JSON.stringify(body).includes(staff));
+  }
+  assert.equal((await read('expired')).status,401);
+  assert.equal((await read()).status,401);
+  assert.equal(queries,votePaths.length);
+});
 test('one atomic import preserves receipts, deadlines and standings and retires Blob',async()=>{
   const {store,api}=setup();
   const first=click();
@@ -335,7 +387,22 @@ test('suspended Blob: durable queue, no fake balance or roster, safe replay, rec
   assert.equal((await reconnect().credit('42',request)).pendingCount,1);
   assert.equal((await reconnect().credit('42',click())).code,'cooldown');
   assert.equal((await reconnect().credit('42',click('gtop100'))).pendingCount,2);
-  await assert.rejects(reconnect().ranking('total'),{code:'pending_archive'});
+  const pending=await reconnect().ranking('total');
+  assert.equal(pending.voteArchivePending,true);
+  assert.equal(pending.state,'partial');
+  assert.equal(pending.entries[0].score,'2');
+  assert.equal(rankingPrize(pending,new Date(now)),null);
+  const monthly=await reconnect().ranking('2026-12');
+  assert.equal(monthly.entries[0].score,'2');
+  assert.equal(monthly.coverage,'account_clicks');
+  assert.equal(rankingPrize(monthly,new Date('2027-01-03')).status,'unconfirmed');
+  assert.equal(rankingPrize({...monthly,state:'ready',fetchedAt:'2027-01-03T00:00:00Z'},new Date('2027-01-03')).winner,null);
+  const hidden=await reconnect().ranking('2026-12',async()=>assert.fail('no staff lookup'),()=>false);
+  assert.equal(hidden.entries.length,0);
+  assert.equal(hidden.trackingSince,null);
+  assert.equal(hidden.lastRecordedAt,null);
+  assert.equal(hidden.voteArchivePending,true);
+  assert.equal((await reconnect().ranking('2026-11')).entries.length,0);
   blocked=false;
   now+=610000;
   const recovered=await reconnect().balance('42');
@@ -343,7 +410,29 @@ test('suspended Blob: durable queue, no fake balance or roster, safe replay, rec
   assert.equal(recovered.balance,'2');
   assert.deepEqual(recovered.history.map(r=>r.provider),['TopG','GTop100']);
   assert.equal((await reconnect().credit('42',request)).code,'already_recorded');
-  assert.equal((await reconnect().ranking('total')).entries[0].score,'2');
+  const restored=await reconnect().ranking('total');
+  assert.equal(restored.entries[0].score,'2');
+  assert.equal(restored.voteArchivePending,undefined);
+  assert.equal(restored.state,'ready');
+});
+test('partially restored shards do not give archived accounts a head start',async()=>{
+  const {store,api,tick}=setup();
+  await api.credit('42',click('gtop100'));
+  await api.credit('42',click('topg'));
+  const cut=new Date('2026-12-31T23:59:00Z').getTime();
+  tick(120000);
+  await api.credit('42',click('gametop'));
+  const slot=digest('blackout-web-v1:42')[0]%4;
+  const mixed=webLedger({async read(path) {
+    const row=await store.read(path);
+    if(path===votePaths[slot])row.ledger.archiveThrough=cut;
+    else row.ledger.pendingArchive=true;
+    return row;
+  }},()=>new Date(cut+150000));
+  assert.equal((await mixed.ranking('2026-12')).entries.length,0);
+  assert.equal((await mixed.ranking('2027-01')).entries[0].score,'1');
+  assert.equal((await mixed.ranking('total')).entries[0].score,'1');
+  assert.equal((await api.ranking('total')).entries[0].score,'3');
 });
 test('an incomplete archive or a disconnected database cannot mint a coin or erase wallets',async()=>{
   const {store}=setup();

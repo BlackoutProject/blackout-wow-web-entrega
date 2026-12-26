@@ -11,6 +11,8 @@ export type MonthlyRanking = {
   characterCount?: number;
   prize?: RankingPrize | null;
   voterRoster?: "live" | "2026-12-12" | "unavailable";
+  voteArchivePending?: true;
+  viewerExcluded?: true;
   trackingSince: string | null; lastRecordedAt: string | null; fetchedAt: string;
   state: "ready" | "partial" | "tracking_pending" | "before_tracking";
 };
@@ -92,7 +94,7 @@ export function rankingPrize(data: MonthlyRanking, now: Date): RankingPrize | nu
   if (now.getTime() < closedAt) return { ...plan, status: "open", winner: null };
   const gameSource = data.metric === "playtime" ? data.coverage === "account_hours" && data.groupBy === "account"
     : data.coverage === "tracked_activity" || data.coverage === "counter_samples";
-  const complete = data.state === "ready" && Date.parse(data.fetchedAt) >= closedAt && !data.entries.some(e => e.minimum) &&
+  const complete = !data.voteArchivePending && data.state === "ready" && Date.parse(data.fetchedAt) >= closedAt && !data.entries.some(e => e.minimum) &&
     (data.metric === "votes" ? data.coverage === "account_clicks" : (gameSource &&
       !!data.trackingSince && Date.parse(data.trackingSince) <= monthBounds(data.month).start.getTime() &&
       !!data.lastRecordedAt && Date.parse(data.lastRecordedAt) >= closedAt));

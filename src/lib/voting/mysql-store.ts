@@ -26,6 +26,12 @@ function archiveOffline(error: unknown) {
 }
 
 function reconcile(original: Ledger, pending: Ledger) {
+  // Blob was frozen before the SQL queue was opened. Until all four partitions
+  // recover, old records from faster partitions must not inflate their scores.
+  original.archiveThrough = 0;
+  for (const account of Object.values(original.accounts)) {
+    for (const [at] of account.events) original.archiveThrough = Math.max(original.archiveThrough, at);
+  }
   for (const [hash, wallet] of Object.entries(pending.accounts)) {
     const account = original.accounts[hash] ??= { alias: wallet.alias, events: [] };
     const receipts = new Set(account.events.map(event => event[2]));
@@ -115,7 +121,10 @@ export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
         let history: Ledger;
         try { history = await original(slot); }
         catch (error) {
-          if (!archiveOffline(error)) throw error;
+          // A validated SQL queue is usable even if an archive read timed out
+          // or the provider returned no file. Never merge invalid history.
+          if (!archiveOffline(error) && !(error instanceof VoteError && error.code === "not_ready") &&
+            !(error instanceof Error && ["AbortError", "TimeoutError"].includes(error.name))) throw error;
           retryAfter = now() + retryInterval;
           return row;
         }

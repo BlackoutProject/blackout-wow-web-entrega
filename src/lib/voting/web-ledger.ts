@@ -13,7 +13,7 @@ import type { VoterDirectory } from "../rankings/voter-characters";
 // leaderboard all derive from this same log, with no second write to reconcile.
 type Event = [number, string, string];
 type Wallet = { alias: string; events: Event[] };
-export type Ledger = { version: 1; accounts: Record<string, Wallet>; pendingArchive?: true };
+export type Ledger = { version: 1; accounts: Record<string, Wallet>; pendingArchive?: true; archiveThrough?: number };
 export type Store = {
   read(path: string): Promise<{ ledger: Ledger; etag: string }>;
   replace(path: string, ledger: Ledger, etag: string): Promise<boolean>;
@@ -24,6 +24,7 @@ const activeKeys = new Set<string>(voteDirectory.map(site => site.key));
 
 export function validateVoteLedger(ledger: Ledger) {
   if (ledger?.version !== 1 || (ledger.pendingArchive !== undefined && ledger.pendingArchive !== true) ||
+      (ledger.archiveThrough !== undefined && (!Number.isSafeInteger(ledger.archiveThrough) || ledger.archiveThrough < 0)) ||
       !ledger.accounts || typeof ledger.accounts !== "object" || Array.isArray(ledger.accounts))
     throw new VoteError("invalid_ledger", 503);
   for (const [key, wallet] of Object.entries(ledger.accounts)) {
@@ -134,19 +135,27 @@ export function webLedger(store: Store, clock = () => new Date()) {
       eligible?: (key: string) => boolean): Promise<MonthlyRanking> {
       const now = clock();
       const shards = await Promise.all(votePaths.map(path => store.read(path)));
-      if (shards.some(({ledger}) => ledger.pendingArchive)) throw new VoteError("pending_archive", 503);
+      // The queue contains real, server-timestamped clicks but not yet confirmed
+      // coins. Show only post-cutover activity until ALL partitions reconcile.
+      const partial = shards.some(({ledger}) => ledger.pendingArchive);
+      let firstClick = Infinity, latestClick = 0;
       const rows: { name: string; score: number; key: string }[] = [];
       let first = utcMonth(now);
       for (const { ledger } of shards) {
+        const cutoff = partial && !ledger.pendingArchive ? ledger.archiveThrough ?? Infinity : 0;
         for (const [key, { alias, events }] of Object.entries(ledger.accounts)) {
           // The private accounting audit includes all receipts. The published board
           // excludes staff before calculating months, aliases, prizes or positions.
           if (eligible && !eligible(key)) continue;
           let score = 0;
           for (const [at] of events) {
-            if (at > now.getTime()) continue;
+            if (at <= cutoff || at > now.getTime()) continue;
             const recorded = utcMonth(new Date(at));
-            if (month === "total" || recorded === month) score++;
+            if (month === "total" || recorded === month) {
+              score++;
+              firstClick = Math.min(firstClick, at);
+              latestClick = Math.max(latestClick, at);
+            }
             if (recorded < first) first = recorded;
           }
           if (score) rows.push({ name: alias, score, key });
@@ -173,8 +182,11 @@ export function webLedger(store: Store, clock = () => new Date()) {
       }
       const total = month === "total", period = total ? utcMonth(now) : month;
       return { metric: "votes", month: period, months: monthOptions(first, period, now), entries, voterRoster, groupBy: "account",
-        coverage: total ? "lifetime" : "account_clicks", trackingSince: null,
-        lastRecordedAt: total ? now.toISOString() : null, state: "ready", fetchedAt: now.toISOString() };
+        coverage: total ? "lifetime" : "account_clicks", fetchedAt: now.toISOString(),
+        ...(partial ? { voteArchivePending: true, state: "partial",
+          trackingSince: Number.isFinite(firstClick) ? new Date(firstClick).toISOString() : null,
+          lastRecordedAt: latestClick ? new Date(latestClick).toISOString() : null }
+          : { state: "ready", trackingSince: null, lastRecordedAt: total ? now.toISOString() : null }) };
     },
   };
 }

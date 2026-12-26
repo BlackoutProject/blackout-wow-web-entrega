@@ -4,6 +4,8 @@ import { votePaths, webLedger } from "../src/lib/voting/web-ledger.ts";
 // events, account IDs or rankings. A concurrent click belongs to the next read.
 export async function verifyVoteAccounting(store, clock = () => new Date()) {
   const snapshot = new Map(await Promise.all(votePaths.map(async path => [path, await store.read(path)])));
+  if ([...snapshot.values()].some(({ledger}) => ledger.pendingArchive))
+    throw Error("Vote history pending reconciliation");
   const now = clock();
   const frozen = webLedger({
     read: async path => snapshot.get(path),
