@@ -114,6 +114,7 @@ export function newVoteRequestId(source: Crypto = globalThis.crypto): string {
 }
 export type VoteClickSummary = {
   balance: string | null;
+  award?: {kind: "gift" | "opening"; points: number; at: string};
   // The full balance stays unknown while only post-migration receipts are readable.
   recentBalance?: string;
   recentHistory?: {id:string;provider:string;at:string;points:1;pending:boolean}[];

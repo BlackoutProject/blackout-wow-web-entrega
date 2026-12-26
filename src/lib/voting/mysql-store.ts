@@ -1,4 +1,5 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { BlobError } from "@vercel/blob";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { openArmoryConnection, withArmoryDatabase, type ReadConnection } from "../armory/database";
@@ -29,6 +30,9 @@ function archiveOffline(error: unknown) {
 }
 
 function reconcile(original: Ledger, pending: Ledger) {
+  // Only SQL can issue this adjustment. Preserve it across any subsequent
+  // recovery and keep votes already accepted under the new SQL timers.
+  if (pending.award) original.award = structuredClone(pending.award);
   // Blob was frozen before the SQL queue was opened. Until all four partitions
   // recover, old records from faster partitions must not inflate their scores.
   original.archiveThrough = 0;
@@ -43,7 +47,8 @@ function reconcile(original: Ledger, pending: Ledger) {
       const site = voteDirectory.find(provider => provider.key === key);
       if (!site) throw new VoteError("invalid_ledger", 503);
       const last = account.events.findLast(event => event[1] === key);
-      if (last && nextVoteTime(site.key, new Date(last[0])).getTime() > time) continue;
+      if ((!pending.award || time <= pending.award.issuedAt) &&
+          last && nextVoteTime(site.key, new Date(last[0])).getTime() > time) continue;
       account.events.push([time, key, id]);
       receipts.add(id);
     }
@@ -62,6 +67,8 @@ export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
 
   function parse(slot: number, ledger: Ledger) {
     validate(ledger);
+    if (ledger.award && Object.keys(ledger.award.amounts).some(hash =>
+      parseInt(hash.slice(0, 2), 16) % paths.length !== slot)) throw new VoteError("invalid_ledger", 503);
     for (const [hash, wallet] of Object.entries(ledger.accounts)) {
       if (parseInt(hash.slice(0, 2), 16) % paths.length !== slot ||
         new Set(wallet.events.map(event => event[2])).size !== wallet.events.length)
@@ -72,7 +79,7 @@ export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
 
   async function original(slot: number) {
     const ledger = parse(slot, (await archive.read(paths[slot])).ledger);
-    if (ledger.pendingArchive) throw new VoteError("invalid_ledger", 503);
+    if (ledger.pendingArchive || ledger.award) throw new VoteError("invalid_ledger", 503);
     return ledger;
   }
 
@@ -148,12 +155,7 @@ export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
             return;
           }
           const saved = await load(slot, work => work(db));
-          if (!saved || saved.ledger.pendingArchive || saved.ledger.archiveThrough !== ledger.archiveThrough ||
-              Object.keys(saved.ledger.accounts).length !== Object.keys(ledger.accounts).length ||
-              Object.entries(ledger.accounts).some(([key,wallet]) => {
-                const copy = saved.ledger.accounts[key];
-                return !copy || copy.alias !== wallet.alias || JSON.stringify(copy.events) !== JSON.stringify(wallet.events);
-              })) throw new VoteError("invalid_ledger", 503);
+          if (!saved || !isDeepStrictEqual(saved.ledger, ledger)) throw new VoteError("invalid_ledger", 503);
         }
         await db.query("COMMIT");
       } catch (error) {

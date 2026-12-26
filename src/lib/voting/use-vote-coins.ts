@@ -11,6 +11,11 @@ export class VoteCoinsRequestError extends Error {
 export async function readVoteCoinsResponse(response: Response): Promise<VoteClickSummary> {
   if (response.status === 401) throw new VoteCoinsRequestError("session_expired");
   const data = await response.json();
+  if (data?.award !== undefined && (!data.award || data.balance === null ||
+      typeof data.award.at !== "string" || !Number.isFinite(Date.parse(data.award.at)) ||
+      (data.award.kind === "gift" ? data.award.points !== 100 :
+        data.award.kind !== "opening" || ![150,190,210,230].includes(data.award.points)) ||
+      Number(data.balance) < data.award.points)) throw new VoteCoinsRequestError("temporarily_unavailable");
   const cooldown = response.status === 409 && data?.code === "cooldown";
   if (!response.ok && !cooldown) throw new VoteCoinsRequestError(data?.code || "temporarily_unavailable");
   const recent = typeof data?.recentBalance === "string" && /^\d+$/.test(data.recentBalance) &&

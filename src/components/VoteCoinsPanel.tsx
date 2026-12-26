@@ -11,17 +11,31 @@ import { voteDirectory, type VoteClickSummary } from "@/lib/voting/directory";
 import styles from "./VoteCoinsPanel.module.css";
 import { LeaderboardLink } from "./armory/LeaderboardLink";
 
+const awardCopy = {
+  es: { gift: "Regalo de Blackout", opening: "Saldo inicial asignado" },
+  en: { gift: "Gift from Blackout", opening: "Opening balance" },
+  pt: { gift: "Presente do Blackout", opening: "Saldo inicial" },
+  de: { gift: "Geschenk von Blackout", opening: "Startguthaben" },
+  it: { gift: "Regalo di Blackout", opening: "Saldo iniziale" },
+  ru: { gift: "Подарок от Blackout", opening: "Начальный баланс" },
+};
+
 export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSummary | null; language: string }) {
   const c = voteWalletCopy(language);
+  const award = summary?.award;
   const rows = summary?.balance === null ? summary.recentHistory : summary?.history;
   const pending = queueCopy[resolveAppLanguage(language)].label;
   return <section className={styles.history} aria-label={c.history}>
     <header><ClockCounterClockwise size={21}/><div><h3>{c.history}</h3>{rows && rows.length>=20 && <p>{c.historyNote}</p>}</div></header>
+    {award && <div className={styles.award}>
+      <strong>{awardCopy[resolveAppLanguage(language)][award.kind]} · {award.kind === "gift" ? "+" : ""}{award.points} Vote Coins</strong>
+      <time dateTime={award.at}>{new Date(award.at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time>
+    </div>}
     {rows?.length ? <ol>{rows.map(row => <li key={row.id}>
       {"pending" in row && row.pending ? <span className={styles.review}><Clock size={18} aria-hidden/>{pending}</span> :
         <span className={styles.plus}>+{row.points}</span>}<div><strong>{voteDirectory.find(site => site.key === row.provider)?.name ?? row.provider}</strong>
         <time dateTime={row.at}>{new Date(row.at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time></div>
-    </li>)}</ol> : <p className={styles.empty}>{summary?.balance != null ? c.empty : c.historyUnavailable}</p>}
+    </li>)}</ol> : !award && <p className={styles.empty}>{summary?.balance != null ? c.empty : c.historyUnavailable}</p>}
   </section>;
 }
 

@@ -46,6 +46,10 @@ try {
         if(req.method()==="GET"){
           if(mode==="outage")return route.fulfill({status:503,json:{code:"temporarily_unavailable"}});
           const data=await ledger.balance("1");
+          if(mode==="gift"){
+            data.award={kind:"gift",points:100,at:data.serverNow};
+            data.balance=String(100+Number(data.balance));
+          }
           if(mode==="queued" || mode==="allQueued" || mode==="noRecent") {
             data.balance=null;
             const pending=mode==="noRecent"?[]:mode==="queued"?[voteDirectory[0]]:voteDirectory;
@@ -254,8 +258,15 @@ try {
       await wallet.getByText(queueCopy[lang].missing,{exact:true}).waitFor();
       assert.equal(await wallet.locator('[aria-live="polite"] strong').count(),0);
       assert.deepEqual(await queuedFilters.locator('span').allTextContents(),[String(siteCount),String(siteCount),'0']);
-      mode="allQueued";
+      mode="gift";
       await page.reload({waitUntil:"domcontentloaded"});
+      await wallet.getByText("100",{exact:true}).waitFor();
+      assert.deepEqual(await queuedFilters.locator('span').allTextContents(),[String(siteCount),String(siteCount),'0']);
+      await page.goto(base+"/cuenta#vote-coins",{waitUntil:"domcontentloaded"});
+      await page.locator("#vote-coins").getByText(/\+100 Vote Coins/).waitFor();
+      assert.equal(await page.locator("#vote-coins ol li").count(),0);
+      mode="allQueued";
+      await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
       await waitForCoin("topg");
       assert.deepEqual(await queuedFilters.locator('span').allTextContents(),[String(siteCount),"0",String(siteCount)]);
       assert.equal(await amount(),String(siteCount));

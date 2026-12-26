@@ -495,6 +495,55 @@ test('one returning player recovers every shard; a stale version cannot leave a 
   }
   assert.equal((await reconnect().credit('1',req)).code,'already_recorded');
 });
+test('SQL gifts and opening balances survive voting, a second login and recovery without counting as votes',async()=>{
+  const {store,api}=setup();
+  const accountKey=id=>digest('blackout-web-v1:'+id).toString('hex');
+  await api.credit('8',click('topg'));
+  await api.credit('9',click('topg'));
+  const {run}=mockSql();
+  let blocked=true,now=Date.parse('2027-01-05T05:30:00Z');
+  const source={read:p=>{if(blocked)throw new BlobError('blocked');return store.read(p);}};
+  const reconnect=()=>webLedger(mysqlVoteStore(source,votePaths,validateVoteLedger,run,run,()=>now),()=>new Date(now));
+  const first=click('gtop100');
+  await reconnect().credit('8',first);
+  const awards=Array.from({length:4},()=>({version:1,issuedAt:now,amounts:{}}));
+  for(let id=1;id<=64;id++){
+    const key=accountKey(id);
+    awards[parseInt(key.slice(0,2),16)%4].amounts[key]=({8:230,10:190,11:150,12:210})[id]??100;
+  }
+  await run(async db=>{
+    for(let i=0;i<4;i++){
+      const [[[{revision,document_json}]]]=await db.execute('CALL web_vote_read_v1(?)',[i]);
+      const row=JSON.parse(document_json);
+      row.award=awards[i];
+      await db.execute('CALL web_vote_save_v1(?,?,?)',[i,String(revision),JSON.stringify(row)]);
+    }
+  });
+  now+=2000;
+  for(const [id,points] of [['8',230],['9',100],['10',190],['11',150],['12',210]]){
+    const balance=await reconnect().balance(id);
+    assert.equal(balance.balance,String(points));
+    assert.equal(balance.award.kind,points===100?'gift':'opening');
+    assert.equal(balance.award.points,points);
+    assert.deepEqual(await readVoteCoinsResponse(Response.json(balance)),JSON.parse(JSON.stringify(balance)));
+    assert.equal(balance.providers.filter(s=>s.nextVoteAt).length,id==='8'?1:0);
+  }
+  assert.equal((await reconnect().balance('65')).balance,'0');
+  assert.equal((await reconnect().ranking('total')).entries.length,1);
+  assert.equal((await reconnect().credit('8',first)).code,'already_recorded');
+  assert.equal((await reconnect().credit('8',click('gtop100'))).code,'cooldown');
+  const after=click('topg');
+  assert.equal((await reconnect().credit('8',after)).balance,'231');
+  assert.equal((await reconnect().credit('9',click())).balance,'101');
+  assert.deepEqual((await reconnect().ranking('total')).entries.map(e=>e.score),['2','1']);
+  blocked=false;
+  now+=660000;
+  assert.equal((await reconnect().balance('8')).balance,'231');
+  assert.equal((await reconnect().balance('9')).balance,'102');
+  assert.equal((await reconnect().credit('8',after)).code,'already_recorded');
+  assert.deepEqual((await reconnect().ranking('total')).entries.map(e=>e.score),['3','2']);
+  assert.equal((await reconnect().balance('12')).balance,'210');
+});
 test('partially restored shards do not give archived accounts a head start',async()=>{
   const {store,api,tick}=setup();
   await api.credit('42',click('gtop100'));
