@@ -15,7 +15,7 @@ type Event = [number, string, string];
 type Wallet = { alias: string; events: Event[] };
 // A frozen set of recipients, independent of votes. Signing up later cannot
 // earn a gift. A restored balance is a floor at issuance, never a second gift.
-type Award = { version: 1; issuedAt: number; amounts: Record<string, number> };
+type Award = { version: 1; issuedAt: number; amounts: Record<string, number>; openingGiftAt?: number };
 export type Ledger = { version: 1; accounts: Record<string, Wallet>; pendingArchive?: true; queueSince?: number; archiveThrough?: number; award?: Award };
 export type Store = {
   read(path: string): Promise<{ ledger: Ledger; etag: string }>;
@@ -33,7 +33,9 @@ export function validateVoteLedger(ledger: Ledger) {
     throw new VoteError("invalid_ledger", 503);
   const award = ledger.award;
   if (award !== undefined && (award?.version !== 1 || !Number.isSafeInteger(award.issuedAt) ||
-      award.issuedAt <= 0 || !award.amounts || typeof award.amounts !== "object" || Array.isArray(award.amounts) ||
+      award.issuedAt <= 0 || (award.openingGiftAt !== undefined &&
+        (!Number.isSafeInteger(award.openingGiftAt) || award.openingGiftAt < award.issuedAt)) ||
+      !award.amounts || typeof award.amounts !== "object" || Array.isArray(award.amounts) ||
       !Object.keys(award.amounts).length || Object.entries(award.amounts).some(([key,points]) =>
         !/^[0-9a-f]{64}$/.test(key) || ![100,150,190,210,230].includes(points))))
     throw new VoteError("invalid_ledger", 503);
@@ -81,7 +83,10 @@ function summary(accountKey: string, now: Date, ledger: Ledger): VoteClickSummar
   const amount = award?.amounts[accountKey];
   const opening = award && amount && amount !== 100;
   const previous = opening ? events.filter(([at]) => at <= award.issuedAt).length : 0;
-  const balance = events.length + Math.max(0, (amount ?? 0) - previous);
+  // The one-time gift is separate from the opening floor so that recovered
+  // receipts can never absorb it or duplicate a regular recipient's gift.
+  const giftAt = opening && award.openingGiftAt;
+  const balance = events.length + Math.max(0, (amount ?? 0) - previous) + (giftAt ? 100 : 0);
   const pendingCount = pending ? events.filter(([at,key]) => needsArchive(ledger,at,key)).length : 0;
   const history = events.slice(-20).reverse().map(([at, key], index) => ({
     id: String(events.length - index), provider: voteHistoryNames.get(key)!,
@@ -102,6 +107,7 @@ function summary(accountKey: string, now: Date, ledger: Ledger): VoteClickSummar
     } : { balance: String(balance), alias: wallet?.alias }),
     ...(award && amount ? { award: {
       kind: opening ? "opening" as const : "gift" as const, points: amount, at: new Date(award.issuedAt).toISOString(),
+      ...(giftAt ? {giftAt: new Date(giftAt).toISOString()} : {}),
     } } : {}),
     serverNow: now.toISOString(),
     history: pending ? [] : history,

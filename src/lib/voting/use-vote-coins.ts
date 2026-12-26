@@ -15,7 +15,11 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
       typeof data.award.at !== "string" || !Number.isFinite(Date.parse(data.award.at)) ||
       (data.award.kind === "gift" ? data.award.points !== 100 :
         data.award.kind !== "opening" || ![150,190,210,230].includes(data.award.points)) ||
-      Number(data.balance) < data.award.points)) throw new VoteCoinsRequestError("temporarily_unavailable");
+      (data.award.giftAt !== undefined && (data.award.kind !== "opening" ||
+        typeof data.award.giftAt !== "string" || !Number.isFinite(Date.parse(data.award.giftAt)) ||
+        Date.parse(data.award.giftAt) < Date.parse(data.award.at))) ||
+      Number(data.balance) < data.award.points + (data.award.giftAt ? 100 : 0)))
+    throw new VoteCoinsRequestError("temporarily_unavailable");
   const cooldown = response.status === 409 && data?.code === "cooldown";
   if (!response.ok && !cooldown) throw new VoteCoinsRequestError(data?.code || "temporarily_unavailable");
   const recent = typeof data?.recentBalance === "string" && /^\d+$/.test(data.recentBalance) &&

@@ -27,6 +27,10 @@ export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSumm
   const pending = queueCopy[resolveAppLanguage(language)].label;
   return <section className={styles.history} aria-label={c.history}>
     <header><ClockCounterClockwise size={21}/><div><h3>{c.history}</h3>{rows && rows.length>=20 && <p>{c.historyNote}</p>}</div></header>
+    {award?.giftAt && <div className={styles.award}>
+      <strong>{awardCopy[resolveAppLanguage(language)].gift} · +100 Vote Coins</strong>
+      <time dateTime={award.giftAt}>{new Date(award.giftAt).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time>
+    </div>}
     {award && <div className={styles.award}>
       <strong>{awardCopy[resolveAppLanguage(language)][award.kind]} · {award.kind === "gift" ? "+" : ""}{award.points} Vote Coins</strong>
       <time dateTime={award.at}>{new Date(award.at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time>

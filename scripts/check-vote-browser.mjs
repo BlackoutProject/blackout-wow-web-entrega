@@ -50,6 +50,10 @@ try {
             data.award={kind:"gift",points:100,at:data.serverNow};
             data.balance=String(100+Number(data.balance));
           }
+          if(mode==="openingGift"){
+            data.award={kind:"opening",points:230,at:data.serverNow,giftAt:data.serverNow};
+            data.balance="330";
+          }
           if(mode==="queued" || mode==="allQueued" || mode==="noRecent") {
             data.balance=null;
             const pending=mode==="noRecent"?[]:mode==="queued"?[voteDirectory[0]]:voteDirectory;
@@ -265,6 +269,13 @@ try {
       await page.goto(base+"/cuenta#vote-coins",{waitUntil:"domcontentloaded"});
       await page.locator("#vote-coins").getByText(/\+100 Vote Coins/).waitFor();
       assert.equal(await page.locator("#vote-coins ol li").count(),0);
+      mode="openingGift";
+      await page.reload({waitUntil:"domcontentloaded"});
+      const credited=page.locator("#vote-coins");
+      await credited.getByText("330",{exact:true}).waitFor();
+      assert.equal(await credited.getByText(/\+100 Vote Coins/).count(),1);
+      assert.equal(await credited.getByText(/230 Vote Coins/).count(),1);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       mode="allQueued";
       await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
       await waitForCoin("topg");

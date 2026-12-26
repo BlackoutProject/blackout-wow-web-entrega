@@ -536,13 +536,27 @@ test('SQL gifts and opening balances survive voting, a second login and recovery
   assert.equal((await reconnect().credit('8',after)).balance,'231');
   assert.equal((await reconnect().credit('9',click())).balance,'101');
   assert.deepEqual((await reconnect().ranking('total')).entries.map(e=>e.score),['2','1']);
+  await run(async db=>{
+    for(let i=0;i<4;i++){
+      const [[[{revision,document_json}]]]=await db.execute('CALL web_vote_read_v1(?)',[i]);
+      const row=JSON.parse(document_json);
+      row.award.openingGiftAt=now;
+      await db.execute('CALL web_vote_save_v1(?,?,?)',[i,String(revision),JSON.stringify(row)]);
+    }
+  });
+  for(const [id,points] of [['8',331],['9',101],['10',290],['11',250],['12',310],['65',0]]){
+    const data=await readVoteCoinsResponse(Response.json(await reconnect().balance(id)));
+    assert.equal(data.balance,String(points));
+    assert.equal(!!data.award?.giftAt,points>=250);
+  }
+  assert.deepEqual((await reconnect().ranking('total')).entries.map(e=>e.score),['2','1']);
   blocked=false;
   now+=660000;
-  assert.equal((await reconnect().balance('8')).balance,'231');
+  assert.equal((await reconnect().balance('8')).balance,'331');
   assert.equal((await reconnect().balance('9')).balance,'102');
   assert.equal((await reconnect().credit('8',after)).code,'already_recorded');
   assert.deepEqual((await reconnect().ranking('total')).entries.map(e=>e.score),['3','2']);
-  assert.equal((await reconnect().balance('12')).balance,'210');
+  assert.equal((await reconnect().balance('12')).balance,'310');
 });
 test('partially restored shards do not give archived accounts a head start',async()=>{
   const {store,api,tick}=setup();
