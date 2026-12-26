@@ -7,7 +7,7 @@ import { rankingPrize } from '../src/lib/rankings/protocol.ts';
 import { digest } from '../src/lib/voting/protocol.ts';
 import { rankingEligibility } from '../src/lib/rankings/eligibility.ts';
 import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
-import { webLedger, configuredWebLedger, validateVoteLedger, votePaths, writeVersion } from '../src/lib/voting/web-ledger.ts';
+import { webLedger, configuredWebLedger, validateVoteLedger, votePaths, privateStore } from '../src/lib/voting/web-ledger.ts';
 import { mysqlVoteStore } from '../src/lib/voting/mysql-store.ts';
 import { latestSummary, readVoteCoinsResponse } from '../src/lib/voting/use-vote-coins.ts';
 import { walletDisplay } from '../src/lib/voting/wallet-copy.ts';
@@ -17,14 +17,15 @@ import { GET as ranking } from '../src/app/api/rankings/route.ts';
 import { verifyVoteAccounting } from './verify-vote-accounting.mjs';
 
 const click = (provider='topg') => ({ provider, requestId:randomUUID() });
-test('conditional writes use a matching strong version and reject stale weak reads',async()=>{
-  const unexpected = async()=>{ throw Error('unexpected metadata lookup'); };
-  assert.equal(await writeVersion('"one"',unexpected),'"one"');
-  assert.equal(await writeVersion('W/"one"',async()=>({etag:'"one"'})),'"one"');
-  assert.equal(await writeVersion('W/"one"',async()=>({etag:'"newer"'})),null);
-  assert.equal(await writeVersion('W/"one"',async()=>({etag:'W/"one"'})),null);
-  assert.equal(await writeVersion('W/"one"',async()=>({etag:''})),null);
-  await assert.rejects(writeVersion('',unexpected),{code:'invalid_ledger'});
+test('frozen private archive is read-only and untracked wallets never show a zero balance',()=>{
+  assert.equal(privateStore('store_test').replace,undefined);
+  const noHistory={balance:null,recentBalance:'0',pendingCount:0};
+  for(const lang of ['es','pt','en','de','it','ru']) {
+    const display=walletDisplay(noHistory,lang);
+    assert.equal(display.amount,null);
+    assert.ok(display.note);
+    assert.equal(walletDisplay({balance:'0'},lang).amount,'0');
+  }
 });
 function setup() {
   let time = Date.parse('2026-12-31T23:59:00Z');
@@ -281,9 +282,15 @@ test('a live link takes precedence, a character without a link cannot inherit a 
   assert.equal(calls,2);
 });
 function mockSql(){
-  const rows=new Map();
+  let rows=new Map(), prior;
   let imports=0;
-  const run=fn=>fn({async execute(sql,params) {
+  const run=fn=>fn({async query(command) {
+    if(command==='START TRANSACTION'){assert.equal(prior,undefined);prior=structuredClone(rows);return;}
+    assert.ok(prior);
+    if(command==='ROLLBACK')rows=prior;
+    else assert.equal(command,'COMMIT');
+    prior=undefined;
+  },async execute(sql,params) {
     const [slot,revision,document]=params;
     if(sql.includes('web_vote_read_v1'))return [[rows.has(slot)?[structuredClone(rows.get(slot))]:[]]];
     if(sql.includes('web_vote_import_v1')){
@@ -299,7 +306,7 @@ function mockSql(){
     row.document_json=document;row.revision++;
     return [{affectedRows:1}];
   }});
-  return {run,importCount:()=>imports};
+  return {run,importCount:()=>imports,snapshot:()=>structuredClone(rows)};
 }
 test('vote rankings authenticate each reader and keep GM status out of the shared cache',async t=>{
   const config={
@@ -455,6 +462,38 @@ test('new coins count after the archive cooldown, even before recovery, and neve
   assert.equal(latestSummary(restored,fresh),restored);
   assert.deepEqual(restored.history.map(r=>r.provider),['GTop100','TopG','GTop100']);
   await assert.rejects(readVoteCoinsResponse(Response.json({...fresh,recentHistory:[]})));
+});
+test('one returning player recovers every shard; a stale version cannot leave a partial restore',async()=>{
+  const {store,api}=setup();
+  const old=new Map();
+  for(let n=1;n<=64;n++){const id=String(n);old.set(id,await api.credit(id,click('topg')));}
+  const {run,snapshot}=mockSql();
+  let now=Date.parse('2027-01-03T00:00:00Z'),blocked=true,conflict=false;
+  const source={read:p=>{if(blocked)throw new BlobError('blocked');return store.read(p);}};
+  const save=fn=>run(db=>fn({...db,execute:(sql,args)=>{
+    if(conflict&&sql.includes('web_vote_save')&&args[0]===3)return [{affectedRows:0}];
+    return db.execute(sql,args);
+  }}));
+  const reconnect=()=>webLedger(mysqlVoteStore(source,votePaths,validateVoteLedger,run,save,()=>now),()=>new Date(now));
+  const req=click('gtop100');
+  await reconnect().credit('1',req);
+  const before=snapshot();
+  blocked=false;
+  conflict=true;
+  now+=660000;
+  assert.equal((await reconnect().balance('1')).balance,null);
+  assert.deepEqual(snapshot(),before);
+  conflict=false;
+  assert.equal((await reconnect().balance('1')).balance,'2');
+  assert.equal(snapshot().size,4);
+  for(const row of snapshot().values())assert.equal(JSON.parse(row.document_json).pendingArchive,undefined);
+  blocked=true;
+  for(const [id,prior] of old){
+    const data=await reconnect().balance(id);
+    assert.equal(data.alias,prior.alias);
+    assert.equal(data.balance,id==='1'?'2':'1');
+  }
+  assert.equal((await reconnect().credit('1',req)).code,'already_recorded');
 });
 test('partially restored shards do not give archived accounts a head start',async()=>{
   const {store,api,tick}=setup();

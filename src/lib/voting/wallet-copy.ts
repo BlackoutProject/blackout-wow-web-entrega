@@ -102,6 +102,7 @@ export function walletDisplay(summary: VoteClickSummary | null, language: string
   if (!summary || summary.balance !== null) return { amount: summary?.balance, label: "", note: "" };
   const count = summary.pendingCount ?? 0;
   const recent = summary.recentBalance ?? "0";
+  if (!count && recent === "0") return { amount: null, label: "", note: text.missing };
   const pendingOnly = count > 0 && recent === "0";
   return {
     amount: pendingOnly ? String(count) : recent,

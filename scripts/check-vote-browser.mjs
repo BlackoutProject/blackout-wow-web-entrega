@@ -46,9 +46,9 @@ try {
         if(req.method()==="GET"){
           if(mode==="outage")return route.fulfill({status:503,json:{code:"temporarily_unavailable"}});
           const data=await ledger.balance("1");
-          if(mode==="queued" || mode==="allQueued") {
+          if(mode==="queued" || mode==="allQueued" || mode==="noRecent") {
             data.balance=null;
-            const pending=mode==="queued"?[voteDirectory[0]]:voteDirectory;
+            const pending=mode==="noRecent"?[]:mode==="queued"?[voteDirectory[0]]:voteDirectory;
             data.pendingCount=pending.length;
             data.recentBalance="0";
             data.recentHistory=pending.slice(-20).reverse().map((s,i)=>({
@@ -249,6 +249,11 @@ try {
     assert.deepEqual(await queuedFilters.locator('span').allTextContents(),[String(matches),String(matches-1),'1']);
     await search.fill('');
     if(lang==="es" || lang==="en"){
+      mode="noRecent";
+      await page.reload({waitUntil:"domcontentloaded"});
+      await wallet.getByText(queueCopy[lang].missing,{exact:true}).waitFor();
+      assert.equal(await wallet.locator('[aria-live="polite"] strong').count(),0);
+      assert.deepEqual(await queuedFilters.locator('span').allTextContents(),[String(siteCount),String(siteCount),'0']);
       mode="allQueued";
       await page.reload({waitUntil:"domcontentloaded"});
       await waitForCoin("topg");

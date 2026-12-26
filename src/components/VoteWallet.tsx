@@ -88,8 +88,10 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
       <div className={styles.amount}>
         <p>{display.label || c.balance}</p>
         <div aria-live="polite" aria-atomic="true">
-          <strong>{display.amount != null ? BigInt(display.amount).toLocaleString(language) : "—"}</strong>{" "}
-          <span>{display.amount === "1" ? "Vote Coin" : "Vote Coins"}</span>
+          {display.amount == null && display.note ? display.note : <>
+            <strong>{display.amount != null ? BigInt(display.amount).toLocaleString(language) : "—"}</strong>{" "}
+            <span>{display.amount === "1" ? "Vote Coin" : "Vote Coins"}</span>
+          </>}
         </div>
       </div>
       <Link className={styles.history} href="/cuenta#vote-coins">{c.link}<ArrowRight size={16} aria-hidden="true"/></Link>
@@ -101,7 +103,7 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
     {status ? <div className={styles.status} role="status">{status}
       {failed && <button type="button" onClick={onRefresh} disabled={busy}>{retry}</button>}
     </div> : summary && <>
-      {display.note && <div className={styles.status} role="status">{display.note}</div>}
+      {display.amount != null && display.note && <div className={styles.status} role="status">{display.note}</div>}
       {site && latest && !("pending" in latest && latest.pending) && next && remaining(next) > 0 &&
         <div className={styles.receipt} key={latest.id} role="status">
           <CheckCircle weight="fill" size={20} aria-hidden/>

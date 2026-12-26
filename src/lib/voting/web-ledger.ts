@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { BlobPreconditionFailedError, get, head, put } from "@vercel/blob";
+import { get } from "@vercel/blob";
 import { monthOptions, rankedEntries, utcMonth, type MonthlyRanking } from "../rankings/protocol";
 import { parseClick, voteHistoryNames } from "./clicks";
 import { nextVoteTime } from "./cooldowns";
@@ -40,16 +40,9 @@ export function validateVoteLedger(ledger: Ledger) {
   return ledger;
 }
 
-// A compressed HTTP response can have a weak validator. Only use the strong
-// version for conditional writes, and never attach a newer tag to older data.
-export async function writeVersion(etag: string, metadata: () => Promise<{ etag: string }>) {
-  if (!etag) throw new VoteError("invalid_ledger", 503);
-  if (!etag.startsWith("W/")) return etag;
-  const { etag: original } = await metadata();
-  return original && !original.startsWith("W/") && etag === "W/" + original ? original : null;
-}
-
-export function privateStore(storeId: string): Store {
+// All four files in Blackout's frozen archive were populated at cutover.
+// The web app can read them but has no operation to overwrite any of them.
+export function privateStore(storeId: string): Pick<Store, "read"> {
   const options = { access: "private" as const, storeId };
   return {
     async read(path) {
@@ -57,19 +50,9 @@ export function privateStore(storeId: string): Store {
         headers: { "accept-encoding": "identity" } });
       // Missing data must never silently become a new zero balance.
       if (!result || result.statusCode !== 200 || !result.blob.etag) throw new VoteError("not_ready", 503);
-      return { ledger: validateVoteLedger(await new Response(result.stream).json()), etag: result.blob.etag };
-    },
-    async replace(path, ledger, etag) {
-      const version = await writeVersion(etag, () => head(path, { storeId }));
-      if (!version) return false;
-      try {
-        await put(path, JSON.stringify(ledger), { ...options, contentType: "application/json",
-          addRandomSuffix: false, allowOverwrite: true, ifMatch: version });
-        return true;
-      } catch (error) {
-        if (error instanceof BlobPreconditionFailedError) return false;
-        throw error;
-      }
+      const ledger = validateVoteLedger(await new Response(result.stream).json());
+      if (!Object.values(ledger.accounts).some(wallet => wallet.events.length)) throw new VoteError("not_ready", 503);
+      return { ledger, etag: result.blob.etag };
     },
   };
 }
