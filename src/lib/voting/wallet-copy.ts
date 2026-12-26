@@ -87,6 +87,15 @@ const copy = {
   },
 };
 
+export const queueCopy = {
+  es: { label: "Pendiente", note: "Guardamos tus clics. Al recuperar el historial, sumaremos los que cumplan el tiempo de espera." },
+  en: { label: "Pending", note: "Your clicks are saved. Once the history is available, we’ll credit those that meet the cooldown." },
+  pt: { label: "Pendente", note: "Seus cliques estão salvos. Quando o histórico voltar, vamos creditar os que respeitarem o intervalo." },
+  ru: { label: "В очереди", note: "Нажатия сохранены. Когда история станет доступна, мы начислим монеты с учётом времени ожидания." },
+  it: { label: "In attesa", note: "I clic sono salvati. Quando la cronologia tornerà disponibile, accrediteremo quelli che rispettano l’intervallo." },
+  de: { label: "Ausstehend", note: "Deine Klicks sind gespeichert. Sobald der Verlauf verfügbar ist, schreiben wir dir alle gültigen Klicks gut." },
+};
+
 export function voteWalletCopy(language: string) { return copy[resolveAppLanguage(language)]; }
 export function voteWalletError(language: string, code: string | null) {
   const c = voteWalletCopy(language);

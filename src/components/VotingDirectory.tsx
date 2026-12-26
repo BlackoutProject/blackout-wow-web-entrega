@@ -10,7 +10,7 @@ import { reserveVoteTab } from "@/lib/voting/vote-tab";
 import { voteCooldowns } from "@/lib/voting/cooldowns";
 import { recordVoteClick, useVoteCoins, VoteCoinsRequestError } from "@/lib/voting/use-vote-coins";
 import { formatVoteCountdown, useVoteClock } from "@/lib/voting/use-vote-clock";
-import { voteWalletError } from "@/lib/voting/wallet-copy";
+import { queueCopy, voteWalletError } from "@/lib/voting/wallet-copy";
 import { VoteWallet } from "./VoteWallet";
 import { useAuth } from "@/context/AuthContext";
 import styles from "./VotingDirectory.module.css";
@@ -146,6 +146,8 @@ type CardProps = {
   next: string | null;
   seconds: number;
   confirmed: boolean;
+  queue: {label: string; note: string};
+  pendingArchive: boolean;
   hidden: boolean;
   onReceipt: (data: VoteClickSummary) => void;
   onBlocked: (key: Site["key"]) => void;
@@ -153,7 +155,7 @@ type CardProps = {
 
 // RequireAccount already verified the session. A balance request is informational.
 // Each POST independently checks the session and this specific directory's timer.
-const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirmed,hidden,onReceipt,onBlocked}:CardProps) {
+const VoteCard = memo(function VoteCard({site,c,queue,pendingArchive,accessToken,next,seconds,confirmed,hidden,onReceipt,onBlocked}:CardProps) {
   const { refreshSession } = useAuth();
   const [action, setAction] = useState<"idle"|"saving"|"failed"|"session"|"unconfirmed">("idle");
   const pending = useRef<string | null>(null);
@@ -164,7 +166,7 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
   const waiting = !!next;
   const saving = action === "saving";
   const failed = !waiting && (action === "failed" || action === "session" || action === "unconfirmed");
-  const label = checking ? c.checking : waiting ? c.locked : saving ? c.saving : failed ? c.retry : confirmed ? c.point : c.check;
+  const label = checking ? c.checking : waiting ? (pendingArchive ? queue.label : c.locked) : saving ? c.saving : failed ? c.retry : pendingArchive ? c.newTab : confirmed ? c.point : c.check;
 
   useEffect(() => () => {
     request.current?.abort();
@@ -178,9 +180,9 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
     }
   }, [waiting, action]);
 
-  function openSite(credited: boolean) {
+  function openSite(message: string, credited: boolean) {
     try {
-      if (!tab.current?.open(credited)) onBlocked(site.key);
+      if (!tab.current?.open(message, credited)) onBlocked(site.key);
     } catch {
       tab.current?.close();
       onBlocked(site.key);
@@ -206,12 +208,12 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
       pending.current = null;
       onReceipt(data);
       setAction("idle");
-      openSite(true);
+      openSite(data.balance === null ? queue.note : c.saved, data.balance !== null);
     } catch (error) {
       if (!controller.signal.aborted && error instanceof VoteCoinsRequestError && error.message === "credit_unavailable") {
         // Keep the original request ID for a safe retry if the write response was lost.
         setAction("unconfirmed");
-        openSite(false);
+        openSite(c.unconfirmed, false);
         return;
       }
       tab.current?.close();
@@ -250,7 +252,7 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
       </span>
       {checking ? <span id={`vote-countdown-${site.key}`} className={styles.countdown} role="status">{c.checking}</span>
       : waiting ? <span className={styles.countdown} id={`vote-countdown-${site.key}`}>
-        <small><CheckCircle size={14} weight="fill" aria-hidden/>{c.locked}</small>
+        <small>{pendingArchive ? <><Clock size={14} aria-hidden/>{queue.label}</> : <><CheckCircle size={14} weight="fill" aria-hidden/>{c.locked}</>}</small>
         <span className={styles.sr}>{c.wait}</span>
         <time dateTime={`PT${seconds}S`}>{formatVoteCountdown(seconds)}</time>
       </span> : <span className={styles.action} aria-live="polite">
@@ -285,13 +287,15 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
   }, [expired, summary, refresh]);
 
   if (!accessToken) return null;
+  const queue = queueCopy[language], pendingArchive = summary?.balance === null;
   const statusText = wallet.status === "loading" && !summary ? c.loading :
-    wallet.status === "unavailable" ? voteWalletError(language,wallet.error) : "";
+    wallet.status === "unavailable" ? voteWalletError(language,wallet.error) :
+    pendingArchive ? `${queue.label} · ${summary.pendingCount}. ${queue.note}` : "";
 
   const siteCount: number = voteDirectory.length;
   const search = normalize(query.trim());
   const state = new Map(summary?.providers.map(p => [p.key, p.nextVoteAt]));
-  const canFilter = !!summary && wallet.status !== "unavailable";
+  const canFilter = !!summary && !pendingArchive && wallet.status !== "unavailable";
   const active = canFilter ? filter : 0;
   const cards = voteDirectory.map(site => {
     const next = state.get(site.key) ?? null;
@@ -316,7 +320,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
       <header className={styles.heading}>
         <nav className={styles.breadcrumb} aria-label={c.voting}><Link href="/cuenta">{c.home}</Link><CaretRight size={12}/>{c.voting}</nav>
         <h1 id="vote-directory-title">{c.title} <em>Blackout</em></h1>
-        <p>{c.how}</p>
+        {!pendingArchive && <p>{c.how}</p>}
       </header>
       <VoteWallet language={language} summary={summary} remaining={remaining} status={statusText}
         busy={wallet.status === "loading"} failed={wallet.status === "unavailable"} onRefresh={refresh}
@@ -342,7 +346,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
       {counts[active] === 0 && <p role="status" className={styles.empty}>{c.none} <button type="button" onClick={reset}>{c.clear}</button></p>}
       {/* Keep pending requests alive even when a filter hides their buttons. */}
       <div className={styles.grid} id="vote-grid">
-        {cards.map(card => <VoteCard key={card.site.key} site={card.site} c={c} accessToken={accessToken}
+        {cards.map(card => <VoteCard key={card.site.key} site={card.site} c={c} queue={queue} pendingArchive={pendingArchive} accessToken={accessToken}
           hidden={!card.match || (active !== 0 && active !== card.status)} next={card.next} seconds={card.seconds}
           confirmed={wallet.status === "ready" && !card.next} onReceipt={wallet.updateSummary} onBlocked={setBlocked}/>)}
       </div>

@@ -87,7 +87,7 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
       <div className={styles.amount}>
         <p>{c.balance}</p>
         <div aria-live="polite" aria-atomic="true">
-          <strong>{summary ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong>{" "}
+          <strong>{summary?.balance != null ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong>{" "}
           <span>{summary?.balance === "1" ? "Vote Coin" : "Vote Coins"}</span>
         </div>
       </div>

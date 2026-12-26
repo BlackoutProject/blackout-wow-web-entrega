@@ -13,7 +13,10 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
   const data = await response.json();
   const cooldown = response.status === 409 && data?.code === "cooldown";
   if (!response.ok && !cooldown) throw new VoteCoinsRequestError(data?.code || "temporarily_unavailable");
-  if (!data || typeof data.balance !== "string" || !/^\d+$/.test(data.balance) ||
+  const pending = data?.balance === null && Number.isSafeInteger(data.pendingCount) && data.pendingCount >= 0 &&
+    data?.history?.length === 0 && !data.credited;
+  if (!data || (!pending && (typeof data.balance !== "string" || !/^\d+$/.test(data.balance))) ||
+    (response.status === 202 && (!pending || data.code !== "queued")) ||
     !Array.isArray(data.history) || !data.history.every((row: VoteClickSummary["history"][number]) =>
       row && typeof row.id === "string" && typeof row.provider === "string" &&
       typeof row.at === "string" && Number.isFinite(Date.parse(row.at)) && row.points === 1) ||
@@ -32,6 +35,13 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
 // Never undo a confirmed receipt or put back an expired timer for this session.
 export function latestSummary(previous: VoteClickSummary | null, incoming: VoteClickSummary) {
   if (!previous) return incoming;
+  if (previous.balance === null || incoming.balance === null) {
+    if (previous.balance !== null) return previous;
+    if (incoming.balance !== null) return incoming;
+    return (incoming.pendingCount ?? 0) < (previous.pendingCount ?? 0) ||
+      (incoming.pendingCount === previous.pendingCount && Date.parse(incoming.serverNow) < Date.parse(previous.serverNow))
+      ? previous : incoming;
+  }
   const delta = BigInt(incoming.balance) - BigInt(previous.balance);
   return delta < BigInt(0) || (delta === BigInt(0) && Date.parse(incoming.serverNow) < Date.parse(previous.serverNow))
     ? previous : incoming;

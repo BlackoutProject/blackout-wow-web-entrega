@@ -45,6 +45,12 @@ try {
         if(req.method()==="GET"){
           if(mode==="outage")return route.fulfill({status:503,json:{code:"temporarily_unavailable"}});
           const data=await ledger.balance("1");
+          if(mode==="queued") {
+            data.balance=null;
+            data.pendingCount=1;
+            data.history=[];
+            data.providers.find(s=>s.key==="topg").nextVoteAt=new Date(Date.now()+21600000).toISOString();
+          }
           const topg=data.providers.find(site=>site.key==="topg");
           if(mode==="expires") {
             topg.nextVoteAt=new Date(Date.parse(data.serverNow)+1300).toISOString();
@@ -59,6 +65,12 @@ try {
         }
         const body=req.postDataJSON();
         posts.push(body);
+        if(mode==="queue"){
+          const data=await ledger.balance("1");
+          data.providers.find(s=>s.key==="topg").nextVoteAt=new Date(Date.now()+21600000).toISOString();
+          mode="queued";
+          return route.fulfill({status:202,json:{...data,code:"queued",credited:false,balance:null,pendingCount:1,history:[]}});
+        }
         if(mode==="storage") return route.fulfill({status:503,json:{code:"credit_unavailable"}});
         if(mode==="outage" && body.provider==="topg")
           return route.fulfill({status:503,json:{code:"busy"}});
@@ -206,6 +218,15 @@ try {
     assert.equal(await direct.getAttribute("href"),voteDirectory.find(s=>s.key==="topg").url);
     assert.equal(await enabled(),siteCount);
     assert.deepEqual(posts[0],posts[2]);
+    mode="queue";
+    await card("topg").click();
+    await waitForCoin("topg");
+    assert.equal(await amount(),"—","a pending receipt must not overwrite the old balance with zero");
+    assert.equal(await enabled(),siteCount-1);
+    await page.reload({waitUntil:"domcontentloaded"});
+    await waitForCoin("topg");
+    assert.equal(await amount(),"—");
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     mode="slow";
     await page.reload({waitUntil:"domcontentloaded"});
     await card("gtop100").waitFor();

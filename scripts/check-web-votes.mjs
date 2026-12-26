@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { BlobError } from '@vercel/blob';
 import { digest } from '../src/lib/voting/protocol.ts';
 import { rankingEligibility } from '../src/lib/rankings/eligibility.ts';
 import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
@@ -276,13 +277,9 @@ test('a live link takes precedence, a character without a link cannot inherit a 
   await assert.rejects(voterCharacters(Array(11).fill(key),db),/invalid_roster_lookup/);
   assert.equal(calls,2);
 });
-test('one atomic import preserves receipts, deadlines and standings and retires Blob',async()=>{
-  const {store,api}=setup();
-  const first=click();
-  const before=await api.credit('22',first);
+function mockSql(){
   const rows=new Map();
-  let reads=0, imports=0;
-  const archive={read:path=>{reads++;return store.read(path);}};
+  let imports=0;
   const run=fn=>fn({async execute(sql,params) {
     const [slot,revision,document]=params;
     if(sql.includes('web_vote_read_v1'))return [[rows.has(slot)?[structuredClone(rows.get(slot))]:[]]];
@@ -299,10 +296,19 @@ test('one atomic import preserves receipts, deadlines and standings and retires 
     row.document_json=document;row.revision++;
     return [{affectedRows:1}];
   }});
+  return {run,importCount:()=>imports};
+}
+test('one atomic import preserves receipts, deadlines and standings and retires Blob',async()=>{
+  const {store,api}=setup();
+  const first=click();
+  const before=await api.credit('22',first);
+  const {run,importCount}=mockSql();
+  let reads=0;
+  const archive={read:path=>{reads++;return store.read(path);}};
   const target=mysqlVoteStore(archive,votePaths,validateVoteLedger,run,run);
   const live=webLedger(target,()=>new Date(before.serverNow));
   await verifyVoteAccounting(target,()=>new Date(before.serverNow));
-  assert.equal(imports,1);
+  assert.equal(importCount(),1);
   assert.equal((await live.balance('22')).alias,before.alias);
   assert.equal((await live.credit('22',first)).code,'already_recorded');
   assert.equal((await live.credit('22',click())).code,'cooldown');
@@ -311,6 +317,33 @@ test('one atomic import preserves receipts, deadlines and standings and retires 
   assert.equal((await live.balance('22')).balance,'2');
   assert.equal((await live.ranking('total')).entries[0].score,'2');
   assert.equal(reads,4);
+});
+test('suspended Blob: durable queue, no fake balance or roster, safe replay, reconcile with old cooldown',async()=>{
+  const {store,api}=setup();
+  const before=await api.credit('42',click('gtop100'));
+  const {run}=mockSql();
+  let blocked=true, now=Date.parse(before.serverNow)+5000;
+  const source={read:path=>{if(blocked)throw new BlobError('unavailable');return store.read(path);}};
+  const reconnect=()=>webLedger(mysqlVoteStore(source,votePaths,validateVoteLedger,run,run,()=>now),()=>new Date(now));
+  const request=click();
+  const queued=await reconnect().credit('42',request);
+  assert.equal(queued.credited,false);
+  assert.equal(queued.code,'queued');
+  assert.equal(queued.balance,null);
+  assert.equal(queued.pendingCount,1);
+  assert.equal((await readVoteCoinsResponse(Response.json(queued,{status:202}))).pendingCount,1);
+  assert.equal((await reconnect().credit('42',request)).pendingCount,1);
+  assert.equal((await reconnect().credit('42',click())).code,'cooldown');
+  assert.equal((await reconnect().credit('42',click('gtop100'))).pendingCount,2);
+  await assert.rejects(reconnect().ranking('total'),{code:'pending_archive'});
+  blocked=false;
+  now+=610000;
+  const recovered=await reconnect().balance('42');
+  assert.equal(recovered.alias,before.alias);
+  assert.equal(recovered.balance,'2');
+  assert.deepEqual(recovered.history.map(r=>r.provider),['TopG','GTop100']);
+  assert.equal((await reconnect().credit('42',request)).code,'already_recorded');
+  assert.equal((await reconnect().ranking('total')).entries[0].score,'2');
 });
 test('an incomplete archive or a disconnected database cannot mint a coin or erase wallets',async()=>{
   const {store}=setup();

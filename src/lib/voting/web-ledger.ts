@@ -13,7 +13,7 @@ import type { VoterDirectory } from "../rankings/voter-characters";
 // leaderboard all derive from this same log, with no second write to reconcile.
 type Event = [number, string, string];
 type Wallet = { alias: string; events: Event[] };
-export type Ledger = { version: 1; accounts: Record<string, Wallet> };
+export type Ledger = { version: 1; accounts: Record<string, Wallet>; pendingArchive?: true };
 export type Store = {
   read(path: string): Promise<{ ledger: Ledger; etag: string }>;
   replace(path: string, ledger: Ledger, etag: string): Promise<boolean>;
@@ -23,7 +23,8 @@ export const votePaths = Array.from({length: 4}, (_, i) => `votes/v1/${i}.json`)
 const activeKeys = new Set<string>(voteDirectory.map(site => site.key));
 
 export function validateVoteLedger(ledger: Ledger) {
-  if (ledger?.version !== 1 || !ledger.accounts || typeof ledger.accounts !== "object" || Array.isArray(ledger.accounts))
+  if (ledger?.version !== 1 || (ledger.pendingArchive !== undefined && ledger.pendingArchive !== true) ||
+      !ledger.accounts || typeof ledger.accounts !== "object" || Array.isArray(ledger.accounts))
     throw new VoteError("invalid_ledger", 503);
   for (const [key, wallet] of Object.entries(ledger.accounts)) {
     if (!/^[0-9a-f]{64}$/.test(key) || !/^VC-[A-F0-9]{10}$/.test(wallet?.alias) || !Array.isArray(wallet.events))
@@ -50,7 +51,8 @@ export function privateStore(storeId: string): Store {
   const options = { access: "private" as const, storeId };
   return {
     async read(path) {
-      const result = await get(path, { ...options, useCache: false, headers: { "accept-encoding": "identity" } });
+      const result = await get(path, { ...options, useCache: false, abortSignal: AbortSignal.timeout(3500),
+        headers: { "accept-encoding": "identity" } });
       // Missing data must never silently become a new zero balance.
       if (!result || result.statusCode !== 200 || !result.blob.etag) throw new VoteError("not_ready", 503);
       return { ledger: validateVoteLedger(await new Response(result.stream).json()), etag: result.blob.etag };
@@ -70,7 +72,7 @@ export function privateStore(storeId: string): Store {
   };
 }
 
-function summary(wallet: Wallet | undefined, now: Date): VoteClickSummary {
+function summary(wallet: Wallet | undefined, now: Date, pending = false): VoteClickSummary {
   const events = wallet?.events ?? [];
   const latest = new Map<string, number>();
   for (let i = events.length - 1; i >= 0 && latest.size < voteDirectory.length; i--) {
@@ -78,8 +80,9 @@ function summary(wallet: Wallet | undefined, now: Date): VoteClickSummary {
     if (!latest.has(key) && activeKeys.has(key)) latest.set(key, at);
   }
   return {
-    balance: String(events.length), alias: wallet?.alias, serverNow: now.toISOString(),
-    history: events.slice(-20).reverse().map(([at, key], index) => ({
+    ...(pending ? { balance: null, pendingCount: events.length } : { balance: String(events.length), alias: wallet?.alias }),
+    serverNow: now.toISOString(),
+    history: pending ? [] : events.slice(-20).reverse().map(([at, key], index) => ({
       id: String(events.length - index), provider: voteHistoryNames.get(key)!,
       at: new Date(at).toISOString(), points: 1,
     })),
@@ -100,7 +103,7 @@ export function webLedger(store: Store, clock = () => new Date()) {
     async balance(accountId: string) {
       const { path, key } = address(accountId);
       const { ledger } = await store.read(path);
-      return summary(ledger.accounts[key], clock());
+      return summary(ledger.accounts[key], clock(), ledger.pendingArchive);
     },
     async credit(accountId: string, body: unknown) {
       const { provider, requestId } = parseClick(body);
@@ -112,14 +115,16 @@ export function webLedger(store: Store, clock = () => new Date()) {
         const existing = wallet.events.find(event => event[2] === requestId);
         if (existing) {
           if (existing[1] !== provider.key) throw new VoteError("conflicting_click", 409);
-          return { ...summary(wallet, now), credited: false, code: "already_recorded", url: provider.url };
+          return { ...summary(wallet, now, ledger.pendingArchive), credited: false,
+            code: ledger.pendingArchive ? "queued" : "already_recorded", url: provider.url };
         }
         const latest = wallet.events.findLast(event => event[1] === provider.key);
         if (latest && nextVoteTime(provider.key, new Date(latest[0])) > now)
-          return { ...summary(wallet, now), credited: false, code: "cooldown" };
+          return { ...summary(wallet, now, ledger.pendingArchive), credited: false, code: "cooldown" };
         wallet.events.push([now.getTime(), provider.key, requestId]);
         if (await store.replace(path, ledger, etag))
-          return { ...summary(wallet, now), credited: true, code: "credited", url: provider.url };
+          return { ...summary(wallet, now, ledger.pendingArchive), credited: !ledger.pendingArchive,
+            code: ledger.pendingArchive ? "queued" : "credited", url: provider.url };
         // A different request won. Re-read and recheck idempotency and cooldown.
         await new Promise(resolve => setTimeout(resolve, 25 + Math.random() * 75));
       }
@@ -129,6 +134,7 @@ export function webLedger(store: Store, clock = () => new Date()) {
       eligible?: (key: string) => boolean): Promise<MonthlyRanking> {
       const now = clock();
       const shards = await Promise.all(votePaths.map(path => store.read(path)));
+      if (shards.some(({ledger}) => ledger.pendingArchive)) throw new VoteError("pending_archive", 503);
       const rows: { name: string; score: number; key: string }[] = [];
       let first = utcMonth(now);
       for (const { ledger } of shards) {

@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       stage = "database";
       result = await saveDatabaseClick(request, body);
     }
-    return voteJson(result, result.code === "cooldown" ? 409 : 200);
+    return voteJson(result, result.code === "cooldown" ? 409 : result.code === "queued" ? 202 : 200);
   } catch(error) {
     const failure = voteFailure(error);
     if (failure.status >= 500) {

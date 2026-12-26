@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { useAuth } from "@/context/AuthContext";
 import { useVoteCoins } from "@/lib/voting/use-vote-coins";
-import { voteWalletCopy, voteWalletError } from "@/lib/voting/wallet-copy";
+import { queueCopy, voteWalletCopy, voteWalletError } from "@/lib/voting/wallet-copy";
 import { voteDirectory, type VoteClickSummary } from "@/lib/voting/directory";
 import styles from "./VoteCoinsPanel.module.css";
 import { LeaderboardLink } from "./armory/LeaderboardLink";
@@ -31,7 +31,8 @@ export function VoteCoinsPanel({ accessToken, username }: { accessToken: string;
     <div className={styles.overview}>
       <header className={styles.heading}><span className={styles.coin} aria-hidden="true"><Coins size={32} weight="duotone"/></span>
         <div><h2 id="account-vote-coins-title">{c.title}</h2><p>{username ? `${c.account} · ${username}` : c.total}</p></div></header>
-      <div className={styles.balance} aria-live="polite"><strong>{summary ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong></div>
+      <div className={styles.balance} aria-live="polite"><strong>{summary?.balance != null ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong></div>
+      {summary?.balance === null && <p className={styles.warning} role="status">{queueCopy[language].label} · {summary.pendingCount}. {queueCopy[language].note}</p>}
       {status === "loading" && <p className={styles.state} role="status">{c.loading}</p>}
       {summary?.alias && <p className={styles.note}>{c.alias} · {summary.alias}</p>}
       <p className={styles.note}>{c.note}</p>
@@ -41,6 +42,6 @@ export function VoteCoinsPanel({ accessToken, username }: { accessToken: string;
         <button type="button" onClick={() => void refresh()} disabled={status === "loading"}><ArrowClockwise size={16}/>{c.refresh}</button>
       </div>
     </div>
-    <div><VoteCoinsHistory summary={summary} language={language}/><LeaderboardLink votes/></div>
+    <div><VoteCoinsHistory summary={summary?.balance === null ? null : summary} language={language}/><LeaderboardLink votes/></div>
   </section>;
 }

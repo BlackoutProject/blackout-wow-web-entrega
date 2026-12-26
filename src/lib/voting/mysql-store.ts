@@ -1,8 +1,11 @@
 import "server-only";
+import { BlobError } from "@vercel/blob";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { openArmoryConnection, withArmoryDatabase, type ReadConnection } from "../armory/database";
 import { VoteError } from "./protocol";
 import type { Ledger, Store } from "./web-ledger";
+import { voteDirectory } from "./directory";
+import { nextVoteTime } from "./cooldowns";
 
 type Run = <T>(work: (db: ReadConnection) => Promise<T>) => Promise<T>;
 
@@ -12,10 +15,39 @@ const write: Run = async work => {
   finally { await db.end().catch(() => db.destroy()); }
 };
 
+// Avoid probing a suspended archive on every vote. Never cache account data.
+let retryAfter = 0;
+const retryInterval = 10 * 60_000;
+
+// The SDK ships both ESM and CommonJS builds. A BlobError from the other
+// module instance isn't instanceof this constructor, but has the same prefix.
+function archiveOffline(error: unknown) {
+  return error instanceof BlobError || (error instanceof Error && error.message.startsWith("Vercel Blob:"));
+}
+
+function reconcile(original: Ledger, pending: Ledger) {
+  for (const [hash, wallet] of Object.entries(pending.accounts)) {
+    const account = original.accounts[hash] ??= { alias: wallet.alias, events: [] };
+    const receipts = new Set(account.events.map(event => event[2]));
+    for (const [time, key, id] of wallet.events) {
+      if (receipts.has(id)) continue;
+      const site = voteDirectory.find(provider => provider.key === key);
+      if (!site) throw new VoteError("invalid_ledger", 503);
+      const last = account.events.findLast(event => event[1] === key);
+      if (last && nextVoteTime(site.key, new Date(last[0])).getTime() > time) continue;
+      account.events.push([time, key, id]);
+      receipts.add(id);
+    }
+    account.events.sort((a,b) => a[0]-b[0]);
+  }
+  return original;
+}
+
 // SQL is the sole writer after cutover. Blob is a frozen source, never a
 // second place to issue coins if an SQL operation fails or times out.
 export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
-  validate: (value: Ledger) => Ledger, read: Run = withArmoryDatabase, save: Run = write): Store {
+  validate: (value: Ledger) => Ledger, read: Run = withArmoryDatabase, save: Run = write,
+  now: () => number = Date.now): Store {
   let migration: Promise<void> | undefined;
 
   function parse(slot: number, ledger: Ledger) {
@@ -28,11 +60,23 @@ export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
     return ledger;
   }
 
+  async function original(slot: number) {
+    const ledger = parse(slot, (await archive.read(paths[slot])).ledger);
+    if (ledger.pendingArchive) throw new VoteError("invalid_ledger", 503);
+    return ledger;
+  }
+
   async function importArchive() {
-    // Validate every partition before a single atomic INSERT. A partial set,
-    // invalid response or outage must never create zero balances.
-    const snapshot = await Promise.all(paths.map(async (path, index) =>
-      JSON.stringify(parse(index, (await archive.read(path)).ledger))));
+    let snapshot: string[];
+    try {
+      snapshot = await Promise.all(paths.map(async (_, index) => JSON.stringify(await original(index))));
+    } catch (error) {
+      // Only a provider outage permits queueing. Never turn a missing file,
+      // invalid response or corrupt wallet into a zero balance.
+      if (!archiveOffline(error)) throw error;
+      retryAfter = now() + retryInterval;
+      snapshot = paths.map(() => JSON.stringify({version:1, pendingArchive:true, accounts:{}}));
+    }
     try {
       await save(db => db.execute("CALL web_vote_import_v1(?,?,?,?)", snapshot));
     } catch (error) {
@@ -61,11 +105,26 @@ export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
         if (!["ER_SP_DOES_NOT_EXIST","ER_PROCACCESS_DENIED_ERROR"].includes((error as {code:string}).code)) throw error;
         return { ledger: parse(slot, (await archive.read(path)).ledger), etag: "archive" };
       }
-      if (row) return row;
-      migration ??= importArchive().finally(() => { migration = undefined; });
-      await migration;
-      row = await load(slot);
-      if (!row) throw new VoteError("invalid_ledger", 503);
+      if (!row) {
+        migration ??= importArchive().finally(() => { migration = undefined; });
+        await migration;
+        row = await load(slot);
+        if (!row) throw new VoteError("invalid_ledger", 503);
+      }
+      if (row.ledger.pendingArchive && now() >= retryAfter) {
+        let history: Ledger;
+        try { history = await original(slot); }
+        catch (error) {
+          if (!archiveOffline(error)) throw error;
+          retryAfter = now() + retryInterval;
+          return row;
+        }
+        // Never overwrite a simultaneous receipt. A competing writer either
+        // completed recovery, or left another queued event for the next read.
+        await this.replace(path, reconcile(history, row.ledger), row.etag);
+        row = await load(slot);
+        if (!row) throw new VoteError("invalid_ledger", 503);
+      }
       return row;
     },
     async replace(path, ledger, etag) {
