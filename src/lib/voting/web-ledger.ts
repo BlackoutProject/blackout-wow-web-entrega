@@ -75,18 +75,24 @@ function needsArchive(ledger: Ledger, at: number, key: string) {
     at < nextVoteTime(key as VoteDirectoryKey, new Date(ledger.queueSince)).getTime());
 }
 
-function summary(accountKey: string, now: Date, ledger: Ledger): VoteClickSummary {
-  const wallet = ledger.accounts[accountKey];
-  const events = wallet?.events ?? [];
-  const pending = ledger.pendingArchive && !ledger.award;
+// Common to the account panel and the coin board. Recovery can replace part
+// of the opening credit with receipts. The extra gift is always separate.
+function credits(ledger: Ledger, accountKey: string, events: Event[]) {
   const award = ledger.award;
   const amount = award?.amounts[accountKey];
   const opening = award && amount && amount !== 100;
   const previous = opening ? events.filter(([at]) => at <= award.issuedAt).length : 0;
-  // The one-time gift is separate from the opening floor so that recovered
-  // receipts can never absorb it or duplicate a regular recipient's gift.
   const giftAt = opening && award.openingGiftAt;
-  const balance = events.length + Math.max(0, (amount ?? 0) - previous) + (giftAt ? 100 : 0);
+  const adjustment = Math.max(0, (amount ?? 0) - previous);
+  return { award, amount, opening, giftAt, adjustment,
+    balance: events.length + adjustment + (giftAt ? 100 : 0) };
+}
+
+function summary(accountKey: string, now: Date, ledger: Ledger): VoteClickSummary {
+  const wallet = ledger.accounts[accountKey];
+  const events = wallet?.events ?? [];
+  const pending = ledger.pendingArchive && !ledger.award;
+  const {award, amount, opening, giftAt, balance} = credits(ledger, accountKey, events);
   const pendingCount = pending ? events.filter(([at,key]) => needsArchive(ledger,at,key)).length : 0;
   const history = events.slice(-20).reverse().map(([at, key], index) => ({
     id: String(events.length - index), provider: voteHistoryNames.get(key)!,
@@ -158,8 +164,8 @@ export function webLedger(store: Store, clock = () => new Date()) {
       }
       throw new VoteError("busy", 503);
     },
-    async ranking(month: string, resolve?: (keys: string[]) => Promise<VoterDirectory>,
-      eligible?: (key: string) => boolean): Promise<MonthlyRanking> {
+    async ranking(month: string, resolve?: (keys: string[], tied?: string[]) => Promise<VoterDirectory>,
+      eligible?: (key: string) => boolean, basis: "receipts" | "coins" = "receipts"): Promise<MonthlyRanking> {
       const now = clock();
       const shards = await Promise.all(votePaths.map(path => store.read(path)));
       // The missing archive affects only periods overlapping or preceding the
@@ -167,18 +173,32 @@ export function webLedger(store: Store, clock = () => new Date()) {
       const pending = shards.filter(({ledger}) => ledger.pendingArchive);
       const start = pending.length && pending.every(({ledger}) => ledger.queueSince)
         ? new Date(Math.max(...pending.map(({ledger}) => ledger.queueSince!))) : null;
-      const partial = pending.length > 0 && (month === "total" || !start || month <= utcMonth(start));
+      const coins = basis === "coins" && shards.some(({ledger}) => ledger.award);
+      if (coins && shards.some(({ledger}) => !ledger.award)) throw new VoteError("invalid_ledger", 503);
+      const partial = !(coins && month === "total") && pending.length > 0 && (month === "total" || !start || month <= utcMonth(start));
       let firstClick = Infinity, latestClick = 0;
       const rows: { name: string; score: number; key: string }[] = [];
       let first = utcMonth(now);
       for (const { ledger } of shards) {
-        const cutoff = pending.length && !ledger.pendingArchive ? ledger.archiveThrough ?? Infinity : 0;
-        for (const [key, { alias, events }] of Object.entries(ledger.accounts)) {
+        const cutoff = !coins && pending.length && !ledger.pendingArchive ? ledger.archiveThrough ?? Infinity : 0;
+        const keys = new Set(Object.keys(ledger.accounts));
+        if (coins) for (const key of Object.keys(ledger.award!.amounts)) keys.add(key);
+        for (const key of keys) {
           // The private accounting audit includes all receipts. The published board
           // excludes staff before calculating months, aliases, prizes or positions.
           if (eligible && !eligible(key)) continue;
+          const wallet = ledger.accounts[key];
+          const events = wallet?.events ?? [];
           let score = 0;
-          for (const [at] of events) {
+          if (coins) {
+            const {award, adjustment, giftAt, balance} = credits(ledger, key, events);
+            if (month === "total") score = balance;
+            else {
+              if (adjustment && utcMonth(new Date(award!.issuedAt)) === month) score += adjustment;
+              if (giftAt && utcMonth(new Date(giftAt)) === month) score += 100;
+            }
+          }
+          if (!(coins && month === "total")) for (const [at] of events) {
             if (at <= cutoff || at > now.getTime()) continue;
             const recorded = utcMonth(new Date(at));
             if (month === "total" || recorded === month) {
@@ -188,23 +208,35 @@ export function webLedger(store: Store, clock = () => new Date()) {
             }
             if (recorded < first) first = recorded;
           }
-          if (score) rows.push({ name: alias, score, key });
+          if (score) rows.push({ name: wallet?.alias ?? "", score, key });
         }
       }
-      rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-      // Resolve only the winners, after sorting. A name change cannot break a tie
-      // differently, drop an account, or multiply its coins across characters.
-      const entries = rankedEntries(rows);
+      rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
+      // Hundreds of gift recipients can tie at the cutoff without a voting alias.
+      // Resolve that group separately, keeping all higher scores ahead of it.
+      const cutoffScore = coins && rows.length > 10 && rows[9].score === rows[10].score ? rows[9].score : 0;
+      const certain = rows.slice(0,10).filter(row => row.score > cutoffScore);
+      const tied = cutoffScore ? rows.filter(row => row.score === cutoffScore) : [];
+      let directory: VoterDirectory | null = null;
       let voterRoster: MonthlyRanking["voterRoster"];
-      if (resolve && entries.length) {
-        const directory = await resolve(rows.slice(0, entries.length).map(row => row.key)).catch(() => null);
+      if (resolve && rows.length) {
+        directory = await resolve(certain.map(row => row.key), tied.map(row => row.key)).catch(() => null);
         voterRoster = directory?.source ?? "unavailable";
+      }
+      const candidates = [...certain,...tied];
+      if (coins && directory) {
+        const priority = (key: string) => Number(directory?.profiles.get(key)?.guid ?? Number.MAX_SAFE_INTEGER);
+        candidates.sort((a,b) => b.score - a.score || priority(a.key) - priority(b.key));
+      }
+      const top = candidates.slice(0,10);
+      const entries = rankedEntries(top);
+      if (directory) {
         const used = new Set<string>();
         entries.forEach((entry, index) => {
-          const profile = directory?.profiles.get(rows[index].key);
+          const profile = directory?.profiles.get(top[index].key);
           if (!profile || !profile.name || !/^[1-9]\d{0,9}$/.test(profile.guid) || used.has(profile.guid)) return;
           used.add(profile.guid);
-          entry.alias = rows[index].name;
+          if (top[index].name) entry.alias = top[index].name;
           entry.guid = profile.guid;
           entry.name = profile.name;
           entry.classId = profile.class_id;
@@ -212,6 +244,7 @@ export function webLedger(store: Store, clock = () => new Date()) {
       }
       const total = month === "total", period = total ? utcMonth(now) : month;
       return { metric: "votes", month: period, months: monthOptions(first, period, now), entries, voterRoster, groupBy: "account",
+        ...(coins ? { voteCoins: true as const } : {}),
         coverage: total ? "lifetime" : "account_clicks", fetchedAt: now.toISOString(),
         ...(partial ? { voteArchivePending: true, state: "partial",
           voteCoverageStart: start?.toISOString(),

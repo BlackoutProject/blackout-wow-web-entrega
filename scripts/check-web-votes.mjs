@@ -346,13 +346,14 @@ test('guests, GM and player sessions see identical standings with only eligible 
   const fetch=t.mock.method(globalThis,'fetch',async()=>assert.fail('Public rankings must not contact auth or Blob'));
   const read=(token,scope)=>ranking(new Request('https://blackout-wow.com/api/rankings?category=votes'+scope,
     {headers:token?{Authorization:'Bearer '+token}:{}}));
-  for(const scope of ['','&scope=total'])for(const token of [null,'staff','player','expired']){
+  for(const scope of ['','&scope=total','&month='+new Date().toISOString().slice(0,7)])for(const token of [null,'staff','player','expired']){
     // Lifetime standings must keep reading SQL even without an archive binding.
     if(scope)delete process.env.BLACKOUT_VOTES_STORE_ID;
     const response=await read(token,scope);
     assert.equal(response.status,200);
     assert.equal(response.headers.get('cache-control'),'private, no-store');
     const body=await response.json();
+    assert.equal(body.coverage,scope.startsWith('&month=')?'account_clicks':'lifetime');
     assert.equal(body.voteArchivePending,true);
     assert.equal(body.viewerExcluded,undefined);
     assert.deepEqual(body.entries,[{rank:1,name:'Player',guid:'15',classId:6,score:'1'}]);
@@ -499,7 +500,7 @@ test('one returning player recovers every shard; a stale version cannot leave a 
   }
   assert.equal((await reconnect().credit('1',req)).code,'already_recorded');
 });
-test('SQL gifts and opening balances survive voting, a second login and recovery without counting as votes',async()=>{
+test('SQL gifts and opening balances survive voting and recovery without creating receipts',async()=>{
   const {store,api}=setup();
   const accountKey=id=>digest('blackout-web-v1:'+id).toString('hex');
   await api.credit('8',click('topg'));
@@ -554,6 +555,14 @@ test('SQL gifts and opening balances survive voting, a second login and recovery
     assert.equal(!!data.award?.giftAt,points>=250);
   }
   assert.deepEqual((await reconnect().ranking('total')).entries.map(e=>e.score),['2','1']);
+  const allowed=k=>k!==accountKey(8);
+  const byCoins=period=>reconnect().ranking(period,undefined,allowed,'coins');
+  const top=await byCoins('total');
+  assert.equal(top.state,'ready');
+  assert.equal(top.voteCoins,true);
+  assert.deepEqual(top.entries.map(e=>e.score),['310','290','250','101','100','100','100','100','100','100']);
+  assert.deepEqual((await byCoins('2027-01')).entries,top.entries);
+  assert.equal((await byCoins('2026-12')).entries.length,0);
   blocked=false;
   now+=660000;
   assert.equal((await reconnect().balance('8')).balance,'331');
@@ -561,6 +570,43 @@ test('SQL gifts and opening balances survive voting, a second login and recovery
   assert.equal((await reconnect().credit('8',after)).code,'already_recorded');
   assert.deepEqual((await reconnect().ranking('total')).entries.map(e=>e.score),['3','2']);
   assert.equal((await reconnect().balance('12')).balance,'310');
+  assert.deepEqual((await byCoins('total')).entries.map(e=>e.score),['310','290','250','102','100','100','100','100','100','100']);
+  assert.equal((await byCoins('2026-12')).entries[0].score,'1');
+  assert.equal((await byCoins('2027-01')).entries[3].score,'101');
+});
+
+test('coin standings include unclicked accounts, break ties by character, and never publish GM or wallet keys',async()=>{
+  const issuedAt=Date.parse('2026-12-26T09:19:36Z');
+  let time=issuedAt+60000;
+  const keys=Array.from({length:24},(_,i)=>digest('blackout-web-v1:'+(i+1)).toString('hex'));
+  const docs=votePaths.map(()=>({version:1,accounts:{},pendingArchive:true,queueSince:issuedAt-1000,
+    award:{version:1,issuedAt,openingGiftAt:issuedAt+1000,amounts:{}}}));
+  keys.forEach((key,i)=>{
+    const doc=docs[parseInt(key.slice(0,2),16)%4];
+    doc.award.amounts[key]=[230,210,190,150][i]??100;
+    if(i===2)doc.accounts[key]={alias:'VC-123456789A',events:voteDirectory.slice(0,36).map(s=>[time,s.key,randomUUID()])};
+  });
+  const api=webLedger({read:async path=>({ledger:validateVoteLedger(docs[votePaths.indexOf(path)]),etag:'1'}),
+    replace:async()=>assert.fail('read only')},()=>new Date(time));
+  const resolve=async(primary,tied)=>{
+    const selected=[...primary,...tied];
+    assert.ok(!selected.includes(keys[0]));
+    return {source:'live',profiles:new Map(selected.map(k=>{
+      const id=keys.indexOf(k)+1;
+      return [k,{name:'Hero'+id,guid:String(id),class_id:6}];
+    }))};
+  };
+  const ranking=month=>api.ranking(month,resolve,k=>k!==keys[0],'coins');
+  const board=await ranking('total');
+  assert.deepEqual(board.entries.map(e=>e.guid),['3','2','4','5','6','7','8','9','10','11']);
+  assert.deepEqual(board.entries.map(e=>e.score),['326','310','250','100','100','100','100','100','100','100']);
+  for(const entry of board.entries)assert.equal(entry.score,(await api.balance(entry.guid)).balance);
+  assert.ok(keys.every(k=>!JSON.stringify(board).includes(k)));
+  assert.equal((await ranking('2026-12')).entries.length,10);
+  time=Date.parse('2027-01-02T00:00:00Z');
+  assert.equal((await ranking('2027-01')).entries.length,0);
+  assert.deepEqual((await ranking('total')).entries,board.entries);
+  assert.equal(rankingPrize(await ranking('2026-12'),new Date(time)).winner,null);
 });
 test('partially restored shards do not give archived accounts a head start',async()=>{
   const {store,api,tick}=setup();

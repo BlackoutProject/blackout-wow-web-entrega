@@ -29,12 +29,12 @@ try {
         const total = target.searchParams.get("scope") === "total";
         const fetchedAt = new Date().toISOString();
         const month = target.searchParams.get("month") || fetchedAt.slice(0,7);
-        const entries = Array.from({length: total ? 10 : players}, (_,i) => ({
+        const entries = Array.from({length: players}, (_,i) => ({
           rank: i+1, name: "Player" + i, score: String((restored ? 99 : 13) - i)
         }));
         return route.fulfill({ json: {
           metric: "votes", month, months: [month], coverage: total ? "lifetime" : "account_clicks",
-          groupBy: "account", state: restored ? "ready" : "partial", voteArchivePending: !restored,
+          groupBy: "account", voteCoins: true, state: total || restored ? "ready" : "partial", voteArchivePending: !total && !restored,
           voteCoverageStart: restored ? undefined : month + "-01T08:11:35Z",
           trackingSince: null, lastRecordedAt: null, fetchedAt, entries
         }});
@@ -59,6 +59,8 @@ try {
     const rows = board.locator("ol[data-metric=votes] li");
     const vacancies = board.getByText(c.openPosition,{exact:true});
     await rows.nth(9).waitFor();
+    assert.equal(await board.getByRole("button",{name:c.currentBalance,exact:true}).getAttribute("aria-pressed"),"true");
+    await board.getByText(c.coinsTotal,{exact:true}).waitFor();
     assert.equal(await vacancies.count(),10);
     assert.equal(await rows.locator("strong").count(),0);
     await board.locator("a[href='/votar']").waitFor();
@@ -87,15 +89,16 @@ try {
     await rows.nth(9).waitFor();
     assert.deepEqual(await rows.allTextContents(),top);
     await check();
-    await board.getByRole("button",{name:c.total,exact:true}).click();
+    await board.getByRole("button",{name:c.thisMonth,exact:true}).click();
+    await board.getByText(c.coinsMonth,{exact:true}).waitFor();
     await rows.nth(9).waitFor();
-    assert.ok((await rows.first().textContent()).includes(c.categories.votes));
+    assert.ok((await rows.first().textContent()).includes(c.column.votes));
     await check();
     restored = true;
-    await board.getByRole("button",{name:c.refresh,exact:true}).click();
+    await board.getByRole("button",{name:c.currentBalance,exact:true}).click();
     await rows.first().getByText("99",{exact:true}).waitFor();
-    assert.ok((await rows.first().textContent()).includes(c.categories.votes));
-    await board.getByText(c.voteTotal,{exact:true}).waitFor();
+    assert.ok((await rows.first().textContent()).includes(c.column.votes));
+    await board.getByText(c.coinsTotal,{exact:true}).waitFor();
     await check();
     await context.close();
     console.log(lang, width, "OK");
