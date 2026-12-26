@@ -46,8 +46,8 @@ test('every Blackout coin deadline blocks through the last millisecond and opens
   const windows = [
     [90, 'serveurprive privateservernet'],
     [120, 'rankserveur'],
-    [360, 'topg'],
-    [720, 'gametop gamestop200 epictop100 x100top topserver privateserverindex xtremetop100 voterank mmotopforge supremetop100 mmotop100 gtopservers topprivateservers topmmo mutop100 topforge rankmu gameservertop privategameservers elitetop100x silkroadtop'],
+    [360, 'topg toprealms'],
+    [720, 'gametop gamestop200 epictop100 x100top topserver privateserverindex xtremetop100 voterank mmotopforge supremetop100 mmotop100 gtopservers topprivateservers topmmo mutop100 topforge rankmu gameservertop privategameservers elitetop100x silkroadtop topserversgames gamingtoplist servertop100 mmtop200'],
     [1440, 'gtop100 ggserverlist topofmmos rankedprivate privateserverws playserverlist gametoor mtop bestservers etopgames topserverssite'],
   ];
   assert.deepEqual(windows.flatMap(([,keys])=>keys.split(' ')).sort(),voteDirectory.map(s=>s.key).sort());

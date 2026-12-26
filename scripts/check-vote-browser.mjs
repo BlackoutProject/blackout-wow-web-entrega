@@ -133,7 +133,7 @@ try {
     };
     const checkDirectory=async()=>{
       const cards=page.locator("#votos [data-provider]");
-      const siteLabel={es:"sitios para votar",en:"voting sites",pt:"sites para votar",ru:"сайтов для голосования",it:"siti di voto",de:"Abstimmungsseiten"}[lang];
+      const siteLabel={es:"sitios para votar",en:"voting sites",pt:"sites para votar",ru:"сайт для голосования",it:"siti di voto",de:"Abstimmungsseiten"}[lang];
       assert.equal(await page.locator("#vote-sites-title").textContent(), `${await cards.count()} ${siteLabel}`);
       assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.provider)),voteDirectory.map(site=>site.key));
       assert.equal(await cards.evaluateAll(nodes=>new Set(nodes.map(n=>n.parentElement.parentElement)).size),1,
@@ -143,6 +143,9 @@ try {
     };
     await checkDirectory();
     await checkGrid(voteDirectory.map(s=>s.key));
+    for (const [key, hours] of Object.entries({toprealms:6,topserversgames:12,gamingtoplist:12,servertop100:12,mmtop200:12})) {
+      assert.ok((await card(key).innerText()).includes(hours+" h"), key+" interval");
+    }
     await visible.last().scrollIntoViewIfNeeded();
     assert.ok(await visible.last().evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight+1));
     assert.equal(posts.length,0);

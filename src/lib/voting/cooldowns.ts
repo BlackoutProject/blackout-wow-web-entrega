@@ -40,6 +40,11 @@ export const voteCooldowns: Record<VoteDirectoryKey, Rule> = {
   elitetop100x: {hours: 12, source: "https://www.elitetop100x.com/vote/2325"},
   silkroadtop: {hours: 12, source: "https://silkroadtopservers.com/"},
   topserverssite: {hours: 24, daily: true, local: true, source: "https://topservers.site/wow/listings/blackout-wow-255"},
+  toprealms: {hours: 6, source: "https://toprealms.com/vote/blackout-wow-255"},
+  topserversgames: {hours: 12, source: "https://topservers.games/integration"},
+  gamingtoplist: {hours: 12, source: "https://gamingtoplist.net/vote/13"},
+  servertop100: {hours: 12, source: "https://servertop100.com/tos"},
+  mmtop200: {hours: 12, source: "https://mmtop200.com/vote/5437"},
 };
 
 export function nextVoteTime(key: VoteDirectoryKey, latest: Date): Date {

@@ -128,6 +128,11 @@ const marks: Record<Site["key"], string> = {topg:"TG",gtop100:"G¹⁰⁰",gameto
   elitetop100x:"EX",
   silkroadtop:"SR",
   topserverssite:"TSS",
+  toprealms:"TR",
+  topserversgames:"TSG",
+  gamingtoplist:"GTL",
+  servertop100:"S¹⁰⁰",
+  mmtop200:"M²⁰⁰",
 };
 
 function interval(key: Site["key"], c: CardProps["c"]) {
@@ -247,7 +252,7 @@ const VoteCard = memo(function VoteCard({site,c,queue,pendingArchive,accessToken
       aria-describedby={waiting ? `vote-countdown-${site.key}` : failed ? `vote-error-${site.key}` : undefined}>
       <span className={styles.providerMark} aria-hidden="true">{marks[site.key]}</span>
       <span className={styles.provider}>
-        <strong>{site.name.split(/(?<=[a-z])(?=[A-Z])/).map((part, i) =>
+        <strong>{site.name.split(/(?<=[a-z])(?=[A-Z])|(?<=\.)/).map((part, i) =>
           <span key={i}>{i > 0 && <wbr/>}{part}</span>)}</strong>
         <small>{interval(site.key, c)}</small>
       </span>
@@ -267,6 +272,9 @@ const VoteCard = memo(function VoteCard({site,c,queue,pendingArchive,accessToken
 });
 
 const normalize = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+const siteCount: number = voteDirectory.length;
+const ruForm = new Intl.PluralRules("ru").select(siteCount);
+const ruSiteLabel = ruForm === "one" ? copy.ru.site : ruForm === "few" ? "сайта для голосования" : copy.ru.sites;
 
 export function VotingDirectory({accessToken}:{accessToken:string}) {
   const { refreshSession } = useAuth();
@@ -292,7 +300,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
   const statusText = wallet.status === "loading" && !summary ? c.loading :
     wallet.status === "unavailable" ? voteWalletError(language,wallet.error) : "";
 
-  const siteCount: number = voteDirectory.length;
+  const siteLabel = language === "ru" ? ruSiteLabel : siteCount === 1 ? c.site : c.sites;
   const search = normalize(query.trim());
   const state = new Map(summary?.providers.map(p => [p.key, p]));
   // Current deadlines are authoritative even when older coins cannot be read.
@@ -331,7 +339,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
     </div>
 
     <div className={styles.panel}>
-      <h2 className={styles.sr} id="vote-sites-title">{siteCount} {siteCount === 1 ? c.site : c.sites}</h2>
+      <h2 className={styles.sr} id="vote-sites-title">{siteCount} {siteLabel}</h2>
       <div className={styles.tools}>
         <div className={styles.filters} role="group" aria-labelledby="vote-sites-title">
           {c.filters.map((name, i) => <button key={i} type="button" aria-pressed={i === active}

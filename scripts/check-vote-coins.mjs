@@ -84,7 +84,7 @@ test('client rejects missing or duplicate cooldown state and accepts authoritati
 });
 
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,36);
+  assert.equal(voteDirectory.length,41);
   assert.ok(voteDirectory.every(site => ![site.listing,site.url].some(url => /(^|\.)privateservers\.io$/.test(new URL(url).hostname))));
   assert.equal(new Set(voteDirectory.map(p=>new URL(p.url).hostname)).size,voteDirectory.length);
   assert.ok(voteDirectory.every(p=>/^[a-z0-9]{1,32}$/.test(p.key)));
@@ -110,6 +110,11 @@ test('direct voting routes keep a same-site fallback and never carry account par
     elitetop100x: "https://www.elitetop100x.com/vote/2325",
     silkroadtop: "https://silkroadtopservers.com/server.php?id=437",
     topserverssite: "https://topservers.site/wow/listings/blackout-wow-255#listing-overview:~:text=Vote%20for%20this%20listing",
+    toprealms: "https://toprealms.com/vote/blackout-wow-255",
+    topserversgames: "https://topservers.games/vote/67",
+    gamingtoplist: "https://gamingtoplist.net/vote/13",
+    servertop100: "https://servertop100.com/vote/blackoutwow255",
+    mmtop200: "https://mmtop200.com/vote/5437",
   };
   const queries = {privateserverws:"?a=in&u=BlackoutWoW",silkroadtop:"?id=437"};
   for(const {key,url,listing} of voteDirectory){

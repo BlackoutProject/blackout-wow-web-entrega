@@ -101,6 +101,27 @@ export const voteDirectory = [
     // The vote form is on the listing. Browsers without text fragments use the overview.
     url: "https://topservers.site/wow/listings/blackout-wow-255#listing-overview:~:text=Vote%20for%20this%20listing",
   },
+  {
+    key: "toprealms", name: "TopRealms",
+    listing: "https://toprealms.com/s/blackout-wow-255",
+    url: "https://toprealms.com/vote/blackout-wow-255",
+  },
+  {
+    key: "topserversgames", name: "Topservers.games",
+    listing: "https://topservers.games/server/67",
+    url: "https://topservers.games/vote/67",
+  },
+  site("gamingtoplist", "GamingToplist", "https://gamingtoplist.net/vote/13"),
+  {
+    key: "servertop100", name: "ServerTop100",
+    listing: "https://servertop100.com/server/blackoutwow255",
+    url: "https://servertop100.com/vote/blackoutwow255",
+  },
+  {
+    key: "mmtop200", name: "MMTop200",
+    listing: "https://mmtop200.com/details/world-of-warcraft/blackout-wow-255-5437",
+    url: "https://mmtop200.com/vote/5437",
+  },
 ] as const;
 export type VoteDirectoryKey = typeof voteDirectory[number]["key"];
 
