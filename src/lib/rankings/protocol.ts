@@ -12,7 +12,7 @@ export type MonthlyRanking = {
   prize?: RankingPrize | null;
   voterRoster?: "live" | "2026-12-12" | "unavailable";
   voteArchivePending?: true;
-  viewerExcluded?: true;
+  voteCoverageStart?: string;
   trackingSince: string | null; lastRecordedAt: string | null; fetchedAt: string;
   state: "ready" | "partial" | "tracking_pending" | "before_tracking";
 };

@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { authenticatedVoteUser, requireSameOrigin } from "@/lib/voting/service";
 import { voteDatabase } from "@/lib/voting/database";
 import { clickSummary, creditClick, parseClick } from "@/lib/voting/clicks";
@@ -8,7 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
-    const web = configuredWebLedger();
+    const web = configuredWebLedger(after);
     if (web) return voteJson(await web.balance((await requireAccountSession(request)).accountId));
     const user = await authenticatedVoteUser(request,"click");
     return voteJson(await clickSummary(voteDatabase("click"),user));

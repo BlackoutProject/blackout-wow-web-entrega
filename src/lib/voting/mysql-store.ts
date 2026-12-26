@@ -9,6 +9,7 @@ import { voteDirectory } from "./directory";
 import { nextVoteTime } from "./cooldowns";
 
 type Run = <T>(work: (db: ReadConnection) => Promise<T>) => Promise<T>;
+export type DeferRecovery = (work: () => Promise<void>) => void;
 
 const write: Run = async work => {
   const db = await openArmoryConnection();
@@ -61,7 +62,7 @@ function reconcile(original: Ledger, pending: Ledger) {
 // second place to issue coins if an SQL operation fails or times out.
 export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
   validate: (value: Ledger) => Ledger, read: Run = withArmoryDatabase, save: Run = write,
-  now: () => number = Date.now): Store {
+  now: () => number = Date.now, live?: { deferRecovery?: DeferRecovery }): Store {
   let migration: Promise<void> | undefined;
   let recovery: Promise<void> | undefined;
 
@@ -169,6 +170,29 @@ export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
     async read(path) {
       const slot = paths.indexOf(path);
       if (slot < 0) throw new VoteError("invalid_ledger", 503);
+      // Production has already migrated. Never bootstrap an empty wallet or
+      // serve a stale archive if a committed SQL partition becomes unavailable.
+      if (live) {
+        const row = await load(slot);
+        if (!row) throw new VoteError("not_ready", 503);
+        if (row.ledger.pendingArchive && live.deferRecovery && now() >= retryAfter) {
+          // Only an authenticated wallet request schedules a probe. Neither the
+          // public leaderboard nor a user's credit waits for the old provider.
+          retryAfter = now() + retryInterval;
+          try {
+            live.deferRecovery(async () => {
+              try { await recoverAccounts(slot); }
+              catch (error) {
+                if (!archiveOffline(error)) console.warn("Vote archive recovery deferred");
+              }
+            });
+          } catch {
+            // A response without a background task facility still has a valid SQL row.
+            console.warn("Vote archive recovery could not be scheduled");
+          }
+        }
+        return row;
+      }
       let row;
       try { row = await load(slot); }
       catch (error) {

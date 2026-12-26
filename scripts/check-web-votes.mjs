@@ -308,7 +308,7 @@ function mockSql(){
   }});
   return {run,importCount:()=>imports,snapshot:()=>structuredClone(rows)};
 }
-test('vote rankings authenticate each reader and keep GM status out of the shared cache',async t=>{
+test('guests, GM and player sessions see identical standings with only eligible players',async t=>{
   const config={
     BLACKOUT_VOTES_STORE_ID:'store_test',VERCEL_ENV:'production',VOTE_CLICKS_ENABLED:'false',
     RANKINGS_ENABLED:'true', ARMORY_ENABLED:'true', ARMORY_DB_HOST:'localhost', ARMORY_DB_PORT:'3306',
@@ -322,41 +322,43 @@ test('vote rankings authenticate each reader and keep GM status out of the share
   const {run}=mockSql();
   const archive={read:async()=>{throw new BlobError('unavailable');}};
   const ledger=webLedger(mysqlVoteStore(archive,votePaths,validateVoteLedger,run,run));
-  await ledger.credit('4',click());
+  const gmVote=await ledger.credit('4',click());
+  await ledger.credit('4',click('gtop100'));
+  const playerVote=await ledger.credit('5',click());
   const staff=digest('blackout-web-v1:4').toString('hex');
+  const player=digest('blackout-web-v1:5').toString('hex');
   const codes=['check','wallet:'+staff].map(tag=>({code:digest('blackout-omit-v1:test:'+tag).toString('hex').slice(0,24)}));
   let queries=0;
   t.mock.method(mysql,'createConnection',async()=>({
     async end(){},
     async execute(sql,params){
       if(sql.includes('@@server_uuid AS server_id'))return [[{server_id:'test',live:1}]];
+      if(sql.includes('ranking_first_character')){
+        assert.deepEqual(params,[player]);
+        return [[{wallet_key:player,guid:'15',name:'Player',class_id:6}]];
+      }
       if(sql.includes('read_ranking_exclusions()'))return [[codes]];
       assert.match(sql,/web_vote_read_v1/);
       queries++;
       return run(db=>db.execute(sql,params));
     }
   }));
-  t.mock.method(globalThis,'fetch',async(url,init)=>{
-    assert.equal(url,'https://api.blackout-wow.com/api/v1/me/game-account');
-    const token=init.headers.Authorization;
-    if(token==='Bearer expired')return new Response(null,{status:401});
-    return Response.json({accountId:token==='Bearer staff'?4:5,username:'Test'});
-  });
-  const read=token=>ranking(new Request('https://blackout-wow.com/api/rankings?category=votes',
+  const fetch=t.mock.method(globalThis,'fetch',async()=>assert.fail('Public rankings must not contact auth or Blob'));
+  const read=(token,scope)=>ranking(new Request('https://blackout-wow.com/api/rankings?category=votes'+scope,
     {headers:token?{Authorization:'Bearer '+token}:{}}));
-  for(const token of ['staff','player','staff']){
-    const response=await read(token);
+  for(const scope of ['','&scope=total'])for(const token of [null,'staff','player','expired']){
+    const response=await read(token,scope);
     assert.equal(response.status,200);
     assert.equal(response.headers.get('cache-control'),'private, no-store');
     const body=await response.json();
     assert.equal(body.voteArchivePending,true);
-    assert.equal(body.viewerExcluded,token==='staff'?true:undefined);
-    assert.deepEqual(body.entries,[]);
-    assert.ok(!JSON.stringify(body).includes(staff));
+    assert.equal(body.viewerExcluded,undefined);
+    assert.deepEqual(body.entries,[{rank:1,name:'Player',guid:'15',classId:6,score:'1'}]);
+    for(const secret of [staff,player,gmVote.alias,playerVote.alias,'accountId','balance'])
+      assert.ok(!JSON.stringify(body).includes(secret));
   }
-  assert.equal((await read('expired')).status,401);
-  assert.equal((await read()).status,401);
-  assert.equal(queries,votePaths.length);
+  assert.equal(fetch.mock.callCount(),0);
+  assert.equal(queries,2*votePaths.length);
 });
 test('one atomic import preserves receipts, deadlines and standings and retires Blob',async()=>{
   const {store,api}=setup();
@@ -610,8 +612,54 @@ test('production web ledger requires a server-verified session, CSRF check and e
   assert.equal((await GET(new Request(url))).status,401);
   assert.equal((await POST(req(origin,'Bearer expired'))).status,401);
   assert.equal((await POST(req('https://other.example','Bearer expired'))).status,403);
-  assert.equal((await ranking(new Request(origin+'/api/rankings?category=votes'))).status,401);
-  assert.equal((await ranking(new Request(origin+'/api/rankings?category=votes&scope=total'))).status,401);
+  assert.equal((await POST(req(origin,''))).status,401);
   process.env.VOTE_CLICKS_ENABLED='true';
   assert.throws(configuredWebLedger,{code:'not_ready'});
+});
+
+test('live SQL keeps player scores, gifts and timers independent from archive failures',async()=>{
+  const {run,importCount}=mockSql();
+  const queueSince=Date.parse('2026-12-26T08:11:35.563Z');
+  const now=Date.parse('2027-01-10T00:00:00Z');
+  let probes=0;
+  const tasks=[];
+  const archive={read:async()=>{probes++;throw Error('offline');}};
+  const open=(reader=run)=>webLedger(mysqlVoteStore(archive,votePaths,validateVoteLedger,reader,run,
+    ()=>now,{deferRecovery:task=>tasks.push(task)}),()=>new Date(now));
+  await assert.rejects(open().balance('5'),{code:'not_ready'});
+  const denied=async()=>{throw Object.assign(Error(),{code:'ER_PROCACCESS_DENIED_ERROR'});};
+  await assert.rejects(open(denied).balance('5'),{code:'ER_PROCACCESS_DENIED_ERROR'});
+  assert.equal(importCount(),0);
+  const accounts=Array.from({length:50},(_,i)=>digest('blackout-web-v1:'+(i+1)).toString('hex'));
+  const parts=votePaths.map((_,slot)=>JSON.stringify({version:1,queueSince,pendingArchive:true,accounts:{},
+    award:{version:1,issuedAt:queueSince,amounts:Object.fromEntries(accounts.filter(
+      key=>parseInt(key.slice(0,2),16)%4===slot).map(key=>[key,100]))}}));
+  await run(db=>db.execute('CALL web_vote_import_v1(?,?,?,?)',parts));
+  const api=open(), eligible=k=>k!==accounts[3];
+  assert.equal((await api.balance('5')).balance,'100');
+  await api.credit('4',click());
+  assert.deepEqual((await api.ranking('total',undefined,eligible)).entries,[]);
+  const request=click();
+  const paid=await api.credit('5',request);
+  assert.equal(paid.balance,'101');
+  assert.equal(paid.credited,true);
+  assert.equal((await open().credit('5',request)).code,'already_recorded');
+  assert.equal((await open().credit('5',click())).code,'cooldown');
+  const board=await api.ranking('2027-01',undefined,eligible);
+  assert.equal(board.state,'ready');
+  assert.equal(board.voteArchivePending,undefined);
+  assert.deepEqual(board.entries.map(e=>e.score),['1']);
+  const old=await api.ranking('2026-12',undefined,eligible);
+  assert.equal(old.voteCoverageStart,new Date(queueSince).toISOString());
+  assert.equal(old.state,'partial');
+  assert.equal(rankingPrize(old,new Date(now)).winner,null);
+  const all=await api.ranking('total',undefined,eligible);
+  assert.equal(all.state,'partial');
+  assert.deepEqual(all.entries,board.entries);
+  assert.equal(tasks.length,1);
+  assert.equal(probes,0);
+  await tasks[0]();
+  assert.equal(probes,1);
+  assert.equal((await open().balance('5')).balance,'101');
+  assert.equal(tasks.length,1);
 });

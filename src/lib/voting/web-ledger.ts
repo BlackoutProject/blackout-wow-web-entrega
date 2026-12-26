@@ -6,7 +6,7 @@ import { parseClick, voteHistoryNames } from "./clicks";
 import { nextVoteTime } from "./cooldowns";
 import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./directory";
 import { digest, VoteError } from "./protocol";
-import { mysqlVoteStore } from "./mysql-store";
+import { mysqlVoteStore, type DeferRecovery } from "./mysql-store";
 import type { VoterDirectory } from "../rankings/voter-characters";
 
 // Each committed event is worth one coin. Eligibility, balance, history and the
@@ -162,14 +162,17 @@ export function webLedger(store: Store, clock = () => new Date()) {
       eligible?: (key: string) => boolean): Promise<MonthlyRanking> {
       const now = clock();
       const shards = await Promise.all(votePaths.map(path => store.read(path)));
-      // The queue contains real, server-timestamped clicks but not yet confirmed
-      // coins. Show only post-cutover activity until ALL partitions reconcile.
-      const partial = shards.some(({ledger}) => ledger.pendingArchive);
+      // The missing archive affects only periods overlapping or preceding the
+      // cutover. Gifts and opening balances never produce voting receipts.
+      const pending = shards.filter(({ledger}) => ledger.pendingArchive);
+      const start = pending.length && pending.every(({ledger}) => ledger.queueSince)
+        ? new Date(Math.max(...pending.map(({ledger}) => ledger.queueSince!))) : null;
+      const partial = pending.length > 0 && (month === "total" || !start || month <= utcMonth(start));
       let firstClick = Infinity, latestClick = 0;
       const rows: { name: string; score: number; key: string }[] = [];
       let first = utcMonth(now);
       for (const { ledger } of shards) {
-        const cutoff = partial && !ledger.pendingArchive ? ledger.archiveThrough ?? Infinity : 0;
+        const cutoff = pending.length && !ledger.pendingArchive ? ledger.archiveThrough ?? Infinity : 0;
         for (const [key, { alias, events }] of Object.entries(ledger.accounts)) {
           // The private accounting audit includes all receipts. The published board
           // excludes staff before calculating months, aliases, prizes or positions.
@@ -211,6 +214,7 @@ export function webLedger(store: Store, clock = () => new Date()) {
       return { metric: "votes", month: period, months: monthOptions(first, period, now), entries, voterRoster, groupBy: "account",
         coverage: total ? "lifetime" : "account_clicks", fetchedAt: now.toISOString(),
         ...(partial ? { voteArchivePending: true, state: "partial",
+          voteCoverageStart: start?.toISOString(),
           trackingSince: Number.isFinite(firstClick) ? new Date(firstClick).toISOString() : null,
           lastRecordedAt: latestClick ? new Date(latestClick).toISOString() : null }
           : { state: "ready", trackingSince: null, lastRecordedAt: total ? now.toISOString() : null }) };
@@ -219,10 +223,10 @@ export function webLedger(store: Store, clock = () => new Date()) {
 }
 
 // Explicit project-specific configuration. Never fall back to another ledger on an I/O failure.
-export function configuredWebLedger() {
+export function configuredWebLedger(deferRecovery?: DeferRecovery) {
   const id = process.env.BLACKOUT_VOTES_STORE_ID;
   if (!id) return null;
   if (process.env.VERCEL_ENV !== "production" || process.env.VOTE_CLICKS_ENABLED === "true")
     throw new VoteError("not_ready", 503);
-  return webLedger(mysqlVoteStore(privateStore(id), votePaths, validateVoteLedger));
+  return webLedger(mysqlVoteStore(privateStore(id), votePaths, validateVoteLedger, undefined, undefined, Date.now, { deferRecovery }));
 }

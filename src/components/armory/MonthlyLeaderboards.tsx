@@ -3,9 +3,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ArrowClockwise, CalendarDots, CaretDown, Clock, Coins, Info, LockKey, Shield, PawPrint, Sword, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowClockwise, CalendarDots, CaretDown, Clock, Coins, Info, Shield, PawPrint, Sword, Trophy } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
-import { useAuth } from "@/context/AuthContext";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
@@ -16,7 +15,7 @@ import styles from "./MonthlyLeaderboards.module.css";
 const icons = { pvp: Sword, creatures: PawPrint, votes: Coins, playtime: Clock };
 export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const { i18n } = useTranslation(), language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = rankingCopy[language];
-  const { accessToken, isAuthReady, logout, refreshSession } = useAuth(), params = useSearchParams();
+  const params = useSearchParams();
   const [currentMonth, setCurrentMonth] = useState(serverTime.slice(0, 7));
   const offset = useRef(0);
   useEffect(() => {
@@ -53,15 +52,13 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const selectedMonth = total ? returnMonth ?? currentMonth : month;
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; attempt: number; data?: MonthlyRanking; error?: string }>({ key: "", attempt: 0 });
-  const token = metric === "votes" ? accessToken : null;
-  const key = `${metric}:${scope || month}:${token || "public"}`, locked = metric === "votes" && (!isAuthReady || !accessToken);
+  const key = `${metric}:${scope || month}`;
   useEffect(() => {
-    if (invalid || locked) return;
+    if (invalid) return;
     return startArmoryPolling<MonthlyRanking>(async signal => {
       const query = new URLSearchParams(total ? { category: metric, scope: "total" } : { category: metric, month });
-      const read = () => fetch(`/api/rankings?${query}`, { signal, cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : {} });
-      // One bounded retry for transient server/network failures, never for a
-      // rejected session. The polling deadline also covers the second read.
+      const read = () => fetch(`/api/rankings?${query}`, { signal, cache: "no-store", credentials: "omit" });
+      // The polling deadline also covers the single retry.
       let response = await read().catch(() => null);
       if (!response || [502, 503, 504].includes(response.status)) {
         signal.throwIfAborted();
@@ -72,10 +69,6 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       const date = Date.parse(response.headers.get("date") || "");
       if (!signal.aborted && Number.isFinite(date)) offset.current = date - Date.now();
       const body = await response.json();
-      if (!signal.aborted && token && response.status === 401 && body.code === "session_expired") {
-        await refreshSession(token);
-        throw new Error("temporarily_unavailable");
-      }
       if (!response.ok) throw new Error(body.code || "temporarily_unavailable");
       if (body.metric !== metric || (metric === "playtime" && body.groupBy !== "account") ||
         (body.coverage === "lifetime") !== total || (!total && body.month !== month) ||
@@ -83,11 +76,11 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       return body as MonthlyRanking;
     }, response => setResult(previous => {
       if (response.ok) return { key, attempt, data: response.data };
-      if (response.code === "unavailable" && previous.key === key && previous.data?.entries.length && metric !== "votes")
+      if (response.code === "unavailable" && previous.key === key && previous.data?.entries.length)
         return { ...previous, attempt, error: response.code };
       return { key, attempt, error: response.code };
-    }), undefined, ["invalid_request", "not_ready", "session_expired", "account_unlinked"]);
-  }, [key, metric, month, token, locked, invalid, attempt, total, refreshSession]);
+    }), undefined, ["invalid_request", "not_ready"]);
+  }, [key, metric, month, invalid, attempt, total]);
   const data = result.key === key ? result.data : undefined, error = result.key === key ? result.error : undefined;
   const CategoryIcon = icons[metric];
   const labelMonth = (value: string) => new Date(`${value}-01T00:00:00Z`).toLocaleDateString(language, { month: "long", year: "numeric", timeZone: "UTC" });
@@ -96,22 +89,32 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     window.history.replaceState(null, "", "/armeria/clasificaciones?category=" + category + "&scope=total");
   const months = monthOptions(data?.months.at(-1) ?? null, month, new Date(currentMonth + "-01T00:00:00Z"));
   const pending = error === "not_ready" || data?.state === "tracking_pending", before = data?.state === "before_tracking";
-  const expired = error === "session_expired", login = locked || expired;
-  const authPending = !invalid && metric === "votes" && !isAuthReady;
-  const loading = authPending || (!invalid && !login && !data && !error);
+  const loading = !invalid && !data && !error;
   const refreshing = result.key === key && result.attempt !== attempt;
   const delayed = !!data && trackingDelayed(data);
   const missingClose = month < currentMonth && data?.prize?.status === "unconfirmed" && !data.entries.length;
   const recovering = metric === "votes" && !!data?.voteArchivePending;
-  const unit = recovering ? c.recentVotes : c.column[metric];
-  const title = invalid ? c.invalid : login ? c.login : recovering ? c.recentVotes : missingClose ? c.missingClose : pending ? c.pending : before ? c.before : error ? c.error : c.empty;
-  const body = login ? c.loginBody : recovering ? c.noRecentVotes : missingClose ? c.closeBody : pending && metric === "votes" ? c.votePending : pending ? c.pendingBody : before ? c.beforeBody : error ? c.errorBody : total ? c.emptyTotal : c.emptyBody;
+  const voteStart = recovering && data.voteCoverageStart;
+  const archiveOnly = !!voteStart && !total && month < voteStart.slice(0, 7);
+  const coverageText = voteStart ? c.voteSync.replace("{date}", new Date(voteStart).toLocaleDateString(language, {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+  })) : c.voteArchive;
+  const unit = metric === "votes" ? c.categories.votes : c.column[metric];
+  const [title, body] = invalid ? [c.invalid, ""] :
+    archiveOnly ? [c.before, c.voteArchive] :
+    recovering ? [c.noRecentVotes, c.playerVotes] :
+    missingClose ? [c.missingClose, c.closeBody] :
+    pending ? [c.pending, metric === "votes" ? c.votePending : c.pendingBody] :
+    before ? [c.before, c.beforeBody] :
+    error ? [c.error, c.errorBody] :
+    metric === "votes" ? [c.noRecentVotes, c.playerVotes] :
+    [c.empty, total ? c.emptyTotal : c.emptyBody];
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
   const verified = data?.coverage === "verified_counts";
   const honor = metric === "pvp" && data?.coverage !== "tracked_activity";
   const totalBody = metric === "pvp" ? c.pvpTotal : metric === "creatures" ? c.creaturesTotal : metric === "votes" ? c.voteTotal : c.totalBody;
-  const scoring = recovering ? c.voteSyncDetail : metric === "pvp" ? (honor ? c.honorDetail : c.descriptions.pvp) :
-    metric === "creatures" ? c.creaturesDetail : metric === "votes" ? c.voteNote : c.hoursNote;
+  const scoring = metric === "pvp" ? (honor ? c.honorDetail : c.descriptions.pvp) :
+    metric === "creatures" ? c.creaturesDetail : metric === "votes" ? c.voteSyncDetail : c.hoursNote;
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
@@ -121,13 +124,14 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const prize = !total && !invalid && month >= firstCompetition ? prizeCalendar(month) : null;
   const { start, end } = monthBounds(month);
   const until = Math.max(start.getTime(), Math.min(end.getTime() - 1, Date.parse(data?.fetchedAt || serverTime)));
+  // Node and Chromium use different spaces before the Russian year suffix.
   const range = new Intl.DateTimeFormat(language, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-    .formatRange(start, new Date(until)).replace(/\s*–\s*/gu, "–");
+    .formatRange(start, new Date(until)).replace(/\s*–\s*/gu, "–").replace(/[\u00a0\u202f]/gu, " ");
   const awardDate = prize ? new Date(prize.awardAt).toLocaleDateString(language, {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   }) : "";
   const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
-  const hasScores = !invalid && !login && !!data?.entries.length;
+  const hasScores = !invalid && !!data?.entries.length;
   const byAccount = metric === "playtime" || metric === "votes";
   const winner = !error && data?.prize?.status === "winner" ? data.prize.winner : null;
   const cut = data?.trackingSince && formatUTC(data.trackingSince);
@@ -177,7 +181,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
             <h2 id="ranking-heading">{c.categories[metric]}</h2>
             {status && <span className={styles.status} data-live={status === c.current}>{status}</span>}
           </div>
-          <p>{recovering ? c.voteSync : total ? totalBody : honor ? c.honor : c.descriptions[metric]}</p>
+          <p>{recovering && !archiveOnly ? coverageText : total ? totalBody : honor ? c.honor : c.descriptions[metric]}</p>
         </div>
         <div className={styles.filters}>
           <div role="group" aria-label={c.instructions} className={styles.switcher}>
@@ -203,7 +207,6 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
           </button>}
       </div>}
       {winner && <p className={styles.winner}><Trophy size={19} weight="fill" aria-hidden/>{c.winner} · {winner.name || winner.alias || c.accountFallback}</p>}
-      {data?.viewerExcluded && hasScores && <p className={styles.warning} role="status">{c.excludedVoter}</p>}
       {hasScores && <div className={styles.coverage}>
         <details key={metric + (scope ?? month)}>
           <summary>
@@ -279,23 +282,19 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         </ol>
       </> : <div className={styles.empty} role="status">
         {loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <>
-          <span className={styles.emptyIcon}>{login ? <LockKey size={35} weight="duotone"/> : <CategoryIcon size={38} weight="duotone"/>}</span>
+          <span className={styles.emptyIcon}><CategoryIcon size={38} weight="duotone"/></span>
           <h3>{title}</h3>
           {!invalid && <p>{body}</p>}
-          {!login && !invalid && metric === "votes" && data && <>
-            <p>{data.viewerExcluded ? c.excludedVoter : c.playerVotes}</p>
+          {!invalid && metric === "votes" && data &&
             <Link href="/votar">{c.goVote}<ArrowRight size={17} aria-hidden/></Link>
-          </>}
-          {invalid ? <Link href="/armeria/clasificaciones">{c.returnLive}<ArrowRight size={17}/></Link>
-            : login && isAuthReady && <Link onClick={expired ? logout : undefined}
-              href={`/login?next=${encodeURIComponent(total ? "/armeria/clasificaciones?category=votes&scope=total" : rankingPath("votes", month, currentMonth))}`}>
-              {c.loginAction}<ArrowRight size={17}/></Link>}
-          {!!error && !login && <button type="button" disabled={refreshing} onClick={() => setAttempt(value => value + 1)}>
+          }
+          {invalid && <Link href="/armeria/clasificaciones">{c.returnLive}<ArrowRight size={17}/></Link>}
+          {!!error && <button type="button" disabled={refreshing} onClick={() => setAttempt(value => value + 1)}>
             <ArrowClockwise size={16}/>{refreshing ? c.refreshing : c.refresh}
           </button>}
         </>}
       </div>}
-      {data && !login && !invalid && <footer className={styles.footer}>
+      {data && !invalid && <footer className={styles.footer}>
         {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}
         {data?.voterRoster === "2026-12-12" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
           {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}

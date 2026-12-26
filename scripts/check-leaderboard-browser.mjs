@@ -16,26 +16,27 @@ try {
     const c = rankingCopy[lang];
     const context = await browser.newContext({ viewport: {width, height: 900}, serviceWorkers: "block" });
     await context.addCookies([{ name: "lang", value: lang, url: base }]);
-    let restored = false, calls = 0;
+    let restored = false, calls = 0, populated = false;
     await context.route("**/*", route => {
       const req = route.request(), target = new URL(req.url());
       if (target.pathname === "/api/v1/me/game-account") {
-        return route.fulfill({ json: { username: "test", accountId: 1, portalRole: "PLAYER" } });
+        return route.fulfill({ json: { username: "test", accountId: staff ? 1 : 2, portalRole: staff ? "ADMIN" : "PLAYER" } });
       }
       if (target.pathname === "/api/rankings") {
-        assert.equal(req.headers().authorization, "Bearer isolated");
+        assert.equal(req.headers().authorization, undefined);
         assert.equal(target.searchParams.get("category"), "votes");
         if (++calls === 1) return route.fulfill({ status: 503, json: {code: "temporarily_unavailable"} });
         const total = target.searchParams.get("scope") === "total";
         const fetchedAt = new Date().toISOString();
         const month = target.searchParams.get("month") || fetchedAt.slice(0,7);
-        const entries = total ? Array.from({length: 10}, (_,i) => ({
+        const entries = total || populated ? Array.from({length: 10}, (_,i) => ({
           rank: i+1, name: "Player" + i, score: String((restored ? 99 : 13) - i)
         })) : [];
         return route.fulfill({ json: {
           metric: "votes", month, months: [month], coverage: total ? "lifetime" : "account_clicks",
           groupBy: "account", state: restored ? "ready" : "partial", voteArchivePending: !restored,
-          viewerExcluded: !!staff, trackingSince: null, lastRecordedAt: null, fetchedAt, entries
+          voteCoverageStart: restored ? undefined : month + "-01T08:11:35Z",
+          trackingSince: null, lastRecordedAt: null, fetchedAt, entries
         }});
       }
       if (target.origin !== base || req.method() !== "GET" || target.pathname.startsWith("/api/") || req.headers().authorization) {
@@ -46,35 +47,41 @@ try {
     const page = await context.newPage();
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(11000);
-    const board = page.locator("section[aria-labelledby=ranking-heading]");
+    const board = page.locator("section[aria-labelledby=ranking-heading]:visible");
     const check = async () => {
       assert.equal(await board.getByText(c.error,{exact:true}).count(), 0);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
-      assert.equal(await board.getByText(c.excludedVoter,{exact:true}).count(), staff ? 1 : 0);
+      assert.equal(await board.locator("a[href^='/login']").count(),0);
+      await page.waitForFunction(() => document.querySelectorAll("section[aria-labelledby=ranking-heading]").length === 1);
+      assert.ok(!(await board.textContent()).includes("{date}"));
     };
-    if (lang === "es" && width === 1280) {
-      await page.goto(url, {waitUntil:"domcontentloaded"});
-      await board.locator("a[href^='/login']").waitFor();
-      assert.equal(calls, 0);
-    }
-    await context.addInitScript(() => localStorage.setItem("blackout_wow_auth",JSON.stringify({
-      accessToken:"isolated",refreshToken:null,portalRole:"PLAYER"
-    })));
     await page.goto(url, {waitUntil:"domcontentloaded"});
     await board.getByText(c.noRecentVotes, {exact:true}).waitFor();
     await board.locator("a[href='/votar']").waitFor();
     assert.equal(calls,2);
     await check();
-    await board.getByRole("button",{name:c.total,exact:true}).click();
+    populated=true;
     const rows = board.locator("ol[data-metric=votes] li");
+    await board.getByRole("button",{name:c.refresh,exact:true}).click();
     await rows.nth(9).waitFor();
-    assert.ok((await rows.first().textContent()).includes(c.recentVotes));
+    const top = await rows.allTextContents();
+    await check();
+    await context.addInitScript(role => localStorage.setItem("blackout_wow_auth",JSON.stringify({
+      accessToken:"isolated",refreshToken:null,portalRole:role
+    })), staff ? "ADMIN" : "PLAYER");
+    await page.reload({waitUntil:"domcontentloaded"});
+    await rows.nth(9).waitFor();
+    assert.deepEqual(await rows.allTextContents(),top);
+    await check();
+    await board.getByRole("button",{name:c.total,exact:true}).click();
+    await rows.nth(9).waitFor();
+    assert.ok((await rows.first().textContent()).includes(c.categories.votes));
     await check();
     restored = true;
     await board.getByRole("button",{name:c.refresh,exact:true}).click();
     await rows.first().getByText("99",{exact:true}).waitFor();
-    assert.ok((await rows.first().textContent()).includes(c.column.votes));
-    assert.equal(await board.getByText(c.voteSync,{exact:true}).count(), 0);
+    assert.ok((await rows.first().textContent()).includes(c.categories.votes));
+    await board.getByText(c.voteTotal,{exact:true}).waitFor();
     await check();
     await context.close();
     console.log(lang, width, "OK");
