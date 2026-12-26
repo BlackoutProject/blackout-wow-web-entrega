@@ -116,22 +116,24 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const coverageText = voteStart ? c.voteSync.replace("{date}", new Date(voteStart).toLocaleDateString(language, {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   })) : c.voteArchive;
-  const unit = c.column[metric];
+  const credits = metric === "votes" && data?.voteBasis === "credits";
+  const unit = credits ? "Vote Coins" : c.column[metric];
+  const players = credits ? c.creditsPlayers : c.playerVotes;
   const [title, body] = invalid ? [c.invalid, ""] :
     archiveOnly ? [c.before, c.voteArchive] :
-    recovering ? [c.noRecentVotes, c.playerVotes] :
+    recovering ? [c.noRecentVotes, players] :
     missingClose ? [c.missingClose, c.closeBody] :
     pending ? [c.pending, metric === "votes" ? c.votePending : c.pendingBody] :
     before ? [c.before, c.beforeBody] :
     error ? [c.error, c.errorBody] :
-    metric === "votes" ? [c.noRecentVotes, c.playerVotes] :
+    metric === "votes" ? [c.noRecentVotes, players] :
     [c.empty, total ? c.emptyTotal : c.emptyBody];
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
   const verified = data?.coverage === "verified_counts";
   const honor = metric === "pvp" && data?.coverage !== "tracked_activity";
   const totalBody = metric === "pvp" ? c.pvpTotal : metric === "creatures" ? c.creaturesTotal : metric === "votes" ? c.voteTotal : c.totalBody;
   const scoring = metric === "pvp" ? (honor ? c.honorDetail : c.descriptions.pvp) :
-    metric === "creatures" ? c.creaturesDetail : metric === "votes" ? c.voteSyncDetail : c.hoursNote;
+    metric === "creatures" ? c.creaturesDetail : credits ? c.creditsRule : metric === "votes" ? c.voteSyncDetail : c.hoursNote;
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
@@ -169,12 +171,13 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   });
   const status = delayed || (data && error) ? c.paused :
     data?.prize?.status === "unconfirmed" ? c.unconfirmed :
+    credits && recovering && hasScores ? c.creditsRestored :
     partial ? c.provisional : !total && month === currentMonth && hasScores ? c.current : null;
   const explanation = archived ? c.newOnly.replace("{count}", String(data?.characterCount)) :
     verified && cut ? c.basis.replace("{date}", cut) :
     !total && metric === "playtime" && month === "2026-12" && partial && cut ? c.hoursPartial.replace("{date}", cut) :
     sampled && partial && cut ? c.samples.replace("{date}", cut) : null;
-  const rangeLabel = recovering ? (total ? c.total : labelMonth(month)) :
+  const rangeLabel = recovering || credits ? (total ? c.total : labelMonth(month)) :
     total ? (metric === "votes" ? c.firstVote : c.sinceOpening) : partial ? labelMonth(month) : range;
 
   return <div className={styles.page} data-category={metric}>
@@ -200,7 +203,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
             <h2 id="ranking-heading">{metric === "votes" && "Top 10 · "}{c.categories[metric]}</h2>
             {status && <span className={styles.status} data-live={status === c.current}>{status}</span>}
           </div>
-          <p>{total ? totalBody : honor ? c.honor : c.descriptions[metric]}</p>
+          <p>{credits ? (total ? c.creditsTotal : c.creditsMonth) : total ? totalBody : honor ? c.honor : c.descriptions[metric]}</p>
         </div>
         <div className={styles.filters}>
           <div role="group" aria-label={c.instructions} className={styles.switcher}>
@@ -218,7 +221,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         </div>
       </header>
       {!invalid && <div className={styles.period}>
-        <span><CalendarDots size={19} weight="duotone" aria-hidden/>{recovering && !archiveOnly ? coverageText : rangeLabel}</span>
+        <span><CalendarDots size={19} weight="duotone" aria-hidden/>{recovering && !archiveOnly && !(credits && hasScores) ? coverageText : rangeLabel}</span>
         {prize && <span><Trophy size={19} weight="duotone" aria-hidden/>{c.award} <time dateTime={prize.awardAt}>{awardDate}</time></span>}
         {prize && (month !== currentMonth || months.includes(previous)) &&
           <button type="button" onClick={() => choose(metric, month === currentMonth ? previous : currentMonth)}>
@@ -234,6 +237,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
           </summary>
           <div>
             <p>{scoring}</p>
+            {credits && recovering && <p>{gap} {coverageText}</p>}
             {explanation && <p>{explanation}</p>}
             {limitedHours && <p>{c.hourBounds}</p>}
             <p>{total ? c.totalRule : partial ? c.noPrize : c.reset}</p>
@@ -254,6 +258,9 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
               <div>
                 <p>{c.rules}</p>
                 {byAccount && <p>{c.accountNote} {metric === "votes" && c.aliasNote}</p>}
+                {data.voterRoster === "2026-12-12" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
+                  {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}
+                </time></p>}
                 {!total && <p>{c.start} {partial && c.reset}</p>}
                 {tracked && data.trackingSince && stamp && <p>{c.trackedPeriod} · {formatUTC(data.trackingSince)} – {formatUTC(stamp)}</p>}
                 {!verified && mixedDates && <dl className={styles.readings}>
@@ -300,7 +307,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
           })}
         </ol>
         {voteTable && <div className={styles.voteAction}>
-          <span>{c.playerVotes}</span>
+          <span>{players}</span>
           <Link href="/votar">{c.goVote}<ArrowRight size={17} aria-hidden/></Link>
         </div>}
       </> : <div className={styles.empty} role="status">
@@ -319,9 +326,6 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       </div>}
       {data && !invalid && <footer className={styles.footer}>
         {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}
-        {data?.voterRoster === "2026-12-12" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
-          {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}
-        </time></p>}
         <div className={styles.updated}>
           <div>
             {showRecorded && <span>{c.recorded} · <time dateTime={stamp}>{formatUTC(stamp)}</time></span>}

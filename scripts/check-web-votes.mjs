@@ -327,6 +327,20 @@ test('guests, GM and player sessions see identical standings with only eligible 
   const playerVote=await ledger.credit('5',click());
   const staff=digest('blackout-web-v1:4').toString('hex');
   const player=digest('blackout-web-v1:5').toString('hex');
+  // Only one player has new clicks. Other participants have dated credits.
+  const recipients = Array.from({length:32},(_,i)=>digest('blackout-web-v1:'+(i+6)).toString('hex'));
+  const issuedAt = Date.now();
+  await run(async db=>{
+    for(let i=0;i<votePaths.length;i++){
+      const [[[{revision,document_json}]]]=await db.execute('CALL web_vote_read_v1(?)',[i]);
+      const row=JSON.parse(document_json);
+      const amounts=Object.fromEntries([staff,player,...recipients]
+        .filter(k=>parseInt(k.slice(0,2),16)%votePaths.length===i)
+        .map(k=>[k,k===staff?230:k===recipients[0]?210:100]));
+      row.award={version:1,issuedAt,openingGiftAt:issuedAt,amounts};
+      await db.execute('CALL web_vote_save_v1(?,?,?)',[i,String(revision),JSON.stringify(row)]);
+    }
+  });
   const codes=['check','wallet:'+staff].map(tag=>({code:digest('blackout-omit-v1:test:'+tag).toString('hex').slice(0,24)}));
   let queries=0;
   t.mock.method(mysql,'createConnection',async()=>({
@@ -334,8 +348,9 @@ test('guests, GM and player sessions see identical standings with only eligible 
     async execute(sql,params){
       if(sql.includes('@@server_uuid AS server_id'))return [[{server_id:'test',live:1}]];
       if(sql.includes('ranking_first_character')){
-        assert.deepEqual(params,[player]);
-        return [[{wallet_key:player,guid:'15',name:'Player',class_id:6}]];
+        assert.ok(!params.includes(staff));
+        return [params.map(k=>k===player?{wallet_key:player,guid:'15',name:'Player',class_id:6}:
+          {wallet_key:k,guid:String(recipients.indexOf(k)+16),name:'Hero'+recipients.indexOf(k),class_id:3})];
       }
       if(sql.includes('read_ranking_exclusions()'))return [[codes]];
       assert.match(sql,/web_vote_read_v1/);
@@ -356,7 +371,13 @@ test('guests, GM and player sessions see identical standings with only eligible 
     assert.equal(body.coverage,scope==='&scope=total'?'lifetime':'account_clicks');
     assert.equal(body.voteArchivePending,true);
     assert.equal(body.viewerExcluded,undefined);
-    assert.deepEqual(body.entries,[{rank:1,name:'Player',guid:'15',classId:6,score:'1'}]);
+    assert.equal(body.voteBasis,'credits');
+    assert.equal(body.entries.length,10);
+    assert.deepEqual(body.entries[0],{rank:1,name:'Hero0',guid:'16',classId:3,score:'310'});
+    assert.deepEqual(body.entries[1],{rank:2,name:'Player',guid:'15',classId:6,score:'101'});
+    assert.deepEqual(body.entries.slice(2).map(e=>e.name),recipients.slice(1,9).map((_,i)=>'Hero'+(i+1)));
+    assert.ok(body.entries.slice(2).every(e=>e.score==='100'));
+    assert.ok(recipients.every(key=>!JSON.stringify(body).includes(key)));
     for(const secret of [staff,player,gmVote.alias,playerVote.alias,'accountId','balance'])
       assert.ok(!JSON.stringify(body).includes(secret));
   }
@@ -576,7 +597,55 @@ test('SQL gifts and opening balances survive voting and recovery without creatin
   }
 });
 
-test('each period ranks only dated votes, independently of wallet gifts, openings and GM activity',async()=>{
+test('public credit rankings keep ten accounts including gifts, exclude GM and roll over at UTC midnight',async()=>{
+  const issuedAt=Date.parse('2026-12-26T09:19:36Z'), january=Date.parse('2027-01-01T00:00:00Z');
+  let time=january-1;
+  const keys=Array.from({length:1195},(_,i)=>digest('blackout-web-v1:'+(i+1)).toString('hex'));
+  const docs=votePaths.map(()=>({version:1,accounts:{},pendingArchive:true,queueSince:issuedAt-1000,
+    award:{version:1,issuedAt,openingGiftAt:issuedAt+1000,amounts:{}}}));
+  const shard=k=>docs[parseInt(k.slice(0,2),16)%4];
+  keys.forEach((key,i)=>{shard(key).award.amounts[key]=[230,210,190,150][i]??100;});
+  for(const [i,n] of [[0,41],[2,36],[4,41]]){
+    const events=voteDirectory.slice(0,n).map(s=>[issuedAt+5000,s.key,randomUUID()]);
+    if(i===2)events.unshift([issuedAt-1,'topg',randomUUID()]);
+    events.push([january,'topg',randomUUID()]);
+    shard(keys[i]).accounts[keys[i]]={alias:'VC-'+String(i).padStart(10,'0'), events};
+  }
+  const original=JSON.stringify(docs);
+  const api=webLedger({read:async path=>({ledger:validateVoteLedger(docs[votePaths.indexOf(path)]),etag:'1'}),
+    replace:async()=>assert.fail('read only')},()=>new Date(time));
+  const resolve=async (leaders,tied)=>{
+    assert.ok(!leaders.includes(keys[0])&&!tied.includes(keys[0]));
+    const profiles=new Map();
+    for (const key of [...leaders,...tied]){
+      const id=keys.indexOf(key)+1;
+      if(id!==5 && id<20)profiles.set(key,{guid:String(id),name:'Hero'+id,class_id:6});
+    }
+    return {source:'live',profiles};
+  };
+  const board=month=>api.ranking(month,resolve,key=>key!==keys[0],'credits');
+  const dec=await board('2026-12');
+  assert.equal(dec.voteBasis,'credits');
+  assert.equal(dec.entries.length,10);
+  assert.deepEqual(dec.entries.map(e=>e.score),['326','310','250','141',...Array(6).fill('100')]);
+  assert.deepEqual(dec.entries.map(e=>e.name),['Hero3','Hero2','Hero4','VC-0000000004',...Array.from({length:6},(_,i)=>'Hero'+(i+6))]);
+  assert.deepEqual((await board('total')).entries,dec.entries);
+  assert.equal((await board('2026-11')).entries.length,0);
+  assert.ok(keys.every(key=>!JSON.stringify(dec).includes(key)));
+  time=january;
+  const jan=await board('2027-01'), total=await board('total');
+  assert.deepEqual(jan.entries.map(e=>e.score),['1','1']);
+  assert.deepEqual((await board('2026-12')).entries,dec.entries);
+  assert.deepEqual(total.entries.map(e=>e.score),['327','310','250','142',...Array(6).fill('100')]);
+  for(const entry of total.entries)assert.equal(entry.score,(await api.balance(entry.guid??'5')).balance);
+  assert.equal(rankingPrize(total,new Date(time)),null);
+  assert.equal(rankingPrize(dec,new Date(time)).winner,null);
+  assert.equal(JSON.stringify(docs),original);
+  delete docs[0].award;
+  await assert.rejects(board('total'),{code:'invalid_ledger'});
+});
+
+test('receipt audits only count dated votes, independently of wallet gifts, openings and GM activity',async()=>{
   const issuedAt=Date.parse('2026-12-26T09:19:36Z');
   const january=Date.parse('2027-01-01T00:00:00Z');
   let time=january-1;

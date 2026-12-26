@@ -75,8 +75,8 @@ function needsArchive(ledger: Ledger, at: number, key: string) {
     at < nextVoteTime(key as VoteDirectoryKey, new Date(ledger.queueSince)).getTime());
 }
 
-// Private wallet only. Recovery can replace part
-// of the opening credit with receipts. The extra gift is always separate.
+// The wallet and both public periods use the same opening adjustment.
+// Recovered receipts offset it. The extra gift is always separate.
 function credits(ledger: Ledger, accountKey: string, events: Event[]) {
   const award = ledger.award;
   const amount = award?.amounts[accountKey];
@@ -164,53 +164,78 @@ export function webLedger(store: Store, clock = () => new Date()) {
       }
       throw new VoteError("busy", 503);
     },
-    async ranking(month: string, resolve?: (keys: string[]) => Promise<VoterDirectory>,
-      eligible?: (key: string) => boolean): Promise<MonthlyRanking> {
+    async ranking(month: string, resolve?: (keys: string[], tied?: string[]) => Promise<VoterDirectory>,
+      eligible?: (key: string) => boolean, basis: "receipts" | "credits" = "receipts"): Promise<MonthlyRanking> {
       const now = clock();
       const shards = await Promise.all(votePaths.map(path => store.read(path)));
+      // Private receipt audits keep counting raw clicks. Public standings also
+      // count each allocation on its own UTC date, including non-voting players.
+      const points = basis === "credits" && shards.some(({ledger}) => ledger.award);
+      if (points && shards.some(({ledger}) => !ledger.award)) throw new VoteError("invalid_ledger", 503);
       // The missing archive affects only periods overlapping or preceding the
       // cutover. Gifts and opening balances never produce voting receipts.
       const pending = shards.filter(({ledger}) => ledger.pendingArchive);
       const start = pending.length && pending.every(({ledger}) => ledger.queueSince)
         ? new Date(Math.max(...pending.map(({ledger}) => ledger.queueSince!))) : null;
       const partial = pending.length > 0 && (month === "total" || !start || month <= utcMonth(start));
-      let firstClick = Infinity, latestClick = 0;
+      let firstCredit = Infinity, latestCredit = 0;
       const rows: { name: string; score: number; key: string }[] = [];
       let first = utcMonth(now);
       for (const { ledger } of shards) {
-        const cutoff = pending.length && !ledger.pendingArchive ? ledger.archiveThrough ?? Infinity : 0;
-        for (const [key, { alias, events }] of Object.entries(ledger.accounts)) {
+        const cutoff = !points && pending.length && !ledger.pendingArchive ? ledger.archiveThrough ?? Infinity : 0;
+        const keys = new Set(Object.keys(ledger.accounts));
+        if (points) for (const key of Object.keys(ledger.award!.amounts)) keys.add(key);
+        for (const key of keys) {
           // The private accounting audit includes all receipts. The published board
           // excludes staff before calculating months, aliases, prizes or positions.
           if (eligible && !eligible(key)) continue;
+          const wallet = ledger.accounts[key];
+          const events = wallet?.events ?? [];
           let score = 0;
-          for (const [at] of events) {
-            if (at <= cutoff || at > now.getTime()) continue;
+          function add(at: number, amount: number) {
+            if (!amount || at > now.getTime()) return;
             const recorded = utcMonth(new Date(at));
             if (month === "total" || recorded === month) {
-              score++;
-              firstClick = Math.min(firstClick, at);
-              latestClick = Math.max(latestClick, at);
+              score += amount;
+              firstCredit = Math.min(firstCredit, at);
+              latestCredit = Math.max(latestCredit, at);
             }
             if (recorded < first) first = recorded;
           }
-          if (score) rows.push({ name: alias, score, key });
+          if (points && ledger.award) {
+            const { adjustment, giftAt } = credits(ledger, key, events);
+            add(ledger.award.issuedAt, adjustment);
+            if (giftAt) add(giftAt, 100);
+          }
+          for (const [at] of events) if (at > cutoff) add(at, 1);
+          if (score) rows.push({ name: wallet?.alias ?? "", score, key });
         }
       }
-      rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-      // Resolve only the winners, after sorting. A name change cannot break a tie
-      // differently, drop an account, or multiply its votes across characters.
-      const entries = rankedEntries(rows);
+      rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
+      // At the tenth-place boundary many gift recipients have equal scores.
+      // Prefer linked characters within a tie, never ahead of a higher score.
+      const boundary = points && rows.length > 10 && rows[9].score === rows[10].score ? rows[9].score : 0;
+      const leaders = rows.slice(0, 10).filter(row => row.score > boundary);
+      const tied = boundary ? rows.filter(row => row.score === boundary) : [];
+      const top = [...leaders, ...tied];
       let voterRoster: MonthlyRanking["voterRoster"];
-      if (resolve && entries.length) {
-        const directory = await resolve(rows.slice(0, entries.length).map(row => row.key)).catch(() => null);
+      let directory: VoterDirectory | null = null;
+      if (resolve && top.length) {
+        directory = await resolve(leaders.map(row => row.key), tied.map(row => row.key)).catch(() => null);
         voterRoster = directory?.source ?? "unavailable";
+        if (points && directory) {
+          const order = (key: string) => Number(directory?.profiles.get(key)?.guid ?? Number.MAX_SAFE_INTEGER);
+          top.sort((a,b) => b.score - a.score || order(a.key) - order(b.key));
+        }
+      }
+      const entries = rankedEntries(top);
+      if (directory) {
         const used = new Set<string>();
         entries.forEach((entry, index) => {
-          const profile = directory?.profiles.get(rows[index].key);
+          const profile = directory?.profiles.get(top[index].key);
           if (!profile || !profile.name || !/^[1-9]\d{0,9}$/.test(profile.guid) || used.has(profile.guid)) return;
           used.add(profile.guid);
-          entry.alias = rows[index].name;
+          if (top[index].name) entry.alias = top[index].name;
           entry.guid = profile.guid;
           entry.name = profile.name;
           entry.classId = profile.class_id;
@@ -218,11 +243,12 @@ export function webLedger(store: Store, clock = () => new Date()) {
       }
       const total = month === "total", period = total ? utcMonth(now) : month;
       return { metric: "votes", month: period, months: monthOptions(first, period, now), entries, voterRoster, groupBy: "account",
+        ...(points ? { voteBasis: "credits" as const } : {}),
         coverage: total ? "lifetime" : "account_clicks", fetchedAt: now.toISOString(),
         ...(partial ? { voteArchivePending: true, state: "partial",
           voteCoverageStart: start?.toISOString(),
-          trackingSince: Number.isFinite(firstClick) ? new Date(firstClick).toISOString() : null,
-          lastRecordedAt: latestClick ? new Date(latestClick).toISOString() : null }
+          trackingSince: Number.isFinite(firstCredit) ? new Date(firstCredit).toISOString() : null,
+          lastRecordedAt: latestCredit ? new Date(latestCredit).toISOString() : null }
           : { state: "ready", trackingSince: null, lastRecordedAt: total ? now.toISOString() : null }) };
     },
   };

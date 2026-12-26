@@ -34,7 +34,8 @@ try {
         }));
         return route.fulfill({ json: {
           metric: "votes", month, months: [month], coverage: total ? "lifetime" : "account_clicks",
-          groupBy: "account", state: restored ? "ready" : "partial", voteArchivePending: !restored,
+          groupBy: "account", voteBasis: players === 10 ? "credits" : undefined,
+          state: restored ? "ready" : "partial", voteArchivePending: !restored,
           voteCoverageStart: restored ? undefined : month + "-01T08:11:35Z",
           trackingSince: null, lastRecordedAt: null, fetchedAt, entries
         }});
@@ -81,6 +82,12 @@ try {
     await rows.nth(9).getByText("Player9",{exact:true}).waitFor();
     assert.equal(await rows.count(),10);
     await rows.first().getByText("13",{exact:true}).waitFor();
+    await board.getByText(c.creditsMonth,{exact:true}).waitFor();
+    await board.getByText(c.creditsPlayers,{exact:true}).waitFor();
+    await board.getByText(c.creditsRestored,{exact:true}).waitFor();
+    await board.getByText(c.calculation,{exact:true}).click();
+    await board.getByText(c.creditsRule,{exact:true}).waitFor();
+    await board.getByText(c.calculation,{exact:true}).click();
     const top = await rows.allTextContents();
     await check();
     await context.addInitScript(role => localStorage.setItem("blackout_wow_auth",JSON.stringify({
@@ -94,14 +101,14 @@ try {
     await rows.first().getByText("77",{exact:true}).waitFor();
     assert.equal(await lifetime.getAttribute("aria-pressed"),"true");
     assert.equal(new URL(page.url()).searchParams.get("scope"),"total");
-    await board.getByText(c.voteTotal,{exact:true}).waitFor();
-    assert.ok((await rows.first().textContent()).includes(c.categories.votes));
+    await board.getByText(c.creditsTotal,{exact:true}).waitFor();
+    assert.ok((await rows.first().textContent()).includes("Vote Coins"));
     await check();
     restored = true;
     await board.getByRole("button",{name:c.refresh,exact:true}).click();
     await rows.first().getByText("99",{exact:true}).waitFor();
-    assert.ok((await rows.first().textContent()).includes(c.categories.votes));
-    await board.getByText(c.voteTotal,{exact:true}).waitFor();
+    assert.ok((await rows.first().textContent()).includes("Vote Coins"));
+    await board.getByText(c.creditsTotal,{exact:true}).waitFor();
     await check();
     await monthly.click();
     await rows.first().getByText("13",{exact:true}).waitFor();

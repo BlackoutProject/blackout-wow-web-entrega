@@ -11,6 +11,7 @@ export type MonthlyRanking = {
   characterCount?: number;
   prize?: RankingPrize | null;
   voterRoster?: "live" | "2026-12-12" | "unavailable";
+  voteBasis?: "credits";
   voteArchivePending?: true;
   voteCoverageStart?: string;
   trackingSince: string | null; lastRecordedAt: string | null; fetchedAt: string;

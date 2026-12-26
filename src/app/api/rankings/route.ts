@@ -20,13 +20,13 @@ const cachedVotes = freshRead<[string, string], MonthlyRanking>(async month => {
   if (!ledger) return month === "total" ? readLifetime("votes") : readMonthlyRanking("votes", month);
   const allowed = await withArmoryDatabase(readEligibility);
   if (!allowed) throw new RankingError("not_ready");
-  const board = await ledger.ranking(month, async keys => {
-    const directory = await voterCharacters(keys);
+  const board = await ledger.ranking(month, async (keys, tied) => {
+    const directory = await voterCharacters(keys, undefined, tied);
     for (const [key, profile] of directory.profiles) {
       if (!allowed.player(profile.guid)) directory.profiles.delete(key);
     }
     return directory;
-  }, allowed.wallet);
+  }, allowed.wallet, "credits");
   // Use a public character name or a fallback alias, never publish their mapping.
   for (const entry of board.entries) if (entry.guid) delete entry.alias;
   return board;
