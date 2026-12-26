@@ -353,7 +353,7 @@ test('guests, GM and player sessions see identical standings with only eligible 
     assert.equal(response.status,200);
     assert.equal(response.headers.get('cache-control'),'private, no-store');
     const body=await response.json();
-    assert.equal(body.coverage,scope.startsWith('&month=')?'account_clicks':'lifetime');
+    assert.equal(body.coverage,scope==='&scope=total'?'lifetime':'account_clicks');
     assert.equal(body.voteArchivePending,true);
     assert.equal(body.viewerExcluded,undefined);
     assert.deepEqual(body.entries,[{rank:1,name:'Player',guid:'15',classId:6,score:'1'}]);
@@ -556,13 +556,13 @@ test('SQL gifts and opening balances survive voting and recovery without creatin
   }
   assert.deepEqual((await reconnect().ranking('total')).entries.map(e=>e.score),['2','1']);
   const allowed=k=>k!==accountKey(8);
-  const byCoins=period=>reconnect().ranking(period,undefined,allowed,'coins');
-  const top=await byCoins('total');
-  assert.equal(top.state,'ready');
-  assert.equal(top.voteCoins,true);
-  assert.deepEqual(top.entries.map(e=>e.score),['310','290','250','101','100','100','100','100','100','100']);
-  assert.deepEqual((await byCoins('2027-01')).entries,top.entries);
-  assert.equal((await byCoins('2026-12')).entries.length,0);
+  const voterRanking=period=>reconnect().ranking(period,undefined,allowed);
+  const top=await voterRanking('total');
+  assert.equal(top.state,'partial');
+  assert.equal(top.voteCoins,undefined);
+  assert.deepEqual(top.entries.map(e=>e.score),['1']);
+  assert.deepEqual((await voterRanking('2027-01')).entries,top.entries);
+  assert.equal((await voterRanking('2026-12')).entries.length,0);
   blocked=false;
   now+=660000;
   assert.equal((await reconnect().balance('8')).balance,'331');
@@ -570,43 +570,55 @@ test('SQL gifts and opening balances survive voting and recovery without creatin
   assert.equal((await reconnect().credit('8',after)).code,'already_recorded');
   assert.deepEqual((await reconnect().ranking('total')).entries.map(e=>e.score),['3','2']);
   assert.equal((await reconnect().balance('12')).balance,'310');
-  assert.deepEqual((await byCoins('total')).entries.map(e=>e.score),['310','290','250','102','100','100','100','100','100','100']);
-  assert.equal((await byCoins('2026-12')).entries[0].score,'1');
-  assert.equal((await byCoins('2027-01')).entries[3].score,'101');
+  assert.deepEqual((await voterRanking('total')).entries.map(e=>e.score),['2']);
+  for(const period of ['2026-12','2027-01']){
+    assert.deepEqual((await voterRanking(period)).entries.map(e=>e.score),['1']);
+  }
 });
 
-test('coin standings include unclicked accounts, break ties by character, and never publish GM or wallet keys',async()=>{
+test('each period ranks only dated votes, independently of wallet gifts, openings and GM activity',async()=>{
   const issuedAt=Date.parse('2026-12-26T09:19:36Z');
-  let time=issuedAt+60000;
+  const january=Date.parse('2027-01-01T00:00:00Z');
+  let time=january-1;
   const keys=Array.from({length:24},(_,i)=>digest('blackout-web-v1:'+(i+1)).toString('hex'));
   const docs=votePaths.map(()=>({version:1,accounts:{},pendingArchive:true,queueSince:issuedAt-1000,
     award:{version:1,issuedAt,openingGiftAt:issuedAt+1000,amounts:{}}}));
+  const votes=(n,when)=>voteDirectory.slice(0,n).map(s=>[when,s.key,randomUUID()]);
   keys.forEach((key,i)=>{
     const doc=docs[parseInt(key.slice(0,2),16)%4];
     doc.award.amounts[key]=[230,210,190,150][i]??100;
-    if(i===2)doc.accounts[key]={alias:'VC-123456789A',events:voteDirectory.slice(0,36).map(s=>[time,s.key,randomUUID()])};
+    const dec=i===0?36:i===2?16:i>=4&&i<16?16-i:0;
+    const jan=i===0?32:i===2?1:i===3?14:0;
+    if(dec||jan)doc.accounts[key]={alias:'VC-'+String(i).padStart(10,'0'),
+      events:[...votes(dec,january-1),...votes(jan,january)]};
   });
+  const snapshot=JSON.stringify(docs);
   const api=webLedger({read:async path=>({ledger:validateVoteLedger(docs[votePaths.indexOf(path)]),etag:'1'}),
     replace:async()=>assert.fail('read only')},()=>new Date(time));
-  const resolve=async(primary,tied)=>{
-    const selected=[...primary,...tied];
+  const resolve=async selected=>{
     assert.ok(!selected.includes(keys[0]));
+    assert.ok(!selected.includes(keys[1]));
+    assert.ok(selected.length<=10);
     return {source:'live',profiles:new Map(selected.map(k=>{
       const id=keys.indexOf(k)+1;
       return [k,{name:'Hero'+id,guid:String(id),class_id:6}];
     }))};
   };
-  const ranking=month=>api.ranking(month,resolve,k=>k!==keys[0],'coins');
-  const board=await ranking('total');
-  assert.deepEqual(board.entries.map(e=>e.guid),['3','2','4','5','6','7','8','9','10','11']);
-  assert.deepEqual(board.entries.map(e=>e.score),['326','310','250','100','100','100','100','100','100','100']);
-  for(const entry of board.entries)assert.equal(entry.score,(await api.balance(entry.guid)).balance);
-  assert.ok(keys.every(k=>!JSON.stringify(board).includes(k)));
-  assert.equal((await ranking('2026-12')).entries.length,10);
-  time=Date.parse('2027-01-02T00:00:00Z');
-  assert.equal((await ranking('2027-01')).entries.length,0);
-  assert.deepEqual((await ranking('total')).entries,board.entries);
-  assert.equal(rankingPrize(await ranking('2026-12'),new Date(time)).winner,null);
+  const ranking=month=>api.ranking(month,resolve,k=>k!==keys[0]);
+  const dec=await ranking('2026-12');
+  assert.deepEqual(dec.entries.map(e=>e.score),['16','12','11','10','9','8','7','6','5','4']);
+  assert.deepEqual((await ranking('total')).entries,dec.entries);
+  time=january;
+  const jan=await ranking('2027-01'), total=await ranking('total');
+  assert.equal(jan.state,'ready');
+  assert.equal(total.state,'partial');
+  assert.deepEqual(jan.entries.map(e=>[e.guid,e.score]),[['4','14'],['3','1']]);
+  assert.deepEqual(total.entries.map(e=>e.score),['17','14','12','11','10','9','8','7','6','5']);
+  assert.deepEqual((await ranking('2026-12')).entries,dec.entries);
+  assert.ok(keys.every(k=>!JSON.stringify(total).includes(k)));
+  assert.equal(rankingPrize(total,new Date(time)),null);
+  assert.equal(rankingPrize(dec,new Date(time)).winner,null);
+  assert.equal(JSON.stringify(docs),snapshot);
 });
 test('partially restored shards do not give archived accounts a head start',async()=>{
   const {store,api,tick}=setup();

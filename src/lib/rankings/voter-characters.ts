@@ -25,32 +25,23 @@ export function matchFirstCharacters(keys: string[], roster: Profile[], serverId
   return profiles;
 }
 
-export async function voterCharacters(keys: string[], db?: ReadConnection, tied: string[] = []): Promise<VoterDirectory> {
-  if ((!keys.length && !tied.length) || keys.length > 10 || [...keys,...tied].some(k => !/^[0-9a-f]{64}$/.test(k)))
-    throw Error("invalid_roster_lookup");
-  if (!db) return withArmoryDatabase(connection => voterCharacters(keys, connection, tied));
+export async function voterCharacters(keys: string[], db?: ReadConnection): Promise<VoterDirectory> {
+  if (!keys.length || keys.length > 10 || keys.some(k => !/^[0-9a-f]{64}$/.test(k))) throw Error("invalid_roster_lookup");
+  if (!db) return withArmoryDatabase(connection => voterCharacters(keys, connection));
   const [[status]] = await db.execute<RowDataPacket[]>(`SELECT @@server_uuid AS server_id, EXISTS(
     SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA='blackout_armory'
     AND TABLE_NAME='ranking_first_character') AS live`);
   if (Number(status.live)) {
-    const candidates = new Set([...keys,...tied]);
     const [rows] = await db.execute<(Row & { wallet_key: string })[]>(`SELECT r.wallet_key,CAST(c.guid AS CHAR) AS guid,c.name,c.class_id
       FROM ranking_first_character r JOIN characters_public c ON c.source='new' AND c.guid=r.guid
-      WHERE r.wallet_key IN (${Array.from(candidates, () => "?").join(",")}) ORDER BY c.guid`, [...candidates]);
+      WHERE r.wallet_key IN (${keys.map(() => "?").join(",")})`, keys);
     const profiles = new Map<string, Profile>();
     for (const row of rows) {
-      if (!candidates.has(row.wallet_key) || profiles.has(row.wallet_key)) throw Error("ambiguous_roster");
+      if (!keys.includes(row.wallet_key) || profiles.has(row.wallet_key)) throw Error("ambiguous_roster");
       profiles.set(row.wallet_key, { guid: row.guid, name: row.name, class_id: row.class_id });
     }
     return { profiles, source: "live" };
   }
-  const [roster] = await db.execute<Row[]>("SELECT CAST(c.guid AS CHAR) AS guid,c.name,c.class_id FROM characters_public c WHERE c.source='new' ORDER BY c.guid");
-  // Resolve only the first characters needed at the tie boundary. Recheck
-  // selected matches against the whole roster to reject ambiguous links.
-  const selected = new Set(keys);
-  for (let i=0; tied.length && i<roster.length && selected.size<10; i+=16) {
-    const matches = matchFirstCharacters(tied, roster.slice(i,i+16), status.server_id, snapshot);
-    for (const key of matches.keys()) selected.add(key);
-  }
-  return { source: "2026-12-12", profiles: matchFirstCharacters([...selected], roster, status.server_id, snapshot) };
+  const [roster] = await db.execute<Row[]>("SELECT CAST(guid AS CHAR) AS guid,name,class_id FROM characters_public WHERE source='new'");
+  return { source: "2026-12-12", profiles: matchFirstCharacters(keys, roster, status.server_id, snapshot) };
 }

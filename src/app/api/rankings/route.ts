@@ -20,13 +20,13 @@ const cachedVotes = freshRead<[string, string], MonthlyRanking>(async month => {
   if (!ledger) return month === "total" ? readLifetime("votes") : readMonthlyRanking("votes", month);
   const allowed = await withArmoryDatabase(readEligibility);
   if (!allowed) throw new RankingError("not_ready");
-  const board = await ledger.ranking(month, async (keys, tied) => {
-    const directory = await voterCharacters(keys, undefined, tied);
+  const board = await ledger.ranking(month, async keys => {
+    const directory = await voterCharacters(keys);
     for (const [key, profile] of directory.profiles) {
       if (!allowed.player(profile.guid)) directory.profiles.delete(key);
     }
     return directory;
-  }, allowed.wallet, "coins");
+  }, allowed.wallet);
   // Use a public character name or a fallback alias, never publish their mapping.
   for (const entry of board.entries) if (entry.guid) delete entry.alias;
   return board;
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
     const asOf = utcMonth(now);
     let result: MonthlyRanking;
     if (metric === "votes") {
-      result = await cachedVotes(scope === "total" || !new URL(request.url).searchParams.has("month") ? "total" : month, asOf);
+      result = await cachedVotes(scope === "total" ? "total" : month, asOf);
     } else {
       result = await (scope === "total" ? cachedLifetime(metric) : cachedRanking(metric, month, asOf));
     }

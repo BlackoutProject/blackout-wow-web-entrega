@@ -29,12 +29,12 @@ try {
         const total = target.searchParams.get("scope") === "total";
         const fetchedAt = new Date().toISOString();
         const month = target.searchParams.get("month") || fetchedAt.slice(0,7);
-        const entries = Array.from({length: players}, (_,i) => ({
-          rank: i+1, name: "Player" + i, score: String((restored ? 99 : 13) - i)
+        const entries = Array.from({length: total ? 10 : players}, (_,i) => ({
+          rank: i+1, name: "Player" + i, score: String((total ? restored ? 99 : 77 : 13) - i)
         }));
         return route.fulfill({ json: {
           metric: "votes", month, months: [month], coverage: total ? "lifetime" : "account_clicks",
-          groupBy: "account", voteCoins: true, state: total || restored ? "ready" : "partial", voteArchivePending: !total && !restored,
+          groupBy: "account", state: restored ? "ready" : "partial", voteArchivePending: !restored,
           voteCoverageStart: restored ? undefined : month + "-01T08:11:35Z",
           trackingSince: null, lastRecordedAt: null, fetchedAt, entries
         }});
@@ -57,12 +57,12 @@ try {
     };
     await page.goto(url, {waitUntil:"domcontentloaded"});
     const rows = board.locator("ol[data-metric=votes] li");
-    const vacancies = board.getByText(c.openPosition,{exact:true});
-    await rows.nth(9).waitFor();
-    assert.equal(await board.getByRole("button",{name:c.currentBalance,exact:true}).getAttribute("aria-pressed"),"true");
-    await board.getByText(c.coinsTotal,{exact:true}).waitFor();
-    assert.equal(await vacancies.count(),10);
-    assert.equal(await rows.locator("strong").count(),0);
+    const monthly = board.getByRole("button",{name:c.thisMonth,exact:true});
+    const lifetime = board.getByRole("button",{name:c.total,exact:true});
+    await board.getByText(c.noRecentVotes,{exact:true}).waitFor();
+    assert.equal(await monthly.getAttribute("aria-pressed"),"true");
+    assert.equal(await rows.count(),0);
+    await board.getByText(c.descriptions.votes,{exact:true}).waitFor();
     await board.locator("a[href='/votar']").waitFor();
     assert.equal(calls,2);
     await check();
@@ -74,12 +74,13 @@ try {
         updates.close();
       });
       await rows.first().getByText("Player0",{exact:true}).waitFor();
-      assert.equal(await vacancies.count(),9);
+      assert.equal(await rows.count(),1);
     }
     players=10;
     await board.getByRole("button",{name:c.refresh,exact:true}).click();
     await rows.nth(9).getByText("Player9",{exact:true}).waitFor();
-    assert.equal(await vacancies.count(),0);
+    assert.equal(await rows.count(),10);
+    await rows.first().getByText("13",{exact:true}).waitFor();
     const top = await rows.allTextContents();
     await check();
     await context.addInitScript(role => localStorage.setItem("blackout_wow_auth",JSON.stringify({
@@ -89,16 +90,24 @@ try {
     await rows.nth(9).waitFor();
     assert.deepEqual(await rows.allTextContents(),top);
     await check();
-    await board.getByRole("button",{name:c.thisMonth,exact:true}).click();
-    await board.getByText(c.coinsMonth,{exact:true}).waitFor();
-    await rows.nth(9).waitFor();
-    assert.ok((await rows.first().textContent()).includes(c.column.votes));
+    await lifetime.click();
+    await rows.first().getByText("77",{exact:true}).waitFor();
+    assert.equal(await lifetime.getAttribute("aria-pressed"),"true");
+    assert.equal(new URL(page.url()).searchParams.get("scope"),"total");
+    await board.getByText(c.voteTotal,{exact:true}).waitFor();
+    assert.ok((await rows.first().textContent()).includes(c.categories.votes));
     await check();
     restored = true;
-    await board.getByRole("button",{name:c.currentBalance,exact:true}).click();
+    await board.getByRole("button",{name:c.refresh,exact:true}).click();
     await rows.first().getByText("99",{exact:true}).waitFor();
-    assert.ok((await rows.first().textContent()).includes(c.column.votes));
-    await board.getByText(c.coinsTotal,{exact:true}).waitFor();
+    assert.ok((await rows.first().textContent()).includes(c.categories.votes));
+    await board.getByText(c.voteTotal,{exact:true}).waitFor();
+    await check();
+    await monthly.click();
+    await rows.first().getByText("13",{exact:true}).waitFor();
+    assert.equal(new URL(page.url()).searchParams.has("scope"),false);
+    assert.equal(await monthly.getAttribute("aria-pressed"),"true");
+    assert.deepEqual(await rows.allTextContents(),top);
     await check();
     await context.close();
     console.log(lang, width, "OK");
