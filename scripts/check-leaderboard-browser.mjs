@@ -16,7 +16,7 @@ try {
     const c = rankingCopy[lang];
     const context = await browser.newContext({ viewport: {width, height: 900}, serviceWorkers: "block" });
     await context.addCookies([{ name: "lang", value: lang, url: base }]);
-    let restored = false, calls = 0, populated = false;
+    let restored = false, calls = 0, players = 0;
     await context.route("**/*", route => {
       const req = route.request(), target = new URL(req.url());
       if (target.pathname === "/api/v1/me/game-account") {
@@ -29,9 +29,9 @@ try {
         const total = target.searchParams.get("scope") === "total";
         const fetchedAt = new Date().toISOString();
         const month = target.searchParams.get("month") || fetchedAt.slice(0,7);
-        const entries = total || populated ? Array.from({length: 10}, (_,i) => ({
+        const entries = Array.from({length: total ? 10 : players}, (_,i) => ({
           rank: i+1, name: "Player" + i, score: String((restored ? 99 : 13) - i)
-        })) : [];
+        }));
         return route.fulfill({ json: {
           metric: "votes", month, months: [month], coverage: total ? "lifetime" : "account_clicks",
           groupBy: "account", state: restored ? "ready" : "partial", voteArchivePending: !restored,
@@ -56,14 +56,28 @@ try {
       assert.ok(!(await board.textContent()).includes("{date}"));
     };
     await page.goto(url, {waitUntil:"domcontentloaded"});
-    await board.getByText(c.noRecentVotes, {exact:true}).waitFor();
+    const rows = board.locator("ol[data-metric=votes] li");
+    const vacancies = board.getByText(c.openPosition,{exact:true});
+    await rows.nth(9).waitFor();
+    assert.equal(await vacancies.count(),10);
+    assert.equal(await rows.locator("strong").count(),0);
     await board.locator("a[href='/votar']").waitFor();
     assert.equal(calls,2);
     await check();
-    populated=true;
-    const rows = board.locator("ol[data-metric=votes] li");
+    if(lang==="es" && width===1280){
+      players=1;
+      await page.evaluate(()=>{
+        const updates=new BroadcastChannel("blackout-vote-coins");
+        updates.postMessage("changed");
+        updates.close();
+      });
+      await rows.first().getByText("Player0",{exact:true}).waitFor();
+      assert.equal(await vacancies.count(),9);
+    }
+    players=10;
     await board.getByRole("button",{name:c.refresh,exact:true}).click();
-    await rows.nth(9).waitFor();
+    await rows.nth(9).getByText("Player9",{exact:true}).waitFor();
+    assert.equal(await vacancies.count(),0);
     const top = await rows.allTextContents();
     await check();
     await context.addInitScript(role => localStorage.setItem("blackout_wow_auth",JSON.stringify({

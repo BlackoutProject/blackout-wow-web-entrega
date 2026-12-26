@@ -168,6 +168,22 @@
 .entries>li[data-rank="2"] { --medal: #d3deef; background: linear-gradient(95deg, #a5bedd18, transparent 80%); }
 .entries>li[data-rank="3"] { --medal: #eea47a; background: linear-gradient(95deg, #da805816, transparent 80%); }
 .entries>li:focus-within, .entries>li:has(a:hover) { background-color: #ffffff09; }
+.entries>li.vacant {
+  min-height: 52px; padding-block: 8px; color: #aeb8c6; font-size: 13px;
+  --row-delay: 0ms;
+}
+.vacant .score { color: #9ba6b7; }
+.voteAction {
+  padding: 14px var(--gutter); background: #1d232a; color: #cdd2db;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+  font-size: 13px; line-height: 1.5;
+}
+.voteAction a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  margin-left: auto; padding: 8px 15px; border: 1px solid #ba8f565e;
+  border-radius: 6px; background: #ba8f5617; color: var(--gold); font-weight: 600;
+}
+.voteAction a:is(:hover,:focus-visible) { color: #fff1d1; background: #ba8f5636; }
 .rank {
   display: grid; place-items: center; position: relative;
   color: var(--medal); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 15px;

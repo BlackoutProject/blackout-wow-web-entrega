@@ -347,6 +347,8 @@ test('guests, GM and player sessions see identical standings with only eligible 
   const read=(token,scope)=>ranking(new Request('https://blackout-wow.com/api/rankings?category=votes'+scope,
     {headers:token?{Authorization:'Bearer '+token}:{}}));
   for(const scope of ['','&scope=total'])for(const token of [null,'staff','player','expired']){
+    // Lifetime standings must keep reading SQL even without an archive binding.
+    if(scope)delete process.env.BLACKOUT_VOTES_STORE_ID;
     const response=await read(token,scope);
     assert.equal(response.status,200);
     assert.equal(response.headers.get('cache-control'),'private, no-store');

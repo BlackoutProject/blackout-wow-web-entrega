@@ -51,6 +51,22 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const [returnMonth, setReturnMonth] = useState<string | null>(null);
   const selectedMonth = total ? returnMonth ?? currentMonth : month;
   const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (metric !== "votes" || invalid || (!total && month !== currentMonth)) return;
+    let channel: BroadcastChannel;
+    let timer: number | undefined;
+    try { channel = new BroadcastChannel("blackout-vote-coins"); }
+    catch { return; } // Regular polling still works when cross-tab messages are disabled.
+    channel.onmessage = ({ data }) => {
+      if (data !== "changed") return;
+      window.clearTimeout(timer);
+      // Wait out the five-second shared board cache. Never trust a client score.
+      timer = window.setTimeout(() => {
+        if (document.visibilityState === "visible") setAttempt(value => value + 1);
+      }, 5200);
+    };
+    return () => { window.clearTimeout(timer); channel.close(); };
+  }, [metric, invalid, total, month, currentMonth]);
   const [result, setResult] = useState<{ key: string; attempt: number; data?: MonthlyRanking; error?: string }>({ key: "", attempt: 0 });
   const key = `${metric}:${scope || month}`;
   useEffect(() => {
@@ -132,6 +148,9 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   }) : "";
   const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
   const hasScores = !invalid && !!data?.entries.length;
+  const voteTable = !invalid && metric === "votes" && data?.metric === "votes" &&
+    !archiveOnly && (data.state === "ready" || data.state === "partial");
+  const showTable = data && (hasScores || voteTable);
   const byAccount = metric === "playtime" || metric === "votes";
   const winner = !error && data?.prize?.status === "winner" ? data.prize.winner : null;
   const cut = data?.trackingSince && formatUTC(data.trackingSince);
@@ -178,7 +197,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       <header className={styles.boardHeader}>
         <div className={styles.categoryHeading}>
           <div className={styles.headingLine}>
-            <h2 id="ranking-heading">{c.categories[metric]}</h2>
+            <h2 id="ranking-heading">{metric === "votes" && "Top 10 · "}{c.categories[metric]}</h2>
             {status && <span className={styles.status} data-live={status === c.current}>{status}</span>}
           </div>
           <p>{recovering && !archiveOnly ? coverageText : total ? totalBody : honor ? c.honor : c.descriptions[metric]}</p>
@@ -207,10 +226,10 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
           </button>}
       </div>}
       {winner && <p className={styles.winner}><Trophy size={19} weight="fill" aria-hidden/>{c.winner} · {winner.name || winner.alias || c.accountFallback}</p>}
-      {hasScores && <div className={styles.coverage}>
+      {showTable && <div className={styles.coverage}>
         <details key={metric + (scope ?? month)}>
           <summary>
-            {partial && <span>{gap}</span>}
+            {partial && !voteTable && <span>{gap}</span>}
             <strong><Info size={17} aria-hidden/>{c.calculation}<CaretDown size={14} aria-hidden/></strong>
           </summary>
           <div>
@@ -250,9 +269,9 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       </div>}
       {data && error && <p className={styles.warning} role="status">{c.offline}</p>}
       {delayed && <p className={styles.warning} role="status">{c.stale}</p>}
-      {hasScores ? <>
+      {showTable ? <>
         <div className={styles.columns} aria-hidden="true">
-          <span>#</span><span>{byAccount ? c.account : c.character}</span><span>{unit}</span>
+          <span>#</span><span>{voteTable ? c.character : byAccount ? c.account : c.character}</span><span>{unit}</span>
         </div>
         <ol className={styles.entries} data-metric={metric} aria-label={`${c.categories[metric]} · ${total ? c.total : labelMonth(month)}`}>
           {data.entries.map(entry => {
@@ -279,7 +298,22 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
               </div>
             </li>;
           })}
+          {voteTable && Array.from({length: 10 - data.entries.length}, (_, index) => {
+            const rank = data.entries.length + index + 1;
+            return <li key={"vacant-" + rank} data-rank={rank} className={styles.vacant}>
+              <span className={styles.rank}>
+                {rank <= 3 && <Shield size={42} weight="duotone" aria-hidden/>}
+                <span className={styles.sr}>{c.position} </span>{rank}
+              </span>
+              <span>{c.openPosition}</span>
+              <span className={styles.score} aria-hidden="true">—</span>
+            </li>;
+          })}
         </ol>
+        {voteTable && <div className={styles.voteAction}>
+          <span>{c.playerVotes}</span>
+          <Link href="/votar">{c.goVote}<ArrowRight size={17} aria-hidden/></Link>
+        </div>}
       </> : <div className={styles.empty} role="status">
         {loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <>
           <span className={styles.emptyIcon}><CategoryIcon size={38} weight="duotone"/></span>

@@ -225,8 +225,14 @@ export function webLedger(store: Store, clock = () => new Date()) {
 // Explicit project-specific configuration. Never fall back to another ledger on an I/O failure.
 export function configuredWebLedger(deferRecovery?: DeferRecovery) {
   const id = process.env.BLACKOUT_VOTES_STORE_ID;
-  if (!id) return null;
+  // The old store identifier is only for a possible archive recovery. Losing it
+  // must never switch Blackout back to reading the pre-migration click table.
+  const liveSQL = process.env.VERCEL_ENV === "production" && process.env.ARMORY_ENABLED === "true"
+    && process.env.VOTE_CLICKS_ENABLED !== "true";
+  if (!id && !liveSQL) return null;
   if (process.env.VERCEL_ENV !== "production" || process.env.VOTE_CLICKS_ENABLED === "true")
     throw new VoteError("not_ready", 503);
-  return webLedger(mysqlVoteStore(privateStore(id), votePaths, validateVoteLedger, undefined, undefined, Date.now, { deferRecovery }));
+  const archive = id ? privateStore(id) : { read: async () => { throw new VoteError("not_ready", 503); } };
+  return webLedger(mysqlVoteStore(archive, votePaths, validateVoteLedger, undefined, undefined, Date.now,
+    { deferRecovery: id ? deferRecovery : undefined }));
 }
