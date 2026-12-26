@@ -2,7 +2,7 @@ import type { voteDirectory } from "./directory";
 
 type Site = typeof voteDirectory[number];
 type Labels = {
-  saving: string; opening: string; saved: string; slow: string;
+  saving: string; opening: string; saved: string; slow: string; unconfirmed: string;
   back: string; retry: string; profile: string;
 };
 
@@ -51,12 +51,12 @@ export function reserveVoteTab(site: Site, c: Labels) {
     }
     return {
       close,
-      open() {
+      open(credited = true) {
         if (!reserved()) return false;
         status.textContent = c.opening + " " + site.name + "…";
         const note = doc.createElement("p");
-        note.textContent = c.saved;
-        note.style.color = "#b3ead3";
+        note.textContent = credited ? c.saved : c.unconfirmed;
+        note.style.color = credited ? "#b3ead3" : "#f2d4a0";
         const back = doc.createElement("button");
         back.type = "button";
         back.textContent = c.back;

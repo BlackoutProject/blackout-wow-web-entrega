@@ -6,14 +6,15 @@ import { parseClick, voteHistoryNames } from "./clicks";
 import { nextVoteTime } from "./cooldowns";
 import { voteDirectory, type VoteClickSummary } from "./directory";
 import { digest, VoteError } from "./protocol";
+import { mysqlVoteStore } from "./mysql-store";
 import type { VoterDirectory } from "../rankings/voter-characters";
 
 // Each committed event is worth one coin. Eligibility, balance, history and the
 // leaderboard all derive from this same log, with no second write to reconcile.
 type Event = [number, string, string];
 type Wallet = { alias: string; events: Event[] };
-type Ledger = { version: 1; accounts: Record<string, Wallet> };
-type Store = {
+export type Ledger = { version: 1; accounts: Record<string, Wallet> };
+export type Store = {
   read(path: string): Promise<{ ledger: Ledger; etag: string }>;
   replace(path: string, ledger: Ledger, etag: string): Promise<boolean>;
 };
@@ -178,5 +179,5 @@ export function configuredWebLedger() {
   if (!id) return null;
   if (process.env.VERCEL_ENV !== "production" || process.env.VOTE_CLICKS_ENABLED === "true")
     throw new VoteError("not_ready", 503);
-  return webLedger(privateStore(id));
+  return webLedger(mysqlVoteStore(privateStore(id), votePaths, validateVoteLedger));
 }

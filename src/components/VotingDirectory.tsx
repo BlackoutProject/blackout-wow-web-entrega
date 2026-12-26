@@ -17,6 +17,7 @@ import styles from "./VotingDirectory.module.css";
 
 const copy = {
   es: {
+    unconfirmed: "Puedes votar en el sitio. La moneda sigue sin confirmar. Vuelve a intentarlo aquí más tarde.",
     filters: ["Todos", "Con moneda", "En espera"], search: "Buscar sitio", none: "No hay sitios con estos filtros.",
     clear: "Mostrar todos", intervals: "Cuándo puedes ganar otra moneda",
     title:"Vota por", how:"Al abrir un sitio con moneda ganas 1 Vote Coin. Completa el voto allí. El reloj indica cuándo puedes ganar otra moneda en Blackout.", site:"sitio para votar", sites:"sitios para votar",
@@ -30,6 +31,7 @@ const copy = {
     every:"Cada", rulesNote:"El sitio puede contar desde que terminas de votar o aplicar un límite por conexión. Si marca otra hora, sigue su reloj. «Blackout» indica un plazo propio para la moneda.",
   },
   en: {
+    unconfirmed: "You can vote on the site. Your coin hasn’t been confirmed. Try again here later.",
     filters: ["All", "Earn coins", "On cooldown"], search: "Search sites", none: "No sites match these filters.",
     clear: "Show all", intervals: "When you can earn another coin",
     title:"Vote for", how:"Open an eligible site to earn 1 Vote Coin, then vote there. The timer shows when you can earn another coin on Blackout.", site:"voting site", sites:"voting sites",
@@ -43,6 +45,7 @@ const copy = {
     every:"Every", rulesNote:"A site may count from when you finish voting or limit votes per connection. Follow its timer if it differs. “Blackout” marks a coin interval set by us.",
   },
   pt: {
+    unconfirmed: "Você pode votar no site. A moeda ainda não foi confirmada. Tente novamente aqui mais tarde.",
     filters: ["Todos", "Com moeda", "Em espera"], search: "Buscar site", none: "Nenhum site corresponde aos filtros.",
     clear: "Mostrar todos", intervals: "Quando você pode ganhar outra moeda",
     title:"Vote no", how:"Abra um site com moeda para ganhar 1 Vote Coin e conclua o voto lá. O relógio indica quando você pode ganhar outra moeda no Blackout.", site:"site para votar", sites:"sites para votar",
@@ -56,6 +59,7 @@ const copy = {
     every:"A cada", rulesNote:"O site pode contar a partir da confirmação do voto ou limitar votos por conexão. Se o prazo for diferente, siga o relógio do site. «Blackout» indica um intervalo definido por nós para a moeda.",
   },
   ru: {
+    unconfirmed: "На сайте можно проголосовать. Начисление монеты пока не подтверждено. Повторите попытку здесь позже.",
     filters: ["Все", "С монетой", "Ожидание"], search: "Найти сайт", none: "Нет подходящих сайтов.",
     clear: "Показать все", intervals: "Когда можно получить ещё монету",
     title:"Голосовать за", how:"Открой сайт с монетой, чтобы получить 1 Vote Coin, и проголосуй там. Таймер показывает, когда можно снова получить монету на Blackout.", site:"сайт для голосования", sites:"сайтов для голосования",
@@ -69,6 +73,7 @@ const copy = {
     every:"Каждые", rulesNote:"Сайт может вести отсчёт с момента голосования или учитывать все голоса с одного IP. Если таймеры отличаются, ориентируйся на таймер сайта. «Blackout» означает, что интервал для монеты задали мы.",
   },
   it: {
+    unconfirmed: "Puoi votare sul sito. L’accredito della moneta non è ancora confermato. Riprova qui più tardi.",
     filters: ["Tutti", "Con moneta", "In attesa"], search: "Cerca un sito", none: "Nessun sito corrisponde ai filtri.",
     clear: "Mostra tutti", intervals: "Quando puoi ottenere un’altra moneta",
     title:"Vota per", how:"Apri un sito con una moneta disponibile per ottenere 1 Vote Coin e vota lì. Il timer indica quando puoi ottenere un’altra moneta su Blackout.", site:"sito di voto", sites:"siti di voto",
@@ -82,6 +87,7 @@ const copy = {
     every:"Ogni", rulesNote:"Il sito può contare dalla conferma del voto o limitare i voti per connessione. Se i tempi sono diversi, segui il timer del sito. «Blackout» indica un intervallo deciso da noi per la moneta.",
   },
   de: {
+    unconfirmed: "Du kannst auf der Seite abstimmen. Die Gutschrift ist noch nicht bestätigt. Versuche es hier später erneut.",
     filters: ["Alle", "Mit Münze", "Wartezeit"], search: "Seiten suchen", none: "Keine passenden Seiten gefunden.",
     clear: "Alle anzeigen", intervals: "Wann du die nächste Münze erhalten kannst",
     title:"Stimme für", how:"Öffne eine Seite mit verfügbarer Münze, um 1 Vote Coin zu erhalten. Stimme dort ab. Der Timer zeigt, wann du auf Blackout die nächste Münze erhalten kannst.", site:"Abstimmungsseite", sites:"Abstimmungsseiten",
@@ -149,7 +155,7 @@ type CardProps = {
 // Each POST independently checks the session and this specific directory's timer.
 const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirmed,hidden,onReceipt,onBlocked}:CardProps) {
   const { refreshSession } = useAuth();
-  const [action, setAction] = useState<"idle"|"saving"|"failed"|"session">("idle");
+  const [action, setAction] = useState<"idle"|"saving"|"failed"|"session"|"unconfirmed">("idle");
   const pending = useRef<string | null>(null);
   const request = useRef<AbortController | null>(null);
   const tab = useRef<ReturnType<typeof reserveVoteTab>>(null);
@@ -157,7 +163,7 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
   const checking = !!next && seconds === 0;
   const waiting = !!next;
   const saving = action === "saving";
-  const failed = !waiting && (action === "failed" || action === "session");
+  const failed = !waiting && (action === "failed" || action === "session" || action === "unconfirmed");
   const label = checking ? c.checking : waiting ? c.locked : saving ? c.saving : failed ? c.retry : confirmed ? c.point : c.check;
 
   useEffect(() => () => {
@@ -168,9 +174,18 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
     // Another tab (or a refresh after a lost response) confirmed the credit.
     if (waiting) {
       pending.current = null;
-      if (action === "failed" || action === "session") setAction("idle");
+      if (action !== "saving" && action !== "idle") setAction("idle");
     }
   }, [waiting, action]);
+
+  function openSite(credited: boolean) {
+    try {
+      if (!tab.current?.open(credited)) onBlocked(site.key);
+    } catch {
+      tab.current?.close();
+      onBlocked(site.key);
+    }
+  }
 
   async function click() {
     if (!accessToken || waiting || request.current) return;
@@ -191,13 +206,14 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
       pending.current = null;
       onReceipt(data);
       setAction("idle");
-      try {
-        if (!tab.current?.open()) onBlocked(site.key);
-      } catch {
-        tab.current?.close();
-        onBlocked(site.key);
-      }
+      openSite(true);
     } catch (error) {
+      if (!controller.signal.aborted && error instanceof VoteCoinsRequestError && error.message === "credit_unavailable") {
+        // Keep the original request ID for a safe retry if the write response was lost.
+        setAction("unconfirmed");
+        openSite(false);
+        return;
+      }
       tab.current?.close();
       if (controller.signal.aborted) return;
       // A slow read or another device may have shown an outdated balance.
@@ -241,7 +257,9 @@ const VoteCard = memo(function VoteCard({site,c,accessToken,next,seconds,confirm
         {saving ? c.pending : failed ? c.retry : confirmed ? c.newTab : c.check}{!saving && <ArrowUpRight size={15} weight="bold" aria-hidden/>}
       </span>}
     </button>
-    {failed && <p className={styles.failure} role="status" id={`vote-error-${site.key}`}>{c.failed}</p>}
+    {failed && <p className={styles.failure} role="status" id={`vote-error-${site.key}`}>
+      {action === "unconfirmed" ? c.unconfirmed : c.failed}
+    </p>}
   </div>;
 });
 

@@ -1,6 +1,6 @@
 import { authenticatedVoteUser, requireSameOrigin } from "@/lib/voting/service";
 import { voteDatabase } from "@/lib/voting/database";
-import { clickSummary, creditClick } from "@/lib/voting/clicks";
+import { clickSummary, creditClick, parseClick } from "@/lib/voting/clicks";
 import { limitedJson, voteFailure, voteJson } from "@/lib/voting/http";
 import { requireAccountSession } from "@/lib/account-session";
 import { configuredWebLedger } from "@/lib/voting/web-ledger";
@@ -25,6 +25,7 @@ export async function POST(request: Request) {
     if (web) {
       stage = "session";
       const { accountId } = await requireAccountSession(request);
+      parseClick(body);
       stage = "ledger";
       result = await web.credit(accountId, body);
     } else {
@@ -40,6 +41,9 @@ export async function POST(request: Request) {
       const reason = error instanceof Error && ["busy","invalid_ledger","not_ready"].includes(error.message)
         ? error.message : "unavailable";
       console.error("Vote Coins write failed", stage, kind, reason);
+      // Only a valid site and a verified session can reach this response.
+      // The directory remains usable, but there is no receipt or new timer.
+      if (stage === "ledger" && reason !== "busy") return voteJson({ code: "credit_unavailable" }, 503);
     }
     return failure;
   }

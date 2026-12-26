@@ -59,6 +59,7 @@ try {
         }
         const body=req.postDataJSON();
         posts.push(body);
+        if(mode==="storage") return route.fulfill({status:503,json:{code:"credit_unavailable"}});
         if(mode==="outage" && body.provider==="topg")
           return route.fulfill({status:503,json:{code:"busy"}});
         const data=await ledger.credit("1",body);
@@ -122,6 +123,18 @@ try {
     assert.equal(await visible.getAttribute("data-provider"),"mutop100");
     await search.fill("");
     if(popups) {
+      mode="storage";
+      const reserved=context.waitForEvent("page");
+      await card("topg").click();
+      const unconfirmed=await reserved;
+      await unconfirmed.getByText("Test directory").waitFor();
+      assert.equal(unconfirmed.url(),voteDirectory.find(s=>s.key==="topg").url);
+      assert.equal(await amount(),"0");
+      assert.equal(await enabled(),siteCount);
+      await page.getByText(/La moneda sigue sin confirmar/).waitFor();
+      await unconfirmed.close();
+      const attempt=posts.shift();
+      mode="normal";
       for (const site of voteDirectory) {
         const slow=site.key==="privateserverindex";
         if(slow)mode="stall";
@@ -144,6 +157,7 @@ try {
         assert.equal(await card(site.key).locator("..").getByRole("link").count(),0);
       }
       assert.equal(posts.length,siteCount);
+      assert.deepEqual(posts.find(p=>p.provider==="topg"),attempt,"retry with the same receipt");
       assert.equal((await ledger.balance("1")).history.length, Math.min(20,siteCount));
       await verifyVoteAccounting(store);
       assert.equal(await wallet.locator("time").count(),1);
@@ -185,6 +199,13 @@ try {
     assert.equal(posts.length,2);
     assert.deepEqual(posts[0],posts[1]);
     assert.equal(await enabled(),siteCount,"one failed site must not block other sites");
+    mode="storage";
+    await card("topg").click();
+    const direct=wallet.locator('a[target="_blank"]');
+    await direct.waitFor();
+    assert.equal(await direct.getAttribute("href"),voteDirectory.find(s=>s.key==="topg").url);
+    assert.equal(await enabled(),siteCount);
+    assert.deepEqual(posts[0],posts[2]);
     mode="slow";
     await page.reload({waitUntil:"domcontentloaded"});
     await card("gtop100").waitFor();

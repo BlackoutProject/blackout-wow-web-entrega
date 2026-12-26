@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { digest } from '../src/lib/voting/protocol.ts';
 import { rankingEligibility } from '../src/lib/rankings/eligibility.ts';
 import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
-import { webLedger, configuredWebLedger, validateVoteLedger, writeVersion } from '../src/lib/voting/web-ledger.ts';
+import { webLedger, configuredWebLedger, validateVoteLedger, votePaths, writeVersion } from '../src/lib/voting/web-ledger.ts';
+import { mysqlVoteStore } from '../src/lib/voting/mysql-store.ts';
 import { readVoteCoinsResponse } from '../src/lib/voting/use-vote-coins.ts';
 import { newVoteRequestId, voteDirectory } from '../src/lib/voting/directory.ts';
 import { GET, POST } from '../src/app/api/vote-coins/route.ts';
@@ -274,6 +275,53 @@ test('a live link takes precedence, a character without a link cannot inherit a 
   await assert.rejects(voterCharacters(['not-a-key'],db),/invalid_roster_lookup/);
   await assert.rejects(voterCharacters(Array(11).fill(key),db),/invalid_roster_lookup/);
   assert.equal(calls,2);
+});
+test('one atomic import preserves receipts, deadlines and standings and retires Blob',async()=>{
+  const {store,api}=setup();
+  const first=click();
+  const before=await api.credit('22',first);
+  const rows=new Map();
+  let reads=0, imports=0;
+  const archive={read:path=>{reads++;return store.read(path);}};
+  const run=fn=>fn({async execute(sql,params) {
+    const [slot,revision,document]=params;
+    if(sql.includes('web_vote_read_v1'))return [[rows.has(slot)?[structuredClone(rows.get(slot))]:[]]];
+    if(sql.includes('web_vote_import_v1')){
+      imports++;
+      assert.equal(params.length,4);
+      if(rows.size)throw Object.assign(Error(),{code:'ER_DUP_ENTRY'});
+      params.forEach((value,i)=>rows.set(i,{bucket:i,revision:1,document_json:value}));
+      return [{affectedRows:4}];
+    }
+    assert.match(sql,/web_vote_save_v1/);
+    const row=rows.get(slot);
+    if(String(row.revision)!==revision)return [{affectedRows:0}];
+    row.document_json=document;row.revision++;
+    return [{affectedRows:1}];
+  }});
+  const target=mysqlVoteStore(archive,votePaths,validateVoteLedger,run,run);
+  const live=webLedger(target,()=>new Date(before.serverNow));
+  await verifyVoteAccounting(target,()=>new Date(before.serverNow));
+  assert.equal(imports,1);
+  assert.equal((await live.balance('22')).alias,before.alias);
+  assert.equal((await live.credit('22',first)).code,'already_recorded');
+  assert.equal((await live.credit('22',click())).code,'cooldown');
+  const pair=await Promise.all([live.credit('22',click('gtop100')),live.credit('22',click('gtop100'))]);
+  assert.deepEqual(pair.map(p=>p.code).sort(),['cooldown','credited']);
+  assert.equal((await live.balance('22')).balance,'2');
+  assert.equal((await live.ranking('total')).entries[0].score,'2');
+  assert.equal(reads,4);
+});
+test('an incomplete archive or a disconnected database cannot mint a coin or erase wallets',async()=>{
+  const {store}=setup();
+  const empty=fn=>fn({execute:async()=>[[[]]]});
+  const offline=async()=>{throw Error('offline');};
+  const archive={read:path=>path===votePaths[2]?offline():store.read(path)};
+  const forbidden=async()=>assert.fail('unexpected write');
+  const target=mysqlVoteStore(archive,votePaths,validateVoteLedger,empty,forbidden);
+  await assert.rejects(webLedger(target).credit('22',click()),/offline/);
+  const outage=mysqlVoteStore({read:forbidden},votePaths,validateVoteLedger,offline,forbidden);
+  await assert.rejects(webLedger(outage).credit('22',click()),/offline/);
 });
 test('unexpected storage failures cannot claim a credit',async()=>{
   const {api,store}=setup();

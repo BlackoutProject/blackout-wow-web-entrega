@@ -5,7 +5,7 @@ import { mysqlTransport } from "../mysql-transport";
 
 export type ReadConnection = Pick<Connection, "query" | "execute">;
 
-async function openConnection() {
+export async function openArmoryConnection() {
   if (process.env.ARMORY_ENABLED !== "true") throw new ArmoryError("unavailable", 503);
   const { ARMORY_DB_HOST: host, ARMORY_DB_USER: user, ARMORY_DB_PASSWORD: password, ARMORY_DB_CA: ca } = process.env;
   const port = Number(process.env.ARMORY_DB_PORT || "3306");
@@ -44,4 +44,4 @@ export function shareReads(open: () => Promise<Connection>) {
   };
 }
 
-export const withArmoryDatabase = shareReads(openConnection);
+export const withArmoryDatabase = shareReads(openArmoryConnection);
