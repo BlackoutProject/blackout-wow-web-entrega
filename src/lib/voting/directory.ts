@@ -114,9 +114,12 @@ export function newVoteRequestId(source: Crypto = globalThis.crypto): string {
 }
 export type VoteClickSummary = {
   balance: string | null;
+  // The full balance stays unknown while only post-migration receipts are readable.
+  recentBalance?: string;
+  recentHistory?: {id:string;provider:string;at:string;points:1;pending:boolean}[];
   pendingCount?: number;
   alias?: string;
   history: {id:string;provider:string;at:string;points:number}[];
   serverNow: string;
-  providers: {key: VoteDirectoryKey; nextVoteAt: string | null}[];
+  providers: {key: VoteDirectoryKey; nextVoteAt: string | null; pending?: boolean}[];
 };

@@ -18,6 +18,9 @@ const write: Run = async work => {
 // Avoid probing a suspended archive on every vote. Never cache account data.
 let retryAfter = 0;
 const retryInterval = 10 * 60_000;
+// Blackout's four original queues were imported atomically before the first
+// SQL-only receipt. This upper bound applies only to the pre-timestamp migration.
+const legacyFreezeBound = Date.parse("2026-12-26T08:11:35.563Z");
 
 // The SDK ships both ESM and CommonJS builds. A BlobError from the other
 // module instance isn't instanceof this constructor, but has the same prefix.
@@ -81,7 +84,8 @@ export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
       // invalid response or corrupt wallet into a zero balance.
       if (!archiveOffline(error)) throw error;
       retryAfter = now() + retryInterval;
-      snapshot = paths.map(() => JSON.stringify({version:1, pendingArchive:true, accounts:{}}));
+      const queueSince = now();
+      snapshot = paths.map(() => JSON.stringify({version:1, pendingArchive:true, queueSince, accounts:{}}));
     }
     try {
       await save(db => db.execute("CALL web_vote_import_v1(?,?,?,?)", snapshot));
@@ -96,7 +100,9 @@ export function mysqlVoteStore(archive: Pick<Store, "read">, paths: string[],
     const row = result[0][0];
     if (!row) return null;
     if (row.bucket !== slot || !/^[1-9]\d*$/.test(String(row.revision))) throw new VoteError("invalid_ledger", 503);
-    return { ledger: parse(slot, JSON.parse(row.document_json)), etag: String(row.revision) };
+    const ledger = parse(slot, JSON.parse(row.document_json));
+    if (ledger.pendingArchive) ledger.queueSince ??= legacyFreezeBound;
+    return { ledger, etag: String(row.revision) };
   }
 
   return {

@@ -5,6 +5,7 @@ import {createRequire} from "node:module";
 import {existsSync} from "node:fs";
 import {webLedger} from "../src/lib/voting/web-ledger.ts";
 import {voteDirectory} from "../src/lib/voting/directory.ts";
+import {queueCopy} from "../src/lib/voting/wallet-copy.ts";
 import {verifyVoteAccounting} from "./verify-vote-accounting.mjs";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE || "playwright-core");
@@ -27,7 +28,7 @@ try {
     const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"});
     await context.addCookies([{name:"lang",value:lang,url:base}]);
     await context.addInitScript(allowPopups=>{
-      if (location.pathname==="/votar") {
+      if (location.pathname==="/votar" || location.pathname==="/cuenta") {
         localStorage.setItem("blackout_wow_auth",JSON.stringify({accessToken:"isolated",refreshToken:null,portalRole:"PLAYER"}));
         if(!allowPopups)window.open=()=>null;
       }
@@ -45,11 +46,20 @@ try {
         if(req.method()==="GET"){
           if(mode==="outage")return route.fulfill({status:503,json:{code:"temporarily_unavailable"}});
           const data=await ledger.balance("1");
-          if(mode==="queued") {
+          if(mode==="queued" || mode==="allQueued") {
             data.balance=null;
-            data.pendingCount=1;
+            const pending=mode==="queued"?[voteDirectory[0]]:voteDirectory;
+            data.pendingCount=pending.length;
+            data.recentBalance="0";
+            data.recentHistory=pending.slice(-20).reverse().map((s,i)=>({
+              id:String(pending.length-i),provider:s.name,at:data.serverNow,points:1,pending:true
+            }));
             data.history=[];
-            data.providers.find(s=>s.key==="topg").nextVoteAt=new Date(Date.now()+21600000).toISOString();
+            for(const provider of pending){
+              const row=data.providers.find(s=>s.key===provider.key);
+              row.nextVoteAt=new Date(Date.now()+21600000).toISOString();
+              row.pending=true;
+            }
           }
           const topg=data.providers.find(site=>site.key==="topg");
           if(mode==="expires") {
@@ -221,14 +231,43 @@ try {
     mode="queue";
     await card("topg").click();
     await waitForCoin("topg");
-    assert.equal(await amount(),"—","a pending receipt must not overwrite the old balance with zero");
+    assert.equal(await amount(),"1");
+    assert.ok(await wallet.getByText(queueCopy[lang].label,{exact:true}).isVisible());
     assert.equal(await enabled(),siteCount-1);
     await page.reload({waitUntil:"domcontentloaded"});
     await waitForCoin("topg");
-    assert.equal(await amount(),"—");
+    assert.equal(await amount(),"1");
+    const queuedFilters = page.locator('#votos [role=group][aria-labelledby="vote-sites-title"] button');
+    assert.deepEqual(await queuedFilters.locator('span').allTextContents(),[String(siteCount),String(siteCount-1),'1']);
+    await queuedFilters.nth(2).click();
+    await checkGrid(['topg']);
+    await queuedFilters.nth(1).click();
+    await checkGrid(voteDirectory.filter(s=>s.key!=='topg').map(s=>s.key));
+    await queuedFilters.first().click();
+    await search.fill('TopG');
+    const matches=voteDirectory.filter(s=>s.name.toLowerCase().replace(/[^a-z0-9]/g,'').includes('topg')).length;
+    assert.deepEqual(await queuedFilters.locator('span').allTextContents(),[String(matches),String(matches-1),'1']);
+    await search.fill('');
+    if(lang==="es" || lang==="en"){
+      mode="allQueued";
+      await page.reload({waitUntil:"domcontentloaded"});
+      await waitForCoin("topg");
+      assert.deepEqual(await queuedFilters.locator('span').allTextContents(),[String(siteCount),"0",String(siteCount)]);
+      assert.equal(await amount(),String(siteCount));
+      await checkGrid(voteDirectory.map(s=>s.key));
+      assert.equal(await wallet.locator("time").count(),1);
+      await page.goto(base+"/cuenta#vote-coins",{waitUntil:"domcontentloaded"});
+      const panel=page.locator("#vote-coins");
+      await panel.locator("ol li").first().waitFor();
+      assert.equal(await panel.locator("ol li").count(),20);
+      assert.equal(await panel.locator("ol li").first().locator("strong").innerText(),voteDirectory.at(-1).name);
+      assert.equal(await panel.locator("ol li").getByText(queueCopy[lang].label,{exact:true}).count(),20);
+      assert.ok(!(await panel.innerText()).includes("+1"));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    }
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     mode="slow";
-    await page.reload({waitUntil:"domcontentloaded"});
+    await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
     await card("gtop100").waitFor();
     assert.equal(await enabled(),siteCount,"slow GET");
     await card("gtop100").click();

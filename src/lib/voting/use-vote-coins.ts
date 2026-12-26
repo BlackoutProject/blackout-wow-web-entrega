@@ -13,18 +13,25 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
   const data = await response.json();
   const cooldown = response.status === 409 && data?.code === "cooldown";
   if (!response.ok && !cooldown) throw new VoteCoinsRequestError(data?.code || "temporarily_unavailable");
+  const recent = typeof data?.recentBalance === "string" && /^\d+$/.test(data.recentBalance) &&
+    Number.isSafeInteger(Number(data.recentBalance)) && Array.isArray(data.recentHistory) &&
+    data.recentHistory.length === Math.min(20, Number(data.recentBalance) + data.pendingCount) &&
+    data.recentHistory.every((row: NonNullable<VoteClickSummary["recentHistory"]>[number]) =>
+      row && typeof row.id === "string" && typeof row.provider === "string" && typeof row.pending === "boolean" &&
+      typeof row.at === "string" && Number.isFinite(Date.parse(row.at)) && row.points === 1);
   const pending = data?.balance === null && Number.isSafeInteger(data.pendingCount) && data.pendingCount >= 0 &&
-    data?.history?.length === 0 && !data.credited;
+    data?.history?.length === 0 && (recent || (data.recentBalance === undefined && data.recentHistory === undefined && !data.credited)) &&
+    (!data.credited || (data.code === "credited" && response.status === 200 && Number(data.recentBalance) > 0));
   if (!data || (!pending && (typeof data.balance !== "string" || !/^\d+$/.test(data.balance))) ||
-    (response.status === 202 && (!pending || data.code !== "queued")) ||
+    (response.status === 202 && (!pending || data.code !== "queued" || !data.pendingCount)) ||
     !Array.isArray(data.history) || !data.history.every((row: VoteClickSummary["history"][number]) =>
       row && typeof row.id === "string" && typeof row.provider === "string" &&
       typeof row.at === "string" && Number.isFinite(Date.parse(row.at)) && row.points === 1) ||
     typeof data.serverNow !== "string" || !Number.isFinite(Date.parse(data.serverNow)) ||
     !Array.isArray(data.providers) || data.providers.length !== voteDirectory.length ||
     !voteDirectory.every(site => data.providers.filter((p: VoteClickSummary["providers"][number]) => p?.key === site.key).length === 1) ||
-    !data.providers.every((p: VoteClickSummary["providers"][number]) => p.nextVoteAt === null ||
-      (typeof p.nextVoteAt === "string" && Number.isFinite(Date.parse(p.nextVoteAt))))) {
+    !data.providers.every((p: VoteClickSummary["providers"][number]) => (p.pending === undefined || typeof p.pending === "boolean") &&
+      (p.nextVoteAt === null || (typeof p.nextVoteAt === "string" && Number.isFinite(Date.parse(p.nextVoteAt)))))) {
     throw new VoteCoinsRequestError("temporarily_unavailable");
   }
   if (cooldown) throw new VoteCoinsRequestError("cooldown", data);
@@ -38,8 +45,9 @@ export function latestSummary(previous: VoteClickSummary | null, incoming: VoteC
   if (previous.balance === null || incoming.balance === null) {
     if (previous.balance !== null) return previous;
     if (incoming.balance !== null) return incoming;
-    return (incoming.pendingCount ?? 0) < (previous.pendingCount ?? 0) ||
-      (incoming.pendingCount === previous.pendingCount && Date.parse(incoming.serverNow) < Date.parse(previous.serverNow))
+    const receipts = (s: VoteClickSummary) => Number(s.recentBalance ?? 0) + (s.pendingCount ?? 0);
+    return receipts(incoming) < receipts(previous) ||
+      (receipts(incoming) === receipts(previous) && Date.parse(incoming.serverNow) < Date.parse(previous.serverNow))
       ? previous : incoming;
   }
   const delta = BigInt(incoming.balance) - BigInt(previous.balance);

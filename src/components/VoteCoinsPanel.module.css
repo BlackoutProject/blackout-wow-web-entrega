@@ -31,3 +31,4 @@
 @media(max-width:700px) { .panel{grid-template-columns:1fr} .overview{padding:22px} .panel>.history{border-left:0;border-top:1px solid #b5c3cc20;padding:22px} .heading h2{font-size:19px} }
 @media(max-width:370px) { .overview,.history,.panel>.history{padding:18px} .heading{gap:10px} .coin{width:44px;height:44px} .actions{align-items:stretch;flex-direction:column} }
 @media(prefers-reduced-motion:reduce) { .actions a,.actions button{transition:none} }
+.review { display:flex; flex-direction:column; gap:4px; max-width:42%; align-items:center; text-align:center; font-size:12px; color:#edc890; overflow-wrap:anywhere; }

@@ -18,9 +18,9 @@ import styles from "./VotingDirectory.module.css";
 const copy = {
   es: {
     unconfirmed: "Puedes votar en el sitio. La moneda sigue sin confirmar. Vuelve a intentarlo aquí más tarde.",
-    filters: ["Todos", "Con moneda", "En espera"], search: "Buscar sitio", none: "No hay sitios con estos filtros.",
+    filters: ["Todos", "Disponibles", "En espera"], search: "Buscar sitio", none: "No hay sitios con estos filtros.",
     clear: "Mostrar todos", intervals: "Cuándo puedes ganar otra moneda",
-    title:"Vota por", how:"Al abrir un sitio con moneda ganas 1 Vote Coin. Completa el voto allí. El reloj indica cuándo puedes ganar otra moneda en Blackout.", site:"sitio para votar", sites:"sitios para votar",
+    title:"Vota por", how:"Abre un sitio disponible para ganar 1 Vote Coin y completa el voto allí. El reloj indica cuándo puedes volver a votar en Blackout.", site:"sitio para votar", sites:"sitios para votar",
     rank:"Top 10 de votos", pending:"Guardando…",
     home:"Mi cuenta", voting:"Votación", newTab:"Abrir", checking:"Comprobando…", daily:"Un voto al día", typical:"Cada 12 h aprox.", open:"Votar en",
     loading:"Consultando tus Vote Coins…", saving:"Guardando tu Vote Coin…",
@@ -32,7 +32,7 @@ const copy = {
   },
   en: {
     unconfirmed: "You can vote on the site. Your coin hasn’t been confirmed. Try again here later.",
-    filters: ["All", "Earn coins", "On cooldown"], search: "Search sites", none: "No sites match these filters.",
+    filters: ["All", "Available", "On cooldown"], search: "Search sites", none: "No sites match these filters.",
     clear: "Show all", intervals: "When you can earn another coin",
     title:"Vote for", how:"Open an eligible site to earn 1 Vote Coin, then vote there. The timer shows when you can earn another coin on Blackout.", site:"voting site", sites:"voting sites",
     rank:"Top 10 voters", pending:"Saving…",
@@ -46,7 +46,7 @@ const copy = {
   },
   pt: {
     unconfirmed: "Você pode votar no site. A moeda ainda não foi confirmada. Tente novamente aqui mais tarde.",
-    filters: ["Todos", "Com moeda", "Em espera"], search: "Buscar site", none: "Nenhum site corresponde aos filtros.",
+    filters: ["Todos", "Disponíveis", "Em espera"], search: "Buscar site", none: "Nenhum site corresponde aos filtros.",
     clear: "Mostrar todos", intervals: "Quando você pode ganhar outra moeda",
     title:"Vote no", how:"Abra um site com moeda para ganhar 1 Vote Coin e conclua o voto lá. O relógio indica quando você pode ganhar outra moeda no Blackout.", site:"site para votar", sites:"sites para votar",
     rank:"Top 10 de votos", pending:"Salvando…",
@@ -60,7 +60,7 @@ const copy = {
   },
   ru: {
     unconfirmed: "На сайте можно проголосовать. Начисление монеты пока не подтверждено. Повторите попытку здесь позже.",
-    filters: ["Все", "С монетой", "Ожидание"], search: "Найти сайт", none: "Нет подходящих сайтов.",
+    filters: ["Все", "Доступно", "Ожидание"], search: "Найти сайт", none: "Нет подходящих сайтов.",
     clear: "Показать все", intervals: "Когда можно получить ещё монету",
     title:"Голосовать за", how:"Открой сайт с монетой, чтобы получить 1 Vote Coin, и проголосуй там. Таймер показывает, когда можно снова получить монету на Blackout.", site:"сайт для голосования", sites:"сайтов для голосования",
     rank:"Топ-10 по голосам", pending:"Сохранение…",
@@ -74,7 +74,7 @@ const copy = {
   },
   it: {
     unconfirmed: "Puoi votare sul sito. L’accredito della moneta non è ancora confermato. Riprova qui più tardi.",
-    filters: ["Tutti", "Con moneta", "In attesa"], search: "Cerca un sito", none: "Nessun sito corrisponde ai filtri.",
+    filters: ["Tutti", "Disponibili", "In attesa"], search: "Cerca un sito", none: "Nessun sito corrisponde ai filtri.",
     clear: "Mostra tutti", intervals: "Quando puoi ottenere un’altra moneta",
     title:"Vota per", how:"Apri un sito con una moneta disponibile per ottenere 1 Vote Coin e vota lì. Il timer indica quando puoi ottenere un’altra moneta su Blackout.", site:"sito di voto", sites:"siti di voto",
     rank:"I 10 utenti più attivi", pending:"Salvataggio…",
@@ -88,7 +88,7 @@ const copy = {
   },
   de: {
     unconfirmed: "Du kannst auf der Seite abstimmen. Die Gutschrift ist noch nicht bestätigt. Versuche es hier später erneut.",
-    filters: ["Alle", "Mit Münze", "Wartezeit"], search: "Seiten suchen", none: "Keine passenden Seiten gefunden.",
+    filters: ["Alle", "Verfügbar", "Wartezeit"], search: "Seiten suchen", none: "Keine passenden Seiten gefunden.",
     clear: "Alle anzeigen", intervals: "Wann du die nächste Münze erhalten kannst",
     title:"Stimme für", how:"Öffne eine Seite mit verfügbarer Münze, um 1 Vote Coin zu erhalten. Stimme dort ab. Der Timer zeigt, wann du auf Blackout die nächste Münze erhalten kannst.", site:"Abstimmungsseite", sites:"Abstimmungsseiten",
     rank:"Top 10 nach Stimmen", pending:"Speichern…",
@@ -208,7 +208,8 @@ const VoteCard = memo(function VoteCard({site,c,queue,pendingArchive,accessToken
       pending.current = null;
       onReceipt(data);
       setAction("idle");
-      openSite(data.balance === null ? queue.note : c.saved, data.balance !== null);
+      const queued = data.balance === null && data.providers.find(row => row.key === site.key)?.pending !== false;
+      openSite(queued ? queue.note : c.saved, !queued);
     } catch (error) {
       if (!controller.signal.aborted && error instanceof VoteCoinsRequestError && error.message === "credit_unavailable") {
         // Keep the original request ID for a safe retry if the write response was lost.
@@ -289,21 +290,23 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
   if (!accessToken) return null;
   const queue = queueCopy[language], pendingArchive = summary?.balance === null;
   const statusText = wallet.status === "loading" && !summary ? c.loading :
-    wallet.status === "unavailable" ? voteWalletError(language,wallet.error) :
-    pendingArchive ? `${queue.label} · ${summary.pendingCount}. ${queue.note}` : "";
+    wallet.status === "unavailable" ? voteWalletError(language,wallet.error) : "";
 
   const siteCount: number = voteDirectory.length;
   const search = normalize(query.trim());
-  const state = new Map(summary?.providers.map(p => [p.key, p.nextVoteAt]));
-  const canFilter = !!summary && !pendingArchive && wallet.status !== "unavailable";
+  const state = new Map(summary?.providers.map(p => [p.key, p]));
+  // Current deadlines are authoritative even when older coins cannot be read.
+  const canFilter = !!summary;
   const active = canFilter ? filter : 0;
   const cards = voteDirectory.map(site => {
-    const next = state.get(site.key) ?? null;
+    const provider = state.get(site.key);
+    const next = provider?.nextVoteAt ?? null;
     const seconds = remaining(next);
     const match = normalize(site.name).includes(search);
     // If a verification fails, allow a server-checked retry, never promise a reward.
     const deadline = seconds === 0 && wallet.status === "unavailable" ? null : next;
-    return {site, next:deadline, seconds, match, status: deadline ? 2 : 1};
+    return {site, next:deadline, seconds, match, status: deadline ? 2 : 1,
+      reviewing: pendingArchive && (!deadline || provider?.pending !== false)};
   });
   const counts = [0, 0, 0];
   for (const card of cards) if (card.match) {
@@ -333,7 +336,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
         <div className={styles.filters} role="group" aria-labelledby="vote-sites-title">
           {c.filters.map((name, i) => <button key={i} type="button" aria-pressed={i === active}
             disabled={i > 0 && !canFilter} onClick={() => setFilter(i)}>
-            {name} <span>{i === 0 || canFilter ? counts[i] : "–"}</span>
+            {name} {(i === 0 || canFilter) && <span>{counts[i]}</span>}
           </button>)}
         </div>
         <div className={styles.search}>
@@ -346,7 +349,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
       {counts[active] === 0 && <p role="status" className={styles.empty}>{c.none} <button type="button" onClick={reset}>{c.clear}</button></p>}
       {/* Keep pending requests alive even when a filter hides their buttons. */}
       <div className={styles.grid} id="vote-grid">
-        {cards.map(card => <VoteCard key={card.site.key} site={card.site} c={c} queue={queue} pendingArchive={pendingArchive} accessToken={accessToken}
+        {cards.map(card => <VoteCard key={card.site.key} site={card.site} c={c} queue={queue} pendingArchive={card.reviewing} accessToken={accessToken}
           hidden={!card.match || (active !== 0 && active !== card.status)} next={card.next} seconds={card.seconds}
           confirmed={wallet.status === "ready" && !card.next} onReceipt={wallet.updateSummary} onBlocked={setBlocked}/>)}
       </div>

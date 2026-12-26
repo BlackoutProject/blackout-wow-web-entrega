@@ -6,7 +6,7 @@ import { ArrowClockwise, ArrowRight, ArrowUpRight, CheckCircle, Clock, Coins } f
 import type { AppLanguage } from "@/i18n/settings";
 import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "@/lib/voting/directory";
 import { formatVoteCountdown } from "@/lib/voting/use-vote-clock";
-import { voteWalletCopy } from "@/lib/voting/wallet-copy";
+import { voteWalletCopy, walletDisplay } from "@/lib/voting/wallet-copy";
 import styles from "./VoteWallet.module.css";
 
 const labels = {
@@ -68,11 +68,12 @@ type Props = {
 
 export function VoteWallet({language,summary,remaining,busy,status,failed,onRefresh,blocked,onOpen}:Props) {
   const c = labels[language], wallet = voteWalletCopy(language);
+  const display = walletDisplay(summary, language);
   const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente", ru: "Повторить", it: "Riprova", de: "Erneut versuchen"}[language];
   const timers = summary?.providers.map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0) ?? [];
   const available = summary?.providers.filter(site => !site.nextVoteAt).length ?? 0;
   const soonest = timers.length ? Math.min(...timers) : 0;
-  const latest = summary?.history[0];
+  const latest = summary?.balance === null ? summary.recentHistory?.[0] : summary?.history[0];
   const site = voteDirectory.find(site => site.name === latest?.provider || site.key === latest?.provider);
   const next = summary?.providers.find(provider => provider.key === site?.key)?.nextVoteAt;
   const retrySite = voteDirectory.find(site => site.key === blocked);
@@ -85,10 +86,10 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
     <header className={styles.total}>
       <div className={styles.coin} aria-hidden="true"><Coins size={36} weight="duotone"/></div>
       <div className={styles.amount}>
-        <p>{c.balance}</p>
+        <p>{display.label || c.balance}</p>
         <div aria-live="polite" aria-atomic="true">
-          <strong>{summary?.balance != null ? BigInt(summary.balance).toLocaleString(language) : "—"}</strong>{" "}
-          <span>{summary?.balance === "1" ? "Vote Coin" : "Vote Coins"}</span>
+          <strong>{display.amount != null ? BigInt(display.amount).toLocaleString(language) : "—"}</strong>{" "}
+          <span>{display.amount === "1" ? "Vote Coin" : "Vote Coins"}</span>
         </div>
       </div>
       <Link className={styles.history} href="/cuenta#vote-coins">{c.link}<ArrowRight size={16} aria-hidden="true"/></Link>
@@ -100,13 +101,14 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
     {status ? <div className={styles.status} role="status">{status}
       {failed && <button type="button" onClick={onRefresh} disabled={busy}>{retry}</button>}
     </div> : summary && <>
-      {site && latest && next && remaining(next) > 0 &&
+      {display.note && <div className={styles.status} role="status">{display.note}</div>}
+      {site && latest && !("pending" in latest && latest.pending) && next && remaining(next) > 0 &&
         <div className={styles.receipt} key={latest.id} role="status">
           <CheckCircle weight="fill" size={20} aria-hidden/>
           <div><strong>{c.credit} {site.name}</strong><p className={styles.hidden}>{c.included}</p></div>
         </div>}
       <div className={soonest ? styles.sites : styles.hidden}>
-        <p>{available === timers.length ? c.allReady : available ? c.ready(available, timers.length) : c.complete}</p>
+        {summary.balance !== null && <p>{available === timers.length ? c.allReady : available ? c.ready(available, timers.length) : c.complete}</p>}
         {soonest > 0 && <div className={styles.timer}>
           <Clock size={16} aria-hidden/>{c.next} <time dateTime={`PT${soonest}S`}>{formatVoteCountdown(soonest)}</time>
         </div>}

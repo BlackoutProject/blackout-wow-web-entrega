@@ -1,4 +1,5 @@
 import { resolveAppLanguage } from "@/i18n/settings";
+import type { VoteClickSummary } from "./directory";
 
 const copy = {
   es: {
@@ -88,13 +89,26 @@ const copy = {
 };
 
 export const queueCopy = {
-  es: { label: "Pendiente", note: "Guardamos tus clics. Al recuperar el historial, sumaremos los que cumplan el tiempo de espera." },
-  en: { label: "Pending", note: "Your clicks are saved. Once the history is available, we’ll credit those that meet the cooldown." },
-  pt: { label: "Pendente", note: "Seus cliques estão salvos. Quando o histórico voltar, vamos creditar os que respeitarem o intervalo." },
-  ru: { label: "В очереди", note: "Нажатия сохранены. Когда история станет доступна, мы начислим монеты с учётом времени ожидания." },
-  it: { label: "In attesa", note: "I clic sono salvati. Quando la cronologia tornerà disponibile, accrediteremo quelli che rispettano l’intervallo." },
-  de: { label: "Ausstehend", note: "Deine Klicks sind gespeichert. Sobald der Verlauf verfügbar ist, schreiben wir dir alle gültigen Klicks gut." },
+  es: { label: "Por confirmar", recent: "Monedas nuevas", note: "Clic guardado. Falta comprobar la espera anterior.", missing: "El saldo anterior aún no está disponible." },
+  en: { label: "Pending", recent: "New coins", note: "Click saved. We still need to check the previous cooldown.", missing: "Your previous balance is temporarily unavailable." },
+  pt: { label: "Pendente", recent: "Novas moedas", note: "Clique salvo. Falta verificar o intervalo anterior.", missing: "O saldo anterior ainda não está disponível." },
+  ru: { label: "На проверке", recent: "Новые монеты", note: "Клик сохранён. Осталось проверить предыдущий интервал.", missing: "Прежний баланс временно недоступен." },
+  it: { label: "In verifica", recent: "Nuove monete", note: "Clic salvato. Dobbiamo verificare l’intervallo precedente.", missing: "Il saldo precedente non è ancora disponibile." },
+  de: { label: "Ausstehend", recent: "Neue Münzen", note: "Klick gespeichert. Die vorherige Wartezeit wird noch geprüft.", missing: "Der frühere Kontostand ist vorübergehend nicht verfügbar." },
 };
+
+export function walletDisplay(summary: VoteClickSummary | null, language: string) {
+  const text = queueCopy[resolveAppLanguage(language)];
+  if (!summary || summary.balance !== null) return { amount: summary?.balance, label: "", note: "" };
+  const count = summary.pendingCount ?? 0;
+  const recent = summary.recentBalance ?? "0";
+  const pendingOnly = count > 0 && recent === "0";
+  return {
+    amount: pendingOnly ? String(count) : recent,
+    label: pendingOnly ? text.label : text.recent,
+    note: (count && !pendingOnly ? text.label + " · " + count + ". " : "") + text.missing,
+  };
+}
 
 export function voteWalletCopy(language: string) { return copy[resolveAppLanguage(language)]; }
 export function voteWalletError(language: string, code: string | null) {
