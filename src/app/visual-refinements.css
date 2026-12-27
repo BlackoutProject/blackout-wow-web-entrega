@@ -443,7 +443,11 @@
 }
 .connection-clients .connection-sources { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; }
 .connection-clients .connection-client-label { color: #efd4a7; font: 600 14px/1.4 var(--font-geist-sans), system-ui, sans-serif; }
-.connection-clients .connection-download-actions { grid-template-columns: minmax(0, 1fr); }
+.connection-clients .connection-download-actions {
+  grid-template-columns: minmax(0, 1fr);
+  /* Keep the second row empty for languages with a single download. */
+  grid-template-rows: repeat(2, 1fr);
+}
 @container (max-width: 335px) {
   .connection-clients .connection-client-label { text-align: center; text-wrap: balance; }
   .connection-clients .connection-download-actions a { flex-direction: column; justify-content: center; text-align: center; }
