@@ -3,7 +3,7 @@ export const rulesCopy = {
   "es": {
     "badge": "Normativa oficial",
     "title": "Reglamento de Blackout",
-    "intro": "Una comunidad con respeto, juego limpio y las mismas reglas para todos. Estas normas son obligatorias para todos los jugadores.",
+    "intro": "Respeta a los demás y juega limpio. Estas reglas se aplican a todos los jugadores.",
     "scopeLabel": "Alcance",
     "scope": "Se aplican dentro del juego, en canales globales, susurros, grupos, hermandades y Discord, incluidos los mensajes directos.",
     "ctaConnect": "Cómo conectarme",
@@ -82,7 +82,7 @@ export const rulesCopy = {
   "en": {
     "badge": "Official rules",
     "title": "Blackout rules",
-    "intro": "A community built on respect, fair play and the same rules for everyone. All players must follow these rules.",
+    "intro": "Respect other players and play fair. These rules apply to everyone.",
     "scopeLabel": "Scope",
     "scope": "These rules apply in-game, in global channels, whispers, groups, guilds and Discord, including direct messages.",
     "ctaConnect": "How to connect",
@@ -161,7 +161,7 @@ export const rulesCopy = {
   "pt": {
     "badge": "Regulamento oficial",
     "title": "Regras do Blackout",
-    "intro": "Uma comunidade com respeito, jogo limpo e as mesmas regras para todos. Todos os jogadores devem seguir estas normas.",
+    "intro": "Respeite os outros jogadores e jogue limpo. Estas regras valem para todos.",
     "scopeLabel": "Abrangência",
     "scope": "Estas regras se aplicam no jogo, nos canais globais, sussurros, grupos, guildas e Discord, incluindo mensagens diretas.",
     "ctaConnect": "Como conectar",

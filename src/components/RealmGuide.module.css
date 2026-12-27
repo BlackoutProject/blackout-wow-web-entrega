@@ -50,12 +50,12 @@
 .list>div {grid-column:1/-1}
 .list>div button {margin-top:10px}
 .card details,.group {border-top:1px solid var(--edge);margin-top:20px;padding-top:16px}
-.card summary {font-weight:500;color:var(--gold);font-size:15px}
+.card summary {font-weight:500;color:var(--gold);font-size:15px;min-height:44px;padding-block:10px}
 .card label {display:grid;gap:6px;margin-top:20px;font-size:14px;color:#d4dbe2}
 .card label.check {display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:14px;min-height:38px}
 .card input[type=checkbox] {width:18px;height:18px;accent-color:var(--gold);cursor:pointer}
 .message {padding:16px;margin-block:16px;border:1px solid #b5c3cc25;border-left:3px solid #c8a265;background:#0d141b99;border-radius:5px}
-.message select {width:auto;min-height:38px;font-size:14px}
+.message select {width:auto;max-width:100%;min-height:44px;font-size:16px}
 .message p {user-select:text;font-size:16px;min-height:3.1em}
 .actions {grid-template-columns:auto auto;gap:8px}
 .actions a,.actions button {padding:10px;font-size:14px;text-align:center}

@@ -11,7 +11,7 @@ const base=new URL(process.argv[2] || "http://127.0.0.1:3000").origin;
 const out=process.env.QA_OUTPUT || ".qa/responsive";
 const routes={
   inicio:"/", entrar:"/login", registro:"/registro", recuperar:"/recuperar", restablecer:"/restablecer",
-  servidor:"/servidor", conectar:"/como-conectarme", reglas:"/terminos-y-condiciones",
+  servidor:"/servidor", guia:"/guia", conectar:"/como-conectarme", reglas:"/terminos-y-condiciones",
   armeria:"/armeria?search=Druidmasters", personaje:"/armeria/personaje/new/10",
   rankings:"/armeria/clasificaciones", cuenta:"/cuenta", votar:"/votar", showroom:"/cuenta/showroom",
 };
@@ -27,16 +27,32 @@ const widths=[[390,844],[320,568],[360,780],[430,932],[600,900],[768,1024],[844,
 const report={checks:[],errors:[],failures:[],flows:[]};
 function inspect(){
   const rect=e=>e.getBoundingClientRect();
-  const shown=e=>e && e.checkVisibility({visibilityProperty:true}) && rect(e).width>0 && rect(e).height>0;
+  const shown=e=>e && e.checkVisibility({visibilityProperty:true}) && rect(e).width>0 && rect(e).height>0 &&
+    !(rect(e).width<=1 && rect(e).height<=1 && getComputedStyle(e).clipPath!=="none");
   const label=e=>(e.getAttribute("aria-label")||e.textContent||e.className||e.tagName).trim().slice(0,39);
   const items=[...document.querySelectorAll("h1,h2,h3,p,a,button,input,select,summary,label,th,td")].filter(e=>shown(e)&&!e.closest('[aria-hidden=true]')&&!String(e.className).includes("skip"));
   const striped=items.find(e=>e.matches("button,a.site-account,a.wc-button,a.lore-button") && getComputedStyle(e).backgroundImage.includes("repeating-linear-gradient("));
   if(striped)throw Error("Striped control background: "+label(striped));
   const outside=items.filter(e=>rect(e).left < -2 || rect(e).right>innerWidth+2).map(label);
-  const clipped=items.filter(e=>!e.closest(".sr-only") && e.clientWidth>0 && e.scrollWidth>e.clientWidth+3 && !["auto","scroll"].includes(getComputedStyle(e).overflowX)).map(label);
+  // Measure the copy itself. Animated button highlights can extend past the edge.
+  const range=document.createRange();
+  const clipped=items.filter(e=>{
+    if(!e.clientWidth||e.scrollWidth<=e.clientWidth+3||e.closest(".sr-only")||
+      ["auto","scroll"].includes(getComputedStyle(e).overflowX))return false;
+    for(let parent=e.parentElement;parent;parent=parent.parentElement){
+      if(rect(parent).width<=1&&rect(parent).height<=1&&getComputedStyle(parent).clipPath!=="none")return false;
+    }
+    const box=rect(e);
+    const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);
+    for(let node=walker.nextNode();node;node=walker.nextNode()){
+      if(!node.data.trim())continue;
+      range.selectNodeContents(node);
+      if([...range.getClientRects()].some(r=>r.left<box.left-3||r.right>box.right+3))return true;
+    }
+    return false;
+  }).map(label);
   const small=items.filter(e=>e.matches('button,summary,input:not([type=checkbox])')&&rect(e).height<38).map(label);
   const splitWords=new Set();
-  const range=document.createRange();
   for(const item of items.filter(e=>e.matches("a,button,summary,h1,h2,h3,label,th"))){
     const walker=document.createTreeWalker(item,NodeFilter.SHOW_TEXT);
     for(let node=walker.nextNode();node;node=walker.nextNode()){
@@ -93,7 +109,7 @@ try {
           const res=await page.goto(base+routes[name],{waitUntil:"domcontentloaded",timeout:35000});
           if(!res.ok())throw Error("HTTP "+res.status());
           await page.locator("h1").first().waitFor();
-          const selector={armeria:'a[href*="/armeria/personaje/"]',personaje:'main [class*=controls] button',cuenta:"#my-account-state",votar:"#vote-directory-title",showroom:'main select option[value="10"]',rankings:'main button[aria-haspopup=listbox]'}[name];
+          const selector={armeria:'a[href*="/armeria/personaje/"]',personaje:'main [class*=controls] button',cuenta:"#my-account-state",votar:"#vote-directory-title",showroom:'main select option[value="10"]',rankings:'main time[aria-live], main [aria-live] time[datetime]'}[name];
           if(selector)await page.locator(selector).first().waitFor({state:"attached"});
           if(name==="showroom")await page.locator('main [class*=controls] button').first().waitFor({state:"attached"});
           await page.evaluate(()=>document.fonts.ready);
@@ -105,6 +121,10 @@ try {
             report.checks.push({lang,name,width,height,...data});
             if(width<=1024&&data.fields.length)throw Error("Text inputs below 16px at "+width);
             if(width<=700&&data.header>70)throw Error("Oversized mobile header");
+            if(name==="recuperar" && width<=700 && height>=568){
+              const submit=await page.locator("form button[type=submit]").boundingBox();
+              if(!submit || submit.y+submit.height>height)throw Error("Recovery action below first screen at "+width);
+            }
             if(name==="inicio"){
               const clear=await page.locator(".blackout-hero").evaluate(hero=>{
                 const crest=hero.querySelector('img[alt="Blackout WoW"]')?.getBoundingClientRect();
@@ -189,15 +209,21 @@ try {
             await page.setViewportSize({width:390,height:844});
             if(name==="rankings"){
               const picker=page.locator('main button[aria-haspopup=listbox]');
-              await picker.click();
-              await page.getByRole("listbox").waitFor();
-              await page.screenshot({path:out+"/months.png",animations:"disabled"});
-              await page.keyboard.press("Escape");
-              await page.getByRole("listbox").waitFor({state:"hidden"});
+              // A single month has no picker. Both views must still be available.
+              const hasPicker=await picker.isVisible();
+              if(hasPicker){
+                await picker.click();
+                await page.getByRole("listbox").waitFor();
+                await page.screenshot({path:out+"/months.png",animations:"disabled"});
+                await page.keyboard.press("Escape");
+                await page.getByRole("listbox").waitFor({state:"hidden"});
+              }
+              await page.getByRole("button",{name:"Histórico",exact:true}).click();
+              await page.getByRole("button",{name:"Histórico",exact:true,pressed:true}).waitFor();
               const pvp=page.getByRole("button",{name:"PvP",exact:true});
               await pvp.click();
               await page.locator('main button[aria-pressed=true]').filter({hasText:"PvP"}).waitFor();
-              report.flows.push([lang,name,390,"picker + PvP"]);
+              report.flows.push([lang,name,390,hasPicker?"picker + total + PvP":"total + PvP"]);
             }
             if(name==="armeria"){
               await page.locator('#armory-name').fill("Druid");
@@ -268,6 +294,6 @@ try {
     await save();
   }
 } finally {await browser.close();await save();}
-const issues=report.checks.filter(r=>r.overflow||r.outside.length||r.overlap.length||r.broken.length||r.unnamed||!r.title);
+const issues=report.checks.filter(r=>r.overflow||r.outside.length||r.overlap.length||r.clipped.length||r.splitWords.length||r.broken.length||r.unnamed||!r.title);
 console.log("checked",report.checks.length,"layout issues",issues.length,"errors",report.errors.length,"failed responses",report.failures.length);
 if(issues.length||report.errors.length||report.failures.length)process.exitCode=1;

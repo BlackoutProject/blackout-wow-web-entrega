@@ -80,7 +80,7 @@ export const realmGuideCopy = {
     extra: ["Пробудитель", "Охотник на демонов", "Монах"], spells: "Заклинания классов", messageLang: "Язык сообщения",
   },
   it: {
-    title: "Guida al reame", tabs: ["Boss mondiali", "Equipaggiamento", "Arene PvP"],
+    title: "Guida al reame", tabs: ["Boss mondiali", "Set T1–T35", "Arene PvP"],
     intro: [
       "Cerca uno dei 46 boss per nome o ID e organizza il gruppo.",
       "Seleziona il tuo tier e controlla nel gioco quale chiave serve per il successivo.",

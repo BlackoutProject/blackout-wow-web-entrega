@@ -2,8 +2,8 @@ export const serverCopy = {
   "es": {
     "eyebrow": "EL SERVIDOR · WOTLK 3.3.5a",
     "title": "Todo sobre",
-    "accent": "Blackout 255.",
-    "intro": "Conoce las clases, los hechizos y el contenido del servidor. Explora la progresión de equipo, la competición PvP y las opciones para personalizar tu personaje.",
+    "accent": "Blackout 255",
+    "intro": "Explora las clases y los hechizos, descubre cómo mejorar tu equipo y elige dónde competir en PvP.",
     "join": "CREAR CUENTA",
     "download": "CÓMO JUGAR",
     "labels": [
@@ -16,7 +16,7 @@ export const serverCopy = {
     "experience": "Raids, World Bosses y PvP.",
     "features": [
       {
-        "title": "Raids y contenido de mundo.",
+        "title": "Bandas y jefes de mundo",
         "tag": "PVE",
         "items": [
           "Más de 45 World Bosses.",
@@ -26,27 +26,27 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Arenas y campos de batalla.",
+        "title": "Arenas y campos de batalla",
         "tag": "PVP",
         "items": [
           "Arenas 1v1, 2v2, 3v3 y 5v5.",
-          "Battlegrounds con mapas nuevos y actualizados, eventos y zonas de duelo.",
+          "Campos de batalla con mapas nuevos y actualizados, eventos y zonas de duelo.",
           "Clasificaciones PvP.",
           "Clases equilibradas para nivel 255 y PvP entre facciones."
         ]
       },
       {
-        "title": "Haz tuyo cada combate.",
+        "title": "Haz tuyo cada combate",
         "tag": "PERSONAJE",
         "items": [
-          "3 clases custom: Evocador, Cazador de demonios y Monje.",
+          "Tres clases personalizadas: Evocador, Cazador de demonios y Monje.",
           "Nuevas builds, Dual Wield y Titan’s Grip.",
           "Más de 500 monturas, mascotas y morphs custom.",
           "Sets, alas, auras y efectos visuales propios."
         ]
       },
       {
-        "title": "Sistemas propios.",
+        "title": "Sistemas propios",
         "tag": "SISTEMAS",
         "items": [
           "Sistemas AIO integrados y tienda custom.",
@@ -71,8 +71,8 @@ export const serverCopy = {
   "en": {
     "eyebrow": "THE SERVER · WOTLK 3.3.5a",
     "title": "Explore",
-    "accent": "Blackout 255.",
-    "intro": "Get to know the server’s classes, spells and content. Explore gear progression, PvP competition and the options for customizing your character.",
+    "accent": "Blackout 255",
+    "intro": "Explore classes and spells, learn how to upgrade your gear and find your next PvP challenge.",
     "join": "CREATE ACCOUNT",
     "download": "HOW TO PLAY",
     "labels": [
@@ -85,7 +85,7 @@ export const serverCopy = {
     "experience": "Raids, World Bosses and PvP.",
     "features": [
       {
-        "title": "Raids and world content.",
+        "title": "Raids and world content",
         "tag": "PVE",
         "items": [
           "Over 45 World Bosses.",
@@ -95,7 +95,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Arenas and battlegrounds.",
+        "title": "Arenas and battlegrounds",
         "tag": "PVP",
         "items": [
           "1v1, 2v2, 3v3 and 5v5 arenas.",
@@ -105,7 +105,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Make every battle your own.",
+        "title": "Make every battle your own",
         "tag": "CHARACTER",
         "items": [
           "3 custom classes: Evoker, Demon Hunter and Monk.",
@@ -115,7 +115,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Unique systems.",
+        "title": "Unique systems",
         "tag": "SYSTEMS",
         "items": [
           "Integrated AIO systems and a custom shop.",
@@ -140,8 +140,8 @@ export const serverCopy = {
   "pt": {
     "eyebrow": "O SERVIDOR · WOTLK 3.3.5a",
     "title": "Tudo sobre",
-    "accent": "Blackout 255.",
-    "intro": "Conheça as classes, os feitiços e o conteúdo do servidor. Explore a progressão de equipamento, a competição PvP e as opções para personalizar seu personagem.",
+    "accent": "Blackout 255",
+    "intro": "Conheça as classes e os feitiços, descubra como melhorar seu equipamento e veja onde competir no PvP.",
     "join": "CRIAR CONTA",
     "download": "COMO JOGAR",
     "labels": [
@@ -154,7 +154,7 @@ export const serverCopy = {
     "experience": "Raids, World Bosses e PvP.",
     "features": [
       {
-        "title": "Raids e conteúdo de mundo.",
+        "title": "Raides e mundo aberto",
         "tag": "PVE",
         "items": [
           "Mais de 45 World Bosses.",
@@ -164,7 +164,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Arenas e campos de batalha.",
+        "title": "Arenas e campos de batalha",
         "tag": "PVP",
         "items": [
           "Arenas 1v1, 2v2, 3v3 e 5v5.",
@@ -174,7 +174,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Lute do seu jeito.",
+        "title": "Lute do seu jeito",
         "tag": "PERSONAGEM",
         "items": [
           "3 classes custom: Conjurante, Caçador de Demônios e Monge.",
@@ -184,7 +184,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Sistemas únicos.",
+        "title": "Sistemas únicos",
         "tag": "SISTEMAS",
         "items": [
           "Sistemas AIO integrados e loja custom.",
@@ -209,7 +209,7 @@ export const serverCopy = {
   ru: {
     "eyebrow": "СЕРВЕР · WOTLK 3.3.5a",
     "title": "Открой для себя",
-    "accent": "Blackout 255.",
+    "accent": "Blackout 255",
     "intro": "Здесь собраны классы, заклинания, развитие экипировки, PvP и варианты внешности персонажа.",
     "join": "СОЗДАТЬ АККАУНТ",
     "download": "КАК НАЧАТЬ",
@@ -223,7 +223,7 @@ export const serverCopy = {
     "experience": "Рейды, мировые боссы и PvP.",
     "features": [
       {
-        "title": "Рейды и открытый мир.",
+        "title": "Рейды и открытый мир",
         "tag": "PVE",
         "items": [
           "Более 45 мировых боссов.",
@@ -233,7 +233,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Арены и поля боя.",
+        "title": "Арены и поля боя",
         "tag": "PVP",
         "items": [
           "1v1, 2v2, 3v3 и 5v5 арены.",
@@ -243,7 +243,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Сделай каждую битву своей.",
+        "title": "Сделай каждую битву своей",
         "tag": "ПЕРСОНАЖ",
         "items": [
           "3 новых класса — пробудитель, охотник на демонов и монах.",
@@ -253,7 +253,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Уникальные системы.",
+        "title": "Уникальные системы",
         "tag": "СИСТЕМЫ",
         "items": [
           "Комплексные системы АИО и заказный магазин.",
@@ -278,7 +278,7 @@ export const serverCopy = {
   it: {
     "eyebrow": "SERVER · WOTLK 3.3.5a",
     "title": "Scopri",
-    "accent": "Blackout 255.",
+    "accent": "Blackout 255",
     "intro": "Scopri classi, incantesimi, progressione, PvP e personalizzazione del personaggio.",
     "join": "CREA ACCOUNT",
     "download": "COME GIOCARE",
@@ -292,7 +292,7 @@ export const serverCopy = {
     "experience": "Incursioni, boss mondiali e PvP.",
     "features": [
       {
-        "title": "Incursioni e mondo aperto.",
+        "title": "Incursioni e mondo aperto",
         "tag": "PVE",
         "items": [
           "Oltre 45 boss mondiali.",
@@ -302,7 +302,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Arene e campi di battaglia.",
+        "title": "Arene e campi di battaglia",
         "tag": "PVP",
         "items": [
           "1v1, 2v2, 3v3 e 5v5 arene.",
@@ -312,7 +312,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Fai di ogni battaglia la tua.",
+        "title": "Fai di ogni battaglia la tua",
         "tag": "PERSONAGGIO",
         "items": [
           "3 classi esclusive, Evocatore, Cacciatore di Demoni e Monaco.",
@@ -322,7 +322,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Sistemi unici.",
+        "title": "Sistemi unici",
         "tag": "SISTEMI",
         "items": [
           "Sistemi AIO integrati e un negozio personalizzato.",
@@ -347,7 +347,7 @@ export const serverCopy = {
   de: {
     "eyebrow": "SERVER · WOTLK 3.3.5a",
     "title": "Entdecke",
-    "accent": "Blackout 255.",
+    "accent": "Blackout 255",
     "intro": "Erkunde Klassen, Zauber, Ausrüstungsstufen, PvP und die Gestaltung deines Charakters.",
     "join": "KONTO ERSTELLEN",
     "download": "SPIELSTART",
@@ -361,7 +361,7 @@ export const serverCopy = {
     "experience": "Raids, Weltbosse und PvP.",
     "features": [
       {
-        "title": "Raids und offene Welt.",
+        "title": "Raids und offene Welt",
         "tag": "PVE",
         "items": [
           "Über 45 Weltbosse.",
@@ -371,7 +371,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Arenen und Schlachtfelder.",
+        "title": "Arenen und Schlachtfelder",
         "tag": "PVP",
         "items": [
           "1v1, 2v2, 3v3 und 5v5 Arenen.",
@@ -381,7 +381,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Machen Sie jeden Kampf zu Ihrem eigenen.",
+        "title": "Gestalte deinen eigenen Kampfstil",
         "tag": "CHARAKTER",
         "items": [
           "3 eigene Klassen – Rufer, Dämonenjäger und Mönch.",
@@ -391,7 +391,7 @@ export const serverCopy = {
         ]
       },
       {
-        "title": "Einzigartige Systeme.",
+        "title": "Einzigartige Systeme",
         "tag": "SYSTEME",
         "items": [
           "Integrierte AIO-Systeme und ein Custom Shop.",

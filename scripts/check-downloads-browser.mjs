@@ -35,26 +35,31 @@ try {
       const css=getComputedStyle(a);
       const box=a.getBoundingClientRect();
       return {style:[css.fontFamily,css.fontSize,css.fontWeight,css.color,css.opacity],label:a.innerText.trim(),
-        fits:box.left>=0 && box.right<=innerWidth+1 && a.scrollWidth<=a.clientWidth+1 && box.height>=44 && box.height<=56,
-        top:box.top,
+        fits:box.left>=0 && box.right<=innerWidth+1 && a.scrollWidth<=a.clientWidth+1 && box.height>=44 &&
+          box.height<=(a.closest(".connection-clients") && getComputedStyle(a).flexDirection==="column" ? 96 : 56),
+        top:box.top,bottom:box.bottom,left:box.left,right:box.right,width:box.width,height:box.height,
         url:a.href,target:a.target,iconCount:a.querySelectorAll("svg").length};
     }));
-    assert.equal(styles.length,8);
-    assert.equal(new Set(styles.map(row=>row.url)).size,6);
+    assert.equal(styles.length,9);
+    assert.equal(new Set(styles.map(row=>row.url)).size,7);
     const uniqueStyles=new Set(styles.map(row=>JSON.stringify(row.style)));
     assert.equal(uniqueStyles.size,1,JSON.stringify(styles));
     assert.deepEqual(styles[0].style.slice(1),["14px","600","rgb(255, 247, 232)","1"]);
     assert.ok(styles.every(row=>row.fits && row.iconCount===2 && row.target==="_blank"),JSON.stringify(styles));
+    const [en,drive,es]=styles;
+    assert.ok(en.left===drive.left && en.bottom<drive.top && en.right<es.left && Math.abs(en.top-es.top)<1);
+    assert.ok([drive,es].every(b=>Math.abs(en.height-b.height)<1 && Math.abs(en.width-b.width)<1));
+    assert.ok(es.bottom<drive.top,"The space below the Spanish client must stay empty");
     for (const id of ["nuevo","existente"]) {
       const article=guide.locator("#instalacion-"+id);
       assert.equal(await article.locator("li").count(),3);
-      for(const name of ["Google Drive","Storage.to"]) assert.equal(await article.getByText(name,{exact:true}).count(),1);
+      const patchStep=article.locator("li").nth(id==="nuevo"?1:0);
+      for(const name of ["Google Drive","Storage.to"]) assert.equal(await patchStep.getByText(name,{exact:true}).count(),1);
+      const gap=await patchStep.evaluate(el=>el.querySelector("a").getBoundingClientRect().top-el.querySelector("p").getBoundingClientRect().bottom);
+      assert.ok(gap>=8 && gap<=22, "Gap above patch links: "+gap);
     }
     const output=process.env.GUIDE_QA_OUTPUT;
     if(output)await guide.screenshot({path:output+"/guide-"+width+".png",animations:"disabled",timeout:10000});
-    if(width>=961) {
-      for (let i=0;i<4;i++) assert.ok(Math.abs(styles[i].top-styles[i+4].top)<=1, "Download alignment "+width+" "+JSON.stringify(styles.map(l=>l.top)));
-    }
     const first=links.first();
     await first.hover();
     await page.keyboard.press("Tab");
@@ -74,7 +79,7 @@ try {
     if(output&&[390,1366].includes(width))await page.locator(".connection-filemap").screenshot({path:output+"/folders-"+width+".png",animations:"disabled"});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"page overflow "+width);
     assert.deepEqual(errors,[]);
-    console.log("PASS",width,lang,"8 consistent links, two install paths, realmlist copy + fallback, folder guide");
+    console.log("PASS",width,lang,"9 consistent links, two install paths, realmlist copy + fallback, folder guide");
     await context.close();
   }
 } finally {

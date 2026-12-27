@@ -15,12 +15,12 @@ const patchStep = {
     download: "patch"
   },
   ru: {
-    title: "Patches + WoW.exe",
+    title: "Патчи + WoW.exe",
     text: "Выбери один сайт для загрузки. Распакуй архив, скопируй патчи в Data и помести WoW.exe рядом с папками Data и Interface.",
     download: "patch"
   },
   it: {
-    title: "Patches + WoW.exe",
+    title: "Patch + WoW.exe",
     text: "Scegli un solo sito per il download. Estrai l’archivio, copia le patch in Data e posiziona WoW.exe accanto alle cartelle Data e Interface.",
     download: "patch"
   },
@@ -35,7 +35,7 @@ export const connectionCopy = {
   "es": {
     "badge": "GUÍA OFICIAL · CLIENTE 3.3.5a",
     "title": "Conéctate a Blackout",
-    "intro": "Para jugar necesitas una cuenta de Blackout y WoW 3.3.5a. Si ya tienes cuenta, usa tu nombre de usuario y contraseña del juego.",
+    "intro": "Para jugar necesitas una cuenta de Blackout y WoW 3.3.5a. Puedes instalar el juego desde cero o usar el cliente que ya tienes.",
     "create": "CREAR CUENTA",
     "login": "YA TENGO CUENTA",
     "optionLabel": "Opción",
@@ -55,7 +55,7 @@ export const connectionCopy = {
       {
         "id": "nuevo",
         "title": "Instalar desde cero",
-        "intro": "Los clientes en español e inglés ya incluyen el realmlist de Blackout y los dos addons, AIO y Druid C Fix.",
+        "intro": "Ambos clientes incluyen el realmlist de Blackout y los addons AIO y Druid C Fix.",
         "steps": [
           {
             "title": "Descarga el cliente",
@@ -73,7 +73,7 @@ export const connectionCopy = {
       {
         "id": "existente",
         "title": "Ya tengo WoW 3.3.5a",
-        "intro": "Si usas un cliente de otro servidor, haz una copia de la carpeta del juego y trabaja sobre ella con el juego cerrado.",
+        "intro": "Cierra el juego y haz una copia de la carpeta de WoW. Sigue estos pasos en la copia para conservar tu instalación original.",
         "steps": [
           patchStep.es,
           {
@@ -106,7 +106,7 @@ export const connectionCopy = {
   "en": {
     "badge": "OFFICIAL GUIDE · 3.3.5a CLIENT",
     "title": "Connect to Blackout",
-    "intro": "You need a Blackout account and WoW 3.3.5a. If you already have an account, use your game username and password.",
+    "intro": "You need a Blackout account and WoW 3.3.5a. Choose the guide for a new installation or an existing client.",
     "create": "CREATE ACCOUNT",
     "login": "I HAVE AN ACCOUNT",
     "optionLabel": "Option",
@@ -177,7 +177,7 @@ export const connectionCopy = {
   "pt": {
     "badge": "GUIA OFICIAL · CLIENTE 3.3.5a",
     "title": "Conecte-se ao Blackout",
-    "intro": "Para jogar, você precisa de uma conta do Blackout e do WoW 3.3.5a. Se já tem uma conta, use seu nome de usuário e sua senha do jogo.",
+    "intro": "Você precisa de uma conta do Blackout e do WoW 3.3.5a. Escolha entre instalar o jogo do zero ou usar o cliente que já tem.",
     "create": "CRIAR CONTA",
     "login": "JÁ TENHO CONTA",
     "optionLabel": "Opção",
@@ -248,7 +248,7 @@ export const connectionCopy = {
   ru: {
     "badge": "ОФИЦИАЛЬНЫЙ ГИД · КЛИЕНТ 3.3.5a",
     "title": "Подключение к Blackout",
-    "intro": "Нужны аккаунт Blackout и клиент WoW 3.3.5a. Если у тебя уже есть аккаунт, используй игровой логин и пароль.",
+    "intro": "Тебе понадобятся аккаунт Blackout и WoW 3.3.5a. Выбери инструкцию для новой установки или для уже установленного клиента.",
     "create": "СОЗДАТЬ АККАУНТ",
     "login": "У МЕНЯ ЕСТЬ АККАУНТ",
     "optionLabel": "Вариант",
@@ -319,7 +319,7 @@ export const connectionCopy = {
   it: {
     "badge": "GUIDA UFFICIALE · CLIENT 3.3.5a",
     "title": "Connettiti a Blackout",
-    "intro": "Servono un account Blackout e WoW 3.3.5a. Se hai già un account, usa il nome utente e la password di gioco.",
+    "intro": "Ti servono un account Blackout e WoW 3.3.5a. Scegli se installare il gioco da zero o usare il client che hai già.",
     "create": "CREA ACCOUNT",
     "login": "HO GIÀ UN ACCOUNT",
     "optionLabel": "Opzione",
@@ -390,7 +390,7 @@ export const connectionCopy = {
   de: {
     "badge": "OFFIZIELLE ANLEITUNG · CLIENT 3.3.5a",
     "title": "Mit Blackout verbinden",
-    "intro": "Du brauchst ein Blackout-Konto und WoW 3.3.5a. Hast du schon ein Konto, verwende deine Zugangsdaten aus dem Spiel.",
+    "intro": "Du brauchst ein Blackout-Konto und WoW 3.3.5a. Wähle die Anleitung für eine Neuinstallation oder für deinen vorhandenen Client.",
     "create": "KONTO ERSTELLEN",
     "login": "ICH HABE EIN KONTO",
     "optionLabel": "Option",

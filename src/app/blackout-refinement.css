@@ -122,9 +122,15 @@
 .portal-page .lore-hero>.wc-realm-profile,.portal-page .wc-class-choice { font-size:12px; line-height:1.7; }
 .portal-page .lore-stats small,.portal-page .wc-class-item small { font-size:11px; line-height:1.6; letter-spacing:.025em; }
 .portal-page .wc-class-item strong { min-width:0; white-space:normal; overflow-wrap:anywhere; }
-@media (min-width:1024px) and (max-width:1399px), (max-width:380px) {
+@media (min-width:1024px) and (max-width:1399px), (max-width:430px) {
  .portal-page:is(:lang(ru),:lang(de)) .wc-class-list { grid-template-columns:1fr; }
- .portal-page:is(:lang(ru),:lang(de)) .wc-class-list .wc-class-item { flex-direction:row; min-height:64px; justify-content:flex-start; text-align:left; padding:10px 14px; }
+ .portal-page:is(:lang(ru),:lang(de)) .wc-class-list .wc-class-item { display:flex; flex-direction:row; min-height:64px; justify-content:flex-start; text-align:left; padding:10px 14px; }
+}
+@media (max-width:360px) {
+ .portal-page .wc-class-list { grid-template-columns:1fr; gap:8px; }
+ .portal-page .wc-class-list .wc-class-item { display:flex; flex-direction:row; align-items:center; min-height:56px; justify-content:flex-start; text-align:left; padding:8px 14px; }
+ .portal-page .wc-class-list .wc-class-item strong { font-size:13px; }
+ .portal-page .wc-class-list .wc-class-item>span { margin:0; }
 }
 .portal-page .lore-fair>a { font-family:var(--font-geist-sans),sans-serif; font-size:12px; line-height:1.6; letter-spacing:.04em; }
 .portal-page[data-route='/cuenta'] :is(.account-shortcuts a,.account-logout,.account-navigation nav button) { font-family:var(--font-geist-sans),sans-serif; font-size:13px; font-weight:600; line-height:1.5; letter-spacing:.01em; border-radius:5px; }
@@ -313,6 +319,10 @@
  .site-footer .site-footer-links a { min-height:44px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:13px; line-height:1.45; }
  .site-footer .site-footer-links :is(a,button):last-child:nth-child(odd) { grid-column:1/-1; }
  .site-footer .site-footer-links button { justify-content:center; text-align:center; }
+}
+@media(max-width:350px) {
+ .site-shell:lang(de) .site-footer .site-footer-links { column-gap:6px; }
+ .site-shell:lang(de) .site-footer .site-footer-links :is(a,button) { font-size:12px; }
 }
 @media(max-width:1180px) {
  .site-shell input:not([type=checkbox],[type=radio],[type=range]),.site-shell select { font-size:16px; }

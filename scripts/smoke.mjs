@@ -134,7 +134,7 @@ assert.ok(!downloads.includes('class="connect-downloads"'), 'Downloads must be a
 console.log('PASS: client and addon downloads appear only in the relevant installation choice; patches appear in both');
 assert.ok(downloads.includes('Ambas opciones requieren los parches y WoW.exe'), 'Required installation components must remain explicit');
 assert.doesNotMatch(downloads, /connection-download-pending|Enlace pendiente de publicación/);
-assert.ok(freshClientPath.includes('en español e inglés ya incluyen el realmlist de Blackout y los dos addons, AIO y Druid C Fix'), 'Both official clients include both addons and the realmlist');
+assert.ok(freshClientPath.includes('Ambos clientes incluyen el realmlist de Blackout y los addons AIO y Druid C Fix'), 'Both official clients include both addons and the realmlist');
 for (const token of ['AIO_Client', 'DruidFix', 'Interface/AddOns', 'realmlist.wtf', 'set realmlist logon.blackout-wow.com', 'aria-label="Copiar realmlist"']) {
   assert.ok(existingClientPath.includes(token), 'Missing installation instruction: '+token);
 }

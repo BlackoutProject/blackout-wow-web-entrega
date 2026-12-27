@@ -509,5 +509,17 @@
  .portal-page .store-contact { align-items:flex-start; flex-direction:column; gap:18px; padding:23px; }
  .portal-page .lore-community { padding:32px 22px; }
  .portal-page .wc-store-showcase .wc-store-individual { padding:24px; }
- .portal-page:is([data-route='/recuperar'],[data-route='/restablecer']) .portal-main > div { margin:220px 6% 40px; padding:28px 22px; }
+ .portal-page:is([data-route='/recuperar'],[data-route='/restablecer']) .portal-main > div {
+   width:min(90%,28rem);
+   margin:clamp(28px,13svh,112px) auto 40px;
+   padding:clamp(18px,5.5vw,26px);
+ }
+ .portal-page:is([data-route='/recuperar'],[data-route='/restablecer']) .portal-main form { margin-top:20px; }
+ .portal-page:is([data-route='/recuperar'],[data-route='/restablecer']) .portal-main > div > p.text-center { margin-top:6px; }
+ .portal-page:is([data-route='/recuperar'],[data-route='/restablecer']) .portal-main p.text-center a {
+   display:inline-flex; align-items:center; min-height:44px;
+ }
+}
+@media(max-height:640px) and (max-width:1023px) {
+ .portal-page:is([data-route='/recuperar'],[data-route='/restablecer']) .portal-main > div { margin:22px auto 28px; padding-block:18px; }
 }
