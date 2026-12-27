@@ -59,7 +59,7 @@ export const connectionCopy = {
         "steps": [
           {
             "title": "Descarga el cliente",
-            "text": "Elige español (esES) o inglés (enUS). Descomprime el archivo en una carpeta nueva y deja el juego cerrado.",
+            "text": "Descarga un solo cliente. Para inglés, elige Storage.to o Google Drive. Con el juego cerrado, descomprime el archivo en una carpeta nueva.",
             "download": "client"
           },
           patchStep.es,
@@ -130,7 +130,7 @@ export const connectionCopy = {
         "steps": [
           {
             "title": "Download the client",
-            "text": "Choose Spanish (esES) or English (enUS). Extract the archive into a new folder and keep the game closed.",
+            "text": "Download one client. For English, choose either Storage.to or Google Drive. Keep the game closed and extract the archive into a new folder.",
             "download": "client"
           },
           patchStep.en,
@@ -201,7 +201,7 @@ export const connectionCopy = {
         "steps": [
           {
             "title": "Baixe o cliente",
-            "text": "Escolha espanhol (esES) ou inglês (enUS). Extraia o arquivo em uma pasta nova e mantenha o jogo fechado.",
+            "text": "Baixe apenas um cliente. Para a versão em inglês, escolha Storage.to ou Google Drive. Com o jogo fechado, extraia o arquivo em uma pasta nova.",
             "download": "client"
           },
           patchStep.pt,
@@ -272,7 +272,7 @@ export const connectionCopy = {
         "steps": [
           {
             "title": "Скачать клиент",
-            "text": "Выбери испанский (esES) или английский (enUS). Закрой игру и распакуй архив в новую папку.",
+            "text": "Скачай только один клиент. Для английской версии выбери Storage.to или Google Drive. Закрой игру и распакуй архив в новую папку.",
             "download": "client"
           },
           patchStep.ru,
@@ -343,7 +343,7 @@ export const connectionCopy = {
         "steps": [
           {
             "title": "Scarica il client",
-            "text": "Scegli spagnolo (esES) o inglese (enUS). Chiudi il gioco ed estrai l’archivio in una nuova cartella.",
+            "text": "Scarica un solo client. Per la versione inglese scegli Storage.to o Google Drive. Chiudi il gioco ed estrai l’archivio in una nuova cartella.",
             "download": "client"
           },
           patchStep.it,
@@ -374,7 +374,7 @@ export const connectionCopy = {
       }
     ],
     "otherSource": "Download alternativo",
-    "clientEs": "spagnolo",
+    "clientEs": "Spagnolo",
     "clientEn": "Inglese",
     "realmTitle": "Realmlist ufficiale",
     "realmHelp": "I client di Blackout sono già configurati. Usa questa riga solo con il tuo client.",
@@ -414,7 +414,7 @@ export const connectionCopy = {
         "steps": [
           {
             "title": "Client herunterladen",
-            "text": "Wähle Spanisch (esES) oder Englisch (enUS). Schließe das Spiel und entpacke das Archiv in einen neuen Ordner.",
+            "text": "Lade nur einen Client herunter. Für die englische Version kannst du Storage.to oder Google Drive wählen. Schließe das Spiel und entpacke das Archiv in einen neuen Ordner.",
             "download": "client"
           },
           patchStep.de,

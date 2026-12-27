@@ -107,7 +107,11 @@ console.log('PASS: both clients and both required addons linked; obsolete patch 
 const freshClientPath=downloads.match(/<article[^>]+id="instalacion-nuevo"[^>]*>([\s\S]*?)<\/article>/)?.[1];
 const existingClientPath=downloads.match(/<article[^>]+id="instalacion-existente"[^>]*>([\s\S]*?)<\/article>/)?.[1];
 assert.ok(freshClientPath && existingClientPath, 'Both guided installation choices must render');
-for(const id of ['https://storage.to/aBsjp0NA6','https://storage.to/t02fgrgCn'])assert.ok(freshClientPath.includes(id) && !existingClientPath.includes(id), 'Client download must stay inside the new-client option: '+id);
+const enDrive='https://drive.google.com/file/d/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/view?usp=sharing';
+for(const id of ['https://storage.to/aBsjp0NA6','https://storage.to/t02fgrgCn',enDrive])assert.ok(freshClientPath.includes(id) && !existingClientPath.includes(id), 'Client download must stay inside the new-client option: '+id);
+const clientLinks=[...freshClientPath.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].filter(m=>m[1]===enDrive);
+assert.equal(clientLinks.length,1);
+assert.match(clientLinks[0][0],/aria-label="Descarga el cliente · Inglés \(enUS\) · Google Drive"/);
 for(const id of ['1-w4jnu1TxzwASASyO-qEkN_JURE8NPk-','1_lURvxnmrZYuwzT5L7uGLgRV4G0CzIjd'])assert.ok(existingClientPath.includes(id) && !freshClientPath.includes(id), 'Separate addon download must stay inside the existing-client option: '+id);
 assert.ok(!downloads.includes('mega.nz'), 'Addon downloads must only use their Google Drive links');
 for (const path of [freshClientPath, existingClientPath]) {

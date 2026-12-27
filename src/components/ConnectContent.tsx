@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
-import {Check, CloudArrowDown, Copy, DownloadSimple, Globe, GoogleDriveLogo, HardDrives, PuzzlePiece} from "@phosphor-icons/react";
+import {Check, CloudArrowDown, Copy, DownloadSimple, GoogleDriveLogo, HardDrives, PuzzlePiece} from "@phosphor-icons/react";
 import {useAuth} from "@/context/AuthContext";
 import {SiteShell} from "./SiteShell";
 import {DISCORD_INVITE_URL,realmlistCommand} from "@/lib/site-config";
@@ -12,7 +12,7 @@ import {ConnectTutorial} from "./ConnectTutorial";
 import {WarcraftSigil} from "./WarcraftSigil";
 
 const patchDownloadUrl = process.env.NEXT_PUBLIC_PATCH_DOWNLOAD_URL?.trim() || "";
-type DownloadSource = { label: string; url: string; icon: typeof GoogleDriveLogo };
+type DownloadSource = { label: string; url: string; icon: typeof GoogleDriveLogo; language?: string };
 const patches: DownloadSource[] = [
   { label: "Storage.to", url: "https://storage.to/vhvKWq4Mr", icon: HardDrives },
   { label: "Google Drive", url: "https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing", icon: GoogleDriveLogo }
@@ -25,10 +25,10 @@ const addons: DownloadSource[] = [
 function DownloadSources({ title, sources }: { title: string; sources: DownloadSource[] }) {
   return <div className="connection-sources" role="group" aria-label={title}>
     <div className="connection-download-actions">
-      {sources.map(({ label, url, icon: Icon }) =>
-        <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${title} · ${label}`}>
+      {sources.map(({ label, url, icon: Icon, language }) =>
+        <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={[title, language, label].filter(Boolean).join(" · ")}>
           <Icon size={21} weight="duotone" aria-hidden="true"/>
-          {label}
+          {language ? <span className="connection-client-label">{language}<small>{label}</small></span> : label}
           <DownloadSimple size={17} weight="bold" aria-hidden="true"/>
         </a>
       )}
@@ -67,9 +67,10 @@ export default function ConnectContent() {
   const {t, i18n} = useTranslation();
   const {accessToken} = useAuth();
   const c = connectionCopy[isSupportedLanguage(i18n.language) ? i18n.language : defaultLng];
-  const clients = [
-    { label: c.clientEs, url: "https://storage.to/t02fgrgCn", icon: Globe },
-    { label: c.clientEn, url: "https://storage.to/aBsjp0NA6", icon: Globe }
+  const clients: DownloadSource[] = [
+    { language: `${c.clientEs} (esES)`, label: "Storage.to", url: "https://storage.to/t02fgrgCn", icon: HardDrives },
+    { language: `${c.clientEn} (enUS)`, label: "Storage.to", url: "https://storage.to/aBsjp0NA6", icon: HardDrives },
+    { language: `${c.clientEn} (enUS)`, label: "Google Drive", url: "https://drive.google.com/file/d/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/view?usp=sharing", icon: GoogleDriveLogo }
   ];
   const patchSources = [...patches];
   if (/^https:\/\//i.test(patchDownloadUrl) && !patchSources.some(source => source.url === patchDownloadUrl)) {
