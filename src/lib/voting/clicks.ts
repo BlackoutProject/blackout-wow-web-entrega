@@ -1,5 +1,5 @@
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
-import { voteDirectory, type VoteClickSummary } from "./directory";
+import { voteDirectory, voteReceiptDirectory, type VoteClickSummary } from "./directory";
 import { digest, VoteError } from "./protocol";
 import { nextVoteTime } from "./cooldowns";
 
@@ -7,7 +7,7 @@ type Row = RowDataPacket & Record<string, unknown>;
 // Old receipts remain valid for balances, history and rankings. Only voteDirectory
 // is eligible for new credits, including requests from an older browser tab.
 export const voteHistoryNames: ReadonlyMap<string, string> = new Map<string, string>([
-  ...voteDirectory.map(site => [site.key, site.name] as const),
+  ...voteReceiptDirectory.map(site => [site.key, site.name] as const),
   ["privateserverhub", "PrivateServerHub"],
   ["serverlist101", "ServerList101"],
   ["nostalgic", "Nostalgic.gg"],

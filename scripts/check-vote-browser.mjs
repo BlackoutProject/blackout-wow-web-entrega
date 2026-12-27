@@ -56,7 +56,7 @@ try {
           }
           if(mode==="queued" || mode==="allQueued" || mode==="noRecent") {
             data.balance=null;
-            const pending=mode==="noRecent"?[]:mode==="queued"?[voteDirectory[0]]:voteDirectory;
+            const pending=mode==="noRecent"?[]:mode==="queued"?voteDirectory.filter(site=>site.key==="topg"):voteDirectory;
             data.pendingCount=pending.length;
             data.recentBalance="0";
             data.recentHistory=pending.slice(-20).reverse().map((s,i)=>({
@@ -133,7 +133,8 @@ try {
     };
     const checkDirectory=async()=>{
       const cards=page.locator("#votos [data-provider]");
-      const siteLabel={es:"sitios para votar",en:"voting sites",pt:"sites para votar",ru:"сайт для голосования",it:"siti di voto",de:"Abstimmungsseiten"}[lang];
+      const russian = {one:"сайт",few:"сайта",many:"сайтов"}[new Intl.PluralRules("ru").select(siteCount)];
+      const siteLabel={es:"sitios para votar",en:"voting sites",pt:"sites para votar",ru:russian+" для голосования",it:"siti di voto",de:"Abstimmungsseiten"}[lang];
       assert.equal(await page.locator("#vote-sites-title").textContent(), `${await cards.count()} ${siteLabel}`);
       assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.provider)),voteDirectory.map(site=>site.key));
       assert.equal(await cards.evaluateAll(nodes=>new Set(nodes.map(n=>n.parentElement.parentElement)).size),1,
@@ -143,7 +144,8 @@ try {
     };
     await checkDirectory();
     await checkGrid(voteDirectory.map(s=>s.key));
-    for (const [key, hours] of Object.entries({toprealms:6,topserversgames:12,gamingtoplist:12,servertop100:12,mmtop200:12})) {
+    for (const [key, hours] of Object.entries({toprealms:6,topserversgames:12,gamingtoplist:12,servertop100:12,mmtop200:12,
+      topofmmos:12,epictop100:12,pvperz:12,dangertop100:12,vtop100:12,rulocus:12,warperia:24})) {
       assert.ok((await card(key).innerText()).includes(hours+" h"), key+" interval");
     }
     await visible.last().scrollIntoViewIfNeeded();

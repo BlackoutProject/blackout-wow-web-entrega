@@ -47,8 +47,8 @@ test('every Blackout coin deadline blocks through the last millisecond and opens
     [90, 'serveurprive privateservernet'],
     [120, 'rankserveur'],
     [360, 'topg toprealms'],
-    [720, 'gametop gamestop200 epictop100 x100top topserver privateserverindex xtremetop100 voterank mmotopforge supremetop100 mmotop100 gtopservers topprivateservers topmmo mutop100 topforge rankmu gameservertop privategameservers elitetop100x silkroadtop topserversgames gamingtoplist servertop100 mmtop200'],
-    [1440, 'gtop100 ggserverlist topofmmos rankedprivate privateserverws playserverlist gametoor mtop bestservers etopgames topserverssite'],
+    [720, 'gametop gamestop200 epictop100 x100top topserver privateserverindex xtremetop100 voterank mmotopforge supremetop100 mmotop100 gtopservers topprivateservers topofmmos mutop100 topforge rankmu pvperz vtop100 rulocus dangertop100 privategameservers elitetop100x silkroadtop topserversgames gamingtoplist servertop100 mmtop200'],
+    [1440, 'gtop100 ggserverlist warperia rankedprivate privateserverws playserverlist gametoor mtop bestservers etopgames topserverssite'],
   ];
   assert.deepEqual(windows.flatMap(([,keys])=>keys.split(' ')).sort(),voteDirectory.map(s=>s.key).sort());
   for (const [minutes,keys] of windows) for (const key of keys.split(' ')) {
@@ -135,7 +135,7 @@ test('concurrent accounts, duplicate requests and provider cooldowns never doubl
 });
 test('retired directories retain receipts and scores but cannot issue coins or show timers',async()=>{
   const {api,store}=setup();
-  const retired={"privateserverhub":"PrivateServerHub","serverlist101":"ServerList101","nostalgic":"Nostalgic.gg","privateservers":"PrivateServers.com","privateserversio":"PrivateServers.io","wowservers":"WoWServers.net","mmorpgtop":"MMORPG.top","top100arena":"Top100Arena","arenatop100":"ArenaTop100"};
+  const retired={topmmo:"TopMMO.online",gameservertop:"GameServerTop","privateserverhub":"PrivateServerHub","serverlist101":"ServerList101","nostalgic":"Nostalgic.gg","privateservers":"PrivateServers.com","privateserversio":"PrivateServers.io","wowservers":"WoWServers.net","mmorpgtop":"MMORPG.top","top100arena":"Top100Arena","arenatop100":"ArenaTop100"};
   const {votePaths}=await import('../src/lib/voting/web-ledger.ts');
   await api.credit("8",click());
   for(const path of votePaths){
@@ -791,4 +791,28 @@ test('live SQL keeps player scores, gifts and timers independent from archive fa
   assert.equal(probes,1);
   assert.equal((await open().balance('5')).balance,'101');
   assert.equal(tasks.length,1);
+});
+test('a paused directory cannot block recovery of previously queued coins',async()=>{
+  const {store,api}=setup();
+  const first=await api.credit('42',click('topg'));
+  const after=Date.parse(first.serverNow)+60000;
+  const {run}=mockSql();
+  const queue=[];
+  for(const path of votePaths){
+    const {ledger}=await store.read(path);
+    ledger.pendingArchive=true;
+    ledger.queueSince=after;
+    for(const wallet of Object.values(ledger.accounts)){
+      wallet.events=[[after,'topmmo',randomUUID()],[after+1000,'gameservertop',randomUUID()]];
+    }
+    queue.push(JSON.stringify(ledger));
+  }
+  await run(db=>db.execute('CALL web_vote_import_v1(?,?,?,?)',queue));
+  const now=Date.parse('2027-02-01T00:00:00Z');
+  const open=()=>webLedger(mysqlVoteStore(store,votePaths,validateVoteLedger,run,run,()=>now),()=>new Date(now));
+  const wallet=await open().balance('42');
+  assert.equal(wallet.balance,'3');
+  assert.deepEqual(wallet.history.map(r=>r.provider),['GameServerTop','TopMMO.online','TopG']);
+  assert.equal((await open().balance('42')).balance,'3');
+  assert.equal((await open().ranking('total')).entries[0].score,'3');
 });

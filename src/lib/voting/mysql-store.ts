@@ -5,7 +5,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { openArmoryConnection, withArmoryDatabase, type ReadConnection } from "../armory/database";
 import { VoteError } from "./protocol";
 import type { Ledger, Store } from "./web-ledger";
-import { voteDirectory } from "./directory";
+import { voteReceiptDirectory } from "./directory";
 import { nextVoteTime } from "./cooldowns";
 
 type Run = <T>(work: (db: ReadConnection) => Promise<T>) => Promise<T>;
@@ -45,7 +45,7 @@ function reconcile(original: Ledger, pending: Ledger) {
     const receipts = new Set(account.events.map(event => event[2]));
     for (const [time, key, id] of wallet.events) {
       if (receipts.has(id)) continue;
-      const site = voteDirectory.find(provider => provider.key === key);
+      const site = voteReceiptDirectory.find(provider => provider.key === key);
       if (!site) throw new VoteError("invalid_ledger", 503);
       const last = account.events.findLast(event => event[1] === key);
       if ((!pending.award || time <= pending.award.issuedAt) &&
