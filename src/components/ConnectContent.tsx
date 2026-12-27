@@ -12,7 +12,14 @@ import {ConnectTutorial} from "./ConnectTutorial";
 import {WarcraftSigil} from "./WarcraftSigil";
 
 const patchDownloadUrl = process.env.NEXT_PUBLIC_PATCH_DOWNLOAD_URL?.trim() || "";
-type DownloadSource = { label: string; url: string; icon: typeof GoogleDriveLogo; language?: string };
+type DownloadSource = { label: string; url: string; icon: typeof GoogleDriveLogo };
+const englishClient: DownloadSource[] = [
+  { label: "Storage.to", url: "https://storage.to/aBsjp0NA6", icon: HardDrives },
+  { label: "Google Drive", url: "https://drive.google.com/file/d/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/view?usp=sharing", icon: GoogleDriveLogo }
+];
+const spanishClient: DownloadSource[] = [
+  { label: "Storage.to", url: "https://storage.to/t02fgrgCn", icon: HardDrives }
+];
 const patches: DownloadSource[] = [
   { label: "Storage.to", url: "https://storage.to/vhvKWq4Mr", icon: HardDrives },
   { label: "Google Drive", url: "https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing", icon: GoogleDriveLogo }
@@ -22,13 +29,15 @@ const addons: DownloadSource[] = [
   { label: "Druid C Fix", url: "https://drive.google.com/file/d/1_lURvxnmrZYuwzT5L7uGLgRV4G0CzIjd/view?usp=sharing", icon: PuzzlePiece }
 ];
 
-function DownloadSources({ title, sources }: { title: string; sources: DownloadSource[] }) {
-  return <div className="connection-sources" role="group" aria-label={title}>
+function DownloadSources({ title, sources, language }: { title: string; sources: DownloadSource[]; language?: string }) {
+  const group = language ? `${title} · ${language}` : title;
+  return <div className="connection-sources" role="group" aria-label={group}>
+    {language && <strong className="connection-client-label">{language}</strong>}
     <div className="connection-download-actions">
-      {sources.map(({ label, url, icon: Icon, language }) =>
-        <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={[title, language, label].filter(Boolean).join(" · ")}>
+      {sources.map(({ label, url, icon: Icon }) =>
+        <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${group} · ${label}`}>
           <Icon size={21} weight="duotone" aria-hidden="true"/>
-          {language ? <span className="connection-client-label">{language}<small>{label}</small></span> : label}
+          {label}
           <DownloadSimple size={17} weight="bold" aria-hidden="true"/>
         </a>
       )}
@@ -67,11 +76,6 @@ export default function ConnectContent() {
   const {t, i18n} = useTranslation();
   const {accessToken} = useAuth();
   const c = connectionCopy[isSupportedLanguage(i18n.language) ? i18n.language : defaultLng];
-  const clients: DownloadSource[] = [
-    { language: `${c.clientEs} (esES)`, label: "Storage.to", url: "https://storage.to/t02fgrgCn", icon: HardDrives },
-    { language: `${c.clientEn} (enUS)`, label: "Storage.to", url: "https://storage.to/aBsjp0NA6", icon: HardDrives },
-    { language: `${c.clientEn} (enUS)`, label: "Google Drive", url: "https://drive.google.com/file/d/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/view?usp=sharing", icon: GoogleDriveLogo }
-  ];
   const patchSources = [...patches];
   if (/^https:\/\//i.test(patchDownloadUrl) && !patchSources.some(source => source.url === patchDownloadUrl)) {
     patchSources.push({ label: c.otherSource, url: patchDownloadUrl, icon: CloudArrowDown });
@@ -103,7 +107,10 @@ export default function ConnectContent() {
             <div className="connection-step">
               <h3>{step.title}</h3>
               <InstallationText text={step.text}/>
-              {step.download === "client" && <DownloadSources title={step.title} sources={clients}/>}
+              {step.download === "client" && <div className="connection-clients">
+                <DownloadSources title={step.title} language={`${c.clientEn} (enUS)`} sources={englishClient}/>
+                <DownloadSources title={step.title} language={`${c.clientEs} (esES)`} sources={spanishClient}/>
+              </div>}
               {step.download === "patch" && <DownloadSources title={step.title} sources={patchSources}/>}
               {step.download === "addons" && <DownloadSources title={step.title} sources={addons}/>}
               {step.download === "realmlist" && <div className="connection-realm"><RealmCommand copy={c}/></div>}

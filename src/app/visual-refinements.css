@@ -412,9 +412,7 @@
   color: #fff2d6;
   overflow-wrap: anywhere;
 }
-.connection-step { display: flex; flex-direction: column; height: 100%; }
-.connection-step .connection-sources,
-.connection-step .connection-realm { padding-top: 16px; margin-top: auto; }
+.connection-step > :is(.connection-sources, .connection-clients, .connection-realm) { margin-top: 16px; }
 .connection-sources .connection-download-actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
@@ -437,13 +435,19 @@
 }
 .connection-download-actions a svg { flex: none; color: var(--ui-gold, #e5bd80); }
 .connection-download-actions a svg:last-child { margin-left: auto; }
-.connection-sources:has(.connection-client-label) { container-type: inline-size; }
-.connection-download-actions:has(.connection-client-label) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.connection-client-label { display: flex; flex-direction: column; gap: 2px; }
-.connection-client-label small { color: #efd4a7; font: 500 13px/1.4 var(--font-geist-sans), system-ui, sans-serif; }
-@container (max-width: 580px) {
-  .connection-sources .connection-download-actions:has(.connection-client-label) { grid-template-columns: 1fr; }
-  .connection-client-label { flex-flow: row wrap; align-items: baseline; gap: 2px 12px; }
+.connection-clients {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.connection-clients .connection-sources { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; }
+.connection-clients .connection-client-label { color: #efd4a7; font: 600 14px/1.4 var(--font-geist-sans), system-ui, sans-serif; }
+.connection-clients .connection-download-actions { grid-template-columns: minmax(0, 1fr); }
+@container (max-width: 335px) {
+  .connection-clients .connection-client-label { text-align: center; text-wrap: balance; }
+  .connection-clients .connection-download-actions a { flex-direction: column; justify-content: center; text-align: center; }
+  .connection-clients .connection-download-actions a svg:last-child { display: none; }
 }
 .connection-guided-downloads li .connection-realm { max-width: 100%; }
 .connection-guided-downloads .connection-realm-command code { font-size: 13px; letter-spacing: normal; }
@@ -460,10 +464,9 @@
 @media (min-width: 961px) {
   @supports (grid-template-rows: subgrid) {
     .portal-page .connection-guided-downloads { align-items: stretch; row-gap: 22px; }
-    .portal-page .connection-guided-downloads article,
-    .connection-guided-downloads article ol { display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: inherit; }
-    .portal-page .connection-guided-downloads article { grid-row: span 4; }
-    .connection-guided-downloads article ol { grid-row: span 3; margin: 0; }
+    /* Align the two introductions. The steps in each guide flow independently. */
+    .portal-page .connection-guided-downloads article { display: grid; grid-row: span 2; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); }
+    .connection-guided-downloads article ol { align-self: start; margin: 0; }
   }
 }
 @media (max-width: 960px) {
