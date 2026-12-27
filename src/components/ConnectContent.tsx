@@ -83,7 +83,8 @@ export default function ConnectContent() {
 
   return <SiteShell>
     <section className="lore-hero">
-      <span className="lore-kicker">{c.badge}</span><h1>{c.title}</h1><p>{c.intro}</p>
+      <h1>{c.title}</h1>
+      <p>{c.intro}</p>
       <section className="connection-realm" id="realmlist" aria-labelledby="realmlist-title">
         <h2 id="realmlist-title">{c.realmTitle}</h2>
         <RealmCommand copy={c}/>

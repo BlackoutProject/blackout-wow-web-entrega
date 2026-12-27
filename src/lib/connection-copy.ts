@@ -33,7 +33,6 @@ const patchStep = {
 
 export const connectionCopy = {
   "es": {
-    "badge": "GUÍA OFICIAL · CLIENTE 3.3.5a",
     "title": "Conéctate a Blackout",
     "intro": "Para jugar necesitas una cuenta de Blackout y WoW 3.3.5a. Puedes instalar el juego desde cero o usar el cliente que ya tienes.",
     "create": "CREAR CUENTA",
@@ -104,7 +103,6 @@ export const connectionCopy = {
     "recover": "Recuperar contraseña"
   },
   "en": {
-    "badge": "OFFICIAL GUIDE · 3.3.5a CLIENT",
     "title": "Connect to Blackout",
     "intro": "You need a Blackout account and WoW 3.3.5a. Choose the guide for a new installation or an existing client.",
     "create": "CREATE ACCOUNT",
@@ -175,7 +173,6 @@ export const connectionCopy = {
     "recover": "Reset password"
   },
   "pt": {
-    "badge": "GUIA OFICIAL · CLIENTE 3.3.5a",
     "title": "Conecte-se ao Blackout",
     "intro": "Você precisa de uma conta do Blackout e do WoW 3.3.5a. Escolha entre instalar o jogo do zero ou usar o cliente que já tem.",
     "create": "CRIAR CONTA",
@@ -246,7 +243,6 @@ export const connectionCopy = {
     "recover": "Recuperar senha"
   },
   ru: {
-    "badge": "ОФИЦИАЛЬНЫЙ ГИД · КЛИЕНТ 3.3.5a",
     "title": "Подключение к Blackout",
     "intro": "Тебе понадобятся аккаунт Blackout и WoW 3.3.5a. Выбери инструкцию для новой установки или для уже установленного клиента.",
     "create": "СОЗДАТЬ АККАУНТ",
@@ -317,7 +313,6 @@ export const connectionCopy = {
     "recover": "Сбросить пароль"
   },
   it: {
-    "badge": "GUIDA UFFICIALE · CLIENT 3.3.5a",
     "title": "Connettiti a Blackout",
     "intro": "Ti servono un account Blackout e WoW 3.3.5a. Scegli se installare il gioco da zero o usare il client che hai già.",
     "create": "CREA ACCOUNT",
@@ -388,7 +383,6 @@ export const connectionCopy = {
     "recover": "Reimposta password"
   },
   de: {
-    "badge": "OFFIZIELLE ANLEITUNG · CLIENT 3.3.5a",
     "title": "Mit Blackout verbinden",
     "intro": "Du brauchst ein Blackout-Konto und WoW 3.3.5a. Wähle die Anleitung für eine Neuinstallation oder für deinen vorhandenen Client.",
     "create": "KONTO ERSTELLEN",
