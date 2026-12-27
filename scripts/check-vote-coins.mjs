@@ -83,9 +83,16 @@ test('client rejects missing or duplicate cooldown state and accepts authoritati
  await assert.rejects(readVoteCoinsResponse(Response.json(conflict,{status:409})),error=>error.message==='cooldown'&&error.summary.balance==='1');
 });
 
+test('voting order leads with the main WoW directories and keeps niche lists last',()=>{
+  const keys=voteDirectory.map(site=>site.key);
+  assert.deepEqual(keys.slice(0,8),[
+    'xtremetop100','gtop100','topg','rulocus',
+    'serveurprive','x100top','warperia','topforge',
+  ]);
+  assert.deepEqual(keys.slice(-3),['rankmu','mutop100','silkroadtop']);
+});
 test('every configured directory has a unique key and an HTTPS destination',()=>{
   assert.equal(voteDirectory.length,44);
-  assert.deepEqual(voteDirectory.slice(0,6).map(s=>s.key),['mmotop100','rankmu','topprivateservers','topforge','pvperz','topserver']);
   assert.ok(voteDirectory.every(site => ![site.listing,site.url].some(url => /(^|\.)privateservers\.io$/.test(new URL(url).hostname))));
   assert.equal(new Set(voteDirectory.map(p=>new URL(p.url).hostname)).size,voteDirectory.length);
   assert.ok(voteDirectory.every(p=>/^[a-z0-9]{1,32}$/.test(p.key)));

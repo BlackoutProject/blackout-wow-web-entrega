@@ -3,23 +3,10 @@ function site<K extends string>(key: K, name: string, listing: string, form: "" 
   return {key, name, listing, url: listing + form};
 }
 
-// Keep a stable order across languages, filters and account refreshes.
-// Lead with the reported WoW leaders, followed by established voting sites.
+// Shared display order for cards, filters and rules. Prioritize reach among
+// WoW players and the relevance of the listing to custom realms. A high
+// Blackout position on a smaller list is a secondary signal.
 export const voteDirectory = [
-  {
-    key: "mmotop100", name: "MMOTop100",
-    listing: "https://mmotop100.com/server/46",
-    url: "https://mmotop100.com/vote/46",
-  },
-  site("rankmu", "RankMU", "https://rankmu.com/server/blackout-wow-255", "#vote"),
-  site("topprivateservers", "TopPrivateServers.gg", "https://topprivateservers.gg/vote/241"),
-  {
-    key: "topforge", name: "TopForge",
-    listing: "https://topforge.live/server/blackout-wow-255",
-    url: "https://topforge.live/vote/blackout-wow-255",
-  },
-  site("pvperz", "pvperz", "https://pvperz.com/en/wow/server/blackout-wow", "/vote"),
-  site("topserver", "TopServer.live", "https://topserver.live/blackout-wow-custom-wotlk-335", "/vote"),
   {
     key: "xtremetop100", name: "XtremeTop100",
     listing: "https://www.xtremetop100.com/sitedetails-1132379044",
@@ -27,80 +14,93 @@ export const voteDirectory = [
   },
   site("gtop100", "GTop100", "https://gtop100.com/World-of-Warcraft/server-106096"),
   site("topg", "TopG", "https://www.topg.org/wow-private-servers/server-686666", "#vote"),
-  site("serveurprive", "Serveur-Prive.net", "https://serveur-prive.net/world-of-warcraft/blackout-wow-255", "/vote"),
-  site("privateservernet", "Private-Server.net", "https://private-server.net/en/world-of-warcraft/blackout-wow-255-wotlk", "/vote"),
-  site("rankserveur", "RankServeur", "https://rankserveur.com/en/server/world-of-warcraft-blackout-wow-255"),
-  {
-    key: "toprealms", name: "TopRealms",
-    listing: "https://toprealms.com/s/blackout-wow-255",
-    url: "https://toprealms.com/vote/blackout-wow-255",
-  },
-  site("warperia", "Warperia", "https://warperia.com/server/blackout-wow-255/overview/"),
   {
     key: "rulocus", name: "RULOCUS",
     listing: "https://www.rulocus.com/top-wow-private-servers/blackout-wow-255/",
     url: "https://www.rulocus.com/top-wow-private-servers/blackout-wow-255/vote/",
   },
+  site("serveurprive", "Serveur-Prive.net", "https://serveur-prive.net/world-of-warcraft/blackout-wow-255", "/vote"),
+  {
+    key: "x100top", name: "X100Top",
+    listing: "https://x100top.com/server/blackout-wow-custom/",
+    url: "https://x100top.com/vote/blackout-wow-custom/",
+  },
+  site("warperia", "Warperia", "https://warperia.com/server/blackout-wow-255/overview/"),
+  {
+    key: "topforge", name: "TopForge",
+    listing: "https://topforge.live/server/blackout-wow-255",
+    url: "https://topforge.live/vote/blackout-wow-255",
+  },
+  site("topprivateservers", "TopPrivateServers.gg", "https://topprivateservers.gg/vote/241"),
+  site("topofmmos", "Top Of MMOs", "https://topofmmos.com/site/474", "/vote"),
+  site("mmotopforge", "MMOTopForge", "https://mmotopforge.com/world-of-warcraft/d1567d64-208f-4795-b0a3-a2ce2e0c2614/details"),
+  site("gametop", "GameTop.gg", "https://gametop.gg/servers/world-of-warcraft/blackout-wow"),
+  {
+    key: "mmotop100", name: "MMOTop100",
+    listing: "https://mmotop100.com/server/46",
+    url: "https://mmotop100.com/vote/46",
+  },
+  site("topserver", "TopServer.live", "https://topserver.live/blackout-wow-custom-wotlk-335", "/vote"),
   site("epictop100", "EpicTop100", "https://epictop100.com/vote/133"),
+  site("gtopservers", "GTopServers", "https://gtopservers.com/server/blackout-wow-255-my2yuhle"),
+  site("privateservernet", "Private-Server.net", "https://private-server.net/en/world-of-warcraft/blackout-wow-255-wotlk", "/vote"),
   {
     key: "voterank", name: "VoteRank",
     listing: "https://voterank.net/server/blackout-wow-255-wotlk-3-3-5a-custom",
     url: "https://voterank.net/vote/blackout-wow-255-wotlk-3-3-5a-custom",
   },
-  site("mmotopforge", "MMOTopForge", "https://mmotopforge.com/world-of-warcraft/d1567d64-208f-4795-b0a3-a2ce2e0c2614/details"),
-  site("gtopservers", "GTopServers", "https://gtopservers.com/server/blackout-wow-255-my2yuhle"),
-  site("topofmmos", "Top Of MMOs", "https://topofmmos.com/site/474", "/vote"),
+  site("pvperz", "pvperz", "https://pvperz.com/en/wow/server/blackout-wow", "/vote"),
+  {
+    key: "rankedprivate", name: "RankedPrivateServers",
+    listing: "https://rankedprivateservers.com/server/wow-private-servers/blackout-wow-180",
+    url: "https://rankedprivateservers.com/vote?id=180",
+  },
+  site("privateserverindex", "PrivateServerIndex", "https://privateserverindex.com/server/blackout-wow", "/vote"),
+  site("ggserverlist", "GGServerList", "https://ggserverlist.com/wow/server/blackout-wow-custom", "/vote"),
+  site("playserverlist", "PlayServerList", "https://playserverlist.com/world-of-warcraft/blackout-wow-255"),
+  {
+    key: "toprealms", name: "TopRealms",
+    listing: "https://toprealms.com/s/blackout-wow-255",
+    url: "https://toprealms.com/vote/blackout-wow-255",
+  },
+  site("gamestop200", "GamesTop200", "https://www.gamestop200.com/details/937", "/vote"),
+  {
+    key: "supremetop100", name: "SupremeTop100",
+    listing: "https://supremetop100.com/top-world-of-warcraft/blackout-wow-255",
+    url: "https://supremetop100.com/vote/70055ae4-82ac-45b6-b615-f3f330208adb",
+  },
+  site("dangertop100", "DangerTop100", "https://www.dangertop100.com/server/blackout-wow", "/vote"),
+  site("vtop100", "VTOP100", "https://vtop100.com/vote/15675-blackout-wow"),
   {
     key: "topserversgames", name: "Topservers.games",
     listing: "https://topservers.games/server/67",
     url: "https://topservers.games/vote/67",
   },
-  site("gametop", "GameTop.gg", "https://gametop.gg/servers/world-of-warcraft/blackout-wow"),
-  site("playserverlist", "PlayServerList", "https://playserverlist.com/world-of-warcraft/blackout-wow-255"),
   {
     key: "topserverssite", name: "TopServers.Site",
     listing: "https://topservers.site/wow/listings/blackout-wow-255",
     // The vote form is on the listing. Browsers without text fragments use the overview.
     url: "https://topservers.site/wow/listings/blackout-wow-255#listing-overview:~:text=Vote%20for%20this%20listing",
   },
-  {
-    key: "rankedprivate", name: "RankedPrivateServers",
-    listing: "https://rankedprivateservers.com/server/wow-private-servers/blackout-wow-180",
-    url: "https://rankedprivateservers.com/vote?id=180",
-  },
-  site("dangertop100", "DangerTop100", "https://www.dangertop100.com/server/blackout-wow", "/vote"),
-  site("vtop100", "VTOP100", "https://vtop100.com/vote/15675-blackout-wow"),
-  {
-    key: "supremetop100", name: "SupremeTop100",
-    listing: "https://supremetop100.com/top-world-of-warcraft/blackout-wow-255",
-    url: "https://supremetop100.com/vote/70055ae4-82ac-45b6-b615-f3f330208adb",
-  },
-  site("gamestop200", "GamesTop200", "https://www.gamestop200.com/details/937", "/vote"),
-  site("ggserverlist", "GGServerList", "https://ggserverlist.com/wow/server/blackout-wow-custom", "/vote"),
-  site("privateserverindex", "PrivateServerIndex", "https://privateserverindex.com/server/blackout-wow", "/vote"),
-  site("privateserverws", "Private-Server.ws", "https://private-server.ws/index.php?a=in&u=BlackoutWoW"),
-  {
-    key: "x100top", name: "X100Top",
-    listing: "https://x100top.com/server/blackout-wow-custom/",
-    url: "https://x100top.com/vote/blackout-wow-custom/",
-  },
+  site("privategameservers", "PrivateGameServers", "https://privategameservers.com/game/blackout-wow-255", "/vote"),
+  site("rankserveur", "RankServeur", "https://rankserveur.com/en/server/world-of-warcraft-blackout-wow-255"),
   site("gamingtoplist", "GamingToplist", "https://gamingtoplist.net/vote/13"),
   {
     key: "servertop100", name: "ServerTop100",
     listing: "https://servertop100.com/server/blackoutwow255",
     url: "https://servertop100.com/vote/blackoutwow255",
   },
-  {
-    key: "mmtop200", name: "MMTop200",
-    listing: "https://mmtop200.com/details/world-of-warcraft/blackout-wow-255-5437",
-    url: "https://mmtop200.com/vote/5437",
-  },
-  site("privategameservers", "PrivateGameServers", "https://privategameservers.com/game/blackout-wow-255", "/vote"),
   site("bestservers", "BestServers.com", "https://bestservers.com/server/4082", "/vote"),
+  site("privateserverws", "Private-Server.ws", "https://private-server.ws/index.php?a=in&u=BlackoutWoW"),
   {
     key: "elitetop100x", name: "EliteTop100x",
     listing: "https://www.elitetop100x.com/server/2325",
     url: "https://www.elitetop100x.com/vote/2325",
+  },
+  {
+    key: "mmtop200", name: "MMTop200",
+    listing: "https://mmtop200.com/details/world-of-warcraft/blackout-wow-255-5437",
+    url: "https://mmtop200.com/vote/5437",
   },
   {
     key: "gametoor", name: "Gametoor",
@@ -117,6 +117,7 @@ export const voteDirectory = [
     listing: "https://www.etopgames.com/details/BlackoutWoW/",
     url: "https://www.etopgames.com/index.php?a=in&u=BlackoutWoW",
   },
+  site("rankmu", "RankMU", "https://rankmu.com/server/blackout-wow-255", "#vote"),
   site("mutop100", "MuTop100", "https://www.mutop100.com/wow/blackout-wow-255-659"),
   {
     key: "silkroadtop", name: "SilkroadTopServers",
