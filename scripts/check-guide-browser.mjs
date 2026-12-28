@@ -55,8 +55,21 @@ try {
     await fit();
     await page.reload({waitUntil:"load"});
     await q("button").filter({hasText:"3v3"}).waitFor();
+    assert.equal(await tabs.count(),4);
+    await tabs.nth(3).click();
+    await q("code").first().waitFor();
+    assert.equal(await q("code").count(),14);
+    await find.fill("VBUFF");
+    assert.equal(await q("code").innerText(),".vbuff");
+    await q("section li button").click();
+    assert.equal(await page.evaluate(()=>window.testCopy),".vbuff");
+    await fit();
+    await find.fill("");
+    await page.reload({waitUntil:"load"});
+    await q("code").first().waitFor();
+    assert.equal(new URL(page.url()).hash,"#comandos");
     assert.deepEqual(errors,[]);
-    console.log("PASS",width,lang,"bosses, tiers, armory, arena, Discord copy, local date, hash and layout");
+    console.log("PASS",width,lang,"commands, bosses, tiers, armory, arena, Discord copy, local date, hash and layout");
     await context.close();
   }
 } finally {await browser.close();}

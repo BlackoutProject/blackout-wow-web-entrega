@@ -3,17 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Check, Copy, DiscordLogo, MagnifyingGlass, Shield, Skull, Sword, UsersThree } from "@phosphor-icons/react";
+import { ArrowRight, Check, Copy, DiscordLogo, MagnifyingGlass, Shield, Skull, Sword, Terminal, UsersThree } from "@phosphor-icons/react";
 import { resolveAppLanguage, supportedLngs, languageNames, type AppLanguage } from "@/i18n/settings";
 import { worldBossEntries, worldBossName } from "@/lib/rankings/boss-catalog";
 import { DISCORD_INVITE_URL } from "@/lib/site-config";
 import { realmGuideCopy } from "@/lib/realm-guide-copy";
 import { classSpellsCopy } from "@/lib/class-spells-copy";
+import { RealmCommands } from "./RealmCommands";
+import { commandText } from "@/lib/realm-commands";
 import { SiteShell } from "./SiteShell";
 import styles from "./RealmGuide.module.css";
 
-const modes = ["jefes", "equipo", "pvp"];
-const symbols = [Skull, Shield, Sword];
+const modes = ["jefes", "equipo", "pvp", "comandos"];
+const symbols = [Skull, Shield, Sword, Terminal];
 const brackets = [1, 2, 3, 5];
 const classes = (lang: AppLanguage) => [...classSpellsCopy[lang].classes, ...realmGuideCopy[lang].extra];
 
@@ -21,6 +23,7 @@ export function RealmGuide() {
   const {i18n} = useTranslation();
   const lang = resolveAppLanguage(i18n.language);
   const c = realmGuideCopy[lang];
+  const cmd = commandText(lang);
   const [mode, setMode] = useState(0);
   const [search, setSearch] = useState("");
   const [boss, setBoss] = useState<number>(worldBossEntries[0]);
@@ -89,10 +92,10 @@ export function RealmGuide() {
       <header className={styles.hero} data-scene={modes[mode]}>
         <span>Blackout · 255</span>
         <h1>{c.title}</h1>
-        <p>{c.intro[mode]}</p>
+        <p>{mode === 3 ? cmd("commandsIntro") : c.intro[mode]}</p>
       </header>
       <div className={styles.tabs} role="group" aria-label={c.title}>
-        {c.tabs.map((label, index) => {
+        {[...c.tabs, cmd("commands")].map((label, index) => {
           const Icon = symbols[index];
           return <button type="button" key={index} aria-pressed={mode === index} onClick={() => {
             setMode(index);
@@ -100,7 +103,7 @@ export function RealmGuide() {
           }}><Icon size={24} weight="duotone" aria-hidden/>{label}</button>;
         })}
       </div>
-      <div className={styles.columns}>
+      {mode === 3 ? <RealmCommands lang={lang}/> : <div className={styles.columns}>
         <section className={styles.card}>
           {mode === 0 && <>
             <div className={styles.row}><h2>{c.boss}</h2><span aria-live="polite">{entries.length} / {worldBossEntries.length}</span></div>
@@ -180,7 +183,7 @@ export function RealmGuide() {
           </div>
           <p role="status">{manual ? c.manual : c.hint}</p>
         </section>
-      </div>
+      </div>}
       <nav className={styles.more} aria-label={c.title}>
         <Link href="/servidor#hechizos-custom">{c.spells}<ArrowRight/></Link>
         <Link href="/como-conectarme">{c.start}<ArrowRight/></Link>

@@ -24,7 +24,7 @@
 .hero>span {font-size:12px;font-weight:600;color:var(--gold);letter-spacing:.22em;text-transform:uppercase}
 .hero p {max-width:52ch;color:#e3e5e8;font-size:clamp(15px,1.35vw,18px)}
 .tabs,.sizes,.fields,.actions,.columns,.list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tabs {grid-template-columns:repeat(3,minmax(0,1fr));gap:0;box-shadow:0 10px 20px #0003}
+.tabs {grid-template-columns:repeat(4,minmax(0,1fr));gap:0;box-shadow:0 10px 20px #0003}
 .guide button,.actions a {display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;background:#1d252e;border:1px solid var(--edge);border-radius:6px;padding:8px 12px;font-weight:600;font-size:15px}
 .tabs button {border-radius:0;padding:16px;font-size:16px;border-top:0}
 .tabs button+button {border-left:0}
@@ -82,11 +82,16 @@
   .hero {background-position:66% center}
   .hero p {max-width:42ch}
 }
+@media(max-width:760px) {
+  .tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs button:nth-child(odd) {border-left:1px solid var(--edge)}
+}
 @media(max-width:580px) {
   .guide {padding-top:16px}
   .hero {padding:26px 18px;background-image:linear-gradient(0deg,#10161ff7,#10161f55),var(--art)}
   .hero p {min-height:4.8em}
-  .tabs button {flex-direction:column;gap:5px;padding:10px 2px;font-size:13px;line-height:1.35}
+  .tabs button {gap:6px;padding:10px 4px;font-size:14px;line-height:1.35}
+  .tabs button svg {width:18px}
   .columns {gap:12px;margin:12px auto}
   .card {padding:16px}
   .list,.actions {grid-template-columns:1fr}
@@ -101,3 +106,26 @@
   .card {animation:appear .32s ease-out}
 }
 @keyframes appear {from {opacity:0;transform:translateY(5px)}}
+
+.hero[data-scene="comandos"] {--art:url('/warcraft/engineer-workshop.webp')}
+.filters {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.filters button,.command button {min-height:44px;font-size:14px;padding:8px 12px}
+.filters button {flex:1 1 auto}
+.command {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;padding-block:14px}
+.command+.command {border-top:1px solid var(--edge)}
+.command code {color:var(--gold);font:500 16px/1.5 var(--font-geist-mono),monospace;user-select:all;white-space:nowrap}
+.command p {margin-top:4px}
+.command label {grid-column:1/-1;margin:0}
+.membership {margin-top:22px;border-top:1px solid var(--edge);padding-top:20px}
+@media(min-width:861px) and (min-height:720px) {
+  .benefits {position:sticky;top:104px}
+}
+@media(max-width:480px) {
+  .command {column-gap:8px}
+  .command button {padding:8px 10px}
+  .filters button {font-size:13px;padding:8px}
+}
+@media(max-width:359px) {
+  .command button span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .command button {width:44px}
+}

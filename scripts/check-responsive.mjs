@@ -122,7 +122,7 @@ try {
             if(width<=1024&&data.fields.length)throw Error("Text inputs below 16px at "+width);
             if(width<=700&&data.header>70)throw Error("Oversized mobile header");
             if(name==="recuperar" && width<=700 && height>=568){
-              const submit=await page.locator("form button[type=submit]").boundingBox();
+              const submit=await page.locator("form:has(#recover-email) button[type=submit]").boundingBox();
               if(!submit || submit.y+submit.height>height)throw Error("Recovery action below first screen at "+width);
             }
             if(name==="inicio"){

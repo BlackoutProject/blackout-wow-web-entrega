@@ -15,6 +15,7 @@ const settings=await load('src/i18n/settings.ts');
 const {supportedLngs,languageTag,resolveAppLanguage,languageNames,locales}=settings;
 assert.deepEqual([...supportedLngs],['es','en','pt','ru','it','de']);
 const {resources}=await load('src/i18n/resources.ts');
+const {commandText}=await load('src/lib/realm-commands.ts');
 const {warcraftCopy}=await load('src/lib/warcraft-copy.ts');
 const {homeOverviewCopy}=await load('src/lib/home-overview-copy.ts');
 const {interfaceCopy}=await load('src/lib/interface-copy.ts');
@@ -63,6 +64,9 @@ for(const file of await walk('src')){
  const text=await readFile(file,'utf8');
  for(const match of text.matchAll(/\bui\((['"])(.*?)\1\)/g)){
   calls++;assert.ok(interfaceCopy[match[2]]?.length===supportedLngs.length-1 && interfaceCopy[match[2]].every(s=>s.trim()),'Missing interface translation in '+file+': '+match[2]);
+ }
+ for(const match of text.matchAll(/\bcmd\((['"])([^'"]+)\1\s*\)/g)){
+  for(const lang of supportedLngs)assert.ok(commandText(lang)(match[2])?.trim(),'Missing command text in '+lang+': '+match[2]);
  }
  for(const match of text.matchAll(/\bt\((['"])([^'"]+)\1\s*[,)]/g))assert.ok(base[match[2]],'Missing translation key: '+match[2]);
 }
