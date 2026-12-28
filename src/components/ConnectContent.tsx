@@ -18,7 +18,8 @@ const englishClient: DownloadSource[] = [
   { label: "Google Drive", url: "https://drive.google.com/file/d/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/view?usp=sharing", icon: GoogleDriveLogo }
 ];
 const spanishClient: DownloadSource[] = [
-  { label: "Storage.to", url: "https://storage.to/t02fgrgCn", icon: HardDrives }
+  { label: "Storage.to", url: "https://storage.to/t02fgrgCn", icon: HardDrives },
+  { label: "Google Drive", url: "https://drive.google.com/file/d/1WU5H1W1Ig6nW4ME2oHAAvxOeZqvrFoTe/view?usp=sharing", icon: GoogleDriveLogo }
 ];
 const patches: DownloadSource[] = [
   { label: "Storage.to", url: "https://storage.to/vhvKWq4Mr", icon: HardDrives },

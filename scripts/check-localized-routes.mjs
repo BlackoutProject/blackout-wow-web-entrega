@@ -45,6 +45,7 @@ for (const lang of languages) {
           'https://storage.to/vhvKWq4Mr',
           'https://drive.google.com/file/d/1n1mIvMkVitnQJRYRBSAf5HbLzS3FpLt9/view?usp=sharing',
           'https://storage.to/t02fgrgCn',
+          'https://drive.google.com/file/d/1WU5H1W1Ig6nW4ME2oHAAvxOeZqvrFoTe/view?usp=sharing',
           'https://storage.to/aBsjp0NA6',
           'https://drive.google.com/file/d/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/view?usp=sharing'
         ]) {

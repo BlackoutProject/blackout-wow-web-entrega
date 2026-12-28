@@ -40,16 +40,17 @@ try {
         top:box.top,bottom:box.bottom,left:box.left,right:box.right,width:box.width,height:box.height,
         url:a.href,target:a.target,iconCount:a.querySelectorAll("svg").length};
     }));
-    assert.equal(styles.length,9);
-    assert.equal(new Set(styles.map(row=>row.url)).size,7);
+    assert.equal(styles.length,10);
+    assert.equal(new Set(styles.map(row=>row.url)).size,8);
     const uniqueStyles=new Set(styles.map(row=>JSON.stringify(row.style)));
     assert.equal(uniqueStyles.size,1,JSON.stringify(styles));
     assert.deepEqual(styles[0].style.slice(1),["14px","600","rgb(255, 247, 232)","1"]);
     assert.ok(styles.every(row=>row.fits && row.iconCount===2 && row.target==="_blank"),JSON.stringify(styles));
-    const [en,drive,es]=styles;
-    assert.ok(en.left===drive.left && en.bottom<drive.top && en.right<es.left && Math.abs(en.top-es.top)<1);
-    assert.ok([drive,es].every(b=>Math.abs(en.height-b.height)<1 && Math.abs(en.width-b.width)<1));
-    assert.ok(es.bottom<drive.top,"The space below the Spanish client must stay empty");
+    const [en,enDrive,es,esDrive]=styles;
+    assert.deepEqual([en,enDrive,es,esDrive].map(b=>b.label),["Storage.to","Google Drive","Storage.to","Google Drive"]);
+    assert.ok(en.left===enDrive.left && en.bottom<enDrive.top && en.right<es.left && Math.abs(en.top-es.top)<1);
+    assert.ok(es.left===esDrive.left && es.bottom<esDrive.top && Math.abs(enDrive.top-esDrive.top)<1);
+    assert.ok([enDrive,es,esDrive].every(b=>Math.abs(en.height-b.height)<1 && Math.abs(en.width-b.width)<1));
     for (const id of ["nuevo","existente"]) {
       const article=guide.locator("#instalacion-"+id);
       assert.equal(await article.locator("li").count(),3);
@@ -79,7 +80,7 @@ try {
     if(output&&[390,1366].includes(width))await page.locator(".connection-filemap").screenshot({path:output+"/folders-"+width+".png",animations:"disabled"});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"page overflow "+width);
     assert.deepEqual(errors,[]);
-    console.log("PASS",width,lang,"9 consistent links, two install paths, realmlist copy + fallback, folder guide");
+    console.log("PASS",width,lang,"10 consistent links, two install paths, realmlist copy + fallback, folder guide");
     await context.close();
   }
 } finally {

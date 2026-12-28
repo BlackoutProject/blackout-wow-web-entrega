@@ -108,14 +108,16 @@ const freshClientPath=downloads.match(/<article[^>]+id="instalacion-nuevo"[^>]*>
 const existingClientPath=downloads.match(/<article[^>]+id="instalacion-existente"[^>]*>([\s\S]*?)<\/article>/)?.[1];
 assert.ok(freshClientPath && existingClientPath, 'Both guided installation choices must render');
 const enDrive='https://drive.google.com/file/d/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/view?usp=sharing';
-for(const id of ['https://storage.to/aBsjp0NA6','https://storage.to/t02fgrgCn',enDrive])assert.ok(freshClientPath.includes(id) && !existingClientPath.includes(id), 'Client download must stay inside the new-client option: '+id);
+const esDrive='https://drive.google.com/file/d/1WU5H1W1Ig6nW4ME2oHAAvxOeZqvrFoTe/view?usp=sharing';
+for(const id of ['https://storage.to/aBsjp0NA6','https://storage.to/t02fgrgCn',enDrive,esDrive])assert.ok(freshClientPath.includes(id) && !existingClientPath.includes(id), 'Client download must stay inside the new-client option: '+id);
 const clientGroups=[...freshClientPath.matchAll(/<div[^>]*role="group" aria-label="Descarga el cliente · ([^"]+)">([\s\S]*?)<\/div>/g)];
 assert.deepEqual(clientGroups.map(m=>m[1]),['Inglés (enUS)','Español (esES)']);
 assert.deepEqual(clientGroups.map(m=>[...m[2].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(a=>a[1])),[
   ['https://storage.to/aBsjp0NA6',enDrive],
-  ['https://storage.to/t02fgrgCn']
+  ['https://storage.to/t02fgrgCn',esDrive]
 ]);
 assert.ok(clientGroups[0][2].includes('aria-label="Descarga el cliente · Inglés (enUS) · Google Drive"'));
+assert.ok(clientGroups[1][2].includes('aria-label="Descarga el cliente · Español (esES) · Google Drive"'));
 for(const id of ['1-w4jnu1TxzwASASyO-qEkN_JURE8NPk-','1_lURvxnmrZYuwzT5L7uGLgRV4G0CzIjd'])assert.ok(existingClientPath.includes(id) && !freshClientPath.includes(id), 'Separate addon download must stay inside the existing-client option: '+id);
 assert.ok(!downloads.includes('mega.nz'), 'Addon downloads must only use their Google Drive links');
 for (const path of [freshClientPath, existingClientPath]) {
