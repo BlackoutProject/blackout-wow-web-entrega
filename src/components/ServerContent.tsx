@@ -8,6 +8,8 @@ import { ClassSpells } from "./ClassSpells";
 import { RaceCustomization } from "./RaceCustomization";
 import { ClassShowcase } from "./ClassShowcase";
 import { SiteShell } from "./SiteShell";
+import { commandText } from "@/lib/realm-commands";
+import { resolveAppLanguage } from "@/i18n/settings";
 import { serverCopy } from "@/lib/server-copy";
 import { warcraftCopy } from "@/lib/warcraft-copy";
 import { homeOverviewCopy } from "@/lib/home-overview-copy";
@@ -38,7 +40,7 @@ export default function ServerContent() {
         <div className="lore-actions">
           <Link className="lore-button" href={accessToken ? "/cuenta" : "/registro"}>{accessToken ? t("nav.account") : c.join}<span aria-hidden="true">→</span></Link>
           <Link href="/como-conectarme">{c.download}<span aria-hidden="true"> →</span></Link>
-          <Link href="/guia">{{es:"Guía del reino", en:"Realm guide", pt:"Guia do reino", ru: "Гид по серверу", it: "Guida al reame", de: "Realm-Guide"}[language]}<span aria-hidden="true"> →</span></Link>
+          <Link href="/guia">{commandText(resolveAppLanguage(language))("commands")}<span aria-hidden="true"> →</span></Link>
         </div>
       </section>
       <section className="lore-container server-overview">

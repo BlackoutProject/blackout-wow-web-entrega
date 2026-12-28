@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Check, Copy, MagnifyingGlass } from "@phosphor-icons/react";
 import type { AppLanguage } from "@/i18n/settings";
 import { commandText } from "@/lib/realm-commands";
@@ -51,30 +50,22 @@ export function RealmCommands({lang}:{lang:AppLanguage}) {
   ].filter(row=>(!filter || row.group===filter) &&
     normalize([row.command,row.title,options[row.group]].join(" ")).includes(needle));
 
-  return <div className={styles.columns}>
-    <section className={styles.card}>
-      <h2>{cmd("commands")}</h2>
-      <div className={styles.search}>
-        <MagnifyingGlass size={20} aria-hidden/>
-        <input aria-label={cmd("search")} placeholder={cmd("search")} type="search" maxLength={70}
-          value={query} onChange={event=>setQuery(event.target.value)}/>
-      </div>
-      <div className={styles.filters} role="group" aria-label={cmd("commands")}>
-        {options.map((label,i)=><button type="button" key={i} aria-pressed={i===filter}
-          onClick={()=>setFilter(i)}>{label}</button>)}
-      </div>
-      <ul>
-        {matches.map(row=><li key={row.command} className={styles.command}>
-          <div><code>{row.command}</code><p>{row.title}</p></div>
-          <CopyCommand value={row.command} lang={lang}/>
-        </li>)}
-      </ul>
-      {!matches.length && <p role="status">{cmd("empty")}</p>}
-    </section>
-    <aside className={styles.card+" "+styles.benefits}>
-      <h2>VIP</h2><p>{vip.vipIntro}</p><p>{vip.instanceText}</p>
-      <div className={styles.membership}><h2>VIP Plus</h2><p>{vip.plusIntro}</p></div>
-      <Link href="/cuenta">{cmd("account")} →</Link>
-    </aside>
-  </div>;
+  return <section className={styles.card} aria-label={cmd("commands")}>
+    <div className={styles.search}>
+      <MagnifyingGlass size={20} aria-hidden/>
+      <input aria-label={cmd("search")} placeholder={cmd("search")} type="search" maxLength={70}
+        value={query} onChange={event=>setQuery(event.target.value)}/>
+    </div>
+    <div className={styles.filters} role="group" aria-label={cmd("commands")}>
+      {options.map((label,i)=><button type="button" key={i} aria-pressed={i===filter}
+        onClick={()=>setFilter(i)}>{label}</button>)}
+    </div>
+    <ul>
+      {matches.map(row=><li key={row.command} className={styles.command}>
+        <div><code>{row.command}</code><p>{row.title}</p></div>
+        <CopyCommand value={row.command} lang={lang}/>
+      </li>)}
+    </ul>
+    {!matches.length && <p role="status">{cmd("empty")}</p>}
+  </section>;
 }

@@ -3,8 +3,8 @@ import { localizedPageMetadata } from "@/lib/page-metadata";
 
 export function generateMetadata() {
   return localizedPageMetadata({
-    title: "Guía del reino",
-    description: "Busca un World Boss, planifica tu siguiente tier y organiza un grupo de arenas de Blackout-WoW en Discord.",
+    title: "Comandos",
+    description: "Busca y copia los comandos generales, VIP y VIP Plus de Blackout-WoW.",
     pathname: "/guia",
   });
 }

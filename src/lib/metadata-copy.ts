@@ -1,10 +1,10 @@
 export const metadataTranslations = {
   "/guia": {
-    en: { title: "Realm guide", description: "Find a World Boss, plan your next gear tier and organize a Blackout-WoW arena group on Discord." },
-    pt: { title: "Guia do reino", description: "Encontre um World Boss, planeje o próximo tier e organize um grupo de arena do Blackout-WoW pelo Discord." },
-    ru: { title: "Гид по серверу", description: "Найди мирового босса, спланируй улучшение экипировки и собери команду для арены в Discord Blackout-WoW." },
-    it: { title: "Guida al reame", description: "Trova un boss mondiale, pianifica il prossimo set e forma una squadra per l’arena sul Discord di Blackout-WoW." },
-    de: { title: "Realm-Guide", description: "Finde einen Weltboss, plane deine nächste Ausrüstungsstufe und stelle auf dem Blackout-WoW-Discord ein Arenateam zusammen." },
+    en: { title: "Commands", description: "Find and copy general, VIP and VIP Plus commands for Blackout-WoW." },
+    pt: { title: "Comandos", description: "Busque e copie os comandos gerais, VIP e VIP Plus do Blackout-WoW." },
+    ru: { title: "Команды", description: "Найди и скопируй общие команды и команды для VIP и VIP Plus в Blackout-WoW." },
+    it: { title: "Comandi", description: "Cerca e copia i comandi generali, VIP e VIP Plus di Blackout-WoW." },
+    de: { title: "Befehle", description: "Finde und kopiere allgemeine Befehle und Befehle für VIP und VIP Plus auf Blackout-WoW." },
   },
   "/armeria/clasificaciones": {
     en: { title: "Monthly leaderboards", description: "Blackout-WoW monthly top 10 for PvP, creatures, votes and time played." },

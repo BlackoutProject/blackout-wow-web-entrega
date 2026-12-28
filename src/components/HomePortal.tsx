@@ -1,22 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Coins, Compass, DownloadSimple, Shield, UserCircle } from "@phosphor-icons/react";
+import { ArrowRight, Coins, Terminal, DownloadSimple, Shield, UserCircle } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
 import styles from "./HomePortal.module.css";
 
 const copy = {
-  es: { label: "Tu aventura en Blackout", items: [["Armería", "Explora los personajes del reino"], ["Vota por Blackout", "Apoya al reino con tu voto"], ["Empieza a jugar", "Cliente, parches y conexión"], ["Guía del reino", "Jefes, equipo, PvP y comandos"]] },
-  en: { label: "Your Blackout adventure", items: [["Armory", "Explore the realm's characters"], ["Vote for Blackout", "Support the realm with your vote"], ["Start playing", "Client, patches and connection"], ["Realm guide", "Bosses, gear, PvP and commands"]] },
-  pt: { label: "Sua aventura no Blackout", items: [["Arsenal", "Explore os personagens do reino"], ["Vote no Blackout", "Apoie o reino com seu voto"], ["Comece a jogar", "Cliente, patches e conexão"], ["Guia do reino", "Chefes, equipamento, PvP e comandos"]] },
-  ru: { label: "Мир Blackout", items: [["Оружейная", "Найди персонажей сервера"], ["Голосуй за Blackout", "Поддержи сервер своим голосом"], ["Начать играть", "Клиент, патчи и подключение"], ["Гид по серверу", "Боссы, экипировка, PvP и команды"]] },
-  it: { label: "La tua avventura su Blackout", items: [["Armeria", "Esplora i personaggi del reame"], ["Vota per Blackout", "Sostieni il reame con il tuo voto"], ["Inizia a giocare", "Client, patch e connessione"], ["Guida al reame", "Boss, equipaggiamento, PvP e comandi"]] },
-  de: { label: "Dein Blackout-Abenteuer", items: [["Arsenal", "Charaktere des Realms entdecken"], ["Für Blackout abstimmen", "Unterstütze den Realm mit deiner Stimme"], ["Jetzt spielen", "Client, Patches und Verbindung"], ["Realm-Guide", "Bosse, Ausrüstung, PvP und Befehle"]] },
+  es: { label: "Tu aventura en Blackout", items: [["Armería", "Explora los personajes del reino"], ["Vota por Blackout", "Apoya al reino con tu voto"], ["Empieza a jugar", "Cliente, parches y conexión"], ["Comandos", "Para el chat del juego"]] },
+  en: { label: "Your Blackout adventure", items: [["Armory", "Explore the realm's characters"], ["Vote for Blackout", "Support the realm with your vote"], ["Start playing", "Client, patches and connection"], ["Commands", "For in-game chat"]] },
+  pt: { label: "Sua aventura no Blackout", items: [["Arsenal", "Explore os personagens do reino"], ["Vote no Blackout", "Apoie o reino com seu voto"], ["Comece a jogar", "Cliente, patches e conexão"], ["Comandos", "Para o chat do jogo"]] },
+  ru: { label: "Мир Blackout", items: [["Оружейная", "Найди персонажей сервера"], ["Голосуй за Blackout", "Поддержи сервер своим голосом"], ["Начать играть", "Клиент, патчи и подключение"], ["Команды", "Для игрового чата"]] },
+  it: { label: "La tua avventura su Blackout", items: [["Armeria", "Esplora i personaggi del reame"], ["Vota per Blackout", "Sostieni il reame con il tuo voto"], ["Inizia a giocare", "Client, patch e connessione"], ["Comandi", "Per la chat di gioco"]] },
+  de: { label: "Dein Blackout-Abenteuer", items: [["Arsenal", "Charaktere des Realms entdecken"], ["Für Blackout abstimmen", "Unterstütze den Realm mit deiner Stimme"], ["Jetzt spielen", "Client, Patches und Verbindung"], ["Befehle", "Für den Spielchat"]] },
 };
 const destinations = ["/armeria", "/votar", "/como-conectarme", "/guia"];
-const icons = [Shield, Coins, DownloadSimple, Compass];
+const icons = [Shield, Coins, DownloadSimple, Terminal];
 
 export function HomePortal() {
   const { i18n } = useTranslation();
