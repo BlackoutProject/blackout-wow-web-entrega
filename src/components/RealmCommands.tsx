@@ -2,14 +2,8 @@ import { useEffect, useState } from "react";
 import { Check, Copy, MagnifyingGlass } from "@phosphor-icons/react";
 import type { AppLanguage } from "@/i18n/settings";
 import { commandText } from "@/lib/realm-commands";
-import { storeShowcaseCopy } from "@/lib/store-showcase-copy";
 import styles from "./RealmGuide.module.css";
 
-const general = [
-  [".mall","mall"], [".maxskill","skill"], [".chat","chat"], [".rai","reset"],
-  [".buff","buff"], [".bank","bank"], [".rep","repair"], [".combat","combat"],
-  ["/played","used"], ["/reload","reload"], ["/invite","invite"], ["/targetexact","locate"],
-] as const;
 const normalize = (s:string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").trim();
 
 function CopyCommand({value,lang}:{value:string;lang:AppLanguage}) {
@@ -38,15 +32,21 @@ function CopyCommand({value,lang}:{value:string;lang:AppLanguage}) {
 }
 
 export function RealmCommands({lang}:{lang:AppLanguage}) {
-  const cmd = commandText(lang), vip = storeShowcaseCopy[lang];
+  const cmd = commandText(lang);
   const [query,setQuery] = useState("");
   const [filter,setFilter] = useState(0);
   const options = [cmd("all"),cmd("general"),"VIP / VIP Plus"];
   const needle = normalize(query);
   const matches = [
-    ...general.map(([command,key])=>({command,title:cmd(key),group:1})),
-    {command:".vip",title:vip.vipMenu,group:2},
-    {command:".vbuff",title:vip.vipBuff,group:2},
+    {command:".maxskill",title:cmd("skill"),group:1},
+    {command:".mall",title:cmd("mall"),group:1},
+    {command:".chat",title:cmd("chat"),group:1},
+    {command:".rai",title:cmd("reset"),group:1},
+    {command:".buff",title:cmd("buff"),group:1},
+    {command:".vbuff",title:cmd("vbuff"),group:2},
+    {command:".bank",title:cmd("bank"),group:1},
+    {command:".rep",title:cmd("repair"),group:1},
+    {command:".combat",title:cmd("combat"),group:1},
   ].filter(row=>(!filter || row.group===filter) &&
     normalize([row.command,row.title,options[row.group]].join(" ")).includes(needle));
 

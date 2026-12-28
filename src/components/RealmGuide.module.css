@@ -48,7 +48,7 @@
   .filters button {font-size:13px;padding:8px}
 }
 @media(max-width:359px) {
-  .command button span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .command button span {display:none}
   .command button {width:44px}
 }
 @media(prefers-reduced-motion:no-preference) {

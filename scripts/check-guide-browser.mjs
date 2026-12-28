@@ -5,6 +5,11 @@ import {existsSync} from "node:fs";
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE || "playwright-core");
 const base=new URL(process.argv[2] || "http://127.0.0.1:4197").origin;
+const commands=[".maxskill",".mall",".chat",".rai",".buff",".vbuff",".bank",".rep",".combat"];
+const descriptions={
+  es:["Maximizar habilidades","Teletransporte al Mall","Chat global","Reiniciar raids","Buffs del servidor","Buffs exclusivos VIP","Abrir banco","Reparar equipamiento","Salir de combate"],
+  en:["Maximize skills","Teleport to Mall","Global chat","Reset raids","Server buffs","VIP buffs","Open bank","Repair gear","Leave combat"],
+};
 const edge="C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined), headless:true});
 try {
@@ -36,13 +41,19 @@ try {
     assert.equal(await q('[role=group]').count(),1);
     assert.equal(await q('aside,select,input[type=range],input[type=datetime-local]').count(),0);
     assert.equal(await filters.count(),3);
-    assert.equal(await q("code").count(),14);
+    assert.deepEqual(await q("code").allTextContents(),commands);
+    if(descriptions[lang]){
+      assert.deepEqual(await q("section li p").allTextContents(),descriptions[lang]);
+      await find.fill("global");
+      assert.equal(await q("code").innerText(),".chat");
+      await find.fill("");
+    }
     await fit();
     if(process.env.GUIDE_QA_OUTPUT)await page.screenshot({path:process.env.GUIDE_QA_OUTPUT+"/guide-"+width+".jpg",animations:"disabled",quality:86});
     await filters.nth(1).click();
-    assert.equal(await q("code").count(),12);
+    assert.deepEqual(await q("code").allTextContents(),commands.filter(c=>c!==".vbuff"));
     await filters.nth(2).click();
-    assert.deepEqual(await q("code").allTextContents(),[".vip",".vbuff"]);
+    assert.deepEqual(await q("code").allTextContents(),[".vbuff"]);
     await find.fill("VBUFF");
     assert.equal(await q("code").innerText(),".vbuff");
     await q("section li button").click();
@@ -57,12 +68,12 @@ try {
     await q("section li button").first().click();
     const fallback=q('section input[readonly]');
     await fallback.waitFor();
-    assert.equal(await fallback.inputValue(),".mall");
+    assert.equal(await fallback.inputValue(),".maxskill");
     await fit();
     await page.goto(base+"/guia#comandos");
     await page.reload({waitUntil:"load"});
     await q("code").first().waitFor();
-    assert.equal(await q("code").count(),14);
+    assert.deepEqual(await q("code").allTextContents(),commands);
     assert.equal(await q("h1").textContent(),title);
     assert.deepEqual(errors,[]);
     console.log("PASS",width,lang,"direct commands link, filters, search, copy, fallback, old URL and layout");
