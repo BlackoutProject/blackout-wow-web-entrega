@@ -70,7 +70,7 @@ const moreExamples: Partial<Record<Topic,string>> = {
 const clean = (s:string) => s.slice(0,320).toLowerCase().normalize("NFD")
   .replace(/[\u0300-\u036f]/g,"").replace(/3[., ]3[., ]5/g,"335")
   .replace(/[^\p{L}0-9]+/gu," ").trim();
-const fillers = new Set(("como donde cuando cuanto puedo me mi la el los las se un una al a de del en para por con que " +
+const fillers = new Set(("como donde cuando cuanto puedo puedes me mi la el los las se un una al a de del en para por con que " +
   "how can where do i the my to for is in you please what a o os da do em um uma quero eu " +
   "hola buenas quiero necesito dime quisiera favor saber blackout").split(" "));
 function simplify(text:string){
