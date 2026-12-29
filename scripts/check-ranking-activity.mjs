@@ -67,6 +67,7 @@ test('lifetime votes group accounts before the limit and stay outside monthly pr
   const db={async execute(sql,params){
     const setup=rosterQuery(sql,['portal:201']);if(setup)return setup;
     assert.match(sql,/GROUP BY v.account_sort.*ORDER BY SUM\(v.score\) DESC,v.account_sort ASC LIMIT 10/);
+    assert.match(sql,/v\.guid>0 AND TRIM\(v\.name\)<>''.*\s+GROUP BY/);
     assert.deepEqual(params,['2026-12-01',codeFor('portal:201')]);
     return [[{name:'Main',guid:100,score:42,class_id:1,account_sort:33}]];
   }};
@@ -251,6 +252,7 @@ test('SQL votes exclude staff portal identifiers before the period and top ten a
     const setup=rosterQuery(sql,['portal:201']);
     if(setup)return setup;
     assert.match(sql,/:portal:',v\.account_sort/);
+    assert.match(sql,/v\.guid>0 AND TRIM\(v\.name\)<>''/);
     assert.equal(params.at(-1),codeFor('portal:201'));
     filters++;
     if(sql.includes('MIN(month_start)'))return [[{first_month:null}]];

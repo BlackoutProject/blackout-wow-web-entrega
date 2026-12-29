@@ -6,7 +6,7 @@ import mysql from 'mysql2/promise';
 import { rankingPrize } from '../src/lib/rankings/protocol.ts';
 import { digest } from '../src/lib/voting/protocol.ts';
 import { rankingEligibility } from '../src/lib/rankings/eligibility.ts';
-import { voterCharacters, matchFirstCharacters } from '../src/lib/rankings/voter-characters.ts';
+import { voterCharacters, matchFirstCharacters, matchRankedCharacters } from '../src/lib/rankings/voter-characters.ts';
 import { webLedger, configuredWebLedger, validateVoteLedger, votePaths, privateStore } from '../src/lib/voting/web-ledger.ts';
 import { mysqlVoteStore } from '../src/lib/voting/mysql-store.ts';
 import { latestSummary, readVoteCoinsResponse } from '../src/lib/voting/use-vote-coins.ts';
@@ -213,10 +213,10 @@ test('omitting a staff wallet promotes the next player without losing personal v
   const key=digest('blackout-web-v1:4').toString('hex');
   const codes=['check','wallet:'+key].map(t=>digest('blackout-omit-v1:test:'+t).toString('hex').slice(0,24));
   const allowed=rankingEligibility('test',codes);
-  const board=await api.ranking('2026-12',async keys=>{
-    assert.equal(keys.length,10);
-    assert.ok(!keys.includes(key));
-    throw Error('offline');
+  const board=await api.ranking('2026-12',async ranked=>{
+    assert.equal(ranked.length,10);
+    assert.ok(!ranked.some(row=>row.key===key));
+    return {source:'live',profiles:new Map(ranked.map(({key},i)=>[key,{guid:String(i+1),name:'Hero'+i,class_id:1}]))};
   },allowed.wallet);
   assert.equal(board.entries.length,10);
   assert.ok(board.entries.every((e,i)=>e.score==='1' && e.rank===i+1 && e.name!==owner.alias));
@@ -224,27 +224,30 @@ test('omitting a staff wallet promotes the next player without losing personal v
   assert.equal((await api.credit('4',click())).code,'cooldown');
   assert.ok(!JSON.stringify(board).includes(key));
 });
-test('only ten wallets are looked up, links keep their score and never expose account keys',async()=>{
+test('only linked characters rank, with no placeholder or alias fallback on a failed lookup',async()=>{
   const {api}=setup();
   for(let i=1;i<=13;i++)await api.credit(String(i),click());
   const user=await api.credit('4',click('ggserverlist'));
   const key=digest('blackout-web-v1:4').toString('hex');
-  const aliasOnly=await api.ranking('2026-12');
   let lookup;
-  const board=await api.ranking('2026-12',async keys=>{
-    lookup=keys;
-    return {source:'live',profiles:new Map([[key,{name:'Shàdow',guid:'142',class_id:6}]])};
+  const board=await api.ranking('2026-12',async ranked=>{
+    lookup=ranked.map(row=>row.key);
+    return {source:'live',profiles:new Map([[key,{name:'Shàdow',guid:'142',class_id:6}],
+      [lookup[1],{name:' ',guid:'13',class_id:2}],[lookup[2],{name:'Duplicate',guid:'142',class_id:6}],
+      [lookup[3],{name:'Invalid',guid:'0',class_id:3}]])};
   });
-  assert.equal(lookup.length,10);
+  assert.equal(lookup.length,13);
   assert.equal(lookup[0],key);
   assert.equal(board.voterRoster,'live');
-  assert.deepEqual(board.entries[0],{rank:1,name:'Shàdow',alias:user.alias,guid:'142',classId:6,score:'2'});
-  assert.deepEqual(board.entries.slice(1),aliasOnly.entries.slice(1));
+  assert.deepEqual(board.entries,[{rank:1,name:'Shàdow',guid:'142',classId:6,score:'2'}]);
+  assert.ok(!JSON.stringify(board).includes(user.alias));
   assert.ok(lookup.every(k=>!JSON.stringify(board).includes(k)));
-  const offline=await api.ranking('2026-12',async()=>{throw Error('offline')});
-  assert.equal(offline.voterRoster,'unavailable');
-  assert.deepEqual(offline.entries,aliasOnly.entries);
+  await assert.rejects(api.ranking('2026-12',async()=>{throw Error('offline')}),/offline/);
+  await assert.rejects(api.ranking('total',undefined,()=>true,'credits'),{code:'not_ready'});
   assert.equal((await api.balance('4')).balance,'2');
+  assert.equal((await api.balance('1')).balance,'1');
+  assert.equal((await api.credit('1',click())).code,'cooldown');
+  assert.equal((await api.credit('1',click('ggserverlist'))).balance,'2');
 });
 
 test('the dated roster requires a unique exact match of wallet, server, character and Unicode name',()=>{
@@ -262,6 +265,24 @@ test('the dated roster requires a unique exact match of wallet, server, characte
   assert.equal(match([row,other]).size,0);
 });
 
+test('dated roster fills gaps across scores and ties, skipping GM, ambiguous and missing characters',()=>{
+  const roster=Array.from({length:45},(_,i)=>({guid:String(i+1),name:'Hero'+(i+1),class_id:1}));
+  const candidates=roster.map(({guid},i)=>({key:'key'+guid,score:i<12?40-i:i<34?10:4}));
+  const codes=new Set();
+  function link(index,guid){
+    const name=Buffer.from('Hero'+guid).toString('hex').toUpperCase();
+    codes.add(digest(`blackout-voter-v1:test:${candidates[index].key}:${guid}:${name}`).toString('hex'));
+  }
+  link(4,44);
+  link(12,1); link(12,33); // ambiguous, across two batches
+  link(13,2); // staff
+  for(let i=14;i<20;i++)link(i,i+1);
+  for(let i=34;i<45;i++)link(i,i+1);
+  const result=matchRankedCharacters(candidates,roster,'test',codes,guid=>guid!=='2');
+  assert.deepEqual([...result.values()].map(row=>Number(row.guid)),[44,15,16,17,18,19,20,35,36,37]);
+  assert.equal(matchRankedCharacters(candidates,[],'test',codes,()=>true).size,0);
+});
+
 test('a live link takes precedence, a character without a link cannot inherit a vote',async()=>{
   const key=digest('blackout-web-v1:4').toString('hex');
   const row={guid:'142',name:'Shàdow',class_id:6};
@@ -274,11 +295,12 @@ test('a live link takes precedence, a character without a link cannot inherit a 
     assert.deepEqual(params,[key]);
     return [[{...row,wallet_key:key}]];
   }};
-  const {profiles,source}=await voterCharacters([key],db);
+  const lookup=keys=>voterCharacters(keys.map(key=>({key,score:1})),()=>true,db);
+  const {profiles,source}=await lookup([key]);
   assert.equal(source,'live');
   assert.deepEqual(profiles.get(key),row);
-  await assert.rejects(voterCharacters(['not-a-key'],db),/invalid_roster_lookup/);
-  await assert.rejects(voterCharacters(Array(11).fill(key),db),/invalid_roster_lookup/);
+  await assert.rejects(lookup(['not-a-key']),/invalid_roster_lookup/);
+  await assert.rejects(lookup([key,key]),/invalid_roster_lookup/);
   assert.equal(calls,2);
 });
 function mockSql(){
@@ -336,7 +358,7 @@ test('guests, GM and player sessions see identical standings with only eligible 
       const row=JSON.parse(document_json);
       const amounts=Object.fromEntries([staff,player,...recipients]
         .filter(k=>parseInt(k.slice(0,2),16)%votePaths.length===i)
-        .map(k=>[k,k===staff?230:k===recipients[0]?210:100]));
+        .map(k=>[k,k===staff||recipients.indexOf(k)>=9?230:k===recipients[0]?210:100]));
       row.award={version:1,issuedAt,openingGiftAt:issuedAt,amounts};
       await db.execute('CALL web_vote_save_v1(?,?,?)',[i,String(revision),JSON.stringify(row)]);
     }
@@ -349,7 +371,9 @@ test('guests, GM and player sessions see identical standings with only eligible 
       if(sql.includes('@@server_uuid AS server_id'))return [[{server_id:'test',live:1}]];
       if(sql.includes('ranking_first_character')){
         assert.ok(!params.includes(staff));
-        return [params.map(k=>k===player?{wallet_key:player,guid:'15',name:'Player',class_id:6}:
+        assert.match(sql,/c.source='new'/);
+        // All of the highest scores belong to accounts without a current character.
+        return [params.filter(k=>recipients.indexOf(k)<9).map(k=>k===player?{wallet_key:player,guid:'15',name:'Player',class_id:6}:
           {wallet_key:k,guid:String(recipients.indexOf(k)+16),name:'Hero'+recipients.indexOf(k),class_id:3})];
       }
       if(sql.includes('read_ranking_exclusions()'))return [[codes]];
@@ -614,30 +638,33 @@ test('public credit rankings keep ten accounts including gifts, exclude GM and r
   const original=JSON.stringify(docs);
   const api=webLedger({read:async path=>({ledger:validateVoteLedger(docs[votePaths.indexOf(path)]),etag:'1'}),
     replace:async()=>assert.fail('read only')},()=>new Date(time));
-  const resolve=async (leaders,tied)=>{
-    assert.ok(!leaders.includes(keys[0])&&!tied.includes(keys[0]));
+  const resolve=async ranked=>{
+    assert.ok(!ranked.some(row=>row.key===keys[0]));
     const profiles=new Map();
-    for (const key of [...leaders,...tied]){
+    for (const {key} of ranked){
       const id=keys.indexOf(key)+1;
       if(id!==5 && id<20)profiles.set(key,{guid:String(id),name:'Hero'+id,class_id:6});
     }
     return {source:'live',profiles};
   };
   const board=month=>api.ranking(month,resolve,key=>key!==keys[0],'credits');
+  const before=await api.balance('5');
   const dec=await board('2026-12');
   assert.equal(dec.voteBasis,'credits');
   assert.equal(dec.entries.length,10);
-  assert.deepEqual(dec.entries.map(e=>e.score),['326','310','250','141',...Array(6).fill('100')]);
-  assert.deepEqual(dec.entries.map(e=>e.name),['Hero3','Hero2','Hero4','VC-0000000004',...Array.from({length:6},(_,i)=>'Hero'+(i+6))]);
+  assert.deepEqual(dec.entries.map(e=>e.score),['326','310','250',...Array(7).fill('100')]);
+  assert.deepEqual(dec.entries.map(e=>e.name),['Hero3','Hero2','Hero4',...Array.from({length:7},(_,i)=>'Hero'+(i+6))]);
+  assert.deepEqual(await api.balance('5'),before);
   assert.deepEqual((await board('total')).entries,dec.entries);
   assert.equal((await board('2026-11')).entries.length,0);
   assert.ok(keys.every(key=>!JSON.stringify(dec).includes(key)));
   time=january;
   const jan=await board('2027-01'), total=await board('total');
-  assert.deepEqual(jan.entries.map(e=>e.score),['1','1']);
+  assert.deepEqual(jan.entries.map(e=>e.score),['1']);
   assert.deepEqual((await board('2026-12')).entries,dec.entries);
-  assert.deepEqual(total.entries.map(e=>e.score),['327','310','250','142',...Array(6).fill('100')]);
-  for(const entry of total.entries)assert.equal(entry.score,(await api.balance(entry.guid??'5')).balance);
+  assert.deepEqual(total.entries.map(e=>e.score),['327','310','250',...Array(7).fill('100')]);
+  assert.equal((await api.balance('5')).balance,'142');
+  for(const entry of total.entries)assert.equal(entry.score,(await api.balance(entry.guid)).balance);
   assert.equal(rankingPrize(total,new Date(time)),null);
   assert.equal(rankingPrize(dec,new Date(time)).winner,null);
   assert.equal(JSON.stringify(docs),original);
@@ -664,10 +691,10 @@ test('receipt audits only count dated votes, independently of wallet gifts, open
   const snapshot=JSON.stringify(docs);
   const api=webLedger({read:async path=>({ledger:validateVoteLedger(docs[votePaths.indexOf(path)]),etag:'1'}),
     replace:async()=>assert.fail('read only')},()=>new Date(time));
-  const resolve=async selected=>{
+  const resolve=async ranked=>{
+    const selected=ranked.map(row=>row.key);
     assert.ok(!selected.includes(keys[0]));
     assert.ok(!selected.includes(keys[1]));
-    assert.ok(selected.length<=10);
     return {source:'live',profiles:new Map(selected.map(k=>{
       const id=keys.indexOf(k)+1;
       return [k,{name:'Hero'+id,guid:String(id),class_id:6}];

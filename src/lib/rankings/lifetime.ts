@@ -24,7 +24,7 @@ export async function readLifetime(metric: LifetimeMetric, db?: ReadConnection, 
     const { clause, params } = allowed.sql("v.account_sort");
     const [rows] = await db.execute<RowDataPacket[]>(`SELECT MIN(v.guid) guid,MIN(v.name) name,MIN(v.class_id) class_id,
       SUM(v.score) AS score FROM ranking_votes_public v
-      WHERE v.month_start<=? AND v.account_sort IS NOT NULL${clause}
+      WHERE v.month_start<=? AND v.account_sort IS NOT NULL AND v.guid>0 AND TRIM(v.name)<>''${clause}
       GROUP BY v.account_sort HAVING SUM(v.score)>0 ORDER BY SUM(v.score) DESC,v.account_sort ASC LIMIT 10`,
       [month + "-01", ...params]);
     return { ...base, groupBy: "account", entries: rankedEntries(rows), lastRecordedAt: base.fetchedAt };

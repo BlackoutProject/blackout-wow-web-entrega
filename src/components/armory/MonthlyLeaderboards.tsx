@@ -228,7 +228,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
             {month === currentMonth ? <><ArrowLeft size={16}/>{c.previous.replace("{month}", labelMonth(previous))}</> : <>{c.returnLive}<ArrowRight size={16}/></>}
           </button>}
       </div>}
-      {winner && <p className={styles.winner}><Trophy size={19} weight="fill" aria-hidden/>{c.winner} · {winner.name || winner.alias || c.accountFallback}</p>}
+      {winner && <p className={styles.winner}><Trophy size={19} weight="fill" aria-hidden/>{c.winner} · {winner.name || c.accountFallback}</p>}
       {showTable && <div className={styles.coverage}>
         <details key={key}>
           <summary>
@@ -245,7 +245,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
               <h3 className={styles.periodTitle}>{c.periods}</h3>
               <dl className={styles.readings}>
                 {readings.map(entry => entry.recordedAt && <div key={entry.rank}>
-                  <dt>{entry.name || entry.alias || c.accountFallback}</dt>
+                  <dt>{entry.name || c.accountFallback}</dt>
                   <dd>
                     {entry.countedFrom && <><time dateTime={entry.countedFrom}>{periodFormat.format(new Date(entry.countedFrom))}</time> – </>}
                     <time dateTime={entry.recordedAt}>{periodFormat.format(new Date(entry.recordedAt))}</time>
@@ -257,7 +257,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
               <summary><strong>{c.records}<CaretDown size={14} aria-hidden/></strong></summary>
               <div>
                 <p>{c.rules}</p>
-                {byAccount && <p>{c.accountNote} {metric === "votes" && c.aliasNote}</p>}
+                {byAccount && <p>{c.accountNote} {metric === "votes" && c.voteEligibility}</p>}
                 {data.voterRoster === "2026-12-12" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
                   {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}
                 </time></p>}
@@ -265,7 +265,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
                 {tracked && data.trackingSince && stamp && <p>{c.trackedPeriod} · {formatUTC(data.trackingSince)} – {formatUTC(stamp)}</p>}
                 {!verified && mixedDates && <dl className={styles.readings}>
                   {readings.map(entry => entry.recordedAt && <div key={entry.rank}>
-                    <dt>{entry.name || entry.alias || c.accountFallback}</dt>
+                    <dt>{entry.name || c.accountFallback}</dt>
                     <dd><time dateTime={entry.recordedAt}>{formatUTC(entry.recordedAt)}</time></dd>
                   </div>)}
                 </dl>}
@@ -283,9 +283,8 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         <ol className={styles.entries} data-metric={metric} aria-label={`${c.categories[metric]} · ${total ? c.total : labelMonth(month)}`}>
           {data.entries.map(entry => {
             const score = metric === "playtime" ? playedTime(entry.score, language) : BigInt(entry.score).toLocaleString(language);
-            const subtitle = metric === "votes" ? [c.account, entry.name && entry.alias].filter(Boolean).join(" · ")
-              : metric === "playtime" ? c.account : armoryCopy[language].classes[entry.classId || 0] || c.character;
-            const identity = <><strong>{entry.name || entry.alias || c.accountFallback}</strong><span>{subtitle}</span></>;
+            const subtitle = byAccount ? c.account : armoryCopy[language].classes[entry.classId || 0] || c.character;
+            const identity = <><strong>{entry.name || c.accountFallback}</strong><span>{subtitle}</span></>;
             const fill = Number(BigInt(entry.score) * BigInt(100) / BigInt(data.entries[0].score));
             return <li key={entry.rank} data-rank={entry.rank} style={{
               "--class-color": classColors[entry.classId || 0] || "#d2ba92",
@@ -325,7 +324,6 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         </>}
       </div>}
       {data && !invalid && <footer className={styles.footer}>
-        {data?.voterRoster === "unavailable" && <p role="status">{c.rosterError}</p>}
         <div className={styles.updated}>
           <div>
             {showRecorded && <span>{c.recorded} · <time dateTime={stamp}>{formatUTC(stamp)}</time></span>}

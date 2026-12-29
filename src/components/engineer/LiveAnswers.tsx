@@ -89,7 +89,7 @@ export function LiveAnswer({probe,lang,opened,close,status}:{probe:Probe;lang:Ap
       return <><h3><Trophy/>{rankingCopy[lang].categories[probe.metric]} · {label}</h3>
         {data.groupBy==="account" && <small>{c.byAccount}</small>}
         {data.entries.length?data.entries.slice(0,3).map(e=>{
-          const name=<><span>#{e.rank}</span><strong>{e.name||e.alias}</strong>
+          const name=<><span>#{e.rank}</span><strong>{e.name}</strong>
             <b>{probe.metric==="playtime"?playedTime(e.score,lang):BigInt(e.score).toLocaleString(lang)}</b></>;
           return e.guid&&/^\d+$/.test(e.guid)?<a key={e.rank} onClick={close} className={css.record} href={"/armeria/personaje/new/"+e.guid}>{name}</a>:
             <div key={e.rank} className={css.record}>{name}</div>;

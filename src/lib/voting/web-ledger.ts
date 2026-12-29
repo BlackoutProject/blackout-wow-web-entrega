@@ -7,7 +7,7 @@ import { nextVoteTime } from "./cooldowns";
 import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./directory";
 import { digest, VoteError } from "./protocol";
 import { mysqlVoteStore, type DeferRecovery } from "./mysql-store";
-import type { VoterDirectory } from "../rankings/voter-characters";
+import type { VoterCandidate, VoterDirectory } from "../rankings/voter-characters";
 
 // Each committed event is worth one coin. Eligibility, balance, history and the
 // leaderboard all derive from this same log, with no second write to reconcile.
@@ -164,8 +164,9 @@ export function webLedger(store: Store, clock = () => new Date()) {
       }
       throw new VoteError("busy", 503);
     },
-    async ranking(month: string, resolve?: (keys: string[], tied?: string[]) => Promise<VoterDirectory>,
+    async ranking(month: string, resolve?: (ranked: VoterCandidate[]) => Promise<VoterDirectory>,
       eligible?: (key: string) => boolean, basis: "receipts" | "credits" = "receipts"): Promise<MonthlyRanking> {
+      if (basis === "credits" && (!resolve || !eligible)) throw new VoteError("not_ready", 503);
       const now = clock();
       const shards = await Promise.all(votePaths.map(path => store.read(path)));
       // Private receipt audits keep counting raw clicks. Public standings also
@@ -212,35 +213,18 @@ export function webLedger(store: Store, clock = () => new Date()) {
         }
       }
       rows.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
-      // At the tenth-place boundary many gift recipients have equal scores.
-      // Prefer linked characters within a tie, never ahead of a higher score.
-      const boundary = points && rows.length > 10 && rows[9].score === rows[10].score ? rows[9].score : 0;
-      const leaders = rows.slice(0, 10).filter(row => row.score > boundary);
-      const tied = boundary ? rows.filter(row => row.score === boundary) : [];
-      const top = [...leaders, ...tied];
-      let voterRoster: MonthlyRanking["voterRoster"];
-      let directory: VoterDirectory | null = null;
-      if (resolve && top.length) {
-        directory = await resolve(leaders.map(row => row.key), tied.map(row => row.key)).catch(() => null);
-        voterRoster = directory?.source ?? "unavailable";
-        if (points && directory) {
-          const order = (key: string) => Number(directory?.profiles.get(key)?.guid ?? Number.MAX_SAFE_INTEGER);
-          top.sort((a,b) => b.score - a.score || order(a.key) - order(b.key));
-        }
-      }
-      const entries = rankedEntries(top);
-      if (directory) {
-        const used = new Set<string>();
-        entries.forEach((entry, index) => {
-          const profile = directory?.profiles.get(top[index].key);
-          if (!profile || !profile.name || !/^[1-9]\d{0,9}$/.test(profile.guid) || used.has(profile.guid)) return;
-          used.add(profile.guid);
-          if (top[index].name) entry.alias = top[index].name;
-          entry.guid = profile.guid;
-          entry.name = profile.name;
-          entry.classId = profile.class_id;
-        });
-      }
+      // Only private receipt audits run without a roster. Never fall back to
+      // anonymous wallets on a public lookup failure or cut off valid runners-up.
+      const directory = resolve && rows.length ? await resolve(rows.map(({key, score}) => ({key, score}))) : null;
+      if (resolve && rows.length && !directory) throw new VoteError("not_ready", 503);
+      const voterRoster = directory?.source;
+      const used = new Set<string>();
+      const entries = directory ? rankedEntries(rows.flatMap(({key, score}) => {
+        const profile = directory.profiles.get(key);
+        if (!profile?.name.trim() || !/^[1-9]\d{0,9}$/.test(profile.guid) || used.has(profile.guid)) return [];
+        used.add(profile.guid);
+        return [{ ...profile, score }];
+      }).sort((a,b) => b.score - a.score || Number(a.guid) - Number(b.guid))) : rankedEntries(rows);
       const total = month === "total", period = total ? utcMonth(now) : month;
       return { metric: "votes", month: period, months: monthOptions(first, period, now), entries, voterRoster, groupBy: "account",
         ...(points ? { voteBasis: "credits" as const } : {}),

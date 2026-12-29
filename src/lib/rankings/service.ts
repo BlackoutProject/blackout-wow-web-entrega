@@ -45,11 +45,11 @@ export async function readMonthlyRanking(metric: RankingMetric, month: string, d
     coverage = "account_clicks";
     const { clause, params } = allowed.sql("v.account_sort");
     const [[range]] = await db.execute<Row[]>(`SELECT DATE_FORMAT(MIN(month_start),'%Y-%m') AS first_month
-      FROM ranking_votes_public v WHERE v.account_sort IS NOT NULL${clause}`,params);
+      FROM ranking_votes_public v WHERE v.account_sort IS NOT NULL AND v.guid>0 AND TRIM(v.name)<>''${clause}`,params);
     first = range.first_month == null ? null : String(range.first_month);
     // Order by the numeric column, not the string alias used for JSON.
     [rows] = await db.execute<Row[]>(`SELECT CAST(guid AS CHAR) AS guid,name,class_id,CAST(v.score AS CHAR) AS score
-      FROM ranking_votes_public v WHERE month_start=? AND v.account_sort IS NOT NULL${clause}
+      FROM ranking_votes_public v WHERE month_start=? AND v.account_sort IS NOT NULL AND v.guid>0 AND TRIM(v.name)<>''${clause}
       ORDER BY v.score DESC,v.account_sort ASC LIMIT 10`, [`${month}-01`,...params]);
   } else {
     const [status] = await db.execute<Row[]>(`SELECT DATE_FORMAT(started_at,'%Y-%m-%dT%H:%i:%sZ') AS started_at,
