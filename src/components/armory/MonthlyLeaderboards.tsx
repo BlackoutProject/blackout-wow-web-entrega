@@ -258,7 +258,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
               <div>
                 <p>{c.rules}</p>
                 {byAccount && <p>{c.accountNote} {metric === "votes" && c.voteEligibility}</p>}
-                {data.voterRoster === "2026-12-12" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
+                {data.voterRoster && data.voterRoster !== "live" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
                   {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}
                 </time></p>}
                 {!total && <p>{c.start} {partial && c.reset}</p>}

@@ -2,7 +2,8 @@ import type { BlpImage } from "@roboto_/wotlk-viewer-core";
 
 type Index = Record<string, [string, number, number]>;
 const base = "/armory-v1/";
-const normalize = (file: string) => file.replaceAll("\\", "/").toLowerCase();
+// Some weapon models include the start of the next TXAC chunk in the texture name.
+const normalize = (file: string) => file.replaceAll("\\", "/").toLowerCase().replace(/\.blp\u00fftxac\s*$/, ".blp");
 let manifest: Promise<Index> | undefined;
 const cache = new Map<string, ArrayBuffer>();
 const requests = new Map<string, Promise<ArrayBuffer>>();

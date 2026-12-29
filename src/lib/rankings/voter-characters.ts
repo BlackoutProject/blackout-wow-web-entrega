@@ -2,13 +2,15 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { RowDataPacket } from "mysql2/promise";
 import { withArmoryDatabase, type ReadConnection } from "../armory/database";
-import matches from "../../data/rankings/2026-12-first-characters.json";
+import matches from "../../data/rankings/first-characters.json";
+import type { VoterRosterSource } from "./protocol";
 
 type Profile = { guid: string; name: string; class_id: number };
 export type VoterCandidate = { key: string; score: number };
-export type VoterDirectory = { source: "live" | "2026-12-12"; profiles: Map<string, Profile> };
+export type VoterDirectory = { source: VoterRosterSource; profiles: Map<string, Profile> };
 type Row = RowDataPacket & Profile;
-const snapshot = new Set(matches);
+const snapshot = new Set(matches.codes);
+const snapshotDate = new Date(matches.date).toISOString().slice(0, 10) as VoterRosterSource;
 
 // Only the server sees wallet keys. The dated export is an unordered set of
 // commitments, with no IDs or names. A changed name, GUID or database fails closed.
@@ -73,5 +75,5 @@ export async function voterCharacters(ranked: VoterCandidate[], eligible: (guid:
     return { profiles, source: "live" };
   }
   const [roster] = await db.execute<Row[]>("SELECT CAST(c.guid AS CHAR) AS guid,c.name,c.class_id FROM characters_public c WHERE c.source='new' AND c.guid>0 AND TRIM(c.name)<>'' ORDER BY c.guid");
-  return { source: "2026-12-12", profiles: matchRankedCharacters(ranked, roster, status.server_id, snapshot, eligible) };
+  return { source: snapshotDate, profiles: matchRankedCharacters(ranked, roster, status.server_id, snapshot, eligible) };
 }

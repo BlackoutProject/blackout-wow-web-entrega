@@ -1,5 +1,6 @@
 export const rankingMetrics = ["creatures", "pvp", "votes", "playtime"] as const;
 export type RankingMetric = typeof rankingMetrics[number];
+export type VoterRosterSource = "live" | `${number}-${number}-${number}`;
 export type RankingEntry = {
   rank: number; name: string | null; guid: string | null; classId: number | null; score: string;
   minimum?: boolean; countedFrom?: string; recordedAt?: string;
@@ -10,7 +11,7 @@ export type MonthlyRanking = {
   groupBy?: "account";
   characterCount?: number;
   prize?: RankingPrize | null;
-  voterRoster?: "live" | "2026-12-12";
+  voterRoster?: VoterRosterSource;
   voteBasis?: "credits";
   voteArchivePending?: true;
   voteCoverageStart?: string;

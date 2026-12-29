@@ -8,6 +8,8 @@ const previous = JSON.parse(readFileSync(target, "utf8"));
 const input = JSON.parse(readFileSync(process.argv[2], "utf8").replace(/^\uFEFF/, ""));
 const profiles = {}, displays = {};
 const codes = new Set();
+const firstCodes = new Set();
+const withRoster = Object.hasOwn(input[0] ?? {}, "first_code");
 let stamp, equipped = 0, overrides = 0;
 const uint = (value, min = 0, max = 4294967295) =>
   Number.isSafeInteger(value) && value >= min && value <= max;
@@ -19,6 +21,12 @@ for (const record of input) {
   const rows = JSON.parse(new TextDecoder("utf8", {fatal:true}).decode(Buffer.from(hex, "hex")));
   assert.ok(Array.isArray(rows) && rows.length > 0 && rows.length <= 19);
   const [time,guid,name,level,race,gender,classId,skin,face,hairStyle,hairColor,facialStyle,showHelm,showCloak] = rows[0];
+  assert.equal(Object.hasOwn(record, "first_code"), withRoster, "Inconsistent roster export");
+  if (withRoster && record.first_code !== null) {
+    assert.match(record.first_code, /^[0-9a-f]{64}$/);
+    assert.ok(!firstCodes.has(record.first_code), "Duplicate first character");
+    firstCodes.add(record.first_code);
+  }
   if ("match_code" in record) {
     assert.ok(Number(record.total) === input.length && Number(record.hero) === guid);
     assert.match(record.match_code, /^[0-9a-f]{64}$/);
@@ -52,6 +60,7 @@ for (const record of input) {
     transmogs.push({slot,entry,appearance_entry,display_id,inventory_type,name:title,name_es,name_pt});
     overrides++;
   }
+  if ("looks" in record) assert.equal(Number(record.looks), transmogs.length, "Incomplete transmogs");
   profiles[guid] = {name,body,enchants,transmogs};
 }
 const date = new Date(stamp * 1000).toISOString().replace(".000Z","Z");
@@ -77,11 +86,16 @@ if (process.argv[4]) {
   }
 }
 const output = {date,profiles,displays:{...catalogue,...previous.displays,...displays}};
+if (codes.size || withRoster) assert.equal(codes.size, input.length);
+if (withRoster) {
+  assert.ok(firstCodes.size, "No first characters");
+  writeFileSync(new URL("../src/data/rankings/first-characters.json", import.meta.url),
+    JSON.stringify({date,codes:[...firstCodes].sort()})+"\n");
+}
 if (codes.size) {
-  assert.equal(codes.size, input.length);
   // Do not preserve the mapping of code to character or the order of the query.
   writeFileSync(new URL("../src/data/showroom-matches.json", import.meta.url),
     JSON.stringify({date,codes:[...codes].sort()})+"\n");
 }
 writeFileSync(target, JSON.stringify(output)+"\n");
-console.log({date, profiles:input.length, equipped, overrides, displays:Object.keys(displays).length});
+console.log({date, profiles:input.length, equipped, overrides, displays:Object.keys(displays).length, firstCharacters:firstCodes.size});

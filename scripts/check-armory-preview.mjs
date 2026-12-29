@@ -11,6 +11,22 @@ import { parseSkin, AssetManager, GameData, ITEM_TEXTURE_SLOTS } from "@roboto_/
 const character = { source: "new", guid: 3, name: "Pewpewpain", race: 10, gender: 0, class_id: 6 };
 const gear = [{ slot: 0, entry: 420988, inventory_type: 1 }];
 
+test("the wardrobe and both character directories are from the same realm export", () => {
+  const load = name => JSON.parse(readFileSync("src/data/" + name + ".json", "utf8"));
+  const outfits = load("armory-visuals");
+  const showroom = load("showroom-matches");
+  const first = load("rankings/first-characters");
+  assert.ok(Number.isFinite(Date.parse(outfits.date)));
+  assert.equal(showroom.codes.length, Object.keys(outfits.profiles).length);
+  assert.ok(first.codes.length > 0 && first.codes.length <= showroom.codes.length);
+  for (const directory of [showroom, first]) {
+    assert.equal(directory.date, outfits.date);
+    assert.equal(new Set(directory.codes).size, directory.codes.length);
+    assert.deepEqual(directory.codes, [...directory.codes].sort());
+    assert.ok(directory.codes.every(code => /^[a-f0-9]{64}$/.test(code)));
+  }
+});
+
 test("saved appearance requires an exact identity and cosmetics require a matching slot and entry", () => {
   const visual = profileVisuals(character, gear, undefined, null, "es");
   assert.equal(visual.appearance.preview.savedAt, JSON.parse(readFileSync("src/data/armory-visuals.json")).date);
@@ -92,6 +108,15 @@ test("the viewer shares the table download and avoids remote probes for missing 
   assert.equal(await hasPreviewAsset(tabard + "u.blp"),true);
   assert.deepEqual(await readPreviewAsset(tabard + "u.blp"),await readPreviewAsset(tabard + "m.blp"));
   assert.equal(await hasPreviewAsset(tabard + "missing_u.blp"),false);
+});
+
+test("the viewer resolves a weapon reflection followed by a TXAC chunk", async context => {
+  context.mock.method(globalThis, "fetch", async url => new Response(readFileSync("public" + url)));
+  const file = "Item\\ObjectComponents\\Weapon\\FresnelReflect3.blp";
+  const reflection = await readPreviewAsset(file);
+  assert.ok(reflection);
+  assert.deepEqual(await readPreviewAsset(file + "\u00ffTXAC\n"), reflection);
+  assert.equal(await readPreviewAsset(file + ".other"), null);
 });
 
 test("the equipped shirt has textures when the cosmetic shirt is absent from the client", async context => {

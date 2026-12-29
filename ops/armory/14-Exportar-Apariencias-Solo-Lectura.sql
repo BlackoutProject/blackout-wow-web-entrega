@@ -1,9 +1,12 @@
 -- Solo lectura. Exportar el resultado completo en formato JSON de SQLyog.
 -- Una fila por personaje, sin identificadores de cuenta ni datos de conexión.
 -- El formato hexadecimal conserva los nombres y los acentos al exportar.
--- match_code se valida en el servidor. No guardar la exportación bruta en la web.
+-- Los códigos se validan en el servidor. No publicar la exportación bruta.
 SELECT COUNT(*) OVER() AS total, c.guid AS hero, COUNT(tm.FakeEntry) AS looks,
   SHA2(CONCAT('blackout-room-v1:',@@server_uuid,':',c.account,':',c.guid,':',HEX(c.name)),256) AS match_code,
+  CASE WHEN c.guid = MIN(c.guid) OVER (PARTITION BY c.account) THEN
+    SHA2(CONCAT('blackout-voter-v1:',@@server_uuid,':',LOWER(SHA2(CONCAT('blackout-web-v1:',c.account),256)),':',c.guid,':',HEX(c.name)),256)
+  END AS first_code,
   CAST(HEX(JSON_ARRAYAGG(JSON_ARRAY(
   UNIX_TIMESTAMP(), c.guid, c.name, c.level, c.race, c.gender, c.class,
   c.skin, c.face, c.hairStyle, c.hairColor, c.facialStyle,
@@ -21,6 +24,6 @@ LEFT JOIN acore_characters_new.custom_transmogrification tm ON tm.GUID=u.guid AN
 LEFT JOIN acore_world_new.item_template a ON a.entry=tm.FakeEntry
 LEFT JOIN acore_world_new.item_template_locale es ON es.ID=a.entry AND es.locale='esES'
 LEFT JOIN acore_world_new.item_template_locale pt ON pt.ID=a.entry AND pt.locale='ptBR'
-WHERE (c.deleteDate IS NULL OR c.deleteDate=0) AND c.account>0
+WHERE (c.deleteDate IS NULL OR c.deleteDate=0) AND c.account>0 AND c.name<>''
 GROUP BY c.guid
 ORDER BY c.guid;
