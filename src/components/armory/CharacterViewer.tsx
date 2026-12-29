@@ -56,15 +56,18 @@ function frameOutfit(viewer: Viewer) {
   const height = 2 * direction.length() * Math.tan(camera.fov * Math.PI / 360);
   const up = camera.position.clone().set(0, 1, 0).applyQuaternion(camera.quaternion);
   controls.target.addScaledVector(up, ((bottom + top) / (2 * h) - .5) * height);
-  const scale = Math.max(.65, (top - bottom) / h / .80, width / w / .76);
+  const heightScale = Math.max(.65, (top - bottom) / h / .80);
+  const widthScale = width / w / .76;
+  const scale = Math.max(heightScale, widthScale);
   camera.position.copy(controls.target).addScaledVector(direction, scale);
   controls.update();
+  return camera.aspect * widthScale / heightScale;
 }
 
-// The viewer frames the body, excluding the equipment. Leave horizontal room
-// to rotate bulky outfits in portrait layouts, keeping the player's zoom.
-function fitPortrait(viewer: Viewer, previousScale: number) {
-  const scale = Math.max(1, Math.min(1.38, 1 / viewer.camera.aspect));
+// Only pull back if this outfit would exceed its horizontal allowance.
+// Reuse the initial silhouette, preserving rotation, zoom and the reset view.
+function fitPortrait(viewer: Viewer, previousScale: number, minimumAspect: number) {
+  const scale = Math.max(1, minimumAspect / viewer.camera.aspect);
   if (scale !== previousScale) {
     const { controls, camera } = viewer;
     const ratio = scale / previousScale;
@@ -111,7 +114,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     if (!element || !appearanceKey || !near) return;
     let disposed = false, inViewport = true, viewer: Viewer | null = null;
     let frame = 0, last = 0, modelReady = false, rendering = false;
-    let resizeFrame = 0, portraitScale = 1;
+    let resizeFrame = 0, portraitScale = 1, minimumAspect = 0;
     let resizeObserver: ResizeObserver | null = null;
     const abort = new AbortController();
     const missing = new Set<string>();
@@ -189,7 +192,8 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
         cancelAnimationFrame(resizeFrame);
         resizeFrame = requestAnimationFrame(() => {
           if (!viewer || disposed || !modelReady || lost) return;
-          portraitScale = fitPortrait(viewer, portraitScale);
+          if (!element.clientWidth || !element.clientHeight) return;
+          portraitScale = fitPortrait(viewer, portraitScale, minimumAspect);
           draw();
         });
       });
@@ -260,9 +264,9 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       await model.playAnimation(AnimationId.Stand);
       if (disposed || lost) return;
       viewer.resize();
-      frameOutfit(viewer);
+      minimumAspect = frameOutfit(viewer) ?? viewer.camera.aspect;
       viewer.controls.saveState();
-      portraitScale = Math.max(1, Math.min(1.38, 1 / viewer.camera.aspect));
+      portraitScale = Math.max(1, minimumAspect / viewer.camera.aspect);
       modelReady = true;
       updateVisibility();
       if (!modelReady) return;
