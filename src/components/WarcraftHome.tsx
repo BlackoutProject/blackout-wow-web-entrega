@@ -6,7 +6,6 @@ import { resolveAppLanguage } from "@/i18n/settings";
 import { homeOverviewCopy } from "@/lib/home-overview-copy";
 import { steelHomeCopy } from "@/lib/steel-home-copy";
 import { BlackoutHero } from "./BlackoutHero";
-import { ArmorySpotlight } from "./ArmorySpotlight";
 import { HomePortal } from "./HomePortal";
 import { DiscordCommunity } from "./DiscordCommunity";
 import { HomeTrailer } from "./HomeTrailer";
@@ -27,7 +26,6 @@ export default function WarcraftHome() {
   return <SiteShell>
     <BlackoutHero />
     <HomePortal />
-    <ArmorySpotlight />
     <HomeTrailer />
     <section className={`${worldStyles.world} wc-section wc-home-overview`} id="reino" aria-labelledby="world-title">
       <div className="wc-wrap">

@@ -37,6 +37,14 @@ for(const link of internalLinks){
 console.log('PASS: '+internalLinks.size+' internal links and section anchors resolve');
 console.log('External destinations: '+[...externalLinks].join(', '));
 const home=pages.get('/');
+const homeMain = home.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+assert.ok(homeMain, 'Homepage must include the main content');
+assert.doesNotMatch(homeMain, /href="(?:#armeria|\/armeria(?:\/personaje\/[^"]*)?)"|id="armeria"/, 'Keep the Armory and featured players out of homepage content');
+const homeHeader = home.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? '';
+assert.match(homeHeader, /href="\/armeria"/, 'Armory must remain accessible from the menu');
+const shortcuts = homeMain.match(/<nav\b[^>]*aria-label="Accesos rápidos"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+assert.deepEqual([...shortcuts.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match=>match[1]),
+  ['/login?next=%2Fcuenta','/como-conectarme','/guia'], 'Signed-out shortcuts must lead to the account, downloads and commands');
 const community = home.match(/<section\b[^>]*\bid="comunidad"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
 assert.ok(community.includes('href="https://discord.gg/aH7cXcUUn4"'), 'Visitors must be able to join Discord directly');
 assert.ok(community.includes('aria-controls="discord-channel-panel"') && community.includes('aria-expanded="false"'), 'Channel panel must be available on demand');
