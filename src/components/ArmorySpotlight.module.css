@@ -1,0 +1,84 @@
+.spotlight {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: linear-gradient(110deg,#16191e,#11151b 54%,#19191e);
+  border-block: 1px solid #bc9f6b70;
+}
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: url("/warcraft/native/stone.png") center / 100% 100% no-repeat; opacity: .055;
+}
+.layout {
+  display:grid; grid-template-columns:.94fr 1.06fr; gap:clamp(36px,6vw,112px);
+  align-items:center; padding-block:clamp(35px,3vw,60px);
+}
+.copy {min-width:0; position:relative; z-index:1}
+.copy h2 {
+  font:600 clamp(35px,3.8vw,60px)/1.14 var(--font-cinzel),Georgia,serif;
+  letter-spacing:-.02em; color:#f5e8d1; text-wrap:balance; margin:16px 0;
+}
+.copy h2+p {max-width:48ch; font:400 16px/1.72 var(--font-geist-sans),sans-serif; color:#cdcdce; margin:0 0 28px}
+.roster {display:flex; gap:clamp(5px,.6vw,10px); min-width:0}
+.roster button, .display>[role=status] button {
+  flex:1; min-height:46px; padding:12px 8px; color:#d5d5d5; font-size:14px; font-weight:600;
+  background:linear-gradient(#2c3138,#20242b); border:1px solid #8a94a655; border-radius:4px;
+  transition:border-color .2s,color .2s;
+}
+.roster button:hover,.display>[role=status] button:hover {border-color:#c7a466;color:#ffe5b6}
+.roster button[aria-pressed=true] {
+  border-color:#dfac63; color:#ffdea2; background:linear-gradient(#5c4125,#38271b); box-shadow:inset 0 0 0 3px #25171266;
+}
+.details {display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-height:64px;margin:6px 0 16px;font-size:14px;color:#d0cbc3}
+.details strong {color:#f2e7d9;font-size:16px}
+.copy a {display:flex;width:fit-content;gap:8px;min-height:44px;align-items:center;color:#e6bc81;font-size:14px;font-weight:600;margin-left:auto}
+.copy a:hover {color:#fff2dc}
+.copy form {display:flex;align-items:center;min-width:0;border:1px solid #73788299;border-radius:4px;padding-left:17px;background:#0d1118cf;gap:14px;color:#c8bba6;margin-bottom:4px}
+.copy form:focus-within {border-color:#e2ba80}
+.copy form input {padding:0;flex:1;min-width:0;border:0;outline:none;background:none;color:white;min-height:54px;font:400 16px/1.4 var(--font-geist-sans),sans-serif}
+.copy form input::placeholder {color:#b4bac2}
+.copy form button {display:grid;place-items:center;min-height:54px;width:56px;color:#f4c884;border-left:1px solid #97754566;background:#c895540e}
+.copy form button:hover {background:#c8955429}
+.spotlight :is(button,a):focus-visible {outline:2px solid #f6c886;outline-offset:3px}
+.display {
+  --room-height:clamp(350px,49vh,540px);
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:center;
+  min-height:calc(var(--room-height) + 205px);min-width:0;position:relative;
+}
+.display[data-visible=true]::before {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  left:-19%;right:-19%;top:46%;aspect-ratio:16/9;transform:translateY(-50%);background:
+    radial-gradient(ellipse at 50% 50%,transparent 18%,#0b0e1466 60%,#0b0e14db),
+    url("/warcraft/blackout-gates-poster.webp") center 48% / contain no-repeat;
+  mask-image:radial-gradient(ellipse 50% 49% at 50% 49%,black 52%,transparent 100%);
+}
+.display>[role=status] {display:grid;justify-items:center;gap:12px;color:#e7d2b2;text-align:center}
+.display>svg {justify-self:center;color:#e7d2b2}
+.display>section {width:100%;min-width:0}
+@media(max-width:1100px){
+  .details strong {display:none}
+}
+@media(max-width:980px){
+  .layout {grid-template-columns:minmax(0,1fr);max-width:670px;padding-block:38px 20px;gap:14px}
+  .copy {display:contents}
+  .copy>p:first-child,.copy h2,.copy h2+p,.details,.copy form {margin:0}
+  .copy h2+p {max-width:50ch}
+  .details {min-height:38px}
+  .copy form,.all {order:2}
+  .display {--room-height:clamp(300px,42svh,410px);align-items:start}
+  .display[data-visible=true]::before {left:-7%;right:-7%;top:41%}
+  .copy .all {margin-top:-8px}
+}
+@media(max-width:760px){
+  .layout {width:91%;gap:10px;padding-block:28px 16px}
+  .roster {margin-top:8px}
+  .roster button {font-size:clamp(11px,3.12vw,14px);padding-inline:3px;letter-spacing:-.01em;min-width:0}
+  .details {gap:5px 8px;font-size:12px}
+  .copy h2 {font-size:clamp(27px,7vw,40px)}
+  .copy h2+p {display:none}
+  .copy a {font-size:13px}
+}
+@media(max-width:370px){
+  .details {font-size:11px}
+  .details a {gap:4px;font-size:12px}
+  .roster button {font-size:10.7px;letter-spacing:-.025em}
+}
+@media(prefers-reduced-motion:reduce){.roster button {transition:none}}

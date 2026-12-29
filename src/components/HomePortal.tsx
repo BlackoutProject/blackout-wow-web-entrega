@@ -15,7 +15,7 @@ const copy = {
   it: { label: "La tua avventura su Blackout", items: [["Armeria", "Esplora i personaggi del reame"], ["Vota per Blackout", "Sostieni il reame con il tuo voto"], ["Inizia a giocare", "Client, patch e connessione"], ["Comandi", "Per la chat di gioco"]] },
   de: { label: "Dein Blackout-Abenteuer", items: [["Arsenal", "Charaktere des Realms entdecken"], ["Für Blackout abstimmen", "Unterstütze den Realm mit deiner Stimme"], ["Jetzt spielen", "Client, Patches und Verbindung"], ["Befehle", "Für den Spielchat"]] },
 };
-const destinations = ["/armeria", "/votar", "/como-conectarme", "/guia"];
+const destinations = ["#armeria", "/votar", "/como-conectarme", "/guia"];
 const icons = [Shield, Coins, DownloadSimple, Terminal];
 
 export function HomePortal() {
@@ -24,9 +24,9 @@ export function HomePortal() {
   const language = resolveAppLanguage(i18n.language), c = copy[language];
   const account = { es:["Tu cuenta", "Entra para ver tus personajes"], en:["Your account", "Sign in to see your characters"], pt:["Sua conta", "Entre para ver seus personagens"], ru: ["Твой аккаунт", "Войди, чтобы увидеть своих персонажей"], it: ["Il tuo account", "Accedi per vedere i tuoi personaggi"], de: ["Dein Konto", "Melde dich an, um deine Charaktere zu sehen"] }[language];
   return <nav className={styles.portal} aria-label={c.label}><div className="wc-wrap">
-    {c.items.map((item, i) => { const guestAccount = i === 1 && !accessToken; const [title, detail] = guestAccount ? account : item; const Icon = guestAccount ? UserCircle : icons[i]; return <Link key={destinations[i]} href={guestAccount ? "/login?next=%2Fcuenta" : destinations[i]} className={styles.link}>
+    {c.items.map((item, i) => { const guestAccount = i === 1 && !accessToken; const [title, detail] = guestAccount ? account : item; const Icon = guestAccount ? UserCircle : icons[i]; const Entry = i === 0 ? "a" : Link; return <Entry key={destinations[i]} href={guestAccount ? "/login?next=%2Fcuenta" : destinations[i]} className={styles.link}>
       <Icon className={styles.icon} size={27} weight="duotone" aria-hidden="true"/>
       <span><strong>{title}</strong><small>{detail}</small></span><ArrowRight size={19} className={styles.arrow} aria-hidden="true"/>
-    </Link>; })}
+    </Entry>; })}
   </div></nav>;
 }

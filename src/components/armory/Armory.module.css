@@ -84,3 +84,7 @@
 .page .inputWrap:focus-within { border-color:#efc88e; box-shadow:0 0 0 3px #efc88e21; }
 .page .characterLink:is(:hover,:focus-visible) { background:linear-gradient(90deg,#d9a1531c,#bc985408); }
 .page .item { border-color:#99896b63; box-shadow:inset 0 1px #ffffff0a; }
+@media (max-width:600px){
+  .profileHero .crest{display:none}
+  .profileHero h1{font-size:clamp(23px,7vw,34px);line-height:1.16}
+}

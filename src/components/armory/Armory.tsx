@@ -17,7 +17,7 @@ import { ItemIcon } from "./ItemIcon";
 import { ItemAttributes } from "./ItemAttributes";
 import { RealmOverview } from "./RealmOverview";
 import { LeaderboardLink } from "./LeaderboardLink";
-const CharacterViewer = dynamic(() => import("./CharacterViewer"), { ssr: false, loading: () => <div className={styles.viewerLoading} role="status">3D…</div> });
+const CharacterViewer = dynamic(() => import("./CharacterViewer"), { ssr: false, loading: () => <div className={styles.viewerLoading} role="status"><Shield size={26} aria-hidden /></div> });
 
 function useCopy() {
   const { i18n } = useTranslation();

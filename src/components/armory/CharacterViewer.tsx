@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowClockwise, CaretLeft, CaretRight, Cube, Minus, Pause, Play, Plus, WarningCircle } from "@phosphor-icons/react";
+import { ArrowClockwise, CaretLeft, CaretRight, Shield, Minus, Pause, Play, Plus, WarningCircle } from "@phosphor-icons/react";
 import type { Viewer } from "@roboto_/wotlk-viewer-core";
 import type { Object3D } from "three";
 import type { ArmoryAppearance, ArmoryTransmog } from "@/lib/armory/types";
@@ -14,12 +14,12 @@ import type { AppLanguage } from "@/i18n/settings";
 import styles from "./CharacterViewer.module.css";
 
 const copy = {
-  es: { title: "Tu equipo, en 3D", subtitle: "MODELOS DEL CLIENTE DE BLACKOUT", hint: "Arrastra para girar · Rueda para acercar", loading: "Cargando modelo y texturas…", error: "No se ha podido cargar el modelo 3D.", missing: "La apariencia 3D de este personaje todavía no está disponible.", retry: "Reintentar", reset: "Centrar personaje", left: "Girar a la izquierda", right: "Girar a la derecha", zoomIn: "Acercar", zoomOut: "Alejar", pause: "Pausar animación", play: "Reproducir animación", keyboard: "Usa las flechas para girar, + y − para acercar o alejar y 0 para centrar.", warning: "Faltan algunos recursos del cliente. La vista puede estar incompleta." },
-  en: { title: "Your equipment, in 3D", subtitle: "BLACKOUT CLIENT MODELS", hint: "Drag to rotate · Scroll to zoom", loading: "Loading model and textures…", error: "The 3D model could not be loaded.", missing: "This character's 3D appearance is not available yet.", retry: "Try again", reset: "Center character", left: "Rotate left", right: "Rotate right", zoomIn: "Zoom in", zoomOut: "Zoom out", pause: "Pause animation", play: "Play animation", keyboard: "Use the arrow keys to rotate, + and − to zoom, and 0 to center.", warning: "Some client assets are missing. The view may be incomplete." },
-  pt: { title: "Seu equipamento em 3D", subtitle: "MODELOS DO CLIENTE BLACKOUT", hint: "Arraste para girar · Role para aproximar", loading: "Carregando modelo e texturas…", error: "Não foi possível carregar o modelo 3D.", missing: "A aparência 3D deste personagem ainda não está disponível.", retry: "Tentar novamente", reset: "Centralizar personagem", left: "Girar à esquerda", right: "Girar à direita", zoomIn: "Aproximar", zoomOut: "Afastar", pause: "Pausar animação", play: "Reproduzir animação", keyboard: "Use as setas para girar, + e − para aproximar ou afastar e 0 para centralizar.", warning: "Faltam alguns recursos do cliente. A visualização pode estar incompleta." },
-  ru: { title: "Твоя экипировка в 3D", subtitle: "МОДЕЛИ КЛИЕНТА BLACKOUT", hint: "Вращай мышью · Масштабируй колесом", loading: "Загрузка модели и текстур…", error: "Не удалось загрузить модель.", missing: "Для этого персонажа пока нет модели.", retry: "Повторить", reset: "По центру", left: "Влево", right: "Вправо", zoomIn: "Приблизить", zoomOut: "Отдалить", pause: "Приостановить анимацию", play: "Включить анимацию", keyboard: "Стрелки поворачивают модель, + и − меняют масштаб, 0 возвращает её в центр.", warning: "Не хватает некоторых файлов клиента. Модель может отображаться не полностью." },
-  it: { title: "Il tuo equipaggiamento in 3D", subtitle: "MODELLI DEL CLIENT BLACKOUT", hint: "Trascina per ruotare · Scorri per lo zoom", loading: "Caricamento modello e texture…", error: "Impossibile caricare il modello 3D.", missing: "Modello non ancora disponibile.", retry: "Riprova", reset: "Centra personaggio", left: "Ruota a sinistra", right: "Ruota a destra", zoomIn: "Avvicina", zoomOut: "Allontana", pause: "Pausa animazione", play: "Avvia animazione", keyboard: "Usa le frecce per ruotare, + e − per lo zoom e 0 per centrare.", warning: "Mancano alcuni file del client. Il modello potrebbe essere incompleto." },
-  de: { title: "Deine Ausrüstung in 3D", subtitle: "MODELLE DES BLACKOUT-CLIENTS", hint: "Ziehen zum Drehen · Scrollen zum Zoomen", loading: "Modell und Texturen werden geladen…", error: "3D-Modell konnte nicht geladen werden.", missing: "Für diesen Charakter ist noch kein Modell verfügbar.", retry: "Erneut versuchen", reset: "Charakter zentrieren", left: "Nach links drehen", right: "Nach rechts drehen", zoomIn: "Vergrößern", zoomOut: "Verkleinern", pause: "Animation pausieren", play: "Animation starten", keyboard: "Drehe das Modell mit den Pfeiltasten, zoome mit + und − und zentriere es mit 0.", warning: "Einige Clientdateien fehlen. Das Modell wird möglicherweise unvollständig angezeigt." },
+  es: { title: "Apariencia del personaje", hint: "Arrastra para girar · Rueda para acercar", loading: "Cargando modelo y texturas…", error: "No se ha podido cargar el modelo.", missing: "La apariencia de este personaje todavía no está disponible.", retry: "Reintentar", reset: "Centrar personaje", left: "Girar a la izquierda", right: "Girar a la derecha", zoomIn: "Acercar", zoomOut: "Alejar", pause: "Pausar animación", play: "Reproducir animación", keyboard: "Usa las flechas para girar, + y − para acercar o alejar y 0 para centrar.", warning: "Faltan algunos recursos del cliente. La vista puede estar incompleta." },
+  en: { title: "Character appearance", hint: "Drag to rotate · Scroll to zoom", loading: "Loading model and textures…", error: "The model could not be loaded.", missing: "This character's appearance is not available yet.", retry: "Try again", reset: "Center character", left: "Rotate left", right: "Rotate right", zoomIn: "Zoom in", zoomOut: "Zoom out", pause: "Pause animation", play: "Play animation", keyboard: "Use the arrow keys to rotate, + and − to zoom, and 0 to center.", warning: "Some client assets are missing. The view may be incomplete." },
+  pt: { title: "Aparência do personagem", hint: "Arraste para girar · Role para aproximar", loading: "Carregando modelo e texturas…", error: "Não foi possível carregar o modelo.", missing: "A aparência deste personagem ainda não está disponível.", retry: "Tentar novamente", reset: "Centralizar personagem", left: "Girar à esquerda", right: "Girar à direita", zoomIn: "Aproximar", zoomOut: "Afastar", pause: "Pausar animação", play: "Reproduzir animação", keyboard: "Use as setas para girar, + e − para aproximar ou afastar e 0 para centralizar.", warning: "Faltam alguns recursos do cliente. A visualização pode estar incompleta." },
+  ru: { title: "Внешний вид персонажа", hint: "Вращай мышью · Масштабируй колесом", loading: "Загрузка модели и текстур…", error: "Не удалось загрузить модель.", missing: "Для этого персонажа пока нет модели.", retry: "Повторить", reset: "По центру", left: "Влево", right: "Вправо", zoomIn: "Приблизить", zoomOut: "Отдалить", pause: "Приостановить анимацию", play: "Включить анимацию", keyboard: "Стрелки поворачивают модель, + и − меняют масштаб, 0 возвращает её в центр.", warning: "Не хватает некоторых файлов клиента. Модель может отображаться не полностью." },
+  it: { title: "Aspetto del personaggio", hint: "Trascina per ruotare · Scorri per lo zoom", loading: "Caricamento modello e texture…", error: "Impossibile caricare il modello.", missing: "Modello non ancora disponibile.", retry: "Riprova", reset: "Centra personaggio", left: "Ruota a sinistra", right: "Ruota a destra", zoomIn: "Avvicina", zoomOut: "Allontana", pause: "Pausa animazione", play: "Avvia animazione", keyboard: "Usa le frecce per ruotare, + e − per lo zoom e 0 per centrare.", warning: "Mancano alcuni file del client. Il modello potrebbe essere incompleto." },
+  de: { title: "Aussehen des Charakters", hint: "Ziehen zum Drehen · Scrollen zum Zoomen", loading: "Modell und Texturen werden geladen…", error: "Modell konnte nicht geladen werden.", missing: "Für diesen Charakter ist noch kein Modell verfügbar.", retry: "Erneut versuchen", reset: "Charakter zentrieren", left: "Nach links drehen", right: "Nach rechts drehen", zoomIn: "Vergrößern", zoomOut: "Verkleinern", pause: "Animation pausieren", play: "Animation starten", keyboard: "Drehe das Modell mit den Pfeiltasten, zoome mit + und − und zentriere es mit 0.", warning: "Einige Clientdateien fehlen. Das Modell wird möglicherweise unvollständig angezeigt." },
 };
 
 const appearanceCopy = {
@@ -75,7 +75,7 @@ function fitPortrait(viewer: Viewer, previousScale: number) {
   return scale;
 }
 
-export default function CharacterViewer({ appearance, transmogs, name, language, appearanceNote, showroom = false }: { appearance?: ArmoryAppearance | null; transmogs?: ArmoryTransmog[] | null; name: string; language: AppLanguage; appearanceNote?: string; showroom?: boolean }) {
+export default function CharacterViewer({ appearance, transmogs, name, language, appearanceNote, spotlight = false, showroom = false }: { appearance?: ArmoryAppearance | null; transmogs?: ArmoryTransmog[] | null; name: string; language: AppLanguage; appearanceNote?: string; spotlight?: boolean; showroom?: boolean }) {
   const c = copy[language];
   const a = appearanceCopy[language];
   const container = useRef<HTMLDivElement>(null);
@@ -175,8 +175,11 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       const context = canvas.getContext("webgl2", { alpha: true, antialias: true, preserveDrawingBuffer: true });
       if (!context) throw Error("webgl_unavailable");
       element.append(canvas);
-      // Scrolling the catalog past the preview must not zoom and crop the model.
-      if (showroom) canvas.addEventListener("wheel", event => event.stopImmediatePropagation(), {capture:true, passive:true});
+      // On compact layouts the zoom buttons leave vertical scrolling to the page.
+      const compact = window.matchMedia("(pointer:coarse),(max-width:650px)");
+      canvas.addEventListener("wheel", event => {
+        if (showroom || spotlight || compact.matches) event.stopImmediatePropagation();
+      }, {capture:true, passive:true});
       viewer = new WowViewer({ canvas, background: null, antialias: true });
       viewer.stop();
       viewer.canvas.addEventListener("webglcontextlost", contextLost);
@@ -227,16 +230,18 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       const displays = await data.itemDisplayInfo();
       if (disposed) return;
       const fallback: number[] = [];
-      const shirt = changes.find(change => change.slot === EquipmentSlot.Shirt);
-      const cosmetic = shirt && displays.get(shirt.displayId);
-      let missingShirt: number | undefined;
-      if (cosmetic && !await hasShirtTextures(cosmetic.textures, original.gender, ITEM_TEXTURE_SLOTS, abort.signal)) {
-        const equipped = original.items.find(item => item.slot === EquipmentSlot.Shirt);
+      // The local client can include display metadata without its arm and torso layers.
+      const incomplete = new Set<number>();
+      const layered: number[] = [EquipmentSlot.Shirt, EquipmentSlot.Chest, EquipmentSlot.Tabard];
+      await Promise.all(changes.filter(t => layered.includes(t.slot)).map(async change => {
+        const model = displays.get(change.displayId);
+        if (!model || await hasShirtTextures(model.textures, original.gender, ITEM_TEXTURE_SLOTS, abort.signal)) return;
+        const equipped = original.items.find(item => item.slot === change.slot);
         const base = equipped && displays.get(equipped.displayId);
-        if (base && await hasShirtTextures(base.textures, original.gender, ITEM_TEXTURE_SLOTS, abort.signal)) missingShirt = cosmetic.id;
-      }
+        if (base && await hasShirtTextures(base.textures, original.gender, ITEM_TEXTURE_SLOTS, abort.signal)) incomplete.add(change.displayId);
+      }));
       if (disposed) return;
-      const app = appearanceWithTransmogs(original, changes, displayId => displays.has(displayId) && displayId !== missingShirt, fallback);
+      const app = appearanceWithTransmogs(original, changes, displayId => displays.has(displayId) && !incomplete.has(displayId), fallback);
       setOriginalSlots(fallback);
       for (const item of app.items) if (![1,10,11,12,13].includes(item.slot) && !displays.has(item.displayId)) missing.add(`display:${item.displayId}`);
       const model = await new CharacterBuilder(assets,data,viewer.lighting).build({ ...app, drawRanged: app.classId === 3 });
@@ -255,10 +260,9 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       await model.playAnimation(AnimationId.Stand);
       if (disposed || lost) return;
       viewer.resize();
-      if (showroom) frameOutfit(viewer);
-      else viewer.frame(1.4);
+      frameOutfit(viewer);
       viewer.controls.saveState();
-      portraitScale = showroom ? Math.max(1, Math.min(1.38, 1 / viewer.camera.aspect)) : fitPortrait(viewer, 1);
+      portraitScale = Math.max(1, Math.min(1.38, 1 / viewer.camera.aspect));
       modelReady = true;
       updateVisibility();
       if (!modelReady) return;
@@ -286,7 +290,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       effectMeshes.current = [];
       element.replaceChildren();
     };
-  }, [appearanceKey,attempt,showroom,near]);
+  }, [appearanceKey,attempt,showroom,spotlight,near]);
 
   function rotate(amount: number) { const v = active.current; if (v) { v.root.rotation.z += amount; v.render(0); } }
   function zoom(scale: number) { const v = active.current; if (v) {
@@ -327,8 +331,8 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     it: "Equipaggiamento attuale · Aspetto salvato il ",
     de: "Aktuelle Ausrüstung · Aussehen gespeichert am ",
   }[language] + new Date(savedAt).toLocaleString(language, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "";
-  return <section className={`${styles.viewer} ${showroom ? styles.showroom : ""}`} aria-label={`${c.title}: ${name}`}>
-    {!showroom && <header><span>{c.subtitle}</span><h2>{c.title}</h2></header>}
+  return <section className={`${styles.viewer} ${spotlight ? styles.spotlight : showroom ? styles.showroom : styles.profile}`} aria-label={`${c.title}: ${name}`}>
+    {!showroom && !spotlight && <header><h2>{c.title}</h2></header>}
     {hasTransmogs && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
       <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
       <button onClick={() => setShowTransmog(false)} aria-pressed={!showTransmog}>{a.original}</button>
@@ -336,7 +340,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     <div className={styles.stage}>
       <div className={styles.floor} aria-hidden="true"/>
       <div ref={container} className={styles.canvas} tabIndex={ready ? 0 : -1} role="group" aria-label={`${name}. ${c.keyboard}`} onKeyDown={keys}/>
-      {!ready && <div className={styles.state} role="status">{status === "error" ? <WarningCircle size={34}/> : <Cube size={34} weight="duotone"/>}<p>{!appearance ? c.missing : status === "error" ? c.error : c.loading}</p>{appearance && status === "error" && <button onClick={() => setAttempt(n => n+1)}>{c.retry}</button>}{appearance && status === "loading" && <span className={styles.loadingLine}/>}</div>}
+      {!ready && <div className={styles.state} role="status">{status === "error" ? <WarningCircle size={34}/> : <Shield size={34} weight="duotone"/>}<p>{!appearance ? c.missing : status === "error" ? c.error : c.loading}</p>{appearance && status === "error" && <button onClick={() => setAttempt(n => n+1)}>{c.retry}</button>}{appearance && status === "loading" && <span className={styles.loadingLine}/>}</div>}
       {ready && <p className={styles.hint}><span className={styles.mouseHint}>{c.hint}</span><span className={styles.touchHint}>{{ es: "Arrastra para girar · Ajusta el zoom con + y −", en: "Drag to rotate · Zoom with + and −", pt: "Arraste para girar · Use + e − para o zoom", ru: "Потяни, чтобы повернуть · Масштаб + и −", it: "Trascina per ruotare · Zoom con + e −", de: "Zum Drehen ziehen · Zoom mit + und −" }[language]}</span></p>}
     </div>
     <div className={styles.controls}>
@@ -352,9 +356,9 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais", ru: "Визуальные эффекты", it: "Effetti visivi", de: "Visuelle Effekte" }[language]}</label>
     {partial && <p className={styles.warning} role="status">{c.warning}</p>}
     {ready && originalSlots.length > 0 && <p className={styles.warning} role="status">
-      {({ es: "La vista 3D usa la apariencia original de estas piezas", en: "The 3D preview uses the original appearance for", pt: "O modelo 3D usa a aparência original destas peças", ru: "В 3D показан исходный вид этих предметов", it: "L’anteprima 3D mostra l’aspetto originale di", de: "Die Vorschau zeigt das ursprüngliche Aussehen für" })[language]} · {originalSlots.map(slot => armoryCopy[language].slots[slot]).join(", ")}
+      {({ es: "Piezas con apariencia original", en: "Original appearance", pt: "Peças com aparência original", ru: "Исходный облик", it: "Aspetto originale", de: "Ursprüngliches Aussehen" })[language]} · {originalSlots.map(slot => armoryCopy[language].slots[slot]).join(", ")}
     </p>}
     {previewNote && <p className={styles.note}>{previewNote}</p>}
-    <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>
+    {!spotlight && <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>}
   </section>;
 }
