@@ -20,6 +20,7 @@ for (const lang of languages) {
       assert.equal(response.status,200,lang+' '+path);
       const html=await response.text(); pages.set(lang+path,html);
       if(path==='/' || path==='/servidor') {
+        assert.doesNotMatch(html, /\b\d+\s+(?:(?:custom|новых|nuovi|neue[n]?|benutzerdefinierten)\s+)?(?:hechizos|spells|feitiços|заклинани[яй]|incantesimi|zauber)/iu, 'Do not promise a fixed number of spells: '+lang+path);
         for(const name of customClasses[lang]) assert.ok(html.includes(name),'Missing localized class '+name+' in '+lang+path);
       }
       if(path==='/servidor') {
@@ -28,9 +29,9 @@ for (const lang of languages) {
         assert.ok(!/lore-watermark|lore-customization-number|0[1-4] ·/.test(html),'Decorative section numbering: '+lang);
         for(const name of wotlkClasses[lang]) assert.ok(html.includes(name),'Missing class '+name+' in '+lang);
         for(const name of {ru:['Механогном','Ночнорождённый','Таурен Крутогорья'],it:['Meccagnomo','Nobile Oscuro','Tauren di Alto Monte'],de:['Mechagnom','Nachtgeborener','Hochbergtaure'],es:['Mecagnomo','Nocheterna','Tauren Monte Alto'],en:['Mechagnome','Nightborne','Highmountain Tauren'],pt:['Gnomecânico','Filhos da Noite','Tauren Altamontês']}[lang]) assert.ok(html.includes(name),'Untranslated morph '+name);
-        for(const phrase of {ru:['варианты внешности','смены облика','играть в образе','10 заклинаний из более поздних дополнений'],it:['più opzioni','oggetto di trasformazione','giocare con','10 incantesimi dalle espansioni successive'],de:['Anpassungsmöglichkeiten','Verwandlungsgegenständen','als Pandare','10 Zauber aus späteren Erweiterungen'],es:['más opciones de apariencia','objetos de morph','jugar con ella','10 hechizos custom procedentes de expansiones posteriores'],en:['more appearance options','morph items','play with it','10 custom spells from later expansions'],pt:['mais opções de aparência','itens de morph','jogar com ela','10 feitiços custom de expansões posteriores']}[lang]) assert.ok(html.toLocaleLowerCase().includes(phrase.toLocaleLowerCase()),'Race/spell clarification missing: '+lang+' '+phrase);
+        for(const phrase of {ru:['варианты внешности','смены облика','играть в образе','заклинания из более поздних дополнений'],it:['più opzioni','oggetto di trasformazione','giocare con','incantesimi delle espansioni successive'],de:['Anpassungsmöglichkeiten','Verwandlungsgegenständen','als Pandare','Zauber aus späteren Erweiterungen'],es:['más opciones de apariencia','objetos de morph','jugar con ella','hechizos de expansiones posteriores'],en:['more appearance options','morph items','play with it','spells from later expansions'],pt:['mais opções de aparência','itens de morph','jogar com ela','feitiços de expansões posteriores']}[lang]) assert.ok(html.toLocaleLowerCase().includes(phrase.toLocaleLowerCase()),'Race/spell clarification missing: '+lang+' '+phrase);
         assert.ok(!/Hechizos de WotLK|WotLK spells|Feitiços de WotLK/i.test(html),'Custom spell origin must not be mislabeled: '+lang);
-        assert.ok(html.includes({ru:'10 НОВЫХ ЗАКЛИНАНИЙ НА КЛАСС',it:'10 NUOVI INCANTESIMI PER CLASSE',de:'10 NEUE ZAUBER PRO KLASSE',es:'10 HECHIZOS CUSTOM POR CLASE',en:'10 CUSTOM SPELLS PER CLASS',pt:'10 FEITIÇOS CUSTOM POR CLASSE'}[lang]),'Custom spell count: '+lang);
+        assert.ok(html.includes({es:'HECHIZOS CUSTOM',en:'CUSTOM SPELLS',pt:'FEITIÇOS PERSONALIZADOS',ru:'ОСОБЫЕ ЗАКЛИНАНИЯ',it:'INCANTESIMI PERSONALIZZATI',de:'INDIVIDUELLE ZAUBER'}[lang]),'Custom spell heading: '+lang);
       }
       if(path==='/registro') {
         assert.ok(new RegExp('<h[12][^>]*>'+labels[lang][0]+'</h[12]>').test(html), 'Registration heading language: '+lang);

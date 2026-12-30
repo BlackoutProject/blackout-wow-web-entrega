@@ -59,23 +59,23 @@ export const metadataTranslations = {
   "/servidor": {
     "en": {
       "title": "Custom WoW WotLK 3.3.5a server",
-      "description": "Explore Blackout 255: Evoker, Demon Hunter, Monk and 10 custom spells for each WotLK class. 35 raids, including 19 custom raids, over 30 custom maps and T1–T35 progression."
+      "description": "Explore Blackout 255: Evoker, Demon Hunter, Monk and custom spells for the original WotLK classes. 35 raids, including 19 custom raids, over 30 custom maps and T1–T35 progression."
     },
     "pt": {
       "title": "Servidor WoW WotLK 3.3.5a custom",
-      "description": "Conheça o Blackout 255: Conjurante, Caçador de Demônios, Monge e 10 feitiços custom por classe de WotLK. 35 raids, sendo 19 custom, mais de 30 mapas custom e progressão T1–T35."
+      "description": "Conheça o Blackout 255: Conjurante, Caçador de Demônios, Monge e feitiços personalizados para as classes originais de WotLK. 35 raids, sendo 19 custom, mais de 30 mapas custom e progressão T1–T35."
     },
     ru: {
       "title": "Игровой сервер WoW WotLK 3.3.5a",
-      "description": "В Blackout 255 доступны Пробудитель, Охотник на демонов и Монах, 10 новых заклинаний на каждый класс WotLK, 35 рейдов, включая 19 авторских, более 30 новых карт и экипировка T1–T35."
+      "description": "В Blackout 255 доступны Пробудитель, Охотник на демонов и Монах, особые заклинания для оригинальных классов WotLK, 35 рейдов, включая 19 авторских, более 30 новых карт и экипировка T1–T35."
     },
     it: {
       "title": "Server personalizzato WoW WotLK 3.3.5a",
-      "description": "Scopri Blackout 255 con Evocatore, Cacciatore di Demoni, Monaco e 10 incantesimi extra per ogni classe di WotLK. 35 incursioni, di cui 19 personalizzate, oltre 30 mappe inedite e set T1–T35."
+      "description": "Scopri Blackout 255 con Evocatore, Cacciatore di Demoni, Monaco e incantesimi personalizzati per le classi originali di WotLK. 35 incursioni, di cui 19 personalizzate, oltre 30 mappe inedite e set T1–T35."
     },
     de: {
       "title": "WoW WotLK 3.3.5a mit eigenen Inhalten",
-      "description": "Entdecke Blackout 255 mit Rufer, Dämonenjäger, Mönch und 10 neuen Zaubern pro WotLK-Klasse. 35 Raids, davon 19 eigene, über 30 eigene Karten und Ausrüstung von T1 bis T35."
+      "description": "Entdecke Blackout 255 mit Rufer, Dämonenjäger, Mönch und individuellen Zaubern für die ursprünglichen WotLK-Klassen. 35 Raids, davon 19 eigene, über 30 eigene Karten und Ausrüstung von T1 bis T35."
     }
   },
   "/como-conectarme": {

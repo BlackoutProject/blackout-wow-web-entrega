@@ -23,7 +23,7 @@ export const homeOverviewCopy = {
     "highlights": [
       {
         "title": "3 clases\ncustom.",
-        "text": "Domina la magia del Evocador, el poder vil del Cazador de demonios o las artes marciales del Monje. Además, cada una de las diez clases originales de WotLK cuenta con 10 hechizos custom.",
+        "text": "Domina la magia del Evocador, el poder vil del Cazador de demonios o las artes marciales del Monje. Las clases originales de WotLK también tienen hechizos custom.",
         "href": "/servidor#clases"
       },
       {
@@ -74,7 +74,7 @@ export const homeOverviewCopy = {
     "highlights": [
       {
         "title": "3 custom\nclasses.",
-        "text": "Master the Evoker’s magic, the Demon Hunter’s fel power or the Monk’s martial arts. Each of the ten original WotLK classes also gains 10 custom spells.",
+        "text": "Master the Evoker’s magic, the Demon Hunter’s fel power or the Monk’s martial arts. The original WotLK classes also have custom spells.",
         "href": "/servidor#clases"
       },
       {
@@ -125,7 +125,7 @@ export const homeOverviewCopy = {
     "highlights": [
       {
         "title": "3 classes\ncustom.",
-        "text": "Domine a magia do Conjurante, o poder vil do Caçador de Demônios ou as artes marciais do Monge. Cada uma das dez classes originais de WotLK também recebe 10 feitiços custom.",
+        "text": "Domine a magia do Conjurante, o poder vil do Caçador de Demônios ou as artes marciais do Monge. As classes originais de WotLK também têm feitiços personalizados.",
         "href": "/servidor#clases"
       },
       {
@@ -176,7 +176,7 @@ export const homeOverviewCopy = {
     "highlights": [
       {
         "title": "3 новых класса.",
-        "text": "Освой магию пробудителя, скверну охотника на демонов или боевые искусства монаха. У каждого из десяти классов WotLK есть ещё 10 новых заклинаний.",
+        "text": "Освой магию пробудителя, скверну охотника на демонов или боевые искусства монаха. У оригинальных классов WotLK также есть особые заклинания.",
         "href": "/servidor#clases"
       },
       {
@@ -227,7 +227,7 @@ export const homeOverviewCopy = {
     "highlights": [
       {
         "title": "3 classi esclusive.",
-        "text": "Padroneggia la magia dell’Evocatore, il potere vile del Cacciatore di Demoni o le arti del Monaco. Le dieci classi di WotLK ricevono anche 10 nuovi incantesimi ciascuna.",
+        "text": "Padroneggia la magia dell’Evocatore, il potere vile del Cacciatore di Demoni o le arti del Monaco. Anche le classi originali di WotLK hanno incantesimi personalizzati.",
         "href": "/servidor#clases"
       },
       {
@@ -278,7 +278,7 @@ export const homeOverviewCopy = {
     "highlights": [
       {
         "title": "3 eigene Klassen.",
-        "text": "Entdecke die Magie des Rufers, die Teufelskräfte des Dämonenjägers oder die Kampfkunst des Mönchs. Auch jede der zehn WotLK-Klassen erhält 10 neue Zauber.",
+        "text": "Entdecke die Magie des Rufers, die Teufelskräfte des Dämonenjägers oder die Kampfkunst des Mönchs. Auch die ursprünglichen WotLK-Klassen haben individuelle Zauber.",
         "href": "/servidor#clases"
       },
       {

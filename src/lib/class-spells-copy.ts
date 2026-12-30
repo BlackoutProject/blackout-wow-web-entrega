@@ -1,9 +1,9 @@
 export const classSpellsCopy = {
   "es": {
-    "eyebrow": "10 HECHIZOS CUSTOM POR CLASE",
+    "eyebrow": "HECHIZOS CUSTOM",
     "title": "Nuevas habilidades",
     "accent": "para tu clase.",
-    "description": "Cada una de las diez clases originales de WotLK cuenta con 10 hechizos custom procedentes de expansiones posteriores, adaptados a su estilo de juego y equilibrados para Blackout.",
+    "description": "En Blackout, cada clase original de WotLK cuenta con hechizos de expansiones posteriores adaptados a su estilo de juego.",
     "classesLabel": "Clases que reciben estos hechizos",
     "classes": [
       "Paladín",
@@ -21,10 +21,10 @@ export const classSpellsCopy = {
     "more": "y más"
   },
   "en": {
-    "eyebrow": "10 CUSTOM SPELLS PER CLASS",
+    "eyebrow": "CUSTOM SPELLS",
     "title": "New abilities",
     "accent": "for your class.",
-    "description": "Each of the ten original WotLK classes gains 10 custom spells from later expansions, adapted to its playstyle and balanced for Blackout.",
+    "description": "Each original WotLK class has spells from later expansions tailored to its playstyle on Blackout.",
     "classesLabel": "Classes receiving these spells",
     "classes": [
       "Paladin",
@@ -42,10 +42,10 @@ export const classSpellsCopy = {
     "more": "and more"
   },
   "pt": {
-    "eyebrow": "10 FEITIÇOS CUSTOM POR CLASSE",
+    "eyebrow": "FEITIÇOS PERSONALIZADOS",
     "title": "Novas habilidades",
     "accent": "para sua classe.",
-    "description": "Cada uma das dez classes originais de WotLK conta com 10 feitiços custom de expansões posteriores, adaptados ao seu estilo de jogo e equilibrados para Blackout.",
+    "description": "No Blackout, cada classe original de WotLK tem feitiços de expansões posteriores adaptados ao seu estilo de jogo.",
     "classesLabel": "Classes que recebem esses feitiços",
     "classes": [
       "Paladino",
@@ -63,10 +63,10 @@ export const classSpellsCopy = {
     "more": "e mais"
   },
   ru: {
-    "eyebrow": "10 НОВЫХ ЗАКЛИНАНИЙ НА КЛАСС",
+    "eyebrow": "ОСОБЫЕ ЗАКЛИНАНИЯ",
     "title": "Новые умения",
     "accent": "для твоего класса.",
-    "description": "Каждый из десяти классических классов WotLK получает 10 заклинаний из более поздних дополнений. Они адаптированы под стиль игры класса и баланс Blackout.",
+    "description": "В Blackout у каждого из оригинальных классов WotLK есть заклинания из более поздних дополнений, адаптированные под его стиль игры.",
     "classesLabel": "Классы с новыми заклинаниями",
     "classes": [
       "Паладин",
@@ -84,10 +84,10 @@ export const classSpellsCopy = {
     "more": "и другие"
   },
   it: {
-    "eyebrow": "10 NUOVI INCANTESIMI PER CLASSE",
+    "eyebrow": "INCANTESIMI PERSONALIZZATI",
     "title": "Nuove abilità",
     "accent": "per la tua classe.",
-    "description": "Ognuna delle dieci classi originali di WotLK riceve 10 incantesimi dalle espansioni successive, adattati al suo stile e bilanciati per Blackout.",
+    "description": "Su Blackout, ogni classe originale di WotLK ha incantesimi delle espansioni successive adattati al suo stile di gioco.",
     "classesLabel": "Classi con nuovi incantesimi",
     "classes": [
       "Paladino",
@@ -105,10 +105,10 @@ export const classSpellsCopy = {
     "more": "e altri"
   },
   de: {
-    "eyebrow": "10 NEUE ZAUBER PRO KLASSE",
+    "eyebrow": "INDIVIDUELLE ZAUBER",
     "title": "Neue Fähigkeiten",
     "accent": "für deine Klasse.",
-    "description": "Jede der zehn ursprünglichen WotLK-Klassen erhält 10 Zauber aus späteren Erweiterungen, angepasst an ihre Spielweise und die Balance auf Blackout.",
+    "description": "Auf Blackout hat jede ursprüngliche WotLK-Klasse Zauber aus späteren Erweiterungen, die zu ihrer Spielweise passen.",
     "classesLabel": "Klassen mit neuen Zaubern",
     "classes": [
       "Paladin",

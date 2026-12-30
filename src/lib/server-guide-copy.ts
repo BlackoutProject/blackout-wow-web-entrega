@@ -34,7 +34,7 @@ export const serverGuideCopy = {
     faqTag: "ANTES DE EMPEZAR",
     faqTitle: "Lo que necesitas saber.",
     faq: [
-      { question: "¿Para qué clases son los 10 hechizos custom?", answer: "Para cada una de las diez clases originales: Paladín, Guerrero, Caballero de la Muerte, Mago, Pícaro, Sacerdote, Chamán, Druida, Cazador y Brujo. Son habilidades de expansiones posteriores adaptadas a Blackout y añadidas a esas clases. Evocador, Cazador de demonios y Monje son las tres clases custom adicionales del servidor.", link: "EXPLORAR LOS HECHIZOS CUSTOM", href: "#hechizos-custom" },
+      { question: "¿Qué clases tienen hechizos custom?", answer: "Todas las clases originales de WotLK.", link: "VER LAS CLASES", href: "#hechizos-custom" },
       { question: "¿Cómo funcionan la personalización y los morphs?", answer: "Son dos sistemas distintos. La personalización ampliada ofrece más opciones para modificar las razas originales que las disponibles en WotLK. Los objetos de morph transforman visualmente a tu personaje en otras razas custom, como pandaren, y te permiten jugar con esa apariencia.", link: "EXPLORAR LA PERSONALIZACIÓN", href: "#razas-y-morphs" },
       { question: "¿Puedo usar mi cliente de WoW?", answer: "Sí, si es la versión 3.3.5a. Necesitas los parches y WoW.exe de Blackout, los addons AIO y Druid C Fix y el realmlist oficial. La guía indica dónde instalar cada archivo y qué descargas están disponibles.", link: "PREPARAR MI CLIENTE", href: "/como-conectarme" },
     ],
@@ -74,7 +74,7 @@ export const serverGuideCopy = {
     faqTag: "BEFORE YOU START",
     faqTitle: "What you need to know.",
     faq: [
-      { question: "Which classes get the 10 custom spells?", answer: "Each of the ten original classes: Paladin, Warrior, Death Knight, Mage, Rogue, Priest, Shaman, Druid, Hunter and Warlock. These are abilities from later expansions adapted for Blackout and added to those classes. Evoker, Demon Hunter and Monk are the server’s three additional custom classes.", link: "EXPLORE CUSTOM SPELLS", href: "#hechizos-custom" },
+      { question: "Which classes have custom spells?", answer: "All the original WotLK classes.", link: "VIEW CLASSES", href: "#hechizos-custom" },
       { question: "How do customization and morphs work?", answer: "They are two separate systems. Expanded customization provides more options for the original races than WotLK offers. Morph items visually transform your character into other custom races, such as pandaren, and let you play with that appearance.", link: "EXPLORE CUSTOMIZATION", href: "#razas-y-morphs" },
       { question: "Can I use my own WoW client?", answer: "Yes, if it is version 3.3.5a. You need the Blackout patches and WoW.exe, the AIO and Druid C Fix addons, and the official realmlist. The guide explains where to install each file and which downloads are available.", link: "PREPARE MY CLIENT", href: "/como-conectarme" },
     ],
@@ -114,7 +114,7 @@ export const serverGuideCopy = {
     faqTag: "ANTES DE COMEÇAR",
     faqTitle: "O que você precisa saber.",
     faq: [
-      { question: "Quais classes recebem os 10 feitiços custom?", answer: "Cada uma das dez classes originais: Paladino, Guerreiro, Cavaleiro da Morte, Mago, Ladino, Sacerdote, Xamã, Druida, Caçador e Bruxo. São habilidades de expansões posteriores adaptadas ao Blackout e adicionadas a essas classes. Conjurante, Caçador de Demônios e Monge são as três classes custom adicionais do servidor.", link: "EXPLORAR OS FEITIÇOS CUSTOM", href: "#hechizos-custom" },
+      { question: "Quais classes têm feitiços personalizados?", answer: "Todas as classes originais de WotLK.", link: "VER CLASSES", href: "#hechizos-custom" },
       { question: "Como funcionam a personalização e os morphs?", answer: "São dois sistemas distintos. A personalização ampliada oferece mais opções para modificar as raças originais do que as disponíveis no WotLK. Os itens de morph transformam visualmente seu personagem em outras raças custom, como pandaren, e permitem jogar com essa aparência.", link: "EXPLORAR A PERSONALIZAÇÃO", href: "#razas-y-morphs" },
       { question: "Posso usar meu próprio cliente de WoW?", answer: "Sim, se for a versão 3.3.5a. Você precisa dos patches e do WoW.exe do Blackout, dos addons AIO e Druid C Fix e do realmlist oficial. O guia explica onde instalar cada arquivo e quais downloads estão disponíveis.", link: "PREPARAR MEU CLIENTE", href: "/como-conectarme" },
     ],
@@ -154,7 +154,7 @@ export const serverGuideCopy = {
     faqTag: "ПЕРЕД ТЕМ, КАК НАЧАТЬ",
     faqTitle: "То, что тебе нужно знать.",
     faq: [
-      { question: "Какие классы получают 10 заклинаний?", answer: "Десять классов WotLK — паладин, воин, рыцарь смерти, маг, разбойник, жрец, шаман, друид, охотник и чернокнижник. Заклинания из более поздних дополнений адаптированы для Blackout. Пробудитель, охотник на демонов и монах — три дополнительных класса.", link: "ИЗУЧЕНИЕ ЗАКЛИНАНИЙ", href: "#hechizos-custom" },
+      { question: "У каких классов есть особые заклинания?", answer: "У всех оригинальных классов WotLK.", link: "СПИСОК КЛАССОВ", href: "#hechizos-custom" },
       { question: "Каким образом работают индивидуализация и морфия?", answer: "Расширенная настройка внешности даёт больше вариантов для исходных рас WotLK. Предметы для смены облика позволяют играть в облике другой расы, например пандарена.", link: "ИЗУЧЕНИЕ ВОПРОСА ОБ АДАПТАЦИИ", href: "#razas-y-morphs" },
       { question: "Могу я воспользоваться своим клиентом?", answer: "Да, если это версия 3.3.5a. Нужны патчи и WoW.exe от Blackout, аддоны AIO и Druid C Fix и официальный realmlist. Ссылки и пути установки есть в инструкции.", link: "ПОДГОТОВИТЬ МОЕГО КЛИЕНТА", href: "/como-conectarme" },
     ],
@@ -194,7 +194,7 @@ export const serverGuideCopy = {
     faqTag: "PRIMA DI INIZIARE",
     faqTitle: "Quello che devi sapere.",
     faq: [
-      { question: "Quali classi ottengono i 10 incantesimi personalizzati?", answer: "Le dieci classi originali sono Paladino, Guerriero, Cavaliere della Morte, Mago, Ladro, Sacerdote, Sciamano, Druido, Cacciatore e Stregone. Gli incantesimi delle espansioni successive sono adattati a Blackout. Evocatore, Cacciatore di Demoni e Monaco sono tre classi aggiuntive.", link: "ESPLORA GLI INCANTESIMI PERSONALIZZATI", href: "#hechizos-custom" },
+      { question: "Quali classi hanno incantesimi personalizzati?", answer: "Tutte le classi originali di WotLK.", link: "VEDI LE CLASSI", href: "#hechizos-custom" },
       { question: "Come funzionano la personalizzazione e i morph?", answer: "La personalizzazione estesa aggiunge opzioni alle razze originali di WotLK. Gli oggetti di trasformazione permettono di giocare con l’aspetto di altre razze, come i Pandaren.", link: "ESPLORA LA PERSONALIZZAZIONE", href: "#razas-y-morphs" },
       { question: "Posso usare il mio cliente WoW?", answer: "Sì, con la versione 3.3.5a. Servono le patch e WoW.exe di Blackout, AIO, Druid C Fix e il realmlist ufficiale. La guida indica i download e dove installare i file.", link: "PREPARATE IL MIO CLIENTE", href: "/como-conectarme" },
     ],
@@ -234,7 +234,7 @@ export const serverGuideCopy = {
     faqTag: "BEVOR SIE BEGINNEN",
     faqTitle: "Was du wissen musst.",
     faq: [
-      { question: "Welche Klassen erhalten die 10 benutzerdefinierten Zauber?", answer: "Die zehn ursprünglichen Klassen sind Paladin, Krieger, Todesritter, Magier, Schurke, Priester, Schamane, Druide, Jäger und Hexenmeister. Ihre neuen Zauber stammen aus späteren Erweiterungen und wurden für Blackout angepasst. Rufer, Dämonenjäger und Mönch sind drei zusätzliche Klassen.", link: "ERKUNDEN SIE BENUTZERDEFINIERTE ZAUBER", href: "#hechizos-custom" },
+      { question: "Welche Klassen haben individuelle Zauber?", answer: "Alle ursprünglichen WotLK-Klassen.", link: "KLASSEN ANSEHEN", href: "#hechizos-custom" },
       { question: "Wie funktionieren Anpassung und Morphs?", answer: "Die erweiterte Anpassung bietet mehr Optionen für die ursprünglichen Völker von WotLK. Verwandlungsgegenstände lassen dich mit dem Aussehen anderer Völker wie der Pandaren spielen.", link: "PERSONALISIERUNG ERKUNDEN", href: "#razas-y-morphs" },
       { question: "Kann ich meinen eigenen WoW-Client benutzen?", answer: "Ja, mit Version 3.3.5a. Du brauchst die Blackout-Patches und WoW.exe, AIO und Druid C Fix sowie die offizielle Realmlist. Die Anleitung zeigt Downloads und Installationsorte.", link: "BEREITEN SIE MEINEN KLIENTEN VOR", href: "/como-conectarme" },
     ],

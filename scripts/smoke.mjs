@@ -74,7 +74,7 @@ assert.ok(!sitemap.includes('/cuenta'), 'Private account routes must not appear 
 console.log('PASS: retired shop routes redirect to the account showroom, private metadata and sound control');
 // Headings may split their visible text across decorative spans.
 const homeSummary = home.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-for(const fact of ['255','45 World Bosses','Evocador','Cazador de demonios','Monje','10 hechizos exclusivos','Paragon','pase de batalla'])assert.ok(homeSummary.includes(fact),'Missing home summary fact: '+fact);
+for(const fact of ['255','45 World Bosses','Evocador','Cazador de demonios','Monje','hechizos custom','Paragon','pase de batalla'])assert.ok(homeSummary.includes(fact),'Missing home summary fact: '+fact);
 const hero=home.match(/<section[^>]*aria-labelledby="hero-title"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 assert.ok(hero && !/<dl\b|T1–T35|V1–V10/.test(hero), "Progression details belong in the server guide");
 assert.ok(hero.includes('href="/como-conectarme"') && hero.includes('href="/registro"'),"Keep both getting-started actions in the hero");
@@ -85,7 +85,7 @@ assert.ok(!/no pay to win|sin pay to win/i.test(home), 'Public claims must match
 assert.ok(!/\bVIP\b|\bDonor\b/.test(home.replace(/<script[\s\S]*?<\/script>/g,'')), 'Public homepage must only describe general server support');
 assert.ok(!/players online|jugadores conectados|playersOnline/i.test(home),'Unexpected activity counter');
 const server=pages.get('/servidor');
-for(const fact of ['T1','T35','V1–V10','100.000','500','10 HECHIZOS CUSTOM POR CLASE','Pasivas Paragon','Battle Pass'])assert.ok(server.includes(fact),'Missing relocated server detail: '+fact);
+for(const fact of ['T1','T35','V1–V10','100.000','500','HECHIZOS CUSTOM','Pasivas Paragon','Battle Pass'])assert.ok(server.includes(fact),'Missing relocated server detail: '+fact);
 const homeSections = [...home.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual(homeSections, ['trailer','reino','comunidad'], 'Homepage must present trailer, overview and community without Donor content');
 assert.ok(!home.includes('class="wc-class-list"') && server.includes('class="wc-class-list"'), 'Detailed class selector belongs on the server page');
