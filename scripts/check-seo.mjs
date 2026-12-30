@@ -1,5 +1,6 @@
 // Run against a local build or the public domain: node scripts/check-seo.mjs <origin>
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 const base = new URL(process.argv[2] || "http://127.0.0.1:3000").origin;
 const site = "https://blackout-wow.com";
@@ -32,6 +33,10 @@ async function inspect(url) {
   const html = await request.text();
   assert.ok(html.includes('<html lang="' + languages[code] + '"'), "Wrong document language " + url);
   const links = tags(html, /<link\b[^>]+>/gi);
+  assert.ok(links.some(link => link.rel === "icon" && link.sizes === "192x192" &&
+    new URL(link.href, site).pathname === "/brand/blackout-192.png"), url + " original Blackout crest");
+  assert.ok(links.some(link => link.rel === "apple-touch-icon" &&
+    new URL(link.href, site).pathname === "/brand/blackout-180.png"), url + " Apple icon");
   const metas = tags(html, /<meta\b[^>]+>/gi);
   const meta = name => metas.find(tag => (tag.name || tag.property) === name)?.content || "";
   const title = html.match(/<title>(.+?)<\/title>/)?.[1]?.replaceAll("&amp;", "&");
@@ -67,7 +72,7 @@ async function inspect(url) {
     assert.equal(schema["@type"], "WebSite");
     assert.equal(schema.description, meta("description"));
     assert.equal(schema.publisher.sameAs.length, 4);
-    assert.ok(links.some(link => link.rel === "icon" && link.sizes === "192x192"));
+    assert.equal(schema.publisher.logo.url, site + "/brand/blackout-512.png");
     assert.match(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").split("<body").pop(), /WotLK 3\.3\.5a/);
   } else {
     assert.equal(schema["@type"], "BreadcrumbList");
@@ -92,9 +97,15 @@ for (const [path, lang, cookie] of [
   const link = tags(html, /<link\b[^>]+>/gi).find(tag => tag.rel === "canonical");
   assert.equal(new URL(link.href).href, canonical("/", lang));
 }
-for (const path of ["/favicon.ico", "/brand/blackout-mark-192.png", ...[...images].map(url => new URL(url).pathname)]) {
+for (const path of ["/favicon.ico", "/brand/blackout-192.png", "/brand/blackout-180.png", "/brand/blackout-512.png", "/brand/blackout-mark-192.png", ...[...images].map(url => new URL(url).pathname)]) {
   const response = await get(path);
   assert.match(response.headers.get("content-type"), /^image\//);
-  assert.ok((await response.arrayBuffer()).byteLength > 1024);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.ok(bytes.byteLength > 1024);
+  // Cached links to the old icon must also return the original crest.
+  if (path === "/favicon.ico" || path.endsWith(".png")) {
+    const asset = path === "/favicon.ico" ? "src/app/favicon.ico" : "public" + path.replace("blackout-mark-", "blackout-");
+    assert.ok(bytes.equals(await readFile(new URL("../" + asset, import.meta.url))), path + " logo mismatch");
+  }
 }
 console.log("PASS:", urls.length, "URLs, canonical, hreflang, schema, previews, languages and private pages");

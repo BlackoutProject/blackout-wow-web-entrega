@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   icons: {
-    icon: [{ url: "/brand/blackout-mark-192.png", type: "image/png", sizes: "192x192" }],
+    icon: [{ url: "/brand/blackout-192.png", type: "image/png", sizes: "192x192" }],
     apple: [{ url: "/brand/blackout-180.png", type: "image/png", sizes: "180x180" }],
   },
   robots: { index: false, follow: false },
