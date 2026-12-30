@@ -4,7 +4,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, UsersThree, WarningCircle, X } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
@@ -86,14 +86,28 @@ function CharacterIdentity({ character }: { character: ArmoryCharacter }) {
   const { copy } = useCopy();
   return <span className={styles.identity}><strong style={{ color: classColors[character.classId] || "#e2c29f" }}>{character.name}</strong><span>{copy.classes[character.classId] || `${copy.characterClass} #${character.classId}`} · {copy.races[character.race] || `${copy.race} #${character.race}`}</span></span>;
 }
+// Native history changes immediately, while the router can finish a transition
+// after the next keystroke. Read the same URL for the input and the results.
+const directoryChanged = "blackout:armory-navigation";
+function subscribeToDirectory(notify: () => void) {
+  window.addEventListener("popstate", notify);
+  window.addEventListener(directoryChanged, notify);
+  return () => {
+    window.removeEventListener("popstate", notify);
+    window.removeEventListener(directoryChanged, notify);
+  };
+}
+const browserQuery = () => window.location.search;
 export function ArmoryDirectory() {
   const { copy, language, number } = useCopy();
-  const params = useSearchParams();
+  const route = useSearchParams();
+  const locationQuery = useSyncExternalStore(subscribeToDirectory, browserQuery, () => route.toString());
+  const params = new URLSearchParams(locationQuery);
   const search = normalizeArmoryName(params.get("search") || ""), page = params.get("page") || "1";
   const filter = directoryQuery(search, page);
   const [edit, setEdit] = useState<{ filter: string; value: string; invalid: boolean } | null>(null);
-  const draft = edit?.filter === filter ? edit.value : search;
-  const invalid = edit?.filter === filter && edit.invalid;
+  const draft = edit?.filter === locationQuery ? edit.value : search;
+  const invalid = edit?.filter === locationQuery && edit.invalid;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -101,18 +115,18 @@ export function ArmoryDirectory() {
   const url = `/api/armory?${new URLSearchParams({ search, page, lang: language })}`;
   const { data, previous, error, retry, refreshing } = useRemote<ArmoryListing>(url);
   // Also clear unfinished edits on same-route links (no popstate) and Back.
-  if (edit && edit.filter !== filter) setEdit(null);
-  useEffect(() => () => clearTimeout(timer.current), [filter]);
+  if (edit && edit.filter !== locationQuery) setEdit(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
   function showSearch() {
     form.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }
   function navigate(query: string, nextPage = 1, replace = false) {
     clearTimeout(timer.current);
-    if (query === search && page === String(nextPage)) {
+    const target = new URL(window.location.href);
+    if (query === normalizeArmoryName(target.searchParams.get("search") || "") && (target.searchParams.get("page") || "1") === String(nextPage)) {
       if (!replace && error && !refreshing) retry();
       return;
     }
-    const target = new URL(window.location.href);
     target.hash = "";
     if (query) target.searchParams.set("search", query);
     else target.searchParams.delete("search");
@@ -120,17 +134,21 @@ export function ArmoryDirectory() {
     else target.searchParams.delete("page");
     if (replace) window.history.replaceState(null, "", target);
     else window.history.pushState(null, "", target);
+    window.dispatchEvent(new Event(directoryChanged));
   }
   function change(text: string, composing = false) {
     clearTimeout(timer.current);
-    setEdit({ filter, value: text, invalid: false });
+    const origin = browserQuery();
+    setEdit({ filter: origin, value: text, invalid: false });
     if (composing) return;
     if (!text.trim()) { navigate("", 1, true); return; }
     if (form.current && form.current.getBoundingClientRect().bottom + 200 > (window.visualViewport?.height ?? window.innerHeight)) showSearch();
     try {
       const { search: query } = parseSearch(new URLSearchParams({ search: text }));
-      timer.current = setTimeout(() => navigate(query, 1, true), 320);
-    } catch { setEdit({ filter, value: text, invalid: normalizeArmoryName(text).length > 1 }); }
+      timer.current = setTimeout(() => {
+        if (origin === browserQuery()) navigate(query, 1, true);
+      }, 320);
+    } catch { setEdit({ filter: origin, value: text, invalid: normalizeArmoryName(text).length > 1 }); }
   }
   function turnPage(nextPage: number) {
     navigate(search, nextPage);
@@ -141,12 +159,12 @@ export function ArmoryDirectory() {
     clearTimeout(timer.current);
     try {
       const { search: query } = parseSearch(new URLSearchParams({ search: input.current?.value ?? draft }));
-      setEdit({ filter, value: query, invalid: false });
+      setEdit({ filter: browserQuery(), value: query, invalid: false });
       navigate(query);
       if (window.matchMedia("(pointer: coarse)").matches) input.current?.blur();
       showSearch();
     }
-    catch { setEdit({ filter, value: draft, invalid: true }); input.current?.focus(); }
+    catch { setEdit({ filter: browserQuery(), value: draft, invalid: true }); input.current?.focus(); }
   }
   const editing = normalizeArmoryName(draft) !== search;
   const invalidQuery = !editing && error === "invalid_request";

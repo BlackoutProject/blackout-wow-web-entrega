@@ -244,7 +244,17 @@ try {
               await page.locator('#armory-search button[type=button]').tap();
               await page.waitForURL(url=>!url.searchParams.has("search"));
               if(await input.inputValue()!=="")throw Error("Search did not clear");
-              report.flows.push([lang,name,390,"pasted name + visible result + partial search + profile return + clear"]);
+              // Type before the router has time to finish switching to page 2.
+              await page.locator('#armory-results nav button:last-child').evaluate(button=>{
+                button.click();
+                const field=document.querySelector('#armory-name');
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(field,"Druid");
+                field.dispatchEvent(new Event("input",{bubbles:true}));
+              });
+              await page.waitForURL(url=>url.searchParams.get("search")==="Druid"&&!url.searchParams.has("page"));
+              await row.waitFor();
+              if(await input.inputValue()!=="Druid")throw Error("Page change overwrote search");
+              report.flows.push([lang,name,390,"pasted name + visible result + partial search + profile return + clear + rapid pagination"]);
             }
             if(name==="servidor"){
               const sections=page.locator(".page-section-mobile select");
