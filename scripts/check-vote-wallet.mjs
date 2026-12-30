@@ -18,7 +18,7 @@ const summary = {
   serverNow: "2026-12-12T00:00:00Z",
   history: [{ id: "1", provider: "X100Top", points: 1, at: "2026-12-12T00:00:00Z" }],
   providers: voteDirectory.map(({ key }) => ({
-    key, nextVoteAt: key === "x100top" ? "2026-12-12T12:00:00Z" : null,
+    key, verification:"check", nextVoteAt: key === "x100top" ? "2026-12-12T12:00:00Z" : null,
   })),
 };
 const render = (props = {}) => renderToStaticMarkup(createElement(VoteWallet, {
@@ -44,7 +44,7 @@ test("the receipt belongs to the displayed balance and availability counts sites
 });
 
 test("available sites are distinct from the balance even before the first vote", () => {
-  const providers = voteDirectory.map(({key}) => ({key,nextVoteAt:null}));
+  const providers = voteDirectory.map(({key}) => ({key,verification:"check",nextVoteAt:null}));
   const html = render({language:"es",summary:{...summary, balance:"0",history:[],providers}});
   assert.match(html, /Puedes ganar 1 Vote Coin en cada sitio/);
   assert.ok(!html.includes(`${count} de ${count}`));
@@ -53,7 +53,7 @@ test("available sites are distinct from the balance even before the first vote",
 
 test("when all sites are waiting, show the earliest reward and keep the last coin in the balance", () => {
   const providers = voteDirectory.map(({key}) => ({
-    key, nextVoteAt: key === "topg" ? "2026-12-12T01:00:00Z" : "2026-12-12T12:00:00Z",
+    key, verification:"check", nextVoteAt: key === "topg" ? "2026-12-12T01:00:00Z" : "2026-12-12T12:00:00Z",
   }));
   const data = {...summary, providers, balance:"21", history:[{...summary.history[0],provider:"PrivateServerIndex"}]};
   const remaining = next => (Date.parse(next) - Date.parse(summary.serverNow))/1000;
@@ -91,4 +91,11 @@ test("the clock keeps short intervals precise and monthly intervals readable", (
   assert.equal(formatVoteCountdown(0), "00:00:00");
   assert.equal(formatVoteCountdown(86400), "24:00:00");
   assert.equal(formatVoteCountdown(19 * 86400 + 3661), "19d 01:01:01");
+});
+
+test("support links never show old receipts as fresh rewards or start a countdown",()=>{
+  const data = {...summary, providers:summary.providers.map(p=>({...p,verification:null}))};
+  const html = render({summary:data});
+  assert.doesNotMatch(html,/each site|every site|X100Top|<time|\+1 Vote Coin/);
+  assert.match(html,/View history/);
 });

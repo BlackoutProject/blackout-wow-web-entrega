@@ -5,7 +5,7 @@ import {parseClick} from '../src/lib/voting/clicks.ts';
 import {voteDirectory} from '../src/lib/voting/directory.ts';
 import {isSameRequestOrigin} from '../src/lib/voting/request-origin.ts';
 import {nextVoteTime} from '../src/lib/voting/cooldowns.ts';
-import {latestSummary,readVoteCoinsResponse,recordVoteClick} from '../src/lib/voting/use-vote-coins.ts';
+import {latestSummary,readVoteCoinsResponse} from '../src/lib/voting/use-vote-coins.ts';
 import {webLedger} from '../src/lib/voting/web-ledger.ts';
 
 function isolatedWallet() {
@@ -16,43 +16,28 @@ function isolatedWallet() {
   });
 }
 
-test('a failed wallet read does not gate the first click and a lost receipt cannot double credit', async t=>{
-  const ledger=isolatedWallet(), requests=[];
-  t.mock.method(globalThis,'fetch',async (path,options)=>{
-    assert.equal(path,'/api/vote-coins');
-    assert.equal(options.method,'POST');
-    assert.equal(options.headers.Authorization,'Bearer test');
-    requests.push(options.body);
-    const data=await ledger.credit("11",JSON.parse(options.body));
-    if(requests.length===1)throw new TypeError("response lost");
-    return Response.json(data);
-  });
-  const receipt=await recordVoteClick('test','topg',randomUUID(),new AbortController().signal);
-  assert.equal(receipt.balance,'1');
-  assert.equal(receipt.history.length,1);
-  assert.equal(requests.length,2);
-  assert.equal(requests[0],requests[1]);
-  assert.equal(receipt.providers.filter(p=>p.nextVoteAt).length,1);
-  assert.equal((await ledger.balance("12")).balance,'0');
+test('the retired click route never credits an account, even for an old client',async()=>{
+  const {POST}=await import('../src/app/api/vote-coins/route.ts');
+  for(const {key:provider} of voteDirectory){
+    const response=await POST(new Request('https://blackout-wow.com/api/vote-coins',{method:"POST",
+      body:JSON.stringify({provider,requestId:randomUUID()})}));
+    assert.equal(response.status,410);
+    assert.deepEqual(await response.json(),{code:"confirmation_required"});
+  }
 });
 
-test('a click during a slow refresh obeys the server cooldown and never retries a refused session',async t=>{
-  const ledger=isolatedWallet();
-  await ledger.credit("11",{provider:'topg',requestId:randomUUID()});
-  const fetch=t.mock.method(globalThis,'fetch',async (path,options)=>{
-    if(options.headers.Authorization!=='Bearer test')return new Response(null,{status:401});
-    const data=await ledger.credit("11",JSON.parse(options.body));
-    return Response.json(data,{status:data.code==='cooldown'?409:200});
+test('a verification request never retries a refused session or supplies an account or verdict',async t=>{
+  const {verifyAttempt}=await import('../src/lib/voting/use-vote-coins.ts');
+  const site=voteDirectory.find(s=>s.key==='vtop100');
+  const attempt='1712345678901.'+'a'.repeat(36);
+  const fetch=t.mock.method(globalThis,'fetch',async(path,options)=>{
+    assert.equal(path,'/api/voting/check/vtop100');
+    assert.equal(options.headers.Authorization,'Bearer expired');
+    assert.deepEqual(JSON.parse(options.body),{attempt});
+    return new Response(null,{status:401});
   });
-  const click=token=>recordVoteClick(token,'topg',randomUUID(),new AbortController().signal);
-  await assert.rejects(click('test'),error=>{
-    assert.equal(error.message,'cooldown');
-    assert.equal(error.summary.balance,'1');
-    assert.ok(error.summary.providers.find(p=>p.key==='topg').nextVoteAt);
-    return true;
-  });
-  await assert.rejects(click('expired'),/session_expired/);
-  assert.equal(fetch.mock.callCount(),2);
+  await assert.rejects(verifyAttempt('expired',site,attempt,new AbortController().signal),/session_expired/);
+  assert.equal(fetch.mock.callCount(),1);
 });
 
 test('an earlier response cannot remove a coin or restore a timer after another directory responds',async()=>{
@@ -166,4 +151,129 @@ test('development loopback alias handling does not admit other hosts or ports',(
  assert.equal(isSameRequestOrigin(req('http://127.0.0.1:4191'),true),true);
  assert.equal(isSameRequestOrigin(req('http://127.0.0.1:4191')),false);
  for(const origin of ['http://127.0.0.1:4192','https://127.0.0.1:4191','http://outside.example:4191','http://localhost.evil.example:4191','http://localhost:4191/path','null'])assert.equal(isSameRequestOrigin(req(origin),true),false);
+});
+
+import {beginVote,checkVote,rewardMode,withRewards,receiptId} from '../src/lib/voting/confirmed.ts';
+import {confirmedCallbacks} from '../src/lib/voting/verified-callbacks.ts';
+import {randomBytes} from 'node:crypto';
+
+test('disabling rewards never resets historical receipts or alters balances',async()=>{
+  const ledger=isolatedWallet();
+  await ledger.credit("11",{provider:'xtremetop100',requestId:randomUUID()});
+  const old=await ledger.balance("11");
+  const current=withRewards(old,"11");
+  assert.equal(current.balance,old.balance);
+  assert.deepEqual(current.history,old.history);
+  assert.equal(current.providers.length,44);
+  assert.deepEqual(current.providers.filter(p=>p.verification).map(p=>p.key),['vtop100']);
+  for (const {key} of voteDirectory) if(!rewardMode(key)) {
+    await assert.rejects(beginVote(ledger,"11",key),/provider_unavailable/);
+    await assert.rejects(checkVote(ledger,"11",key,{}),/provider_unavailable/);
+    assert.equal(current.providers.find(p=>p.key===key).nextVoteAt,null);
+  }
+  assert.ok(old.providers.find(p=>p.key==='xtremetop100').nextVoteAt);
+  assert.deepEqual((await ledger.balance("11")).history,old.history);
+});
+
+test('VTOP100 never rewards opening, an unfinished captcha, local claims or unauthenticated responses',async t=>{
+  const ledger=isolatedWallet();
+  const {attempt,url}=await beginVote(ledger,"11","vtop100");
+  assert.match(url,/^https:\/\/vtop100\.com\/vote\/15675-blackout-wow\/[0-9a-f]{40}$/);
+  const user=url.split('/').pop();
+  let payload={ok:true,server:15675,user,voted:false,claimed:false,reward:false};
+  const request=t.mock.method(globalThis,'fetch',async(path,options)=>{
+    assert.equal(options.redirect,"error");
+    assert.equal(options.cache,"no-store");
+    assert.equal(options.headers.Authorization,undefined);
+    assert.ok(path.startsWith("https://vtop100.com/api/v1/vote/15675/"));
+    assert.ok(!path.includes("claim"));
+    return Response.json(payload);
+  });
+  const verify=(body={attempt},account="11")=>checkVote(ledger,account,"vtop100",body);
+  for(const body of [{attempt,credited:true},{attempt,account:"11"},{attempt,points:10},{attempt:"foo"},null])
+    await assert.rejects(verify(body),/invalid_request/);
+  await assert.rejects(verify({attempt:(Date.now()-4000000)+attempt.slice(13)}),/expired_vote/);
+  assert.equal(request.mock.callCount(),0);
+  assert.equal(await verify(),null);
+  const accepted={...payload,voted:true,voted_at:new Date().toISOString()};
+  payload=accepted;
+  await assert.rejects(verify({attempt},"12"),/verification_unavailable/);
+  assert.notEqual(request.mock.calls[0].arguments[0],request.mock.calls[1].arguments[0]);
+  for(const bad of [{server:4},{voted:"true"},{claimed:true},{test:true},{ok:false},{user:"other"},
+    {voted_at:"2020-03-10T00:00:00Z"},{voted_at:null},{voted_at:new Date(Date.now()+900000).toISOString()}]){
+    payload={...accepted,...bad};
+    await assert.rejects(verify(),/verification_unavailable|invalid_confirmation/);
+  }
+  assert.equal((await ledger.balance("11")).balance,"0");
+  assert.equal((await ledger.balance("12")).balance,"0");
+  assert.ok((await ledger.balance("11")).providers.every(p=>!p.nextVoteAt));
+});
+
+test('one verified vote is retryable after a lost response and starts exactly one 12 h timer',async t=>{
+  const ledger=isolatedWallet();
+  const first=await beginVote(ledger,"11","vtop100");
+  const second=await beginVote(ledger,"11","vtop100");
+  const voted_at=new Date().toISOString();
+  t.mock.method(globalThis,'fetch',async path=>Response.json({ok:true,server:15675,user:path.split('/').pop(),
+    voted:true,claimed:false,reward:false,voted_at}));
+  const verify=({attempt})=>checkVote(ledger,"11","vtop100",{attempt});
+  const unavailable={...ledger,credit(){throw Error("busy")}};
+  await assert.rejects(checkVote(unavailable,"11","vtop100",{attempt:first.attempt}),/busy/);
+  const original=await verify(first);
+  assert.equal(original.credited,true);
+  assert.equal(original.history.length,1);
+  assert.equal(original.balance,"1");
+  const after=await verify(first);
+  assert.equal(after.code,"already_recorded");
+  assert.equal(after.balance,"1");
+  assert.equal((await verify(second)).code,"cooldown");
+  await assert.rejects(beginVote(ledger,"11","vtop100"),/cooldown/);
+  const timers=after.providers.filter(p=>p.nextVoteAt);
+  assert.equal(timers.length,1);
+  assert.equal(timers[0].key,"vtop100");
+  assert.equal(Date.parse(timers[0].nextVoteAt)-Date.parse(original.history[0].at),43200000);
+  assert.equal((await ledger.balance("12")).balance,"0");
+});
+
+test('callbacks require linked ownership, a successful vote, and an intact, unexpired attempt for the same provider',async t=>{
+  const ledger=isolatedWallet();
+  const secret=randomBytes(32).toString('hex');
+  const config={BLACKOUT_VOTE_INTENT_KEY:randomBytes(32).toString('hex'),GTOP100_PINGBACK_KEY:secret,
+    RULOCUS_CALLBACK_SECRET:secret,BLACKOUT_VERIFIED_PROVIDERS_JSON:JSON.stringify({
+      topg:{secret,voteUrl:'https://www.topg.org/wow-private-servers/server-686666?p={token}'},
+      gametop:{secret,voteUrl:'https://gametop.gg/vote/fixture?username={token}',serverId:'123'}})};
+  for(const [k,v] of Object.entries(config)){
+    const before=process.env[k];
+    t.after(()=>{if(before===undefined)delete process.env[k];else process.env[k]=before});
+    process.env[k]=v;
+  }
+  const base="https://blackout-wow.com/api/voting/callback/";
+  const send=(key,body)=>confirmedCallbacks(new Request(base+key,{method:"POST",
+    headers:{"content-type":"application/json","idempotency-key":"event-1"},body:JSON.stringify(body)}),key);
+  const {attempt,url}=await beginVote(ledger,"11","gtop100");
+  assert.equal(new URL(url).searchParams.get("pingUsername"),attempt);
+  assert.ok(!url.includes(secret));
+  const row=[{pb_id:1},{success:0},{reason:"Vote accepted"},{pb_name:attempt}];
+  const body={siteid:106096,pingbackkey:secret,Common:[row]};
+  await assert.rejects(send("gtop100",{...body,pingbackkey:"bad"}),/invalid_confirmation/);
+  await assert.rejects(send("gtop100",{...body,siteid:10}),/invalid_vote/);
+  assert.deepEqual(await send("gtop100",{...body,test:true}),[]);
+  const altered=(attempt[0]==='b'?'c':'b')+attempt.slice(1);
+  const mixed=[row,[...row,{success:1}],[row[0],{success:1},...row.slice(2)],[...row.slice(0,3),{pb_name:altered}]];
+  const proofs=await send('gtop100',{...body,Common:mixed});
+  assert.deepEqual(proofs,[{account:"11",token:attempt}]);
+  for(const p of [...proofs,...proofs]) await ledger.credit(p.account,{provider:'gtop100',requestId:receiptId('gtop100',p.token)});
+  assert.equal((await ledger.balance("11")).balance,"1");
+  for(const key of ["rulocus","topg"]){
+    const req=token=>confirmedCallbacks(new Request(base+key+(key==="topg"?"?key="+secret+"&p_resp=":"?secret="+secret+"&callback=")+token),key);
+    assert.deepEqual(await req(attempt),[]);
+    const {attempt:token}=await beginVote(ledger,"12",key);
+    assert.deepEqual(await req(token),[{account:"12",token}]);
+  }
+  const game=await beginVote(ledger,"13","gametop");
+  const event={event:"vote",secret,server_id:123,username:game.attempt,timestamp:new Date().toISOString()};
+  assert.deepEqual(await send("gametop",event),[{account:"13",token:game.attempt}]);
+  assert.deepEqual(await send("gametop",{...event,test:true}),[]);
+  t.mock.method(Date,'now',()=>Date.parse(event.timestamp)+3700000);
+  assert.deepEqual(await send("gtop100",body),[]);
 });

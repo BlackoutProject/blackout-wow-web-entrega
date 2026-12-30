@@ -1,7 +1,7 @@
 export const rankingCopy = {
   es: {
     voteSync: "Registros disponibles desde el {date}.",
-    voteSyncDetail: "Cada clic válido en un sitio de votación suma un voto. Los regalos y los ajustes de saldo quedan fuera.",
+    voteSyncDetail: "Cada voto nuevo confirmado suma uno. Los regalos y los ajustes de saldo quedan fuera.",
     creditsMonth: "Las 10 cuentas que más Vote Coins recibieron en el mes seleccionado.",
     creditsTotal: "Las 10 cuentas con más Vote Coins acumuladas en todos los meses.",
     creditsRule: "Cada voto acreditado suma una moneda. Los puntos recuperados y los regalos se suman una sola vez, en el mes en que se abonaron.",
@@ -66,7 +66,7 @@ export const rankingCopy = {
   },
   en: {
     voteSync: "Records available since {date}.",
-    voteSyncDetail: "Each eligible click on a voting site counts as one vote. Gifts and balance adjustments are excluded.",
+    voteSyncDetail: "Each newly confirmed vote counts once. Gifts and balance adjustments are excluded.",
     creditsMonth: "Top 10 accounts by Vote Coins received in the selected month.",
     creditsTotal: "Top 10 accounts by Vote Coins received across all months.",
     creditsRule: "Each credited vote adds one coin. Restored points and gifts count once, in the month they were credited.",
@@ -131,7 +131,7 @@ export const rankingCopy = {
   },
   pt: {
     voteSync: "Registros disponíveis desde {date}.",
-    voteSyncDetail: "Cada clique válido em um site de votação conta como um voto. Presentes e ajustes de saldo ficam de fora.",
+    voteSyncDetail: "Cada novo voto confirmado conta uma vez. Presentes e ajustes de saldo ficam de fora.",
     creditsMonth: "As 10 contas que mais receberam Vote Coins no mês selecionado.",
     creditsTotal: "As 10 contas com mais Vote Coins acumuladas em todos os meses.",
     creditsRule: "Cada voto creditado vale uma moeda. Os pontos recuperados e os presentes contam uma única vez, no mês do crédito.",
@@ -196,7 +196,7 @@ export const rankingCopy = {
   },
   ru: {
     voteSync: "Данные доступны с {date}.",
-    voteSyncDetail: "Каждый засчитанный клик на сайте голосования даёт один голос. Подарки и корректировки баланса не учитываются.",
+    voteSyncDetail: "Каждый новый подтверждённый голос учитывается один раз. Подарки и корректировки баланса не учитываются.",
     creditsMonth: "10 аккаунтов, получивших больше всего Vote Coins за выбранный месяц.",
     creditsTotal: "10 аккаунтов, получивших больше всего Vote Coins за всё время.",
     creditsRule: "Каждый зачтённый голос приносит одну монету. Восстановленные баллы и подарки учитываются один раз в месяце начисления.",
@@ -261,7 +261,7 @@ export const rankingCopy = {
   },
   it: {
     voteSync: "Dati disponibili dal {date}.",
-    voteSyncDetail: "Ogni clic valido su un sito di voto vale un voto. I regali e le rettifiche del saldo sono esclusi.",
+    voteSyncDetail: "Ogni nuovo voto confermato conta una volta. Regali e rettifiche del saldo sono esclusi.",
     creditsMonth: "I 10 account che hanno ricevuto più Vote Coins nel mese selezionato.",
     creditsTotal: "I 10 account che hanno accumulato più Vote Coins in tutti i mesi.",
     creditsRule: "Ogni voto accreditato vale una moneta. I punti ripristinati e i regali contano una volta sola, nel mese di accredito.",
@@ -326,7 +326,7 @@ export const rankingCopy = {
   },
   de: {
     voteSync: "Daten verfügbar seit dem {date}.",
-    voteSyncDetail: "Jeder gültige Klick auf einer Abstimmungsseite zählt als eine Stimme. Geschenke und Guthabenkorrekturen zählen nicht mit.",
+    voteSyncDetail: "Jede neu bestätigte Stimme zählt einmal. Geschenke und Guthabenkorrekturen zählen nicht mit.",
     creditsMonth: "Die 10 Konten mit den meisten gutgeschriebenen Vote Coins in dem ausgewählten Monat.",
     creditsTotal: "Die 10 Konten mit den meisten Vote Coins über alle Monate.",
     creditsRule: "Jede gewertete Stimme bringt eine Münze. Wiederhergestellte Punkte und Geschenke zählen einmal im Monat der Gutschrift.",

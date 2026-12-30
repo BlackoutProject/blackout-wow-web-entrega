@@ -50,7 +50,7 @@
 @media(min-width:1270px) {.grid {grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile {container-type:inline-size;min-width:0;display:flex;flex-direction:column}
 .tile[hidden] {display:none}
-.tile>button {
+.tile>:is(button,a) {
   --tint:#bdcfdf;
   width:100%;flex:auto;min-width:0;min-height:78px;
   display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;
@@ -59,9 +59,9 @@
   background:radial-gradient(ellipse at 2% 25%,#bdcede0b,transparent 65%),linear-gradient(125deg,#222a33,#1b2129);
   box-shadow:inset 0 1px #ffffff08,0 3px 6px #080d121a;
 }
-.tile:nth-child(3n+2)>button {--tint:#e1c192}
-.tile:nth-child(3n)>button {--tint:#c1b6e2}
-.tile>button:enabled:is(:hover,:focus-visible) {border-color:#e5b9709c;box-shadow:0 4px 12px #080a0f55,inset 0 0 24px #dcb4640f}
+.tile:nth-child(3n+2)>:is(button,a) {--tint:#e1c192}
+.tile:nth-child(3n)>:is(button,a) {--tint:#c1b6e2}
+.tile>:is(button,a):not(:disabled):is(:hover,:focus-visible) {border-color:#e5b9709c;box-shadow:0 4px 12px #080a0f55,inset 0 0 24px #dcb4640f}
 .providerMark {
   border-radius:50%;border:1px solid #aab9c33d;box-shadow:inset 0 0 0 3px #151b23;
   display:grid;place-items:center;height:38px;background:#10171ecc;color:var(--tint);
@@ -74,12 +74,12 @@
   justify-content:center;gap:6px;padding:8px 11px;min-height:36px;border-radius:6px;
   border:1px solid #d3a76266;font-weight:600;font-size:13px;color:#f9d79c;background:#c0924814;
 }
-.tile>button:enabled:is(:hover,:focus-visible) .action {background:#edc482;color:#261c0e}
-.tile>button[data-cooldown=true] {border-color:#84c9b23a;background:linear-gradient(125deg,#1d2c2d,#172226);--tint:#9ed4c1}
+.tile>:is(button,a):not(:disabled):is(:hover,:focus-visible) .action {background:#edc482;color:#261c0e}
+.tile>:is(button,a)[data-cooldown=true] {border-color:#84c9b23a;background:linear-gradient(125deg,#1d2c2d,#172226);--tint:#9ed4c1}
 .countdown {color:#e9f4f4;font-size:14px;font-weight:600;text-align:right}
 .countdown small {justify-content:flex-end;gap:4px;color:#92dfbe;font-size:11px;margin-bottom:2px}
-.tile>button:disabled:not([data-cooldown=true]) {cursor:wait;opacity:.72}
-.tile:has(>p)>button {border-bottom-left-radius:0;border-bottom-right-radius:0}
+.tile>:is(button,a):disabled:not([data-cooldown=true]) {cursor:wait;opacity:.72}
+.tile:has(>p)>:is(button,a) {border-bottom-left-radius:0;border-bottom-right-radius:0}
 .failure {margin:0;padding:9px 13px;border:1px solid #c39b594a;border-top:0;border-radius:0 0 8px 8px;color:#f1ce95;background:#28231f;font-size:13px}
 
 .bottom {display:flex;justify-content:flex-end;padding-top:8px;margin-top:16px;border-top:1px solid #b2becd1c}
@@ -93,7 +93,7 @@
 .rules li {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #ffffff0f;overflow-wrap:anywhere}
 .rules a {gap:5px;color:#f2d59f}
 @media(min-width:1270px) and (max-width:1399px),(min-width:970px) and (max-width:1060px),(min-width:640px) and (max-width:714px),(max-width:370px) {
-  .tile>button {grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding-inline:10px}
+  .tile>:is(button,a) {grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding-inline:10px}
   .providerMark {height:32px;font-size:12px}
   .provider strong {font-size:14px}
   .action {padding:7px 8px}
@@ -101,7 +101,7 @@
 }
 @media(min-width:640px) {
   @container(max-width:335px) {
-    .tile>button {padding-inline:10px;gap:8px;grid-template-columns:32px minmax(0,1fr) auto}
+    .tile>:is(button,a) {padding-inline:10px;gap:8px;grid-template-columns:32px minmax(0,1fr) auto}
     .providerMark {height:32px;font-size:12px}
     .provider strong {font-size:14px}
     .action {padding:7px}
@@ -127,7 +127,7 @@
   .top {gap:12px;margin-bottom:12px}
   .panel {padding:10px}
   .grid {gap:7px}
-  .tile>button {
+  .tile>:is(button,a) {
     min-height:104px;grid-template-columns:1fr;grid-template-rows:1fr auto;
     justify-items:stretch;text-align:center;padding:9px;gap:7px;
   }
@@ -145,7 +145,7 @@
   .bottom a {font-size:13px}
 }
 @media(max-width:370px) {
-  .tile>button {padding-inline:8px;gap:7px}
+  .tile>:is(button,a) {padding-inline:8px;gap:7px}
   .filters button {flex-direction:column;padding:4px}
   .provider strong {font-size:13px}
   .provider small {font-size:11px}
@@ -153,7 +153,12 @@
   .action svg {display:none}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .tile>button,.action,.filters button {transition:background-color .17s,border-color .17s,color .17s,box-shadow .17s}
+  .tile>:is(button,a),.action,.filters button {transition:background-color .17s,border-color .17s,color .17s,box-shadow .17s}
   .tile:not([hidden]) {animation:show .18s ease-out}
 }
 @keyframes show {from {opacity:0;transform:translateX(6px)}}
+
+.tile>a {color:inherit;text-decoration:none}
+.tile[data-reward=true]>button:not([data-cooldown=true]) {border-color:#d6ad6780;background:linear-gradient(125deg,#332b20,#201e1e)}
+.tile[data-reward=true] .provider small {color:var(--gold);font-weight:600}
+.directory .failure button {display:block;min-height:40px;padding:4px 0;color:#ffe0ac;background:none;border:0;text-decoration:underline;text-underline-offset:3px}

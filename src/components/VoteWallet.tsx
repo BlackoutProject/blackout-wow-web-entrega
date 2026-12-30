@@ -62,20 +62,22 @@ type Props = {
   status: string;
   failed: boolean;
   onRefresh: () => void;
+  blockedUrl?: string;
   blocked: VoteDirectoryKey | null;
   onOpen: () => void;
 };
 
-export function VoteWallet({language,summary,remaining,busy,status,failed,onRefresh,blocked,onOpen}:Props) {
+export function VoteWallet({language,summary,remaining,busy,status,failed,onRefresh,blocked,blockedUrl,onOpen}:Props) {
   const c = labels[language], wallet = voteWalletCopy(language);
   const display = walletDisplay(summary, language);
   const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente", ru: "Повторить", it: "Riprova", de: "Erneut versuchen"}[language];
-  const timers = summary?.providers.map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0) ?? [];
-  const available = summary?.providers.filter(site => !site.nextVoteAt).length ?? 0;
+  const providers = summary?.providers.filter(p => p.verification) ?? [];
+  const timers = providers.map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0) ?? [];
+  const available = providers.filter(site => !site.nextVoteAt).length ?? 0;
   const soonest = timers.length ? Math.min(...timers) : 0;
   const latest = summary?.balance === null ? summary.recentHistory?.[0] : summary?.history[0];
   const site = voteDirectory.find(site => site.name === latest?.provider || site.key === latest?.provider);
-  const next = summary?.providers.find(provider => provider.key === site?.key)?.nextVoteAt;
+  const next = providers.find(provider => provider.key === site?.key)?.nextVoteAt;
   const retrySite = voteDirectory.find(site => site.key === blocked);
   const fallback = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -110,7 +112,7 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
           <div><strong>{c.credit} {site.name}</strong><p className={styles.hidden}>{c.included}</p></div>
         </div>}
       <div className={soonest ? styles.sites : styles.hidden}>
-        {summary.balance !== null && <p>{available === timers.length ? c.allReady : available ? c.ready(available, timers.length) : c.complete}</p>}
+        {summary.balance !== null && timers.length === voteDirectory.length && <p>{available === timers.length ? c.allReady : available ? c.ready(available, timers.length) : c.complete}</p>}
         {soonest > 0 && <div className={styles.timer}>
           <Clock size={16} aria-hidden/>{c.next} <time dateTime={`PT${soonest}S`}>{formatVoteCountdown(soonest)}</time>
         </div>}
@@ -118,7 +120,7 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
     </>}
     {retrySite && <div className={styles.popup}>
       <p>{c.blocked}</p>
-      <a ref={fallback} href={retrySite.url} target="_blank" rel="noopener noreferrer" onClick={onOpen}>{c.open} {retrySite.name}<ArrowUpRight size={16}/></a>
+      <a ref={fallback} href={blockedUrl || retrySite.url} target="_blank" rel="noopener noreferrer" onClick={onOpen}>{c.open} {retrySite.name}<ArrowUpRight size={16}/></a>
     </div>}
   </section>;
 }

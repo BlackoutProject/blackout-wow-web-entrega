@@ -12,7 +12,7 @@ export function equalSecret(value: unknown, expected: string) {
 }
 
 export function trackingToken(value: unknown): string {
-  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{24}$/.test(value)) throw new VoteError("invalid_vote");
+  if (typeof value !== "string" || !/^(?:[A-Za-z0-9_-]{24}|[a-fA-F0-9]{72})$/.test(value)) throw new VoteError("invalid_vote");
   return value;
 }
 

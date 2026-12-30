@@ -153,6 +153,7 @@ export function newVoteRequestId(source: Crypto = globalThis.crypto): string {
   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
 }
 export type VoteClickSummary = {
+  voteScope?: string;
   balance: string | null;
   award?: {kind: "gift" | "opening"; points: number; at: string; giftAt?: string};
   // The full balance stays unknown while only post-migration receipts are readable.
@@ -162,5 +163,5 @@ export type VoteClickSummary = {
   alias?: string;
   history: {id:string;provider:string;at:string;points:number}[];
   serverNow: string;
-  providers: {key: VoteDirectoryKey; nextVoteAt: string | null; pending?: boolean}[];
+  providers: {key: VoteDirectoryKey; nextVoteAt: string | null; pending?: boolean; verification?: "check" | "callback" | null}[];
 };

@@ -51,7 +51,7 @@ export function reserveVoteTab(site: Site, c: Labels) {
     }
     return {
       close,
-      open(message: string, credited: boolean) {
+      open(message: string, credited: boolean, url: string = site.url) {
         if (!reserved()) return false;
         status.textContent = c.opening + " " + site.name + "…";
         const note = doc.createElement("p");
@@ -69,10 +69,10 @@ export function reserveVoteTab(site: Site, c: Labels) {
           if (!reserved()) return;
           popup.stop();
           status.textContent = c.slow;
-          link(c.retry, site.url);
-          if (site.url !== site.listing) link(c.profile, site.listing);
+          link(c.retry, url);
+          if (url === site.url && site.url !== site.listing) link(c.profile, site.listing);
         }, 10000);
-        popup.location.replace(site.url);
+        popup.location.replace(url);
         return true;
       },
     };

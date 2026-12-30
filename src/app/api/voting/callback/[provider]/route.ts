@@ -1,24 +1,22 @@
-import { creditVote, providerConfig } from "@/lib/voting/service";
-import { VoteError, verifyGameTop, verifyPostback } from "@/lib/voting/protocol";
-import { limitedJson, voteFailure, voteJson } from "@/lib/voting/http";
+import { configuredWebLedger } from "@/lib/voting/web-ledger";
+import { confirmedCallbacks } from "@/lib/voting/verified-callbacks";
+import { receiptId } from "@/lib/voting/confirmed";
+import { voteFailure, voteJson } from "@/lib/voting/http";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-type Context = { params: Promise<{ provider: string }> };
-export async function GET(request: Request, context: Context) {
+
+async function receive(request: Request, context: { params: Promise<{ provider: string }> }) {
   try {
     const { provider } = await context.params;
-    const config = providerConfig(provider);
-    if (config.mode !== "postback") throw new VoteError("invalid_method", 405);
-    const proof = verifyPostback(config, new URL(request.url).searchParams);
-    return voteJson(proof ? await creditVote(provider, proof) : { test: true, credited: false });
+    const proofs = await confirmedCallbacks(request,provider);
+    if (!proofs.length) return voteJson({processed:0});
+    const ledger = configuredWebLedger();
+    if (!ledger) return voteJson({code:"not_ready"},503);
+    for (const {account,token} of proofs) {
+      await ledger.credit(account,{provider,requestId:receiptId(provider,token)});
+    }
+    return voteJson({processed:proofs.length});
   } catch (error) { return voteFailure(error); }
 }
-export async function POST(request: Request, context: Context) {
-  try {
-    const { provider } = await context.params;
-    const config = providerConfig(provider);
-    if (config.mode !== "gametop") throw new VoteError("invalid_method", 405);
-    const proof = verifyGameTop(config, await limitedJson(request), request.headers.get("idempotency-key"));
-    return voteJson(proof ? await creditVote(provider, proof) : { test: true, credited: false });
-  } catch (error) { return voteFailure(error); }
-}
+export { receive as POST, receive as GET };
