@@ -21,6 +21,7 @@ const copy = {
     filters: ["Todos", "Disponibles", "En espera"], search: "Buscar sitio", none: "No hay sitios con estos filtros.",
     clear: "Mostrar todos", intervals: "Cuándo puedes ganar otra moneda",
     title:"Vota por", site:"sitio para votar", sites:"sitios para votar",
+    intro:"Apoya al servidor y gana Vote Coins que podrás canjear por objetos exclusivos.",
     rank:"Top 10 de votos",
     home:"Mi cuenta", voting:"Votación", newTab:"Abrir", checking:"Comprobando…", daily:"Un voto al día", open:"Votar en",
     loading:"Consultando tus Vote Coins…", saving:"Preparando la votación…",
@@ -35,6 +36,7 @@ const copy = {
     filters: ["All", "Available", "On cooldown"], search: "Search sites", none: "No sites match these filters.",
     clear: "Show all", intervals: "When you can earn another coin",
     title:"Vote for", site:"voting site", sites:"voting sites",
+    intro:"Support the server and earn Vote Coins you’ll be able to trade for exclusive items.",
     rank:"Top 10 voters",
     home:"My account", voting:"Voting", newTab:"Open", checking:"Checking…", daily:"One vote a day", open:"Vote on",
     loading:"Loading your Vote Coins…", saving:"Preparing your vote…",
@@ -49,6 +51,7 @@ const copy = {
     filters: ["Todos", "Disponíveis", "Em espera"], search: "Buscar site", none: "Nenhum site corresponde aos filtros.",
     clear: "Mostrar todos", intervals: "Quando você pode ganhar outra moeda",
     title:"Vote no", site:"site para votar", sites:"sites para votar",
+    intro:"Apoie o servidor e ganhe Vote Coins que você poderá trocar por itens exclusivos.",
     rank:"Top 10 de votos",
     home:"Minha conta", voting:"Votação", newTab:"Abrir", checking:"Verificando…", daily:"Um voto por dia", open:"Votar em",
     loading:"Carregando seus Vote Coins…", saving:"Preparando a votação…",
@@ -63,6 +66,7 @@ const copy = {
     filters: ["Все", "Доступно", "Ожидание"], search: "Найти сайт", none: "Нет подходящих сайтов.",
     clear: "Показать все", intervals: "Когда можно получить ещё монету",
     title:"Голосовать за", site:"сайт для голосования", sites:"сайтов для голосования",
+    intro:"Поддержи сервер и получай Vote Coins. Позже их можно будет обменять на эксклюзивные предметы.",
     rank:"Топ-10 по голосам",
     home:"Мой аккаунт", voting:"Голосование", newTab:"Открыть", checking:"Проверяем…", daily:"Один голос в день", open:"Голосовать на",
     loading:"Загрузка баланса…", saving:"Готовим ссылку…",
@@ -77,6 +81,7 @@ const copy = {
     filters: ["Tutti", "Disponibili", "In attesa"], search: "Cerca un sito", none: "Nessun sito corrisponde ai filtri.",
     clear: "Mostra tutti", intervals: "Quando puoi ottenere un’altra moneta",
     title:"Vota per", site:"sito di voto", sites:"siti di voto",
+    intro:"Sostieni il server e guadagna Vote Coins che potrai scambiare con oggetti esclusivi.",
     rank:"I 10 utenti più attivi",
     home:"Il mio account", voting:"Votazione", newTab:"Apri", checking:"Verifica…", daily:"Un voto al giorno", open:"Vota su",
     loading:"Caricamento delle Vote Coins…", saving:"Preparazione del voto…",
@@ -91,6 +96,7 @@ const copy = {
     filters: ["Alle", "Verfügbar", "Wartezeit"], search: "Seiten suchen", none: "Keine passenden Seiten gefunden.",
     clear: "Alle anzeigen", intervals: "Wann du die nächste Münze erhalten kannst",
     title:"Stimme für", site:"Abstimmungsseite", sites:"Abstimmungsseiten",
+    intro:"Unterstütze den Server und sammle Vote Coins. Später kannst du sie gegen exklusive Gegenstände eintauschen.",
     rank:"Top 10 nach Stimmen",
     home:"Mein Konto", voting:"Abstimmung", newTab:"Öffnen", checking:"Prüfung…", daily:"Eine Stimme pro Tag", open:"Abstimmen auf",
     loading:"Vote Coins werden geladen…", saving:"Abstimmung wird vorbereitet…",
@@ -105,6 +111,7 @@ const copy = {
     filters: ["Tous", "Disponibles", "En attente"], search: "Rechercher un site", none: "Aucun site ne correspond à ces filtres.",
     clear: "Tout afficher", intervals: "Délai avant la prochaine pièce",
     title:"Vote pour", site:"site de vote", sites:"sites de vote",
+    intro:"Soutiens le serveur et gagne des Vote Coins que tu pourras échanger contre des objets exclusifs.",
     rank:"Top 10 des votants",
     home:"Mon compte", voting:"Votes", newTab:"Ouvrir", checking:"Vérification…", daily:"Un vote par jour", open:"Voter sur",
     loading:"Chargement de tes Vote Coins…", saving:"Préparation du vote…",
@@ -282,6 +289,7 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
       <header className={styles.heading}>
         <nav className={styles.breadcrumb} aria-label={c.voting}><Link href="/cuenta">{c.home}</Link><CaretRight size={12}/>{c.voting}</nav>
         <h1 id="vote-directory-title">{c.title} <em>Blackout</em></h1>
+        <p className={styles.intro}>{c.intro}</p>
       </header>
       <VoteWallet language={language} summary={summary} remaining={remaining} status={statusText}
         busy={wallet.status === "loading"} failed={wallet.status === "unavailable"} onRefresh={refresh}

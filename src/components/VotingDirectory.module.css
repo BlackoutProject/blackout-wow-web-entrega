@@ -20,6 +20,7 @@
 .breadcrumb a,.heading h1 em {color:var(--gold);font-style:normal}
 .breadcrumb a:hover,.bottom a:hover,.rules a:hover {color:#ffe8b6;text-decoration:underline;text-underline-offset:4px}
 .heading h1 {font:650 clamp(32px,3.5vw,52px)/1.16 var(--font-cinzel),Georgia,serif;color:#f9eed8;letter-spacing:-.02em;margin:10px 0}
+.intro {margin:0;max-width:62ch;color:#e2e4e6;font-size:clamp(14px,1.2vw,17px);line-height:1.5;text-wrap:balance}
 .panel {
   position:relative;padding:16px;border:var(--line);border-radius:12px;
   background:linear-gradient(115deg,#161c23f5,#11161ef2);
@@ -68,7 +69,7 @@
 }
 .provider {min-width:0;overflow-wrap:anywhere;line-height:1.32}
 .provider strong {display:block;font-weight:600;font-size:15px;letter-spacing:-.015em;color:#f5eee1;text-wrap:balance}
-.provider small {display:block;margin-top:5px;font-size:12px;color:#b7c3d0}
+.provider small {display:block;margin-top:5px;font-size:12px;color:#c3ceda}
 .action {
   justify-content:center;gap:6px;padding:8px 11px;min-height:36px;border-radius:6px;
   border:1px solid #d3a76266;font-weight:600;font-size:13px;color:#f9d79c;background:#c0924814;
@@ -146,7 +147,6 @@
   .tile>:is(button,a) {padding-inline:8px;gap:7px}
   .filters button {flex-direction:column;padding:4px}
   .provider strong {font-size:13px}
-  .provider small {font-size:11px}
   .action {font-size:12px}
   .action svg {display:none}
 }
