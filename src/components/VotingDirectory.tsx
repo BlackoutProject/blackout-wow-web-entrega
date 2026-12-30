@@ -20,7 +20,7 @@ const copy = {
     support:"Sin recompensa", vote:"Votar", expired:"El enlace caducó. Vuelve a abrir el sitio para votar.", unconfirmed:"Esperando la confirmación del sitio. Si ya votaste, comprueba el resultado.",
     filters: ["Todos", "Disponibles", "En espera"], search: "Buscar sitio", none: "No hay sitios con estos filtros.",
     clear: "Mostrar todos", intervals: "Cuándo puedes ganar otra moneda",
-    title:"Vota por", how:"Pulsa «Votar» para recibir 1 Vote Coin y completa el voto en el sitio. En VTOP100, vuelve aquí después de votar para recibir la moneda.", site:"sitio para votar", sites:"sitios para votar",
+    title:"Vota por", site:"sitio para votar", sites:"sitios para votar",
     rank:"Top 10 de votos",
     home:"Mi cuenta", voting:"Votación", newTab:"Abrir", checking:"Comprobando…", daily:"Un voto al día", open:"Votar en",
     loading:"Consultando tus Vote Coins…", saving:"Preparando la votación…",
@@ -34,7 +34,7 @@ const copy = {
     support:"No reward", vote:"Vote", expired:"This link expired. Open the site again to vote.", unconfirmed:"Waiting for confirmation. If you’ve voted, check the result.",
     filters: ["All", "Available", "On cooldown"], search: "Search sites", none: "No sites match these filters.",
     clear: "Show all", intervals: "When you can earn another coin",
-    title:"Vote for", how:"Select Vote to earn 1 Vote Coin, then finish voting on the site. For VTOP100, return here after voting to receive your coin.", site:"voting site", sites:"voting sites",
+    title:"Vote for", site:"voting site", sites:"voting sites",
     rank:"Top 10 voters",
     home:"My account", voting:"Voting", newTab:"Open", checking:"Checking…", daily:"One vote a day", open:"Vote on",
     loading:"Loading your Vote Coins…", saving:"Preparing your vote…",
@@ -48,7 +48,7 @@ const copy = {
     support:"Sem recompensa", vote:"Votar", expired:"O link expirou. Abra o site novamente para votar.", unconfirmed:"Aguardando confirmação. Se já votou, verifique o resultado.",
     filters: ["Todos", "Disponíveis", "Em espera"], search: "Buscar site", none: "Nenhum site corresponde aos filtros.",
     clear: "Mostrar todos", intervals: "Quando você pode ganhar outra moeda",
-    title:"Vote no", how:"Clique em Votar para ganhar 1 Vote Coin e conclua o voto no site. No VTOP100, volte aqui depois de votar para receber a moeda.", site:"site para votar", sites:"sites para votar",
+    title:"Vote no", site:"site para votar", sites:"sites para votar",
     rank:"Top 10 de votos",
     home:"Minha conta", voting:"Votação", newTab:"Abrir", checking:"Verificando…", daily:"Um voto por dia", open:"Votar em",
     loading:"Carregando seus Vote Coins…", saving:"Preparando a votação…",
@@ -62,7 +62,7 @@ const copy = {
     support:"Без награды", vote:"Голосовать", expired:"Ссылка устарела. Снова открой сайт для голосования.", unconfirmed:"Ждём подтверждения сайта. Если ты уже проголосовал, проверь результат.",
     filters: ["Все", "Доступно", "Ожидание"], search: "Найти сайт", none: "Нет подходящих сайтов.",
     clear: "Показать все", intervals: "Когда можно получить ещё монету",
-    title:"Голосовать за", how:"Нажми «Голосовать», чтобы получить 1 Vote Coin, и заверши голосование на сайте. Для VTOP100 вернись сюда после голосования, чтобы получить монету.", site:"сайт для голосования", sites:"сайтов для голосования",
+    title:"Голосовать за", site:"сайт для голосования", sites:"сайтов для голосования",
     rank:"Топ-10 по голосам",
     home:"Мой аккаунт", voting:"Голосование", newTab:"Открыть", checking:"Проверяем…", daily:"Один голос в день", open:"Голосовать на",
     loading:"Загрузка баланса…", saving:"Готовим ссылку…",
@@ -76,7 +76,7 @@ const copy = {
     support:"Nessun premio", vote:"Vota", expired:"Il link è scaduto. Riapri il sito per votare.", unconfirmed:"In attesa di conferma. Se hai già votato, verifica il risultato.",
     filters: ["Tutti", "Disponibili", "In attesa"], search: "Cerca un sito", none: "Nessun sito corrisponde ai filtri.",
     clear: "Mostra tutti", intervals: "Quando puoi ottenere un’altra moneta",
-    title:"Vota per", how:"Premi Vota per ottenere 1 Vote Coin e completa il voto sul sito. Per VTOP100, torna qui dopo aver votato per ricevere la moneta.", site:"sito di voto", sites:"siti di voto",
+    title:"Vota per", site:"sito di voto", sites:"siti di voto",
     rank:"I 10 utenti più attivi",
     home:"Il mio account", voting:"Votazione", newTab:"Apri", checking:"Verifica…", daily:"Un voto al giorno", open:"Vota su",
     loading:"Caricamento delle Vote Coins…", saving:"Preparazione del voto…",
@@ -90,7 +90,7 @@ const copy = {
     support:"Keine Belohnung", vote:"Abstimmen", expired:"Der Link ist abgelaufen. Öffne die Seite erneut, um abzustimmen.", unconfirmed:"Warte auf Bestätigung. Hast du schon abgestimmt? Prüfe das Ergebnis.",
     filters: ["Alle", "Verfügbar", "Wartezeit"], search: "Seiten suchen", none: "Keine passenden Seiten gefunden.",
     clear: "Alle anzeigen", intervals: "Wann du die nächste Münze erhalten kannst",
-    title:"Stimme für", how:"Klicke auf „Abstimmen“, um 1 Vote Coin zu erhalten, und stimme auf der Seite ab. Bei VTOP100 kehrst du nach der Abstimmung hierher zurück, um die Münze zu erhalten.", site:"Abstimmungsseite", sites:"Abstimmungsseiten",
+    title:"Stimme für", site:"Abstimmungsseite", sites:"Abstimmungsseiten",
     rank:"Top 10 nach Stimmen",
     home:"Mein Konto", voting:"Abstimmung", newTab:"Öffnen", checking:"Prüfung…", daily:"Eine Stimme pro Tag", open:"Abstimmen auf",
     loading:"Vote Coins werden geladen…", saving:"Abstimmung wird vorbereitet…",
@@ -188,7 +188,7 @@ const VoteCard = memo(function VoteCard({site,c,queue,pendingArchive,accessToken
 
   return <div className={styles.tile} data-reward={mode === "check" || mode === "callback"} hidden={hidden}>
     <button type="button" data-provider={site.key} data-cooldown={waiting} disabled={waiting || busy || (!ready && loading)}
-      onClick={() => ready ? void start(c,mode === "click" ? pendingArchive ? queue.note : c.saved : c.how) : void refresh()}
+      onClick={() => ready ? void start(c,mode === "click" ? pendingArchive ? queue.note : c.saved : "") : void refresh()}
       aria-label={c.open + " " + site.name + " · " + label}
       aria-describedby={waiting ? "vote-countdown-" + site.key : undefined}>
       {identity}
@@ -268,7 +268,6 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
       <header className={styles.heading}>
         <nav className={styles.breadcrumb} aria-label={c.voting}><Link href="/cuenta">{c.home}</Link><CaretRight size={12}/>{c.voting}</nav>
         <h1 id="vote-directory-title">{c.title} <em>Blackout</em></h1>
-        {!pendingArchive && <p>{c.how}</p>}
       </header>
       <VoteWallet language={language} summary={summary} remaining={remaining} status={statusText}
         busy={wallet.status === "loading"} failed={wallet.status === "unavailable"} onRefresh={refresh}

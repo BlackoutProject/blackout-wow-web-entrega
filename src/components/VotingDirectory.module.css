@@ -20,7 +20,6 @@
 .breadcrumb a,.heading h1 em {color:var(--gold);font-style:normal}
 .breadcrumb a:hover,.bottom a:hover,.rules a:hover {color:#ffe8b6;text-decoration:underline;text-underline-offset:4px}
 .heading h1 {font:650 clamp(32px,3.5vw,52px)/1.16 var(--font-cinzel),Georgia,serif;color:#f9eed8;letter-spacing:-.02em;margin:10px 0}
-.heading p {margin:0;color:#d5dce2;font-size:15px;line-height:1.55;text-wrap:pretty}
 .panel {
   position:relative;padding:16px;border:var(--line);border-radius:12px;
   background:linear-gradient(115deg,#161c23f5,#11161ef2);
@@ -110,7 +109,6 @@
 @media(max-width:900px) {
   .top {grid-template-columns:1fr;gap:16px;margin-bottom:16px}
   .heading h1 {margin:6px 0}
-  .heading p {font-size:14px}
   .filters button {font-size:13px;gap:6px;padding-inline:8px}
   .filters {flex-shrink:0}
   .panel {padding:12px}

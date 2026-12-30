@@ -54,15 +54,18 @@ export function reserveVoteTab(site: Site, c: Labels) {
       open(message: string, credited: boolean, url: string = site.url) {
         if (!reserved()) return false;
         status.textContent = c.opening + " " + site.name + "…";
-        const note = doc.createElement("p");
-        note.textContent = message;
-        note.style.color = credited ? "#b3ead3" : "#f2d4a0";
+        if (message) {
+          const note = doc.createElement("p");
+          note.textContent = message;
+          note.style.color = credited ? "#b3ead3" : "#f2d4a0";
+          panel.append(note);
+        }
         const back = doc.createElement("button");
         back.type = "button";
         back.textContent = c.back;
         back.style.cssText = "display:block;padding:10px 14px;margin:12px 0;border:1px solid #9a8059;border-radius:6px;background:#302b24;color:#f2d4a0;cursor:pointer;font:inherit";
         back.onclick = close;
-        panel.append(note, back);
+        panel.append(back);
         // A navigation that hasn't received a document yet can hang for minutes.
         // This timer belongs to about:blank and goes away on successful navigation.
         popup.setTimeout(() => {
