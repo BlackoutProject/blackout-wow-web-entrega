@@ -17,7 +17,21 @@ async function download(path: string) {
   return response;
 }
 
-async function entry(file: string, signal?: AbortSignal) {
+// Some HD colour variants are referenced by CharSections but absent from
+// the patches. Only substitute the tint, preserving race, sex, style and
+// both halves of each face. An exact match always takes precedence.
+const adjacentTints: Record<string, string> = {
+  "draenei/male/facialhair02_15": "03",
+  "draenei/male/facialhair02_18": "01",
+  "draenei/male/facialhair04_17": "08",
+  "bloodelf/male/bloodelfmaleface18_47": "33",
+  "bloodelf/male/bloodelfmaleface18_45": "33",
+  "bloodelf/female/bloodelffemaleface17_50": "22",
+  "orc/female/orcfemaleface16_30": "19",
+  "scourge/female/scourgefemalenakedpelvisskin00_24": "21",
+};
+
+async function entry(file: string, signal?: AbortSignal, onAlternateTint?: () => void) {
   signal?.throwIfAborted();
   manifest ??= download("index.json").then(response => response.json()).catch(error => {
     manifest = undefined;
@@ -27,6 +41,15 @@ async function entry(file: string, signal?: AbortSignal) {
   signal?.throwIfAborted();
   const key = normalize(file);
   if (Object.hasOwn(index, key)) return index[key];
+  if (key.startsWith("character/") && key.endsWith(".blp")) {
+    const style = key.slice("character/".length, -4).replace(/lower|upper/, "");
+    const tint = adjacentTints[style];
+    const alternate = tint && index[key.slice(0, -6) + tint + ".blp"];
+    if (alternate) {
+      onAlternateTint?.();
+      return alternate;
+    }
+  }
   // The viewer checks the model-specific texture first and then asks for
   // the neutral variant. A few tabards ship with just one torso texture.
   if (/^item\/texturecomponents\/torso(?:upper|lower)texture\/tabard_[^/]+_u\.blp$/.test(key)) {
@@ -51,11 +74,19 @@ export async function hasPreviewAsset(file: string, signal?: AbortSignal) {
   return !!await entry(file, signal);
 }
 
-// Shirts use the two arm and two torso layers. A valid display record can
-// still refer to entirely absent artwork. Empty layers are intentionally blank.
-export async function hasShirtTextures(textures: readonly string[], gender: 0 | 1,
+// ItemDisplayInfo can describe an entire set. Check only the regions the
+// viewer paints for this slot. An empty texture name is intentionally blank.
+const paintRegions: Partial<Record<number, readonly number[]>> = {
+  3: [0, 1, 3, 4], // shirt
+  4: [0, 1, 3, 4], // chest
+  8: [1],          // wrists
+  9: [1, 2],       // gloves
+  18: [3, 4],      // tabard
+};
+
+export async function hasEquipmentTextures(slot: number, textures: readonly string[], gender: 0 | 1,
   slots: readonly {folder: string}[], signal?: AbortSignal) {
-  const layers = [0, 1, 3, 4].filter(i => textures[i]);
+  const layers = (paintRegions[slot] ?? []).filter(i => textures[i]);
   const available = await Promise.all(layers.map(async i => {
     const path = `item/texturecomponents/${slots[i].folder}/${textures[i]}_`;
     return await hasPreviewAsset(path + (gender ? "f" : "m") + ".blp", signal)
@@ -66,8 +97,8 @@ export async function hasShirtTextures(textures: readonly string[], gender: 0 | 
 
 // Share in-flight reads between icons and viewers, even if one of them unmounts.
 // A missing texture variant is a local lookup, never a network round trip.
-export async function readPreviewAsset(file: string, signal?: AbortSignal) {
-  const location = await entry(file, signal);
+export async function readPreviewAsset(file: string, signal?: AbortSignal, onAlternateTint?: () => void) {
+  const location = await entry(file, signal, onAlternateTint);
   if (!location) return null;
   const [id, offset, length] = location;
   let pack = cache.get(id);

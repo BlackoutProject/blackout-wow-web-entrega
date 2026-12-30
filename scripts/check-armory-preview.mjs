@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { profileVisuals } from "../src/lib/armory/profile-visuals.ts";
-import { readPreviewAsset, hasPreviewAsset, hasShirtTextures } from "../src/lib/armory/preview-assets.ts";
+import { readPreviewAsset, hasPreviewAsset, hasEquipmentTextures } from "../src/lib/armory/preview-assets.ts";
 import { includeFeet } from "../src/lib/armory/model-parts.ts";
 import { parseSkin, AssetManager, GameData, ITEM_TEXTURE_SLOTS } from "@roboto_/wotlk-viewer-core";
 
@@ -119,14 +119,49 @@ test("the viewer resolves a weapon reflection followed by a TXAC chunk", async c
   assert.equal(await readPreviewAsset(file + ".other"), null);
 });
 
-test("the equipped shirt has textures when the cosmetic shirt is absent from the client", async context => {
+test("HD texture fallbacks retain both halves of a face and prefer exact colours", async context => {
+  context.mock.method(globalThis, "fetch", async url => new Response(readFileSync("public" + url)));
+  const pairs = [
+    ["draenei/male/facial*hair02", "15", "03"],
+    ["draenei/male/facial*hair02", "18", "01"],
+    ["draenei/male/facial*hair04", "17", "08"],
+    ["bloodelf/male/bloodelfmaleface*18", "47", "33"],
+    ["bloodelf/male/bloodelfmaleface*18", "45", "33"],
+    ["bloodelf/female/bloodelffemaleface*17", "50", "22"],
+    ["orc/female/orcfemaleface*16", "30", "19"],
+    ["scourge/female/scourgefemalenakedpelvisskin00", "24", "21"],
+  ];
+  const index = JSON.parse(readFileSync("public/armory-v1/index.json"));
+  for (const [style, color, alternate] of pairs) {
+    for (const half of style.includes("*") ? ["upper", "lower"] : [""]) {
+      const base = "character/" + style.replace("*", half) + "_";
+      const requested = base + color + ".blp";
+      const expected = Object.hasOwn(index, requested) ? requested : base + alternate + ".blp";
+      let substituted = false;
+      const data = await readPreviewAsset(requested, undefined, () => { substituted = true; });
+      assert.ok(data, requested);
+      assert.equal(substituted, requested !== expected);
+      assert.deepEqual(data, await readPreviewAsset(expected, undefined, () => assert.fail(expected)));
+    }
+  }
+  assert.equal(await readPreviewAsset("character/human/male/bloodelfmalefaceupper18_47.blp"), null);
+});
+
+test("shirts, gloves and bracers retain the original piece when cosmetic layers are absent", async context => {
   context.mock.method(globalThis, "fetch", async url => new Response(readFileSync("public" + url)));
   const data = new GameData(new AssetManager({readFile:readPreviewAsset}));
   const displays = await data.itemDisplayInfo();
   for(const gender of [0,1]){
-    assert.equal(await hasShirtTextures(displays.get(3291).textures,gender,ITEM_TEXTURE_SLOTS),false);
-    assert.equal(await hasShirtTextures(displays.get(21842).textures,gender,ITEM_TEXTURE_SLOTS),true);
-    assert.equal(await hasShirtTextures([],gender,ITEM_TEXTURE_SLOTS),true);
+    const available = (slot, id) => hasEquipmentTextures(slot, displays.get(id).textures, gender, ITEM_TEXTURE_SLOTS);
+    assert.equal(await available(3,3291),false);
+    assert.equal(await available(3,21842),true);
+    assert.equal(await hasEquipmentTextures(3,[],gender,ITEM_TEXTURE_SLOTS),true);
+    assert.equal(await available(8,182712),false);
+    assert.equal(await available(8,65296),true);
+    assert.equal(await available(9,181512),false);
+    assert.equal(await available(9,179199),false);
+    assert.equal(await available(9,64694),true);
+    assert.equal(await hasEquipmentTextures(8,["","", "unrelated_hand_texture"],gender,ITEM_TEXTURE_SLOTS),true);
   }
 });
 
