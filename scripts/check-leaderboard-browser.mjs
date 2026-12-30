@@ -16,7 +16,7 @@ try {
     const c = rankingCopy[lang];
     const context = await browser.newContext({ viewport: {width, height: 900}, serviceWorkers: "block" });
     await context.addCookies([{ name: "lang", value: lang, url: base }]);
-    let restored = false, calls = 0, players = 0;
+    let restored = false, calls = 0, players = 0, checkOtherBoards = false;
     await context.route("**/*", route => {
       const req = route.request(), target = new URL(req.url());
       if (target.pathname === "/api/v1/me/game-account") {
@@ -24,7 +24,9 @@ try {
       }
       if (target.pathname === "/api/rankings") {
         assert.equal(req.headers().authorization, undefined);
-        assert.equal(target.searchParams.get("category"), "votes");
+        const metric = target.searchParams.get("category");
+        if (!checkOtherBoards) assert.equal(metric, "votes");
+        assert.ok(!target.searchParams.has("lang"));
         if (++calls === 1) return route.fulfill({ status: 503, json: {code: "temporarily_unavailable"} });
         const total = target.searchParams.get("scope") === "total";
         const fetchedAt = new Date().toISOString();
@@ -33,10 +35,12 @@ try {
           rank: i+1, name: "Player" + i, score: String((total ? restored ? 99 : 77 : 13) - i)
         }));
         return route.fulfill({ json: {
-          metric: "votes", month, months: [month], coverage: total ? "lifetime" : "account_clicks",
-          groupBy: "account", voteBasis: players === 10 ? "credits" : undefined,
-          state: restored ? "ready" : "partial", voteArchivePending: !restored,
-          voteCoverageStart: restored ? undefined : month + "-01T08:11:35Z",
+          metric, month, months: [month, "2026-11"],
+          coverage: total ? "lifetime" : metric === "votes" ? "account_clicks" : metric === "playtime" ? "account_hours" : "verified_counts",
+          groupBy: ["votes", "playtime"].includes(metric) ? "account" : undefined,
+          voteBasis: metric === "votes" && players === 10 ? "credits" : undefined,
+          state: restored ? "ready" : "partial", voteArchivePending: metric === "votes" && !restored,
+          voteCoverageStart: restored || metric !== "votes" ? undefined : month + "-01T08:11:35Z",
           trackingSince: null, lastRecordedAt: null, fetchedAt, entries
         }});
       }
@@ -56,14 +60,23 @@ try {
       await page.waitForFunction(() => document.querySelectorAll("section[aria-labelledby=ranking-heading]").length === 1);
       assert.ok(!(await board.textContent()).includes("{date}"));
     };
-    await page.goto(url, {waitUntil:"domcontentloaded"});
+    const checkHeading = async metric => {
+      const header = board.locator("header");
+      assert.equal((await header.locator("h2").textContent()).trim(), c.top + " · " + c.categories[metric]);
+      assert.equal(await header.locator("p, h2 ~ span").count(), 0);
+      assert.equal(await board.locator("details[open]").count(), 0);
+      assert.ok(!(await board.innerText()).includes(c.creditsRule));
+      assert.equal(new URL(page.url()).searchParams.get("lang"),lang);
+      await check();
+    };
+    await page.goto(url+"&lang="+lang, {waitUntil:"domcontentloaded"});
     const rows = board.locator("ol[data-metric=votes] li");
     const monthly = board.getByRole("button",{name:c.thisMonth,exact:true});
     const lifetime = board.getByRole("button",{name:c.total,exact:true});
     await board.getByText(c.noRecentVotes,{exact:true}).waitFor();
     assert.equal(await monthly.getAttribute("aria-pressed"),"true");
     assert.equal(await rows.count(),0);
-    await board.getByText(c.descriptions.votes,{exact:true}).waitFor();
+    await checkHeading("votes");
     await board.locator("a[href='/votar']").waitFor();
     assert.equal(calls,2);
     await check();
@@ -82,11 +95,11 @@ try {
     await rows.nth(9).getByText("Player9",{exact:true}).waitFor();
     assert.equal(await rows.count(),10);
     await rows.first().getByText("13",{exact:true}).waitFor();
-    await board.getByText(c.creditsMonth,{exact:true}).waitFor();
-    await board.getByText(c.creditsPlayers,{exact:true}).waitFor();
-    await board.getByText(c.creditsRestored,{exact:true}).waitFor();
+    await checkHeading("votes");
+    assert.equal(await board.locator("ol li").first().getByText(c.account,{exact:true}).count(),0);
     await board.getByText(c.calculation,{exact:true}).click();
     await board.getByText(c.creditsRule,{exact:true}).waitFor();
+    await board.getByText(c.partialMonth,{exact:true}).waitFor();
     await board.getByText(c.calculation,{exact:true}).click();
     const top = await rows.allTextContents();
     await check();
@@ -101,14 +114,18 @@ try {
     await rows.first().getByText("77",{exact:true}).waitFor();
     assert.equal(await lifetime.getAttribute("aria-pressed"),"true");
     assert.equal(new URL(page.url()).searchParams.get("scope"),"total");
-    await board.getByText(c.creditsTotal,{exact:true}).waitFor();
+    await checkHeading("votes");
+    await board.getByText(c.calculation,{exact:true}).click();
+    await board.getByText(c.partialTotal,{exact:true}).waitFor();
+    await board.getByText(c.calculation,{exact:true}).click();
     assert.ok((await rows.first().textContent()).includes("Vote Coins"));
     await check();
     restored = true;
     await board.getByRole("button",{name:c.refresh,exact:true}).click();
     await rows.first().getByText("99",{exact:true}).waitFor();
     assert.ok((await rows.first().textContent()).includes("Vote Coins"));
-    await board.getByText(c.creditsTotal,{exact:true}).waitFor();
+    await checkHeading("votes");
+    assert.equal(await board.getByText(c.partialTotal,{exact:true}).count(),0);
     await check();
     await monthly.click();
     await rows.first().getByText("13",{exact:true}).waitFor();
@@ -116,6 +133,31 @@ try {
     assert.equal(await monthly.getAttribute("aria-pressed"),"true");
     assert.deepEqual(await rows.allTextContents(),top);
     await check();
+    checkOtherBoards = true;
+    restored = false;
+    for (const metric of ["creatures","pvp","playtime"]) {
+      await page.getByRole("group",{name:c.title,exact:true}).getByRole("button",{name:c.categories[metric],exact:true}).click();
+      const last = board.locator('ol[data-metric="'+metric+'"] li').nth(9);
+      await last.waitFor();
+      await checkHeading(metric);
+      await lifetime.click();
+      await last.waitFor();
+      await checkHeading(metric);
+      await monthly.click();
+      await last.waitFor();
+      await checkHeading(metric);
+      await board.getByText(c.calculation,{exact:true}).click();
+      const rule = metric === "pvp" ? c.honorDetail : metric === "playtime" ? c.hoursNote : c.creaturesDetail;
+      await board.getByText(rule,{exact:true}).waitFor();
+      await board.getByText(c.records,{exact:true}).click();
+      await board.getByText(c.rules,{exact:true}).waitFor();
+      await check();
+    }
+    await board.locator('button[aria-haspopup="listbox"]').click();
+    await page.getByRole("option").last().click();
+    await board.locator('ol[data-metric="playtime"] li').nth(9).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("month"),"2026-11");
+    await checkHeading("playtime");
     await context.close();
     console.log(lang, width, "OK");
   }
