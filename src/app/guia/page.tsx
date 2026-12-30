@@ -1,3 +1,4 @@
+import { PublicSchema } from "@/components/PublicSchema";
 import { RealmGuide } from "@/components/RealmGuide";
 import { localizedPageMetadata } from "@/lib/page-metadata";
 
@@ -10,5 +11,5 @@ export function generateMetadata() {
 }
 
 export default function Page() {
-  return <RealmGuide/>;
+  return <><PublicSchema path="/guia"/><RealmGuide/></>;
 }

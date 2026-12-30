@@ -1,3 +1,4 @@
+import { PublicSchema } from "@/components/PublicSchema";
 import TermsContent from '@/components/TermsContent';
 import { localizedPageMetadata } from "@/lib/page-metadata";
 export function generateMetadata() { return localizedPageMetadata({
@@ -11,4 +12,4 @@ export function generateMetadata() { return localizedPageMetadata({
     "términos Blackout WoW",
   ],
 }); }
-export default function Page(){return <TermsContent/>;}
+export default function Page(){return <><PublicSchema path="/terminos-y-condiciones"/><TermsContent/></>;}

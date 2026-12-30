@@ -41,79 +41,79 @@ export const metadataTranslations = {
   },
   "/": {
     "en": {
-      "title": "Blackout-WoW | WoW 3.3.5a Custom 255 · PvE & PvP",
-      "description": "Level 255 WoW 3.3.5a: 3 custom classes, 35 raids, including 19 custom raids, and over 30 custom maps. Fast leveling, high stats and T1–T35 PvE/PvP progression."
+      "title": "Blackout-WoW | Level 255 WoW Private Server · WotLK 3.3.5a",
+      "description": "Play on Blackout-WoW, a custom level 255 WotLK 3.3.5a server. Progress from T1 to T35 across 35 raids or take your team into PvP arenas and battlegrounds."
     },
     "pt": {
-      "title": "Blackout-WoW | WoW 3.3.5a Custom 255 · PvE e PvP",
-      "description": "WoW 3.3.5a nível 255: 3 classes custom, 35 raids, sendo 19 custom, e mais de 30 mapas custom. Subida de nível rápida, atributos altos e progressão PvE/PvP T1–T35."
+      "title": "Blackout-WoW | Servidor de WoW nível 255 · WotLK 3.3.5a",
+      "description": "Chegue ao nível 255 no Blackout-WoW, servidor privado de WoW WotLK 3.3.5a. Avance do T1 ao T35 em 35 raides e dispute arenas e campos de batalha."
     },
     ru: {
-      "title": "Blackout-WoW | WoW 3.3.5a Custom 255 · PvE & PvP",
-      "description": "WoW 3.3.5a до 255-го уровня. 3 новых класса, 35 рейдов, включая 19 авторских, и более 30 новых карт. Быстрая прокачка, высокие характеристики и экипировка T1–T35 для PvE и PvP."
+      "title": "Blackout-WoW | Сервер WoW 255 уровня · WotLK 3.3.5a",
+      "description": "Играй на сервере Blackout-WoW с максимальным уровнем 255. В WotLK 3.3.5a тебя ждут 35 рейдов, комплекты от T1 до T35, арены и поля боя."
     },
     it: {
-      "title": "Blackout-WoW | WoW 3.3.5a Custom 255 · PvE & PvP",
-      "description": "WoW 3.3.5a fino al livello 255 con 3 classi aggiuntive, 35 incursioni di cui 19 personalizzate e oltre 30 mappe inedite. Progressione rapida, statistiche elevate e set T1–T35 per PvE e PvP."
+      "title": "Blackout-WoW | Server WoW livello 255 · WotLK 3.3.5a",
+      "description": "Gioca su Blackout-WoW, server privato WotLK 3.3.5a di livello 255. Avanza dal T1 al T35 in 35 incursioni o sfida altri giocatori in arena e nei campi di battaglia."
     },
     de: {
-      "title": "Blackout-WoW | WoW 3.3.5a Custom 255 · PvE & PvP",
-      "description": "WoW 3.3.5a bis Stufe 255 mit 3 neuen Klassen, 35 Raids, davon 19 eigene, und über 30 eigenen Karten. Schneller Aufstieg, hohe Werte und T1–T35 im PvE und PvP."
+      "title": "Blackout-WoW | WoW-Privatserver Level 255 · WotLK 3.3.5a",
+      "description": "Erreiche Level 255 auf Blackout-WoW, einem WoW-Privatserver für WotLK 3.3.5a. Kämpfe dich in 35 Raids von T1 bis T35 oder tritt im PvP gegen andere an."
     },
     fr: {
-      "title": "Blackout-WoW | WoW 3.3.5a personnalisé 255 · JcE et JcJ",
-      "description": "WoW 3.3.5a niveau 255 : 3 classes supplémentaires, 35 raids dont 19 personnalisés et plus de 30 cartes inédites. Progression rapide, caractéristiques élevées et paliers T1 à T35 en JcE et JcJ."
+      "title": "Blackout-WoW | Serveur privé WoW niveau 255 · WotLK 3.3.5a",
+      "description": "Atteins le niveau 255 sur Blackout-WoW, serveur privé WotLK 3.3.5a. Progresse du T1 au T35 dans 35 raids et affronte tes rivaux en arène ou en champ de bataille."
     }
   },
   "/servidor": {
     "en": {
-      "title": "Custom WoW WotLK 3.3.5a server",
-      "description": "Explore Blackout 255: Evoker, Demon Hunter, Monk and custom spells for the original WotLK classes. 35 raids, including 19 custom raids, over 30 custom maps and T1–T35 progression."
+      "title": "Level 255 classes, raids and PvP",
+      "description": "Play an Evoker, Demon Hunter or Monk in WotLK. Explore 19 custom raids, over 30 custom maps and T1–T35 gear progression on Blackout-WoW."
     },
     "pt": {
-      "title": "Servidor WoW WotLK 3.3.5a custom",
-      "description": "Conheça o Blackout 255: Conjurante, Caçador de Demônios, Monge e feitiços personalizados para as classes originais de WotLK. 35 raids, sendo 19 custom, mais de 30 mapas custom e progressão T1–T35."
+      "title": "Classes, raides e PvP no nível 255",
+      "description": "Jogue de Conjurante, Caçador de Demônios ou Monge em WotLK. Conheça 19 raides exclusivas, mais de 30 mapas personalizados e os conjuntos do T1 ao T35."
     },
     ru: {
-      "title": "Игровой сервер WoW WotLK 3.3.5a",
-      "description": "В Blackout 255 доступны Пробудитель, Охотник на демонов и Монах, особые заклинания для оригинальных классов WotLK, 35 рейдов, включая 19 авторских, более 30 новых карт и экипировка T1–T35."
+      "title": "Классы, рейды и PvP на 255-м уровне",
+      "description": "Пробудитель, Охотник на демонов и Монах в WotLK. Изучи 19 авторских рейдов, более 30 новых карт и комплекты экипировки от T1 до T35."
     },
     it: {
-      "title": "Server personalizzato WoW WotLK 3.3.5a",
-      "description": "Scopri Blackout 255 con Evocatore, Cacciatore di Demoni, Monaco e incantesimi personalizzati per le classi originali di WotLK. 35 incursioni, di cui 19 personalizzate, oltre 30 mappe inedite e set T1–T35."
+      "title": "Classi, incursioni e PvP al livello 255",
+      "description": "Prova Evocatore, Cacciatore di Demoni e Monaco in WotLK. Scopri 19 incursioni esclusive, oltre 30 mappe personalizzate e i set dal T1 al T35."
     },
     de: {
-      "title": "WoW WotLK 3.3.5a mit eigenen Inhalten",
-      "description": "Entdecke Blackout 255 mit Rufer, Dämonenjäger, Mönch und individuellen Zaubern für die ursprünglichen WotLK-Klassen. 35 Raids, davon 19 eigene, über 30 eigene Karten und Ausrüstung von T1 bis T35."
+      "title": "Klassen, Raids und PvP auf Level 255",
+      "description": "Spiele Rufer, Dämonenjäger oder Mönch in WotLK. Entdecke 19 eigene Raids, über 30 neue Karten und die Ausrüstungssets von T1 bis T35."
     },
     fr: {
-      "title": "Serveur WoW WotLK 3.3.5a personnalisé",
-      "description": "Découvre Blackout 255 : évocateur, chasseur de démons, moine et sorts personnalisés pour les classes de WotLK. 35 raids dont 19 personnalisés, plus de 30 cartes inédites et progression du T1 au T35."
+      "title": "Classes, raids et JcJ au niveau 255",
+      "description": "Joue un Évocateur, un Chasseur de démons ou un Moine sur WotLK. Explore 19 raids exclusifs, plus de 30 cartes inédites et les ensembles du T1 au T35."
     }
   },
   "/como-conectarme": {
     "en": {
-      "title": "How to connect",
+      "title": "Download WoW 3.3.5a and connect to Blackout",
       "description": "Join Blackout-WoW on WoW 3.3.5a: create your account, install the client, required patches, WoW.exe, AIO and Druid C Fix, and configure your realmlist."
     },
     "pt": {
-      "title": "Como conectar",
+      "title": "Baixar WoW 3.3.5a e acessar o servidor",
       "description": "Jogue no Blackout-WoW com WoW 3.3.5a: crie sua conta, instale o cliente, os patches obrigatórios, WoW.exe, AIO e Druid C Fix e configure o realmlist."
     },
     ru: {
-      "title": "Как играть",
+      "title": "Скачать WoW 3.3.5a и подключиться к серверу",
       "description": "Создай аккаунт Blackout-WoW, установи клиент WoW 3.3.5a, нужные патчи, WoW.exe, AIO и Druid C Fix и настрой realmlist."
     },
     it: {
-      "title": "Come giocare",
+      "title": "Scaricare WoW 3.3.5a e accedere al server",
       "description": "Crea un account Blackout-WoW, installa il client WoW 3.3.5a, le patch richieste, WoW.exe, AIO e Druid C Fix e configura il realmlist."
     },
     de: {
-      "title": "Spielstart",
+      "title": "WoW 3.3.5a herunterladen und verbinden",
       "description": "Erstelle dein Blackout-WoW-Konto, installiere den WoW-Client 3.3.5a, die nötigen Patches, WoW.exe, AIO und Druid C Fix und richte die Realmlist ein."
     },
     fr: {
-      "title": "Comment jouer",
+      "title": "Télécharger WoW 3.3.5a et rejoindre le serveur",
       "description": "Rejoins Blackout-WoW sur WoW 3.3.5a. Crée ton compte, installe le client, les correctifs, WoW.exe, AIO et Druid C Fix puis configure ton fichier realmlist."
     }
   },

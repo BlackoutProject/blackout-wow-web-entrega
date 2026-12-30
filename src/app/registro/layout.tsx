@@ -1,3 +1,4 @@
+import { PublicSchema } from "@/components/PublicSchema";
 import { localizedPageMetadata } from "@/lib/page-metadata";
 
 export function generateMetadata() { return localizedPageMetadata({
@@ -15,5 +16,5 @@ export function generateMetadata() { return localizedPageMetadata({
 export default function RegisterLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return <><PublicSchema path="/registro"/>{children}</>;
 }

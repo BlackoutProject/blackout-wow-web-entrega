@@ -1,3 +1,4 @@
+import { PublicSchema } from "@/components/PublicSchema";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { rankingPath, utcMonth } from "@/lib/rankings/protocol";
@@ -15,5 +16,5 @@ export default async function Page({ searchParams }: PageProps<"/armeria/clasifi
     const archive = typeof month === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(month) && month < current;
     redirect(rankingPath("creatures", archive ? month : current, current));
   }
-  return <Suspense fallback={<div style={{ minHeight: "70vh" }}/>}><MonthlyLeaderboards serverTime={now.toISOString()}/></Suspense>;
+  return <><PublicSchema path="/armeria/clasificaciones"/><Suspense fallback={<div style={{ minHeight: "70vh" }}/>}><MonthlyLeaderboards serverTime={now.toISOString()}/></Suspense></>;
 }

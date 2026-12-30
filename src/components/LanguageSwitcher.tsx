@@ -2,7 +2,8 @@
 import {useEffect, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {useRouter} from "next/navigation";
-import {type AppLanguage, languageCookieName, isSupportedLanguage, supportedLngs, languageNames, languageTag} from "@/i18n/settings";
+import { isPublicPath } from "@/i18n/public-paths";
+import {type AppLanguage, rememberLanguage, defaultLng, isSupportedLanguage, supportedLngs, languageNames, languageTag} from "@/i18n/settings";
 
 const labels = {
   es: "Cambiar idioma", en: "Change language", pt: "Alterar idioma",
@@ -38,10 +39,15 @@ export function LanguageSwitcher({menuId="language-options"}:{menuId?:string}) {
   const choose=(code:AppLanguage)=>{
     setOpen(false);trigger.current?.focus({preventScroll:true});
     if(code===language)return;
-    document.cookie=`${languageCookieName}=${code}; path=/; max-age=31536000; samesite=lax`;
+    rememberLanguage(code);
     void i18n.changeLanguage(code);
     // Preserve native section links when the server refreshes translated metadata.
-    window.history.replaceState(null,"",window.location.href);
+    const url = new URL(window.location.href);
+    if (isPublicPath(url.pathname)) {
+      if (code === defaultLng) url.searchParams.delete("lang");
+      else url.searchParams.set("lang", code);
+    }
+    window.history.replaceState(null, "", url.href);
     router.refresh();
   };
   const focusItem=(index:number)=>root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')[index]?.focus();

@@ -1,9 +1,10 @@
+import { PublicSchema } from "@/components/PublicSchema";
 import ConnectContent from '@/components/ConnectContent';
 import { localizedPageMetadata } from "@/lib/page-metadata";
 export function generateMetadata() { return localizedPageMetadata({
-  title: "Cómo conectarme al servidor",
+  title: "Descargar WoW 3.3.5a y conectar al servidor",
   description:
-    "Juega en Blackout-WoW con WoW 3.3.5a: crea tu cuenta, prepara el cliente e instala los parches, WoW.exe y los addons obligatorios AIO y Druid C Fix.",
+    "Crea tu cuenta en Blackout-WoW, descarga el cliente WoW 3.3.5a en español o inglés e instala los parches y complementos para jugar en el servidor.",
   pathname: "/como-conectarme",
   keywords: [
     "realmlist Blackout WoW",
@@ -11,4 +12,4 @@ export function generateMetadata() { return localizedPageMetadata({
     "cliente WotLK private server",
   ],
 }); }
-export default function Page(){return <ConnectContent/>;}
+export default function Page(){return <><PublicSchema path="/como-conectarme"/><ConnectContent/></>;}

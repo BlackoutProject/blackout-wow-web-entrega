@@ -21,3 +21,7 @@ export function resolveAppLanguage(value: string | null | undefined): AppLanguag
   const code = value?.toLowerCase().split("-")[0];
   return isSupportedLanguage(code) ? code : defaultLng;
 }
+
+export function rememberLanguage(language: AppLanguage) {
+  document.cookie = `${languageCookieName}=${language}; path=/; max-age=31536000; samesite=lax`;
+}
