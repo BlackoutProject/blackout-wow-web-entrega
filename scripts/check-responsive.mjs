@@ -254,7 +254,11 @@ try {
               await page.waitForURL(url=>url.searchParams.get("search")==="Druid"&&!url.searchParams.has("page"));
               await row.waitFor();
               if(await input.inputValue()!=="Druid")throw Error("Page change overwrote search");
-              report.flows.push([lang,name,390,"pasted name + visible result + partial search + profile return + clear + rapid pagination"]);
+              await page.locator('.site-footer a[href="/armeria"]').first().tap();
+              await page.waitForURL(base+"/armeria");
+              await page.waitForFunction(()=>document.querySelector("#armory-name")?.value==="" &&
+                document.querySelectorAll("#armory-results li").length>1);
+              report.flows.push([lang,name,390,"pasted name + visible result + partial search + profile return + clear + rapid pagination + reset"]);
             }
             if(name==="servidor"){
               const sections=page.locator(".page-section-mobile select");

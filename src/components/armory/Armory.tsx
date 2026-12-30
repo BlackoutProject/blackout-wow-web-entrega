@@ -102,6 +102,11 @@ export function ArmoryDirectory() {
   const { copy, language, number } = useCopy();
   const route = useSearchParams();
   const locationQuery = useSyncExternalStore(subscribeToDirectory, browserQuery, () => route.toString());
+  // Next links on this same page commit the browser URL after render, without
+  // firing popstate (for example, clicking Armory in the site navigation).
+  useEffect(() => {
+    window.dispatchEvent(new Event(directoryChanged));
+  }, [route]);
   const params = new URLSearchParams(locationQuery);
   const search = normalizeArmoryName(params.get("search") || ""), page = params.get("page") || "1";
   const filter = directoryQuery(search, page);
