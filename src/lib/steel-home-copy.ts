@@ -66,4 +66,15 @@ export const steelHomeCopy = {
     characterTitle: "Vorlagen und\nSammlungen.",
     characterText: "Verändere deine Ausrüstung optisch und sammle Reit- und Haustiere. Neben den WotLK-Völkern gibt es 16 weitere Erscheinungsbilder.",
   },
+  fr: {
+    summary: "WoW 3.3.5a · JcE et JcJ",
+    worldTitle: "Maîtrise le JcE.\nDomine le JcJ.",
+    classesTitle: "Classes et sorts\nsur mesure.",
+    classesText: "Incarne un évocateur, un chasseur de démons ou un moine. Les classes d’origine de WotLK disposent aussi de sorts personnalisés.",
+    systemsTitle: "Paragon et\npasse de combat.",
+    systemsText: "Débloque les bonus passifs de Paragon, accomplis les objectifs du passe de combat et personnalise tes formes de druide.",
+    actions: ["Voir les classes", "Explorer les systèmes", "Voir les apparences"],
+    characterTitle: "Apparences et\ncollections.",
+    characterText: "Personnalise ton équipement et collectionne montures et mascottes. Découvre 16 apparences raciales en plus des options d’origine de WotLK.",
+  },
 };

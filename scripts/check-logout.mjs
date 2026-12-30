@@ -72,7 +72,7 @@ const { LogoutButton: GuestButton } = await load('src/components/LogoutButton.ts
   'react-i18next': { useTranslation: () => ({ t: () => '' }) },
 });
 assert.equal(GuestButton(), null);
-console.log('PASS: logout clears access/refresh tokens and role before returning to login; ES/EN/PT-BR/RU/IT/DE labels and guest visibility verified with a synthetic session.');
+console.log('PASS: logout clears access/refresh tokens and role before returning to login; ES/EN/PT-BR/RU/IT/DE/FR labels and guest visibility verified with a synthetic session.');
 
 // Exercise the real provider with synthetic API responses. No network calls.
 const {loginFields}=await load('src/lib/account-access.ts');
@@ -196,7 +196,7 @@ for (const lang of languages) {
   assert.ok(temp.includes(c.temporary) && temp.includes(c.until) && temp.includes('UTC'));
   assert.ok(!htmlFor({vipLevel:3}).includes(c.plus));
 }
-console.log('PASS: VIP status, bans and private account details in ES/EN/PT-BR/RU/IT/DE.');
+console.log('PASS: VIP status, bans and private account details in ES/EN/PT-BR/RU/IT/DE/FR.');
 const navigationMocks = {
   ...componentMocks,
   '@/lib/use-interface-copy': { useInterfaceCopy: () => text => text },
@@ -271,4 +271,4 @@ for (language of languages) {
   assert.ok(!text.includes(resources[language].translation.account.navPurchases), 'Purchase history must not render');
   assert.ok(text.includes(resources[language].translation.account.navAccountInfo) && text.includes(resources[language].translation.account.navSecurity.replaceAll('&', '&amp;')), 'Account information and security remain available');
 }
-console.log('PASS: account showroom link, loading/loaded account states and guest visibility verified in ES/EN/PT-BR/RU/IT/DE; no store, donation balance, redemption or purchase history.');
+console.log('PASS: account showroom link, loading/loaded account states and guest visibility verified in ES/EN/PT-BR/RU/IT/DE/FR; no store, donation balance, redemption or purchase history.');

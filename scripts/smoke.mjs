@@ -163,7 +163,7 @@ for(const [lang,phrases] of Object.entries(policyChecks)){
 }
 console.log('PASS: seven rule categories and sanctions in ES/EN/PT; mandatory patches and both installation paths');
 
-const languages={es:'Desata el caos',en:'Unleash chaos',pt:'Liberte o caos',ru:'Пробуди хаос',it:'Scatena il caos',de:'Entfessle das Chaos'};
+const languages={es:'Desata el caos',en:'Unleash chaos',pt:'Liberte o caos',ru:'Пробуди хаос',it:'Scatena il caos',de:'Entfessle das Chaos',fr:'Déchaîne le chaos'};
 await Promise.all(Array.from({length:2},()=>Object.entries(languages)).flat().map(async([lang,label])=>{
   const response=await fetch(base+'/',{headers:{cookie:'lang='+lang},signal:AbortSignal.timeout(60000)});
   const html=await response.text();
@@ -171,7 +171,7 @@ await Promise.all(Array.from({length:2},()=>Object.entries(languages)).flat().ma
   const heading=html.match(/<h1\b[^>]*id="hero-title"[^>]*>([\s\S]*?)<\/h1>/)?.[1];
   assert.equal(heading?.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(),label,'Unexpected homepage slogan: '+lang);
 }));
-console.log('PASS: 12 concurrent requests return the correct homepage slogan across all six locales');
+console.log('PASS: 14 concurrent requests return the correct homepage slogan across all seven locales');
 const assets=new Set();
 for(const html of pages.values())for(const match of html.matchAll(/(?:src|poster|href)="([^"]+)"/g)){
   const path=match[1];
@@ -197,11 +197,11 @@ for(let start=0;start<array.length;start+=8){
  for(const result of results)if(result.status==='rejected')throw result.reason;
 }
 console.log('PASS: '+assets.size+' referenced local assets respond, including all 3 videos');
-for (const [lang, heading] of Object.entries({es:'Este portal no lleva a ningún lugar.',en:'This portal leads nowhere.',pt:'Este portal não leva a lugar algum.'})) {
+for (const [lang, heading] of Object.entries({es:'Este portal no lleva a ningún lugar.',en:'This portal leads nowhere.',pt:'Este portal não leva a lugar algum.',fr:'Ce portail ne mène nulle part.'})) {
   const missing=await fetch(base+'/__blackout_missing_page__',{headers:{cookie:'lang='+lang}});
   assert.equal(missing.status,404);
   const html=await missing.text();
   assert.ok(html.includes(heading), '404 page must match the selected language: '+lang);
   assert.ok(html.includes('id="recovery-title"') && html.includes('href="/"'), '404 must provide a branded recovery route');
 }
-console.log('PASS: branded 404 pages with recovery links in ES/EN/PT');
+console.log('PASS: branded 404 pages with recovery links in ES/EN/PT/FR');

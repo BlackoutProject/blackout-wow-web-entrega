@@ -50,6 +50,13 @@ const copy = {
     downloads: ["Downloads", "Client, Patches und Einrichtung"],
     commands: ["Befehle", "Kopieren und im Spielchat einfügen"],
   },
+  fr: {
+    label: "Accès rapide",
+    account: ["Ton compte", "Connecte-toi pour voir tes personnages"],
+    vote: ["Vote pour Blackout", "Voir les sites de vote disponibles"],
+    downloads: ["Téléchargements", "Client, correctifs et installation"],
+    commands: ["Commandes", "À copier dans le chat du jeu"],
+  },
 } as const;
 
 export function HomePortal() {

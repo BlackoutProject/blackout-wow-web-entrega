@@ -304,5 +304,56 @@ export const homeOverviewCopy = {
     ],
     "systemsTitle": "Mehr Möglichkeiten für deinen Charakter.",
     "characterTitle": "Eigene Designs und visuelle Effekte."
+  },
+  fr: {
+    "trailerTag": "Bande-annonce officielle",
+    "trailerTitle": "Blackout en action",
+    "trailerLabel": "Bande-annonce officielle de Blackout-WoW",
+    "trailerPlay": "Voir la bande-annonce",
+    "trailerClose": "Fermer la vidéo",
+    "watchOnYouTube": "Regarder sur YouTube",
+    "overviewTag": "DÉCOUVRE BLACKOUT",
+    "overviewTitle": "Classes, raids et systèmes\nsur mesure.",
+    "overviewIntro": "Rassemble ta guilde pour affronter les boss du royaume ou mets ton équipe à l’épreuve dans l’arène.",
+    "pveTitle": "Raids et\nboss mondiaux.",
+    "pvpTitle": "Arènes et\nchamps de bataille.",
+    "pveText": "Affronte plus de 45 boss mondiaux et pars à la conquête de raids inédits avec ta guilde.",
+    "pveFacts": ["Raids au total", "Raids personnalisés", "Cartes personnalisées"],
+    "customRaidsNote": "Compris dans les 35 raids",
+    "pveLink": "EXPLORER LE JCE",
+    "pvpLink": "DÉCOUVRIR LE JCJ",
+    "pvpText": "Gravis les échelons du classement JcJ. Affronte tes adversaires en arène et sur des champs de bataille revisités avec des classes équilibrées pour le niveau 255.",
+    "detailsTitle": "Blackout en détail.",
+    "detailsText": "Consulte le guide du serveur pour découvrir les classes, les sorts, la progression, le JcE, le JcJ et les options de personnalisation avant de te lancer.",
+    "detailsLink": "DÉCOUVRIR LE SERVEUR",
+    "highlights": [
+      {
+        "title": "3 classes\nsupplémentaires.",
+        "text": "Maîtrise la magie de l’évocateur, l’énergie gangrenée du chasseur de démons ou les arts martiaux du moine. Les classes d’origine de WotLK disposent aussi de sorts personnalisés.",
+        "href": "/servidor#clases"
+      },
+      {
+        "title": "Systèmes\nsur mesure.",
+        "text": "Améliore tes caractéristiques avec Paragon, accomplis les objectifs du passe de combat et personnalise ton équipement et tes formes de druide. Accède aux systèmes de Blackout en jeu avec AIO.",
+        "href": "/servidor#sistemas"
+      },
+      {
+        "title": "Ton personnage.\nTon style.",
+        "text": "Personnalise les races d’origine de WotLK et découvre les objets de transformation qui te permettent d’adopter 16 apparences, dont celle des Pandarens.",
+        "href": "/servidor#razas-y-morphs"
+      }
+    ],
+    "serverNavigation": "Explorer le serveur",
+    "serverSections": [
+      "Classes supplémentaires",
+      "Sorts personnalisés",
+      "Progression",
+      "JcE et JcJ",
+      "Systèmes",
+      "Personnalisation",
+      "Avant de commencer"
+    ],
+    "systemsTitle": "Plus de choix pour ton personnage.",
+    "characterTitle": "Apparences et effets visuels personnalisés."
   }
 };

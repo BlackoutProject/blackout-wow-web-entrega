@@ -16,6 +16,7 @@ const awardCopy = {
   en: { gift: "Gift from Blackout", opening: "Opening balance" },
   pt: { gift: "Presente do Blackout", opening: "Saldo inicial" },
   de: { gift: "Geschenk von Blackout", opening: "Startguthaben" },
+  fr: { gift: "Cadeau de Blackout", opening: "Solde initial" },
   it: { gift: "Regalo di Blackout", opening: "Saldo iniziale" },
   ru: { gift: "Подарок от Blackout", opening: "Начальный баланс" },
 };

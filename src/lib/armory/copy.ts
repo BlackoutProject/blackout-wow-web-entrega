@@ -43,6 +43,12 @@ export const armoryCopy: Record<AppLanguage, Copy> = {
     statLabels: { maxhealth: "Max. Gesundheit", strength: "Stärke", agility: "Beweglichkeit", stamina: "Ausdauer", intellect: "Intelligenz", spirit: "Willenskraft", armor: "Rüstung", attackPower: "Angriffskraft", rangedAttackPower: "Distanzangriffskraft", spellPower: "Zaubermacht", resilience: "Abhärtung", blockPct: "Blocken", dodgePct: "Ausweichen", parryPct: "Parieren", critPct: "Kritischer Nahkampftreffer", rangedCritPct: "Kritischer Fernkampftreffer", spellCritPct: "Kritischer Zaubertreffer" },
     classes: { 1: "Krieger", 2: "Paladin", 3: "Jäger", 4: "Schurke", 5: "Priester", 6: "Todesritter", 7: "Schamane", 8: "Magier", 9: "Hexenmeister", 11: "Druide", 10: "Mönch", 12: "Dämonenjäger", 13: "Rufer" }, races: { 1: "Mensch", 2: "Orc", 3: "Zwerg", 4: "Nachtelf", 5: "Untoter", 6: "Taure", 7: "Gnom", 8: "Troll", 10: "Blutelf", 11: "Draenei" },
   },
+  fr: {
+    title: "Armurerie", intro: "Recherche un personnage par son nom pour consulter son équipement et ses caractéristiques.", accounts: "Comptes de jeu", characters: "Personnages", search: "Trouver un personnage", placeholder: "Nom du personnage", searchHint: "Saisis au moins 2 lettres, avec ou sans accents.", invalid: "Saisis 2 à 12 lettres, sans espaces ni symboles.", clear: "Tout voir", browse: "Personnages actuels", result: "Résultats", name: "Personnage", characterClass: "Classe", race: "Race", level: "Niveau", guild: "Guilde", inspect: "Inspecter l’équipement", previous: "Précédent", next: "Suivant", page: "Page", loading: "Chargement de l’armurerie…",
+    unavailable: "Armurerie momentanément indisponible", unavailableBody: "Impossible de récupérer les données du serveur. Réessaie dans un instant.", retry: "Réessayer", empty: "Aucun personnage trouvé", emptyBody: "Essaie une autre partie du nom ou saisis moins de lettres.", back: "Retour à l’armurerie", notFound: "Personnage introuvable", notFoundBody: "Ce personnage n’est pas disponible dans l’armurerie.", gear: "Équipement", gearIntro: "Sélectionne un objet pour voir ses détails.", emptySlot: "Aucun objet équipé", unknownItem: "Objet", itemLevel: "Niveau d’objet", requiredLevel: "Niveau requis", damage: "Dégâts", speed: "Vitesse", baseStats: "Caractéristiques de l’objet", itemNote: "Valeurs de base de l’objet. Les enchantements, les gemmes et les effets supplémentaires peuvent modifier les valeurs en jeu.", unknownStat: "Attribut", stats: "Caractéristiques du personnage", noStats: "Caractéristiques indisponibles pour le moment", noStatsBody: "Les caractéristiques globales de ce profil sont indisponibles. Tu peux examiner chaque objet équipé.", savedNote: "Valeurs enregistrées par le serveur. Elles peuvent varier en combat.", checked: "Dernière consultation", slots: ["Tête", "Cou", "Épaules", "Chemise", "Torse", "Taille", "Jambes", "Pieds", "Poignets", "Mains", "Anneau 1", "Anneau 2", "Bijou 1", "Bijou 2", "Dos", "Main droite", "Main gauche", "À distance / relique", "Tabard"],
+    statLabels: { maxhealth: "Points de vie max.", strength: "Force", agility: "Agilité", stamina: "Endurance", intellect: "Intelligence", spirit: "Esprit", armor: "Armure", attackPower: "Puissance d’attaque", rangedAttackPower: "Puissance d’attaque à distance", spellPower: "Puissance des sorts", resilience: "Résilience", blockPct: "Blocage", dodgePct: "Esquive", parryPct: "Parade", critPct: "Critique en mêlée", rangedCritPct: "Critique à distance", spellCritPct: "Critique des sorts" },
+    classes: { 1: "Guerrier", 2: "Paladin", 3: "Chasseur", 4: "Voleur", 5: "Prêtre", 6: "Chevalier de la mort", 7: "Chaman", 8: "Mage", 9: "Démoniste", 11: "Druide", 10: "Moine", 12: "Chasseur de démons", 13: "Évocateur" }, races: { 1: "Humain", 2: "Orc", 3: "Nain", 4: "Elfe de la nuit", 5: "Mort-vivant", 6: "Tauren", 7: "Gnome", 8: "Troll", 10: "Elfe de sang", 11: "Draeneï" },
+  },
 };
 
 // Original WotLK item-mod IDs. Unknown custom attributes remain explicitly identified by ID.
@@ -50,19 +56,19 @@ const baseItemStats: Record<number, StatKey> = { 3: "agility", 4: "strength", 5:
 export function itemStatLabel(type: number, language: AppLanguage) {
   const copy = armoryCopy[language], key = baseItemStats[type];
   const extra: Record<number, Record<AppLanguage,string>> = {
-    0: { es: "Maná", en: "Mana", pt: "Mana", ru: "Мана", it: "Mana", de: "Mana" },
-    1: { es: "Salud", en: "Health", pt: "Vida", ru: "Здоровье", it: "Salute", de: "Gesundheit" },
-    31: { es: "Índice de golpe", en: "Hit rating", pt: "Índice de acerto", ru: "Рейтинг меткости", it: "Indice di precisione", de: "Trefferwertung" },
-    32: { es: "Índice de golpe crítico", en: "Critical strike rating", pt: "Índice de acerto crítico", ru: "Рейтинг критического удара", it: "Indice di critico", de: "Kritische Trefferwertung" },
-    36: { es: "Índice de celeridad", en: "Haste rating", pt: "Índice de aceleração", ru: "Рейтинг скорости", it: "Indice di celerità", de: "Tempowertung" },
-    37: { es: "Índice de pericia", en: "Expertise rating", pt: "Índice de aptidão", ru: "Рейтинг мастерства", it: "Indice di perizia", de: "Waffenkundewertung" },
-    44: { es: "Penetración de armadura", en: "Armor penetration rating", pt: "Penetração de armadura", ru: "Рейтинг пробивания брони", it: "Penetrazione armatura", de: "Rüstungsdurchschlag" },
+    0: { es: "Maná", en: "Mana", pt: "Mana", ru: "Мана", it: "Mana", de: "Mana", fr: "Mana" },
+    1: { es: "Salud", en: "Health", pt: "Vida", ru: "Здоровье", it: "Salute", de: "Gesundheit", fr: "Vie" },
+    31: { es: "Índice de golpe", en: "Hit rating", pt: "Índice de acerto", ru: "Рейтинг меткости", it: "Indice di precisione", de: "Trefferwertung", fr: "Score de toucher" },
+    32: { es: "Índice de golpe crítico", en: "Critical strike rating", pt: "Índice de acerto crítico", ru: "Рейтинг критического удара", it: "Indice di critico", de: "Kritische Trefferwertung", fr: "Score de coup critique" },
+    36: { es: "Índice de celeridad", en: "Haste rating", pt: "Índice de aceleração", ru: "Рейтинг скорости", it: "Indice di celerità", de: "Tempowertung", fr: "Score de hâte" },
+    37: { es: "Índice de pericia", en: "Expertise rating", pt: "Índice de aptidão", ru: "Рейтинг мастерства", it: "Indice di perizia", de: "Waffenkundewertung", fr: "Score d’expertise" },
+    44: { es: "Penetración de armadura", en: "Armor penetration rating", pt: "Penetração de armadura", ru: "Рейтинг пробивания брони", it: "Penetrazione armatura", de: "Rüstungsdurchschlag", fr: "Score de pénétration d’armure" },
   };
   return key ? copy.statLabels[key] : extra[type]?.[language] || `${copy.unknownStat} #${type}`;
 }
 export const classColors: Record<number, string> = { 1: "#d8b48e", 2: "#f2a4c4", 3: "#b3d58c", 4: "#e8df8d", 5: "#eee8df", 6: "#f07d89", 7: "#79a8ed", 8: "#98d9e8", 9: "#b9a2ef", 11: "#f5aa65", 10: "#7de3bc", 12: "#ca90ef", 13: "#83c8ba" };
 
-export const sourceLabels = { es: { original: "Registro original", new: "Registro nuevo" }, en: { original: "Original record", new: "New record" }, pt: { original: "Registro original", new: "Registro novo" }, ru: { original: "Исходная запись", new: "Новая запись" }, it: { original: "Registro originale", new: "Nuovo registro" }, de: { original: "Ursprünglicher Eintrag", new: "Neuer Eintrag" } } as const;
+export const sourceLabels = { es: { original: "Registro original", new: "Registro nuevo" }, en: { original: "Original record", new: "New record" }, pt: { original: "Registro original", new: "Registro novo" }, ru: { original: "Исходная запись", new: "Новая запись" }, it: { original: "Registro originale", new: "Nuovo registro" }, de: { original: "Ursprünglicher Eintrag", new: "Neuer Eintrag" }, fr: { original: "Données d’origine", new: "Nouvelles données" } } as const;
 export const refreshCopy = {
   es: { automatic: "Consulta automática cada minuto", stale: "No se ha podido actualizar. Se muestran los últimos datos recibidos; volveremos a intentarlo automáticamente." },
   en: { automatic: "Automatically checks for updates every minute", stale: "Couldn't refresh. Showing the last received data; another attempt will follow automatically." },
@@ -70,4 +76,5 @@ export const refreshCopy = {
   ru: { automatic: "Автоматически проверять каждую минуту обновления", stale: "Не удалось освежиться. Показ последних полученных данных. Другая попытка будет осуществляться автоматически." },
   it: { automatic: "Controlla automaticamente gli aggiornamenti ogni minuto", stale: "Impossibile aggiornare. Mostrando gli ultimi dati ricevuti; un altro tentativo seguirà automaticamente." },
   de: { automatic: "Überprüfen Sie automatisch jede Minute auf Updates", stale: "Konnte nicht aktualisieren. Zeigt die zuletzt empfangenen Daten; ein weiterer Versuch folgt automatisch." },
+  fr: { automatic: "Actualisation automatique chaque minute", stale: "Actualisation impossible. Les dernières données reçues restent affichées jusqu’à la prochaine tentative automatique." },
 } as const;

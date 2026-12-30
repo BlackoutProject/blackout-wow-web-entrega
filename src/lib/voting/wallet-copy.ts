@@ -86,6 +86,20 @@ const copy = {
     login: "Erneut anmelden", noPoints: "Keine Punkte", guest: "Melden Sie sich an um zu verdienen",
     opened: "Seite ohne Punktegutschrift geöffnet. Prüfe vor dem nächsten Versuch den Hinweis zum Guthaben.",
   },
+  fr: {
+    title: "Tes Vote Coins", account: "Compte", total: "Solde total", active: "Enregistrement des points actif", alias: "Alias du classement",
+    loading: "Chargement du solde…", unavailable: "Impossible de charger le solde", activation: "Activation des Vote Coins en attente", paused: "Activation en attente", history: "Historique des points",
+    historyNote: "20 dernières opérations", empty: "Aucune opération pour le moment.",
+    refresh: "Actualiser le solde", vote: "Aller voter", view: "Voir le solde et l’historique dans « Mon compte »",
+    note: "Les Vote Coins sont utilisables uniquement sur le site.",
+    notReady: "Le service de Vote Coins ne répond pas. Tu peux réessayer de voter et consulter ton solde plus tard.",
+    session: "Ta session a expiré. Reconnecte-toi pour consulter ton solde et enregistrer tes points.",
+    unlinked: "Impossible de lier ce solde à ton compte. Contacte l’équipe de Blackout sur Discord.",
+    error: "Impossible d’actualiser le solde. Réessaie avant de voter.",
+    historyUnavailable: "Ton historique apparaîtra dès que ton compte aura pu être vérifié.",
+    login: "Se reconnecter", noPoints: "Aucun point", guest: "Connecte-toi pour gagner des points",
+    opened: "Page ouverte sans attribution de points. Consulte le message concernant ton solde avant de voter à nouveau.",
+  },
 };
 
 export const queueCopy = {
@@ -95,6 +109,7 @@ export const queueCopy = {
   ru: { label: "На проверке", recent: "Новые монеты", note: "Голос записан. Осталось проверить предыдущий интервал.", missing: "Прежний баланс временно недоступен." },
   it: { label: "In verifica", recent: "Nuove monete", note: "Voto registrato. Dobbiamo verificare l’intervallo precedente.", missing: "Il saldo precedente non è ancora disponibile." },
   de: { label: "Ausstehend", recent: "Neue Münzen", note: "Stimme erfasst. Die vorherige Wartezeit wird noch geprüft.", missing: "Der frühere Kontostand ist vorübergehend nicht verfügbar." },
+  fr: { label: "En attente", recent: "Nouvelles pièces", note: "Vote enregistré. Le délai du vote précédent reste à vérifier.", missing: "Ton solde précédent est temporairement indisponible." },
 };
 
 export function walletDisplay(summary: VoteClickSummary | null, language: string) {

@@ -34,7 +34,7 @@ test("Follows up on installation and voting",()=>{
   assert.equal(resolve("no funciona","votes"),"coins");
   assert.equal(resolve("no funciona","realm"),"stuck");
 });
-for(const lang of ["es","en","pt"]){
+for(const lang of ["es","en","pt","ru","it","de","fr"]){
   test("Complete topics, approved destinations and official contact · "+lang,()=>{
     const answers=guide(lang);
     assert.deepEqual(Object.keys(answers).sort(),Object.keys(subjects).sort());
@@ -50,6 +50,19 @@ for(const lang of ["es","en","pt"]){
     }
   });
 }
+test("French questions, private details and public lookups",()=>{
+  assert.equal(resolve("Où voter ?"),"votes");
+  assert.equal(resolve("Comment faire un don ?"),"donate");
+  assert.equal(resolve("Comment me connecter ?"),"connect");
+  assert.equal(resolve("Oui","connect"),"existing");
+  assert.equal(resolve("Non","connect"),"fresh");
+  assert.equal(resolve("Mon mot de passe est fictif"),"sensitive");
+  assert.equal(probeFor("mon identifiant est confidentiel"),undefined);
+  assert.equal(probeFor("personnage Éowyn")?.name,"Éowyn");
+  assert.equal(probeFor("état du serveur")?.kind,"status");
+  assert.equal(probeFor("classement JcJ du mois")?.metric,"pvp");
+  assert.equal(probeFor("classement historique temps de jeu")?.lifetime,true);
+});
 test("The engineer uses public records and remembers category and scope",()=>{
   const board=probeFor("¿Quién va primero en PvP?");
   assert.equal(probePath(board),"/api/rankings?category=pvp");

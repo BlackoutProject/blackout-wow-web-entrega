@@ -71,4 +71,16 @@ export const communityCopy = {
     showChannels: "Discord-Kanäle anzeigen",
     hideChannels: "Kanal-Panel schließen",
   },
+  fr: {
+    eyebrow: "AU CŒUR DE BLACKOUT",
+    title: "Rassemble ton groupe.",
+    accent: "Le combat continue.",
+    intro: "Trouve une guilde, organise tes raids et rencontre tes futurs coéquipiers d’arène. Suis toute l’actualité de Blackout sur Discord.",
+    badges: ["Annonces officielles", "Assistance par ticket", "Communauté JcE et JcJ"],
+    join: "REJOINDRE DISCORD",
+    help: "Besoin d’aide ? Contacte Blackout-WoW ou ouvre un ticket sur notre Discord.",
+    widget: "Communauté Discord officielle de Blackout-WoW",
+    showChannels: "Voir les salons Discord",
+    hideChannels: "Fermer la liste des salons",
+  },
 };

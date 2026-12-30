@@ -20,7 +20,7 @@ const fixtures={
   "/api/v1/me/characters":[{guid:10,id:10,name:"Druidmasters",class:11,classId:11,race:4,level:255,source:"new"}],
   "/api/donor/characters":[{id:10,name:"Druidmasters",level:255}],
   "/api/account/status":{checkedAt:Math.floor(Date.now()/1000),highestLevel:255,vipLevel:2,gmLevel:0,ban:null,mute:null,playedSeconds:912300},
-  "/api/vote-coins":{balance:"5",history:[],serverNow:new Date().toISOString(),providers:voteDirectory.map(({key})=>({key,nextVoteAt:null}))},
+  "/api/vote-coins":{balance:"5",history:[],serverNow:new Date().toISOString(),providers:voteDirectory.map(({key})=>({key,nextVoteAt:null,verification:key==="vtop100"?"check":"click"}))},
   "/api/donor/catalog":JSON.parse(await readFile("src/data/donor-catalog.json","utf8"))
 };
 const widths=[[390,844],[320,568],[360,780],[430,932],[600,900],[768,1024],[844,390],[1024,768],[1181,860],[1201,830],[1366,768],[1440,900]];
@@ -112,6 +112,11 @@ try {
           const selector={armeria:'a[href*="/armeria/personaje/"]',personaje:'main [class*=controls] button',cuenta:"#my-account-state",votar:"#vote-directory-title",showroom:'main select option[value="10"]',rankings:'main time[aria-live], main [aria-live] time[datetime]'}[name];
           if(selector)await page.locator(selector).first().waitFor({state:"attached"});
           if(name==="showroom")await page.locator('main [class*=controls] button').first().waitFor({state:"attached"});
+          if(name==="votar"){
+            const buttons=page.locator("#vote-grid button[data-provider]:enabled");
+            await buttons.first().waitFor();
+            if(await buttons.count()!==voteDirectory.length)throw Error("Missing vote buttons");
+          }
           await page.evaluate(()=>document.fonts.ready);
           await page.locator('#site-main[data-effects-paused]').waitFor({state:'attached'});
           for(const [width,height] of widths){
@@ -122,7 +127,7 @@ try {
             if(width<=1024&&data.fields.length)throw Error("Text inputs below 16px at "+width);
             if(width<=700&&data.header>70)throw Error("Oversized mobile header");
             if(name==="recuperar" && width<=700 && height>=568){
-              const submit=await page.locator("form:has(#recover-email) button[type=submit]").boundingBox();
+              const submit=await page.locator("form:has(#recover-email) button[type=submit]:visible").boundingBox();
               if(!submit || submit.y+submit.height>height)throw Error("Recovery action below first screen at "+width);
             }
             if(name==="inicio"){

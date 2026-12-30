@@ -406,5 +406,73 @@ export const warcraftCopy = {
     "more": "ALLE SYSTEME",
     "discord": "DISCORD BEITRETEN",
     "announcement": "Blackout entwickelt sich in Phasen weiter. Aktuelle Updates und Ankündigungen findest du auf Discord."
+  },
+  fr: {
+    "soon": "NOUVELLE ÈRE",
+    "edition": "BLACKOUT · CUSTOM 255",
+    "title": "Déchaîne",
+    "accent": "le chaos",
+    "intro": "Redécouvre WotLK 3.3.5a au niveau 255 avec trois classes supplémentaires, de nouvelles techniques et une progression de l’équipement du T1 au T35.",
+    "realmProfile": "Progression rapide · Caractéristiques élevées",
+    "create": "CRÉER UN COMPTE",
+    "play": "COMMENT JOUER",
+    "explore": "DÉCOUVRIR BLACKOUT",
+    "scene": "VOIR LA CINÉMATIQUE",
+    "close": "Fermer la cinématique",
+    "fair": "JcE et JcJ · Classes et spécialisations rééquilibrées",
+    "statLabels": [
+      "NIVEAU MAXIMAL",
+      "RAIDS AU TOTAL",
+      "BOSS MONDIAUX",
+      "PROGRESSION DE L’ÉQUIPEMENT"
+    ],
+    "chapter": "CHOISIS TA VOIE",
+    "worldTitle": "Un monde. Des batailles sans fin.",
+    "worldIntro": "Raids, champs de bataille et défis inédits t’attendent. Trouve ton prochain objectif sur Blackout.",
+    "pve": "Défie l’impossible.",
+    "pveText": "Découvre 19 raids entièrement personnalisés et plus de 30 cartes inédites. Rassemble ta guilde pour relever de nouveaux défis.",
+    "pvp": "Fais trembler tes adversaires.",
+    "pvpText": "Des champs de bataille inédits ou revisités, des classements JcJ et des classes rééquilibrées pour le niveau 255.",
+    "details": "EN SAVOIR PLUS",
+    "classesTag": "3 CLASSES SUPPLÉMENTAIRES",
+    "classNames": [
+      "Évocateur",
+      "Chasseur de démons",
+      "Moine"
+    ],
+    "chooseClass": "CHOISIS TA CLASSE",
+    "classDescriptions": [
+      "Éveille la puissance des dragons. Canalise la magie des Vols draconiques à travers ton souffle et des sorts imprégnés d’énergie ancestrale.",
+      "Maîtrise l’énergie gangrenée et affronte le danger au corps à corps. Allie agilité, glaives de guerre et puissance démoniaque dans un style de combat féroce.",
+      "Fais de la discipline ta plus grande force. Allie arts martiaux, agilité et énergie spirituelle pour combattre avec précision et fluidité, en harmonie avec ton esprit."
+    ],
+    "classTypes": [
+      "MAGIE DRACONIQUE",
+      "PUISSANCE DÉMONIAQUE",
+      "ESPRIT ET DISCIPLINE"
+    ],
+    "spells": "Sorts personnalisés",
+    "spellsText": "Sur Blackout, chaque classe d’origine de WotLK dispose de sorts issus d’extensions ultérieures et adaptés à son style de jeu.",
+    "spellsLink": "SORTS DES CLASSES DE WOTLK",
+    "progressionTag": "AU-DELÀ DU NIVEAU",
+    "progressionTitle": "Le prochain niveau",
+    "progressionAccent": "change tout.",
+    "progressionText": "Façonne ton personnage à chaque étape grâce aux bonus passifs, aux récompenses et aux options de personnalisation.",
+    "progressionLabels": [
+      "ARMES LÉGENDAIRES",
+      "TRANSMOGRIFICATIONS",
+      "MONTURES, MASCOTTES ET TRANSFORMATIONS"
+    ],
+    "systems": [
+      "Systèmes AIO",
+      "Boutique personnalisée",
+      "Bonus passifs de Paragon",
+      "Passe de combat",
+      "Transmogrification personnalisée",
+      "Couleurs des formes de druide"
+    ],
+    "more": "VOIR TOUS LES SYSTÈMES",
+    "discord": "REJOINDRE DISCORD",
+    "announcement": "Blackout évolue par étapes. Retrouve les dernières mises à jour et les annonces officielles sur Discord."
   }
 };

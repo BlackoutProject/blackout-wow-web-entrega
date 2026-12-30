@@ -13,7 +13,7 @@ function flatten(value,prefix='') {
 }
 const settings=await load('src/i18n/settings.ts');
 const {supportedLngs,languageTag,resolveAppLanguage,languageNames,locales}=settings;
-assert.deepEqual([...supportedLngs],['es','en','pt','ru','it','de']);
+assert.deepEqual([...supportedLngs],['es','en','pt','ru','it','de','fr']);
 const {resources}=await load('src/i18n/resources.ts');
 const {commandText}=await load('src/lib/realm-commands.ts');
 const {warcraftCopy}=await load('src/lib/warcraft-copy.ts');
@@ -29,6 +29,17 @@ const {classSpellsCopy}=await load('src/lib/class-spells-copy.ts');
 const {serverGuideCopy}=await load('src/lib/server-guide-copy.ts');
 const {steelHomeCopy}=await load('src/lib/steel-home-copy.ts');
 const {votingCopy,voteCopy}=await load('src/lib/voting/copy.ts');
+const {queueCopy,voteWalletCopy}=await load('src/lib/voting/wallet-copy.ts');
+const wallet=Object.fromEntries(supportedLngs.map(lang=>[lang,voteWalletCopy(lang)]));
+const {accountStatusCopy}=await load('src/lib/account-status-copy.ts');
+const {recoveryCopy}=await load('src/lib/recovery-copy.ts');
+const {realmGuideCopy}=await load('src/lib/realm-guide-copy.ts');
+const {armoryCopy,sourceLabels,refreshCopy}=await load('src/lib/armory/copy.ts');
+const {rankingCopy}=await load('src/lib/rankings/copy.ts');
+const {atelierCopy}=await load('src/lib/donor/atelier-copy.ts');
+const {donorCopy}=await load('src/lib/donor/copy.ts');
+const {showroomCopy}=await load('src/lib/donor/showroom-copy.ts');
+const {gameplayMediaCopy}=await load('src/lib/gameplay-media.ts');
 for (const lang of supportedLngs) {
  assert.ok(languageNames[lang]?.trim() && locales[lang]);
  assert.equal(resolveAppLanguage(locales[lang]),lang);
@@ -39,15 +50,21 @@ assert.equal(resolveAppLanguage('unsupported'),'es');
 function leaves(value,prefix=''){
  return Object.fromEntries(Object.entries(value).flatMap(([key,item])=>item!==null&&typeof item==='object'?Object.entries(leaves(item,prefix+key+'.')):[[prefix+key,item]]));
 }
-for(const [name,copy] of Object.entries({voting:votingCopy,warcraft:warcraftCopy,overview:homeOverviewCopy,steel:steelHomeCopy,rules:rulesCopy,connection:connectionCopy,store:storeShowcaseCopy,support:supportCopy,community:communityCopy,server:serverCopy,spells:classSpellsCopy,guide:serverGuideCopy})){
- const expected=Object.keys(leaves(copy.es)).sort();
+for(const [name,copy] of Object.entries({wallet,queueCopy,accountStatusCopy,recoveryCopy,realmGuideCopy,armoryCopy,sourceLabels,refreshCopy,rankingCopy,atelierCopy,donorCopy,showroomCopy,gameplayMediaCopy,voting:votingCopy,warcraft:warcraftCopy,overview:homeOverviewCopy,steel:steelHomeCopy,rules:rulesCopy,connection:connectionCopy,store:storeShowcaseCopy,support:supportCopy,community:communityCopy,server:serverCopy,spells:classSpellsCopy,guide:serverGuideCopy})){
+ const original=leaves(copy.es);
+ const expected=Object.keys(original).sort();
  for(const lang of supportedLngs){
   const entries=leaves(copy[lang]);
   assert.deepEqual(Object.keys(entries).sort(),expected,'Incomplete '+name+' content: '+lang);
-  for(const [key,value] of Object.entries(entries))assert.ok(typeof value==='string'&&value.trim(),'Empty '+name+' translation: '+lang+'.'+key);
+  for(const [key,value] of Object.entries(entries)){
+    assert.ok(typeof value==='string'&&value.trim(),'Empty '+name+' translation: '+lang+'.'+key);
+    const variables=s=>(s.match(/\{\w+\}/g)??[]).sort();
+    assert.deepEqual(variables(value),variables(original[key]),'Missing variable: '+name+'.'+lang+'.'+key);
+    if(/(^|\.)(id|href)$/.test(key)||(name==="connection"&&key.endsWith(".download")))assert.equal(value,original[key],'Changed identifier: '+name+'.'+lang+'.'+key);
+  }
  }
 }
-console.log('PASS: all rules, connection-guide and store-showcase fields translated in ES/EN/PT-BR/RU/IT/DE');
+console.log('PASS: all rules, connection-guide and store-showcase fields translated in ES/EN/PT-BR/RU/IT/DE/FR');
 const base=flatten(resources.es.translation);
 for(const lang of supportedLngs){
  const entries=flatten(resources[lang].translation);
@@ -70,5 +87,5 @@ for(const file of await walk('src')){
  }
  for(const match of text.matchAll(/\bt\((['"])([^'"]+)\1\s*[,)]/g))assert.ok(base[match[2]],'Missing translation key: '+match[2]);
 }
-console.log('PASS: '+Object.keys(base).length+' resource keys in ES/EN/PT-BR/RU/IT/DE, interpolation variables and '+calls+' interface labels');
+console.log('PASS: '+Object.keys(base).length+' resource keys in ES/EN/PT-BR/RU/IT/DE/FR, interpolation variables and '+calls+' interface labels');
 console.log('PASS: all '+Object.keys(warcraftCopy.es).length+' homepage copy fields exist in each language');

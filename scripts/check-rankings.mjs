@@ -8,7 +8,7 @@ test('all locales explain provisional scores in words and name the unit for each
   for (const [locale,copy] of Object.entries(rankingCopy)) {
     assert.deepEqual(Object.keys(copy).sort(),Object.keys(rankingCopy.es).sort(),locale);
     assert.deepEqual(Object.keys(copy.column).sort(),[...rankingMetrics].sort(),locale);
-    assert.match(copy.column.pvp,/PvP/);
+    assert.match(copy.column.pvp,locale==="fr" ? /JcJ/ : /PvP/);
     assert.match(copy.lateStart,/\{date\}/);
     assert.match(copy.periods,/UTC/);
     assert.doesNotMatch(JSON.stringify(copy),/≥|>=|al menos|at least|pelo menos/i);

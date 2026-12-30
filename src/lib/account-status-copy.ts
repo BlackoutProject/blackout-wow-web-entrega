@@ -107,6 +107,24 @@ export const accountStatusCopy = {
     review: "Um diese Einschränkung zu überprüfen, kontaktieren Sie das Blackout-Team. Teilen Sie niemals Passwörter oder Codes.",
     stale: "Ich konnte mich nicht erfrischen und den letzten bekannten Status zeigen.", unknown: "Nicht verfügbar",
     web: "Webprofil", connection: "Spielverbindung", help: "Zugang per E-Mail wiederherstellen"
+  },
+  fr: {
+    title: "État de mon compte", access: "Compte de jeu", normal: "Actif", clear: "Aucun bannissement en cours",
+    gm: "Droits de MJ", yes: "Oui", no: "Non", player: "Joueur", moderator: "Modérateur", master: "Maître de jeu", admin: "Administrateur",
+    permanent: "Banni définitivement", temporary: "Banni temporairement", since: "Du", until: "Jusqu’au", reason: "Motif",
+    plan: "Statut VIP", standard: "Sans VIP", standardInfo: "Compte standard",
+    level: "Niveau", vip: "VIP", plus: "VIP Plus", accountWide: "Pour tous tes personnages",
+    vipTitle: "Avantages VIP", plusTitle: "Avantages VIP Plus", compare: "Comparer VIP et VIP Plus",
+    basePerks: "Inclus avec VIP", extras: "Avantages supplémentaires VIP Plus", close: "Fermer", commands: "Saisis ces commandes dans le chat du jeu.",
+    benefits: "Voir les avantages", play: "Temps de jeu", highest: "Niveau maximal atteint", total: "Tous les personnages du royaume actuel",
+    support: "Nous contacter sur Discord", refreshed: "Vérifié le", refresh: "Actualiser", checking: "Vérification du royaume…",
+    unavailable: "Impossible de vérifier l’état de ton compte. Sélectionne « Actualiser » pour réessayer.",
+    linked: "Compte lié",
+    profileStale: "Impossible d’actualiser ton profil. Les dernières informations connues sont affichées.",
+    pending: "Le royaume ne transmet pas encore au site le statut VIP, les droits de MJ, les bannissements ni le temps de jeu.",
+    review: "Pour faire examiner cette restriction, contacte l’équipe de Blackout. Ne communique jamais tes mots de passe ni tes codes.",
+    stale: "Actualisation impossible. Le dernier état connu est affiché.", unknown: "Indisponible",
+    web: "Profil web", connection: "Connexion au jeu", help: "Récupérer l’accès par e-mail"
   }
 } as const;
 

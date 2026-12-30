@@ -41,4 +41,11 @@ export const recoveryCopy = {
     errorDescription: "Beim Laden dieser Seite ist etwas schief gelaufen. Sie können es noch einmal versuchen oder nach Hause zurückkehren.",
     retry: "Erneut versuchen", home: "Zurück nach Hause", explore: "Erkunde das Reich", help: "Hilfe auf Discord",
   },
+  fr: {
+    notFound: "Ce portail ne mène nulle part.",
+    notFoundDescription: "La page que tu cherches n’existe pas ou a été déplacée. L’aventure continue sur Blackout.",
+    error: "Impossible d’ouvrir ce portail.",
+    errorDescription: "Une erreur est survenue pendant le chargement de la page. Tu peux réessayer ou revenir à l’accueil.",
+    retry: "Réessayer", home: "Retour à l’accueil", explore: "Explorer le royaume", help: "Aide sur Discord",
+  },
 } as const;

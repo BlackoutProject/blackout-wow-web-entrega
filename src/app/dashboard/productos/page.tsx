@@ -201,6 +201,7 @@ export default function DashboardProductsPage() {
     ru: { title: "Администрация Королевства", subtitle: "Регулируйте свою общину, продукты, награды и заказы." },
     it: { title: "Amministrazione del regno", subtitle: "Gestisci la tua comunità prodotti, ricompense e ordini." },
     de: { title: "Verwaltung", subtitle: "Verwalten Sie Ihre Community-Produkte, Belohnungen und Bestellungen." },
+    fr: { title: "Administration du royaume", subtitle: "Gère les produits, les récompenses et les commandes de ta communauté." },
   }[lang];
   const { accessToken, isAuthReady, canManageDashboard } = useAuth();
   const router = useRouter();

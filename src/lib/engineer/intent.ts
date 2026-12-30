@@ -67,6 +67,18 @@ const moreExamples: Partial<Record<Topic,string>> = {
   thanks:"спасибо|пока|grazie|danke",
 };
 
+const frenchExamples: Partial<Record<Topic,string>> = {
+  connect:"comment me connecter|comment jouer|comment rejoindre le serveur|comment installer wow",
+  fresh:"télécharger le jeu|où télécharger le client|je n’ai pas le jeu", existing:"j’ai déjà le jeu|j’ai déjà installé wow",
+  patch:"télécharger les correctifs|où trouver les patchs", addons:"quels addons installer",
+  stuck:"bloqué à la connexion|le jeu ne se connecte pas", register:"comment créer un compte|inscription",
+  recover:"mot de passe oublié|j’ai oublié mon mot de passe", login:"impossible de me connecter à mon compte",
+  votes:"où voter|comment voter|voter", coins:"mes points de vote|il me manque une pièce|solde de votes",
+  donate:"faire un don|comment faire un don|je veux faire un don", vip:"avantages vip|devenir vip",
+  armory:"voir mon équipement|armurerie", classes:"sorts personnalisés", progress:"améliorer mon équipement",
+  discord:"assistance discord|parler à un mj", greet:"salut|bonjour|aide|bonsoir", thanks:"merci beaucoup|au revoir",
+};
+
 const clean = (s:string) => s.slice(0,320).toLowerCase().normalize("NFD")
   .replace(/[\u0300-\u036f]/g,"").replace(/3[., ]3[., ]5/g,"335")
   .replace(/[^\p{L}0-9]+/gu," ").trim();
@@ -97,7 +109,7 @@ function train() {
   const idf:Vector=new Map();
   const exact=new Map<string,Topic>();
   for (const id of Object.keys(examples) as Topic[]) {
-    const texts=new Set([...subjects[id],...examples[id]!.split("|"),...(moreExamples[id]?.split("|")??[])].map(simplify));
+    const texts=new Set([...subjects[id],...examples[id]!.split("|"),...(moreExamples[id]?.split("|")??[]),...(frenchExamples[id]?.split("|")??[])].map(simplify));
     for (const text of texts) {
       if(!text) continue;
       exact.set(text,id);
@@ -141,7 +153,7 @@ function train() {
 let classifier:ReturnType<typeof train>|undefined;
 
 export function answerFor(input:string, last:Topic, related:Topic[]):Topic {
-  if(/(?:пароль|код|passwort|kennwort|codice|password)\s*(?:[:=]|(?:ist|мой|это|è)\s+\S+)/iu.test(input))return "sensitive";
+  if(/(?:пароль|код|passwort|kennwort|codice|password|mot de passe|code de vérification)\s*(?:[:=]|(?:ist|мой|это|è|est)\s+\S+)/iu.test(input))return "sensitive";
   if(/@|https?:|(?:password|contras[eé][nñ]a|senha|clave|codigo|token)\s*(?:[:=]|(?:is|es|é)\s+\S+)|\d{7,}/i.test(input))return "sensitive";
   const words=clean(input);
   if (/\b(realmlist|realm list|realmist|realmlis)\b/.test(words))return "realm";
@@ -154,11 +166,11 @@ export function answerFor(input:string, last:Topic, related:Topic[]):Topic {
       !/\b(no|nao|cannot|cant|can t|won t|unable|error|stuck|fail|fails|not)\b/.test(words))return "connect";
   if (/^(ya lo tengo instalado|ja tenho instalado|already installed)$/.test(words))return "existing";
   if(last==="connect"){
-    if(/^(да|ja|si|yes|sim|ya|tengo|i do|ja tenho|lo tengo|ya lo tengo|si lo tengo|instalado|ya lo tengo instalado)$/.test(words))return "existing";
-    if(/^(нет|nein|no|nope|nao|no lo tengo|no tengo|i don t|todavia no|ainda nao)$/.test(words))return "fresh";
+    if(/^(да|oui|ja|si|yes|sim|ya|tengo|i do|ja tenho|lo tengo|ya lo tengo|si lo tengo|instalado|ya lo tengo instalado)$/.test(words))return "existing";
+    if(/^(нет|non|nein|no|nope|nao|no lo tengo|no tengo|i don t|todavia no|ainda nao)$/.test(words))return "fresh";
   }
-  if(/^(y ahora|y luego|despues|siguiente|next|what next|e agora|depois)$/.test(words))return related[0]??"greet";
-  if(/^(no funciona|no va|doesn t work|nao funciona)$/.test(words)){
+  if(/^(et ensuite|y ahora|y luego|despues|siguiente|next|what next|e agora|depois)$/.test(words))return related[0]??"greet";
+  if(/^(ca ne marche pas|no funciona|no va|doesn t work|nao funciona)$/.test(words)){
     if(last==="votes")return "coins";
     if(["connect","fresh","existing","patch","realm","addons"].includes(last))return "stuck";
     return "discord";

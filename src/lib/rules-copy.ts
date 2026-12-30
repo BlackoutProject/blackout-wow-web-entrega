@@ -473,5 +473,84 @@ export const rulesCopy = {
         ]
       }
     ]
+  },
+  fr: {
+    "badge": "Règlement officiel",
+    "title": "Règlement de Blackout",
+    "intro": "Respecte les autres joueurs et joue loyalement. Ces règles s’appliquent à tous.",
+    "scopeLabel": "Champ d’application",
+    "scope": "Ces règles s’appliquent en jeu, dans les canaux publics, les chuchotements, les groupes et les guildes ainsi que sur Discord, y compris dans les messages privés.",
+    "ctaConnect": "Comment jouer",
+    "rulesHeading": "Règles du serveur",
+    "disclaimer": "Important",
+    "end": "Ignorer le règlement ne dispense pas de sanctions. Blackout-WoW peut modifier ces règles pour préserver la stabilité du serveur et la qualité du jeu pour tous.",
+    "sanctionsTitle": "Sanctions",
+    "sanctionsIntro": "Selon la gravité de l’infraction, les sanctions peuvent inclure :",
+    "sanctions": [
+      "Interdiction de parler dans le chat.",
+      "Perte de récompenses, de points d’honneur ou de cote.",
+      "Exclusion, suspension ou bannissement définitif."
+    ],
+    "sections": [
+      {
+        "id": "respeto",
+        "title": "Respect et comportement",
+        "rules": [
+          "Les insultes graves, le harcèlement, les menaces, la discrimination, les contenus explicites (NSFW) et les attaques personnelles sont interdits.",
+          "Respecte les joueurs et l’équipe. Ne perturbe pas volontairement les parties ou les événements des autres joueurs."
+        ]
+      },
+      {
+        "id": "publicidad",
+        "title": "Spam et publicité",
+        "rules": [
+          "Le spam, les envois massifs de messages et l’abus de mentions sont interdits.",
+          "La publicité pour d’autres serveurs, communautés Discord ou services est interdite, y compris par message privé."
+        ]
+      },
+      {
+        "id": "multiboxing",
+        "title": "Multiboxing",
+        "rules": [
+          "Il est interdit de contrôler plusieurs personnages simultanément.",
+          "Les personnages supplémentaires doivent rester au Mall. Ils ne peuvent ni combattre, ni récolter des ressources, ni prêter assistance, ni participer au JcJ."
+        ]
+      },
+      {
+        "id": "pvp-exploits",
+        "title": "JcJ et exploitation de failles",
+        "rules": [
+          "Les absences volontaires (AFK), les échanges de victoires, les éliminations arrangées et l’obtention frauduleuse d’honneur ou de récompenses sont interdits.",
+          "Il est interdit d’aider les adversaires ou de manipuler les files d’attente, les matchs ou leurs résultats.",
+          "Il est interdit d’exploiter les failles du jeu, les erreurs du serveur ou le terrain à son avantage, ainsi que de dupliquer des objets. Signale les bugs à l’équipe."
+        ]
+      },
+      {
+        "id": "loot",
+        "title": "Partage du butin",
+        "rules": [
+          "Choisis « Besoin » uniquement pour ton rôle ou ta spécialisation active.",
+          "Pour une spécialisation secondaire, choisis « Cupidité », sauf accord préalable.",
+          "N’utilise pas « Besoin » pour offrir des objets ou manipuler la répartition du butin."
+        ]
+      },
+      {
+        "id": "cuentas-comercio",
+        "title": "Triche, comptes et commerce",
+        "rules": [
+          "Les logiciels de triche, les robots et les outils externes qui modifient le jeu sont interdits.",
+          "Tout échange de comptes, d’or, d’objets, de jetons ou de services contre de l’argent réel est interdit.",
+          "Le partage de compte est interdit. Les sanctions s’appliquent même si l’infraction a été commise par une autre personne ayant accès au compte.",
+          "Il est interdit de se faire passer pour un membre de l’équipe. Personne dans l’équipe ne te demandera ton mot de passe."
+        ]
+      },
+      {
+        "id": "privacidad",
+        "title": "Confidentialité",
+        "rules": [
+          "Il est interdit de divulguer les informations privées d’un autre utilisateur."
+        ]
+      }
+    ]
   }
 };

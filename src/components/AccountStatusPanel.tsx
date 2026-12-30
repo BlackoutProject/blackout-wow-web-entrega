@@ -204,7 +204,7 @@ export function AccountStatusPanel({token, language, children, renderInfo, refre
         <h2 id="my-account-state">{c.title}</h2>
         {data?.canViewActivity===true && <a href="#actividad">
           <ChartBar aria-hidden="true" size={19} weight="duotone"/>
-          {{es:"Actividad de Blackout",en:"Blackout activity",pt:"Atividade do Blackout",ru:"Активность Blackout",it:"Attività di Blackout",de:"Blackout-Aktivität"}[resolveAppLanguage(language)]}
+          {{es:"Actividad de Blackout",en:"Blackout activity",pt:"Atividade do Blackout",ru:"Активность Blackout",it:"Attività di Blackout",de:"Blackout-Aktivität", fr: "Activité de Blackout"}[resolveAppLanguage(language)]}
         </a>}
         <button type="button" onClick={()=>{
           onRefresh();

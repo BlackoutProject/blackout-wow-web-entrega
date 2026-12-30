@@ -62,21 +62,26 @@
 .site-shell .site-header-actions .language-options { border:1px solid #c9ab7f66; border-radius:6px; }
 .site-shell .site-header .language-options {
   min-width:min(222px, 100vw - 85px);
-  max-height: min(335px, 100dvh - 106px);
+  max-height: min(350px, 100dvh - 106px);
   overflow-y:auto;
   overscroll-behavior:contain;
   scrollbar-width:thin;
   border-radius:6px;
 }
-.site-shell .site-header .site-mobile-tools .language-options { max-height: min(310px, 100dvh - 175px); }
+.site-shell .site-header .site-mobile-tools .language-options { max-height: min(350px, 100dvh - 175px); }
 .site-shell .site-header .site-mobile-menu:has(.language-trigger[aria-expanded=true]) {
- min-height:min(390px, 100dvh - 90px);
+ min-height:min(435px, 100dvh - 90px);
 }
 .site-shell .site-header .language-options button {
   min-height:44px; gap:9px; font-size:14px; letter-spacing:normal; line-height:1.35;
   font-weight:500; text-transform:none; white-space:normal;
 }
 .site-shell .language-options .language-flag { flex-shrink:0; }
+@media (min-width:701px) and (max-height:455px) {
+  .site-shell .site-header-actions .language-options:not([hidden]) {
+    grid-template-columns:repeat(2, 200px);
+  }
+}
 .site-shell .site-header .language-options button[aria-checked="true"] { font-weight:700; color:#ffe0a6; }
 .site-shell .site-header .language-options button:active { background:#64482c; }
 .site-mobile-shade {
@@ -321,6 +326,7 @@
  .site-footer .site-footer-links button { justify-content:center; text-align:center; }
 }
 @media(max-width:350px) {
+ .portal-page .rules-directory nav { grid-template-columns:1fr; }
  .site-shell:lang(de) .site-footer .site-footer-links { column-gap:6px; }
  .site-shell:lang(de) .site-footer .site-footer-links :is(a,button) { font-size:12px; }
 }

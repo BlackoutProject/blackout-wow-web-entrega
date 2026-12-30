@@ -6,7 +6,7 @@ import {type AppLanguage, languageCookieName, isSupportedLanguage, supportedLngs
 
 const labels = {
   es: "Cambiar idioma", en: "Change language", pt: "Alterar idioma",
-  ru: "Сменить язык", it: "Cambia lingua", de: "Sprache ändern",
+  ru: "Сменить язык", it: "Cambia lingua", de: "Sprache ändern", fr: "Changer de langue",
 };
 const total = supportedLngs.length;
 
@@ -14,6 +14,7 @@ function Flag({language}:{language:AppLanguage}) {
   return <svg className="language-flag" viewBox="0 0 24 16" aria-hidden="true">
     {language==="ru"?<><path fill="#fff" d="M0 0h24v16H0z"/><path fill="#164099" d="M0 5.33h24v5.34H0z"/><path fill="#d52b1e" d="M0 10.67h24V16H0z"/></>:
      language==="it"?<><path fill="#fff" d="M0 0h24v16H0z"/><path fill="#009246" d="M0 0h8v16H0z"/><path fill="#ce2b37" d="M16 0h8v16h-8z"/></>:
+     language==="fr"?<><path fill="#fff" d="M0 0h24v16H0z"/><path fill="#002654" d="M0 0h8v16H0z"/><path fill="#ed2939" d="M16 0h8v16h-8z"/></>:
      language==="de"?<><path fill="#101010" d="M0 0h24v16H0z"/><path fill="#d00" d="M0 5.33h24v5.34H0z"/><path fill="#ffce00" d="M0 10.67h24V16H0z"/></>:
      language==="es"?<><path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/></>:
      language==="en"?<><path fill="#17356d" d="M0 0h24v16H0z"/><path stroke="#fff" strokeWidth="4" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" strokeWidth="1.5" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" strokeWidth="6" d="M12 0v16M0 8h24"/><path stroke="#c8102e" strokeWidth="3" d="M12 0v16M0 8h24"/></>:

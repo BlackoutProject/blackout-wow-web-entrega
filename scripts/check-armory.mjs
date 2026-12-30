@@ -122,9 +122,10 @@ test('pasted names, direct links and profile returns share the same directory fi
 test('bounded Unicode name prefixes; SQL fragments, wildcards and duplicate parameters rejected', () => {
   assert.deepEqual(parseSearch(new URLSearchParams()), { search: '', page: 1, language: 'es' });
   assert.equal(parseSearch(new URLSearchParams({search:'Éowyn',page:'2',lang:'pt'})).search,'Éowyn');
+  assert.deepEqual(parseSearch(new URLSearchParams('search=Éowyn&lang=fr')), {search:'Éowyn',page:1,language:'en'});
   for (const search of ['a','abcdefghijklmnop','%','a%','ab_','ab OR 1=1',"a';--",'ab cd','12'])
     assert.throws(() => parseSearch(new URLSearchParams({search})), e => e.status===400);
-  for (const query of ['page=0','page=-1','page=10000','page=NaN','page=2.5','page=01','search=ab&search=cd','lang=fr','sort=account','page=1&page=2'])
+  for (const query of ['page=0','page=-1','page=10000','page=NaN','page=2.5','page=01','search=ab&search=cd','lang=xx','sort=account','page=1&page=2'])
     assert.throws(() => parseSearch(new URLSearchParams(query)), e => e.status===400);
 });
 

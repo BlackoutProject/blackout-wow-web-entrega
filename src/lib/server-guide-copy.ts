@@ -239,4 +239,44 @@ export const serverGuideCopy = {
       { question: "Kann ich meinen eigenen WoW-Client benutzen?", answer: "Ja, mit Version 3.3.5a. Du brauchst die Blackout-Patches und WoW.exe, AIO und Druid C Fix sowie die offizielle Realmlist. Die Anleitung zeigt Downloads und Installationsorte.", link: "BEREITEN SIE MEINEN KLIENTEN VOR", href: "/como-conectarme" },
     ],
   },
+  fr: {
+    progressionTag: "ÉQUIPEMENT ET DÉFIS",
+    progressionTitle: "Du palier T1 au T35.",
+    progressionIntro: "Améliore ton équipement, affine ta spécialisation et prépare le prochain défi. Ensembles, armes et clés accompagnent ta progression.",
+    progressionItems: [
+      { title: "Équipement T1 à T35", text: "Franchis les 35 paliers d’équipement pour renforcer ton personnage." },
+      { title: "Armes légendaires V1 à V10", text: "Dix versions d’armes légendaires pour compléter tes ensembles au fil de ta progression." },
+      { title: "Clés d’accès", text: "Utilise les clés de progression pour débloquer le contenu de chaque palier." },
+    ],
+    pveIntro: "Réunis ta guilde pour affronter 35 raids, dont 19 entièrement personnalisés. Défie plus de 45 boss mondiaux et explore plus de 30 cartes inédites.",
+    pvpIntro: "Affronte d’autres joueurs dans différents formats de compétition avec des classes rééquilibrées pour le niveau 255.",
+    systemsIntro: "Affine ta spécialisation, enrichis ta collection et personnalise ton personnage grâce aux systèmes de Blackout.",
+    systems: [
+      { title: "AIO et systèmes intégrés", text: "Des interfaces de jeu personnalisées grâce à AIO, l’un des addons requis sur le serveur." },
+      { title: "Bonus passifs de Paragon", text: "Obtiens des Passive Tokens en battant des boss mondiaux et investis-les dans Paragon. Chacun des 20 niveaux te permet d’augmenter chaque caractéristique de 1 %.", facts: [{ value: "+1 %", label: "Par caractéristique et par niveau" }, { value: "20", label: "Niveaux de Paragon" }], steps: [
+        { title: "Vaincs des boss mondiaux", text: "Ces combats rapportent des Passive Tokens." },
+        { title: "Rassemble tes jetons", text: "Réunis la quantité requise pour le niveau suivant." },
+        { title: "Améliore tes caractéristiques", text: "Dépense tes jetons pour renforcer tes bonus passifs de Paragon." },
+      ] },
+      { title: "Passe de combat", text: "Accomplis les objectifs du passe de combat pour débloquer des récompenses au fil de ta progression.", steps: [
+        { title: "Remplis les objectifs", text: "Consulte les objectifs du passe et accomplis-les avec ton personnage." },
+        { title: "Débloque des récompenses", text: "Avance dans les objectifs pour débloquer les récompenses du passe." },
+      ] },
+      { title: "Transmogrification et collections", text: "Personnalise ton équipement grâce à des apparences inédites. Enrichis ta collection de montures, de mascottes et de transformations." },
+      { title: "Formes de druide", text: "Personnalise les couleurs de tes formes de druide et de tes transformations grâce à un système dédié." },
+      { title: "Mall et contenu personnalisé", text: "Un nouveau Mall, un téléporteur, des zones de progression, des quêtes, des vendeurs, une boutique et des jetons propres au serveur." },
+      { title: "Confort de jeu", text: "Métiers instantanés, améliorations et commandes utiles, avec une interface et des écrans de connexion et de chargement propres à Blackout." },
+    ],
+    collections: [
+      { value: "100 000+", label: "Apparences de transmogrification" },
+      { value: "500+", label: "Montures, mascottes et transformations" },
+    ],
+    faqTag: "AVANT DE COMMENCER",
+    faqTitle: "L’essentiel à savoir.",
+    faq: [
+      { question: "Quelles classes ont des sorts personnalisés ?", answer: "Toutes les classes d’origine de WotLK.", link: "VOIR LES CLASSES", href: "#hechizos-custom" },
+      { question: "Comment fonctionnent la personnalisation et les transformations ?", answer: "La personnalisation étendue offre plus de choix pour les races d’origine de WotLK. Les objets de transformation permettent de jouer sous les traits d’autres races, comme les Pandarens, sans changer ta race d’origine.", link: "VOIR LES OPTIONS", href: "#razas-y-morphs" },
+      { question: "Puis-je utiliser mon propre client WoW ?", answer: "Oui, s’il s’agit de la version 3.3.5a. Il te faut les correctifs et le fichier WoW.exe de Blackout, les addons AIO et Druid C Fix et le realmlist officiel. Le guide indique où placer les fichiers et propose les liens de téléchargement.", link: "PRÉPARER MON CLIENT", href: "/como-conectarme" },
+    ],
+  },
 };

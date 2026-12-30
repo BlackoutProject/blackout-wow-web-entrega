@@ -12,6 +12,7 @@ const appearances = {
   ru: ["Эльф Бездны", "Механогном", "Драктир", "Култирасец", "Пандарен", "Дворф Чёрного Железа", "Озарённый дреней", "Ночнорождённый", "Вульпера", "Зандаларский тролль", "Маг’хар", "Таурен Крутогорья"],
   it: ["Elfo del Vuoto", "Meccagnomo", "Dracthyr", "Kul Tirano", "Pandaren", "Nano Ferroscuro", "Draenei Forgialuce", "Nobile Oscuro", "Vulpera", "Troll Zandalari", "Orco Mag’har", "Tauren di Alto Monte"],
   de: ["Leerenelf", "Mechagnom", "Dracthyr", "Kul Tiraner", "Pandare", "Dunkeleisenzwerg", "Lichtgeschmiedeter Draenei", "Nachtgeborener", "Vulpera", "Zandalaritroll", "Mag’har-Orc", "Hochbergtaure"],
+  fr: ["Elfe du Vide", "Mécagnome", "Dracthyr", "Kultirassien", "Pandaren", "Nain sombrefer", "Draeneï sancteforge", "Sacrenuit", "Vulpérin", "Troll zandalari", "Orc mag’har", "Tauren de Haut-Roc"],
 };
 const copy = {
   es: {
@@ -67,6 +68,15 @@ const copy = {
     morphsTitle: "16 spielbare Völkermodelle",
     morphsText: "Mit Verwandlungsgegenständen kannst du etwa als Pandare auftreten. Das bei der Charaktererstellung gewählte Volk bleibt dabei erhalten.",
     more: "und mehr…",
+  },
+  fr: {
+    eyebrow: "TON PERSONNAGE · TON STYLE",
+    title: "Crée un look à ton image.",
+    racesTitle: "Plus d’options pour les races de WotLK",
+    racesText: "Personnalise les races d’origine de WotLK avec des modèles et des apparences propres à Blackout.",
+    morphsTitle: "16 apparences raciales jouables",
+    morphsText: "Utilise un objet de transformation pour jouer sous les traits d’une autre race, comme les Pandarens. Seule l’apparence change. Ton personnage conserve la race choisie à sa création.",
+    more: "et bien plus…",
   },
 };
 

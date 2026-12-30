@@ -108,6 +108,24 @@ export const votingCopy = {
     account: "Die Sitzung konnte deinem Konto nicht zugeordnet werden. Melde dich erneut an oder kontaktiere den Support.",
     point: "+1 Punkt", confirmation: "Das Öffnen des Links bringt keine Punkte: Sie müssen eine gültige Abstimmung abschließen.",
   },
+  fr: {
+    nav: "Vote pour Blackout", eyebrow: "TON SOUTIEN COMPTE", title: "Aide Blackout à grandir.",
+    intro: "Vote pour le serveur et fais découvrir Blackout-WoW à d’autres joueurs.",
+    balance: "Tes points de vote", rule: "Chaque vote confirmé rapporte 1 point.",
+    saving: "Conserve tes points sur ce compte. Tu pourras les échanger contre des récompenses ultérieurement.",
+    refresh: "Actualiser le solde", loading: "Vérification de tes votes…", available: "Disponibles",
+    vote: "Voter", opening: "Ouverture…", waiting: "Voter à nouveau", upcoming: "Bientôt disponible",
+    noProviders: "Les pages de vote sont en préparation. Elles seront disponibles dès que tu pourras y gagner des points.",
+    pending: "Termine ton vote sur la page qui vient de s’ouvrir. Ton point sera ajouté dès réception de la confirmation.",
+    continue: "Accéder au vote", history: "Tes votes récents", empty: "Aucun vote confirmé pour le moment.",
+    error: "Impossible de charger tes votes. Réessaie dans quelques minutes.",
+    session: "Ta session a expiré. Reconnecte-toi pour consulter tes points.",
+    cooldown: "Patiente avant de voter à nouveau sur cette page.",
+    attempts: "Tu as lancé plusieurs tentatives de suite. Patiente un peu avant de réessayer.",
+    unavailable: "Cette page de vote n’est pas encore disponible.", notReady: "Le vote sera bientôt disponible.",
+    account: "Impossible de lier cette session à ton compte. Reconnecte-toi ou contacte l’assistance.",
+    point: "+1 point", confirmation: "Seul un vote valide donne droit à des points.",
+  },
 } as const;
 export function voteCopy(language: string) {
   return votingCopy[resolveAppLanguage(language)];

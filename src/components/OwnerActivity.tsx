@@ -76,6 +76,17 @@ const copy = {
     coverage:"Seitenaufrufe erfasst seit",since:"Seit",info:"So funktioniert’s",
     help:"Jeder Seitenaufruf zählt, auch beim Neuladen. Registrierungen und neue Charaktere werden getrennt gezählt. „Seit“ markiert den Beginn der Erfassung. Ein Strich bedeutet, dass Daten fehlen.",
   },
+  fr: {
+    title:"Activité de Blackout", only:"Privé", refresh:"Actualiser", reading:"Chargement des données…",
+    failure:"Impossible d’actualiser les données. Réessaie.", range:"Période", from:"Du", to:"Au",
+    error:"Choisis une période valide qui se termine au plus tard aujourd’hui.",date:"Jour",updated:"Mise à jour",
+    presets:{today:"Aujourd’hui",yesterday:"Hier","3":"3 derniers jours","5":"5 derniers jours","7":"7 derniers jours",thisMonth:"Ce mois-ci",previous:"Mois civil précédent",month:"Dernier mois",quarter:"3 derniers mois",all:"Depuis le début",custom:"Choisir les dates"},
+    web:"Comptes", characters:"Personnages", views:"Pages vues", short:"Vues", total:"Total",
+    empty:"Aucune donnée pour ces dates.",month:"Mois",csv:"Télécharger le CSV",unavailable:"Aucune donnée",
+    registered:"Nouveaux comptes web",recruits:"Nouveaux personnages",detail:"Activité par date",
+    coverage:"Début du suivi des pages vues le",since:"Depuis le",info:"Mode de calcul",
+    help:"Chaque chargement ou actualisation de page compte pour une vue. Le tableau recense les inscriptions au site et les personnages créés sur Blackout. « Depuis le » indique le début du suivi. Un tiret signale une donnée indisponible.",
+  },
 };
 type Language = keyof typeof copy;
 

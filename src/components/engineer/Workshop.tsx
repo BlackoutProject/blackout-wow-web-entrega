@@ -23,7 +23,9 @@ const labels={
   it: {subtitle:"Gnomo ingegnere · IA",close:"Chiudi",reset:"Nuova conversazione",locale:"Lingua della chat",send:"Invia",
     ask:"Fai una domanda…",private:"Non condividere password o codici.",copy:"Copia",done:"Copiato",manual:"Seleziona la riga per copiarla",hidden:"Messaggio privato nascosto",topics:"Argomenti"},
   de: {subtitle:"Gnomingenieur · KI",close:"Schließen",reset:"Neues Gespräch",locale:"Chatsprache",send:"Senden",
-    ask:"Stell eine Frage…",private:"Behalte Passwörter und Codes für dich.",copy:"Kopieren",done:"Kopiert",manual:"Zeile zum Kopieren auswählen",hidden:"Private Nachricht ausgeblendet",topics:"Themen"}
+    ask:"Stell eine Frage…",private:"Behalte Passwörter und Codes für dich.",copy:"Kopieren",done:"Kopiert",manual:"Zeile zum Kopieren auswählen",hidden:"Private Nachricht ausgeblendet",topics:"Themen"},
+  fr: {subtitle:"Ingénieur gnome · IA",close:"Fermer",reset:"Nouvelle conversation",locale:"Langue du chat",send:"Envoyer",
+    ask:"Pose ta question…",private:"Ne partage jamais tes mots de passe ni tes codes.",copy:"Copier",done:"Copié",manual:"Sélectionne la ligne pour la copier",hidden:"Message privé masqué",topics:"Sujets"}
 };
 const finder=["Buscar personaje","Find a character","Buscar personagem"];
 const podium=["Clasificaciones","Rankings","Classificações"];

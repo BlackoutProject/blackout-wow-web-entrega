@@ -59,4 +59,14 @@ export const supportCopy = {
     note: "Für Spenden oder bei Fragen schreib mars049799 direkt auf dem offiziellen Blackout-WoW-Discord.",
     discord: "KONTAKT AUF DISCORD",
   },
+  fr: {
+    eyebrow: "SOUTENIR LE SERVEUR",
+    title: "Assistance",
+    accent: "Blackout.",
+    intro: "Aide Blackout-WoW à grandir. Connecte-toi pour découvrir comment soutenir le serveur via Discord.",
+    login: "SE CONNECTER",
+    account: "INFOS DANS MON COMPTE",
+    note: "Pour faire un don ou poser une question, envoie un message privé à mars049799 sur le Discord officiel de Blackout-WoW.",
+    discord: "NOUS CONTACTER SUR DISCORD",
+  },
 };

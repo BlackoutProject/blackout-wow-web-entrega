@@ -124,5 +124,26 @@ export const classSpellsCopy = {
     ],
     "origin": "FÄHIGKEITEN AUS MEHREREN ERWEITERUNGEN",
     "more": "und mehr"
+  },
+  fr: {
+    "eyebrow": "SORTS PERSONNALISÉS",
+    "title": "De nouvelles techniques",
+    "accent": "pour ta classe.",
+    "description": "Sur Blackout, chaque classe d’origine de WotLK dispose de sorts issus d’extensions ultérieures et adaptés à son style de jeu.",
+    "classesLabel": "Classes concernées",
+    "classes": [
+      "Paladin",
+      "Guerrier",
+      "Chevalier de la mort",
+      "Mage",
+      "Voleur",
+      "Prêtre",
+      "Chaman",
+      "Druide",
+      "Chasseur",
+      "Démoniste"
+    ],
+    "origin": "TECHNIQUES ISSUES DE PLUSIEURS EXTENSIONS",
+    "more": "et bien plus"
   }
 };

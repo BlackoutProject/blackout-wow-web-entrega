@@ -59,7 +59,7 @@ try {
           verified.push(url.pathname);
           const json = url.pathname.endsWith("/game-account") ?
             {accountId:1024,username:"TestUser",characterCount:0,online:false,portalRole:"USER"} :
-            {balance:"37",history:[],serverNow:new Date().toISOString(),providers:voteDirectory.map(({key})=>({key,nextVoteAt:null}))};
+            {balance:"37",history:[],serverNow:new Date().toISOString(),providers:voteDirectory.map(({key})=>({key,nextVoteAt:null,verification:key==="vtop100"?"check":"click"}))};
           return route.fulfill({status:200,json});
         }
         if (url.origin!==base || url.pathname.startsWith("/api/")) return route.abort();

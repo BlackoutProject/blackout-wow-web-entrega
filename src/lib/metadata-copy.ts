@@ -5,6 +5,7 @@ export const metadataTranslations = {
     ru: { title: "Команды", description: "Найди и скопируй общие команды и команды для VIP и VIP Plus в Blackout-WoW." },
     it: { title: "Comandi", description: "Cerca e copia i comandi generali, VIP e VIP Plus di Blackout-WoW." },
     de: { title: "Befehle", description: "Finde und kopiere allgemeine Befehle und Befehle für VIP und VIP Plus auf Blackout-WoW." },
+    fr: { title: "Commandes", description: "Recherche et copie les commandes générales, VIP et VIP Plus de Blackout-WoW." },
   },
   "/armeria/clasificaciones": {
     en: { title: "Monthly leaderboards", description: "Blackout-WoW monthly top 10 for PvP, creatures, votes and time played." },
@@ -12,6 +13,7 @@ export const metadataTranslations = {
     ru: { title: "Рейтинги месяца", description: "Топ-10 Blackout-WoW за месяц по PvP, убийствам существ, голосам и времени в игре." },
     it: { title: "Classifiche mensili", description: "La top 10 del mese su Blackout-WoW per PvP, creature uccise, voti e tempo di gioco." },
     de: { title: "Monatliche Ranglisten", description: "Die monatlichen Top 10 von Blackout-WoW für PvP, besiegte Kreaturen, Stimmen und Spielzeit." },
+    fr: { title: "Classements mensuels", description: "Top 10 mensuel de Blackout-WoW par catégorie : JcJ, créatures, votes et temps de jeu." },
   },
   "/votar": {
     en: { title: "Voting · Vote Coins", description: "Support Blackout-WoW on its voting pages and view the Vote Coins on your web account." },
@@ -19,6 +21,7 @@ export const metadataTranslations = {
     ru: { title: "Голосование · Vote Coins", description: "Голосуй за Blackout-WoW и проверяй баланс Vote Coins в личном кабинете." },
     it: { title: "Votazioni · Vote Coins", description: "Vota per Blackout-WoW e controlla il saldo dei Vote Coins nel tuo account." },
     de: { title: "Abstimmen · Vote Coins", description: "Stimme für Blackout-WoW ab und prüfe dein Vote-Coin-Guthaben im Konto." },
+    fr: { title: "Votes · Vote Coins", description: "Soutiens Blackout-WoW sur les sites de vote et consulte tes Vote Coins sur ton compte web." },
   },
   "/cuenta/showroom": {
     en: { title: "Donor Showroom", description: "Explore Donor gear, compare attributes and try combinations on your character. Donations through Blackout's Discord." },
@@ -26,6 +29,7 @@ export const metadataTranslations = {
     ru: { title: "Примерочная Donor", description: "Сравнивай характеристики экипировки Donor и примеряй её на персонаже. Пожертвования через Discord Blackout." },
     it: { title: "Showroom Donor", description: "Confronta le statistiche degli oggetti Donor e provali sul tuo personaggio. Per le donazioni usa il Discord di Blackout." },
     de: { title: "Donor-Showroom", description: "Vergleiche die Werte der Donor-Ausrüstung und probiere sie an deinem Charakter an. Spenden über den Discord von Blackout." },
+    fr: { title: "Cabine d’essayage Donor", description: "Découvre l’équipement Donor, compare ses caractéristiques et essaie différentes combinaisons sur ton personnage. Les dons se font via le Discord de Blackout." },
   },
   "/armeria": {
     en: { title: "Armory", description: "Find Blackout-WoW characters and inspect their equipment, level, guild and stats saved by the server." },
@@ -33,6 +37,7 @@ export const metadataTranslations = {
     ru: { title: "Оружейная", description: "Найди персонажа Blackout-WoW и посмотри его экипировку, уровень, гильдию и характеристики." },
     it: { title: "Armeria", description: "Cerca i personaggi di Blackout-WoW e consulta equipaggiamento, livello, gilda e statistiche." },
     de: { title: "Arsenal", description: "Finde Charaktere auf Blackout-WoW und sieh dir Ausrüstung, Stufe, Gilde und Werte an." },
+    fr: { title: "Armurerie", description: "Recherche des personnages de Blackout-WoW et consulte leur équipement, leur niveau, leur guilde et leurs caractéristiques enregistrées sur le serveur." },
   },
   "/": {
     "en": {
@@ -54,6 +59,10 @@ export const metadataTranslations = {
     de: {
       "title": "Blackout-WoW | WoW 3.3.5a Custom 255 · PvE & PvP",
       "description": "WoW 3.3.5a bis Stufe 255 mit 3 neuen Klassen, 35 Raids, davon 19 eigene, und über 30 eigenen Karten. Schneller Aufstieg, hohe Werte und T1–T35 im PvE und PvP."
+    },
+    fr: {
+      "title": "Blackout-WoW | WoW 3.3.5a personnalisé 255 · JcE et JcJ",
+      "description": "WoW 3.3.5a niveau 255 : 3 classes supplémentaires, 35 raids dont 19 personnalisés et plus de 30 cartes inédites. Progression rapide, caractéristiques élevées et paliers T1 à T35 en JcE et JcJ."
     }
   },
   "/servidor": {
@@ -76,6 +85,10 @@ export const metadataTranslations = {
     de: {
       "title": "WoW WotLK 3.3.5a mit eigenen Inhalten",
       "description": "Entdecke Blackout 255 mit Rufer, Dämonenjäger, Mönch und individuellen Zaubern für die ursprünglichen WotLK-Klassen. 35 Raids, davon 19 eigene, über 30 eigene Karten und Ausrüstung von T1 bis T35."
+    },
+    fr: {
+      "title": "Serveur WoW WotLK 3.3.5a personnalisé",
+      "description": "Découvre Blackout 255 : évocateur, chasseur de démons, moine et sorts personnalisés pour les classes de WotLK. 35 raids dont 19 personnalisés, plus de 30 cartes inédites et progression du T1 au T35."
     }
   },
   "/como-conectarme": {
@@ -98,6 +111,10 @@ export const metadataTranslations = {
     de: {
       "title": "Spielstart",
       "description": "Erstelle dein Blackout-WoW-Konto, installiere den WoW-Client 3.3.5a, die nötigen Patches, WoW.exe, AIO und Druid C Fix und richte die Realmlist ein."
+    },
+    fr: {
+      "title": "Comment jouer",
+      "description": "Rejoins Blackout-WoW sur WoW 3.3.5a. Crée ton compte, installe le client, les correctifs, WoW.exe, AIO et Druid C Fix puis configure ton fichier realmlist."
     }
   },
   "/terminos-y-condiciones": {
@@ -120,6 +137,10 @@ export const metadataTranslations = {
     de: {
       "title": "Nutzungsbedingungen",
       "description": "Lies vor dem Spielen die Blackout-WoW-Regeln zu Respekt, Multiboxing, PvP, Beute, Konten, Handel, Datenschutz und Sanktionen."
+    },
+    fr: {
+      "title": "Conditions d’utilisation",
+      "description": "Règles officielles de Blackout-WoW : respect, multiboxing, JcJ, butin, comptes, commerce, confidentialité et sanctions. À lire avant de jouer."
     }
   },
   "/login": {
@@ -142,6 +163,10 @@ export const metadataTranslations = {
     de: {
       "title": "Anmelden",
       "description": "Melde dich bei Blackout-WoW an, um Charaktere und Vote Coins einzusehen und deine Kontosicherheit zu verwalten."
+    },
+    fr: {
+      "title": "Se connecter",
+      "description": "Connecte-toi à Blackout-WoW pour consulter tes personnages, ton solde de Vote Coins et les paramètres de sécurité de ton compte."
     }
   },
   "/registro": {
@@ -164,6 +189,10 @@ export const metadataTranslations = {
     de: {
       "title": "Registrieren",
       "description": "Erstelle dein Blackout-WoW-Konto. Die Anmeldedaten gelten für die Website und den WoW-Client 3.3.5a. Maximalstufe 255 und Ausrüstung von T1 bis T35."
+    },
+    fr: {
+      "title": "Créer un compte",
+      "description": "Crée ton compte Blackout-WoW. Utilise les mêmes identifiants sur le site et dans le client WoW 3.3.5a. Niveau 255 et progression du T1 au T35."
     }
   },
   "/cuenta": {
@@ -186,6 +215,10 @@ export const metadataTranslations = {
     de: {
       "title": "Mein Konto",
       "description": "Melde dich bei Blackout-WoW an, um den Kontostatus zu prüfen, Charaktere anzusehen, abzustimmen und den Showroom zu öffnen."
+    },
+    fr: {
+      "title": "Mon compte",
+      "description": "Consulte l’état de ton compte Blackout-WoW, retrouve tes personnages et accède aux votes et à la cabine d’essayage. Connexion requise."
     }
   },
   "/tienda": {
@@ -208,6 +241,10 @@ export const metadataTranslations = {
     de: {
       "title": "Spenden und Punkte speichern",
       "description": "Unterstütze Blackout-WoW mit Punktenpaketen und erlöse Belohnungen für deine Charaktere. Siehe die verfügbaren Produkte im Server Store."
+    },
+    fr: {
+      "title": "Dons et boutique de points",
+      "description": "Soutiens Blackout-WoW avec des packs de points et échange-les contre des récompenses pour tes personnages. Découvre les produits de la boutique."
     }
   },
   "/tienda/puntos": {
@@ -230,6 +267,10 @@ export const metadataTranslations = {
     de: {
       "title": "Punkte einlösen",
       "description": "Erlösen Sie Ihre Blackout-WoW-Punkte für Charakterbelohnungen. Ein angemeldetes Konto, ein Charakter und ein ausreichender Punkteausgleich sind erforderlich."
+    },
+    fr: {
+      "title": "Échanger des points",
+      "description": "Échange tes points Blackout-WoW contre des récompenses. Connecte-toi à un compte disposant d’un personnage et d’un solde suffisant."
     }
   },
   "/tienda/return": {
@@ -252,6 +293,10 @@ export const metadataTranslations = {
     de: {
       "title": "Zahlungsbestätigung",
       "description": "Überprüfen Sie den Status Ihrer Blackout-WoW-Shop-Zahlung und finden Sie Ihre Kaufdaten in Ihrem Konto."
+    },
+    fr: {
+      "title": "Confirmation du paiement",
+      "description": "Vérifie l’état du paiement dans la boutique de Blackout-WoW et retrouve les détails de ton achat sur ton compte."
     }
   },
   "/recuperar": {
@@ -274,6 +319,10 @@ export const metadataTranslations = {
     de: {
       "title": "Passwort zurücksetzen",
       "description": "Wiederherstellen Sie den Zugriff auf Ihr Blackout-WoW-Konto. Fordern Sie einen E-Mail-Verifikationscode an, um Ihre Website und Ihr Spielpasswort zurückzusetzen."
+    },
+    fr: {
+      "title": "Réinitialiser le mot de passe",
+      "description": "Récupère l’accès à ton compte Blackout-WoW. Demande un code de vérification par e-mail pour réinitialiser ton mot de passe sur le site et en jeu."
     }
   },
   "/restablecer": {
@@ -296,6 +345,10 @@ export const metadataTranslations = {
     de: {
       "title": "Neues Passwort",
       "description": "Setzen Sie ein neues Passwort für Ihr Blackout-WoW-Konto mit dem an Ihre E-Mail gesendeten Überprüfungscode."
+    },
+    fr: {
+      "title": "Nouveau mot de passe",
+      "description": "Choisis un nouveau mot de passe pour ton compte Blackout-WoW à l’aide du code de vérification reçu par e-mail."
     }
   },
   "/dashboard/productos": {
@@ -318,6 +371,10 @@ export const metadataTranslations = {
     de: {
       "title": "Produkte und Bestellungen",
       "description": "Interne Blackout-WoW-Verwaltung für Produkte, Bestellungen, Prämien und Berichte."
+    },
+    fr: {
+      "title": "Produits et commandes",
+      "description": "Administration de Blackout-WoW à accès restreint : produits, commandes, échanges de points et rapports internes."
     }
   }
 } as const;

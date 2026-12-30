@@ -29,6 +29,7 @@ const fittingCopy = {
   ru: { sets: "Примерить комплект Donor", equipped: "Уже надето", look: "Трансмогрификация", browse: "Каталог Donor" },
   it: { sets: "Prova un set Donor", equipped: "Già equipaggiato", look: "Trasmogrificazione", browse: "Catalogo Donor" },
   de: { sets: "Donor-Set anprobieren", equipped: "Bereits angelegt", look: "Transmog", browse: "Donor-Katalog" },
+  fr: { sets: "Essayer un ensemble Donor", equipped: "Déjà équipé", look: "Transmogrification", browse: "Catalogue Donor" },
 };
 
 const shortName = (name: string | null) => (name ?? "—").replace(/^Blackout-WoW\s+(?:Donor\s+)?/i, "");
@@ -45,6 +46,7 @@ const roomCopy = {
   ru: { mine: "Мои персонажи Blackout", lookup: "Искать в Оружейной", find: "Посмотреть в 3D", example: "Точное имя", public: "Открытый просмотр", missing: "Для этого персонажа пока нет модели. Сравнение характеристик экипировки доступно.", noAccount: "На текущем сервере у аккаунта нет персонажей.", gear: "Текущая экипировка", noMatch: "На Blackout нет персонажа с таким именем." },
   it: { mine: "I miei personaggi di Blackout", lookup: "Cerca nell’Armeria", find: "Vedi in 3D", example: "Nome esatto", public: "Anteprima pubblica", missing: "Il modello non è ancora disponibile. Puoi comunque confrontare le statistiche degli oggetti.", noAccount: "Nessun personaggio trovato nel reame attuale per questo account.", gear: "Equipaggiamento attuale", noMatch: "Personaggio non trovato su Blackout." },
   de: { mine: "Meine Blackout-Charaktere", lookup: "Im Arsenal suchen", find: "In 3D ansehen", example: "Genauer Name", public: "Öffentliche Vorschau", missing: "Für diesen Charakter ist noch kein Modell verfügbar. Du kannst die Ausrüstungswerte trotzdem vergleichen.", noAccount: "Für dieses Konto wurden keine Charaktere auf dem aktuellen Realm gefunden.", gear: "Aktuelle Ausrüstung", noMatch: "Kein Charakter mit diesem Namen auf Blackout gefunden." },
+  fr: { mine: "Mes personnages sur Blackout", lookup: "Recherche en armurerie", find: "Voir en 3D", example: "Nom exact", public: "Aperçu public", missing: "Ce personnage n’a pas encore de modèle. Tu peux quand même comparer les caractéristiques de son équipement.", noAccount: "Aucun personnage trouvé pour ce compte sur le royaume actuel.", gear: "Équipement actuel", noMatch: "Aucun personnage de ce nom sur Blackout." },
 };
 type Selected = CharacterChoice & { preview?: boolean };
 function CharacterPicker({ accessToken, language, selected, onSelect }: {
@@ -189,6 +191,7 @@ const labels = {
   ru: {start:"Примерить Donor", clear:"Снять всё", all:"Все ячейки", instruct:"Выбери предмет для примерки в 3D", stats:"Сравнение характеристик", current:"Сейчас", stat:"Характеристика", blank:"Без экипировки", full:"Весь комплект", accessory:"Только характеристики", note:"В столбце Donor учитываются только примеряемые предметы. Таланты, камни, чары и эффекты не учитываются."},
   it: {start:"Prova Donor", clear:"Togli tutto", all:"Tutti gli slot", instruct:"Scegli un pezzo per vederlo in 3D", stats:"Confronta statistiche", current:"Attuale", stat:"Statistica", blank:"Senza equipaggiamento", full:"Set completo", accessory:"Solo statistiche", note:"La colonna Donor include solo i pezzi in prova. Talenti, gemme, incantamenti ed effetti sono esclusi."},
   de: {start:"Donor anprobieren", clear:"Alles ablegen", all:"Alle Plätze", instruct:"Wähle ein Teil für die 3D-Ansicht", stats:"Werte vergleichen", current:"Aktuell", stat:"Wert", blank:"Ohne Ausrüstung", full:"Ganzes Set", accessory:"Nur Werte", note:"Die Spalte Donor zählt nur die anprobierten Teile. Talente, Edelsteine, Verzauberungen und Effekte sind ausgenommen."},
+  fr: {start:"Essayer le set Donor", clear:"Tout retirer", all:"Tous les emplacements", instruct:"Choisis une pièce pour la voir en 3D", stats:"Comparer les caractéristiques", current:"Actuel", stat:"Caractéristique", blank:"Sans équipement", full:"Ensemble complet", accessory:"Caractéristiques seules", note:"La colonne Donor comprend uniquement les pièces essayées, hors talents, gemmes, enchantements et effets."},
 };
 
 type WardrobeProps = {

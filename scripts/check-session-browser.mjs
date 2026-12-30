@@ -55,7 +55,7 @@ async function scenario(mode) {
         reads++;
         assert.equal(auth,["changed","rotation"].includes(mode)?"Bearer renewed":"Bearer "+token);
         return route.fulfill({json:{balance:"17",history:[],serverNow:new Date().toISOString(),
-          providers:voteDirectory.map(({key})=>({key,nextVoteAt:null}))}});
+          providers:voteDirectory.map(({key})=>({key,nextVoteAt:null,verification:key==="vtop100"?"check":"click"}))}});
       }
       if(url.origin!==base||auth||url.pathname.startsWith("/api/"))return route.abort();
       return route.continue();

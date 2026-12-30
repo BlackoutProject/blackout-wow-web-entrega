@@ -28,6 +28,11 @@ const patchStep = {
     title: "Patches + WoW.exe",
     text: "Wähle eine Downloadquelle. Entpacke das Archiv, kopiere die Patches in Data und lege WoW.exe neben den Ordnern Data und Interface ab.",
     download: "patch"
+  },
+  fr: {
+    title: "Correctifs + WoW.exe",
+    text: "Choisis un seul site de téléchargement. Décompresse l’archive, copie les correctifs dans Data et place WoW.exe à côté des dossiers Data et Interface.",
+    download: "patch"
   }
 };
 
@@ -451,5 +456,75 @@ export const connectionCopy = {
     "tips": "Probleme beim Anmelden?",
     "tipText": "Starte die WoW.exe von Blackout und melde dich mit deinem Spielnamen an. Ein vergessenes Passwort kannst du per E-Mail zurücksetzen.",
     "recover": "Passwort zurücksetzen"
+  },
+  fr: {
+    "title": "Rejoindre Blackout",
+    "intro": "Il te faut un compte Blackout et WoW 3.3.5a. Choisis le guide adapté à une nouvelle installation ou à ton client actuel.",
+    "create": "CRÉER UN COMPTE",
+    "login": "J’AI DÉJÀ UN COMPTE",
+    "optionLabel": "Option",
+    "fileMapTag": "Installation",
+    "fileMapTitle": "Où placer les fichiers ?",
+    "fileMapIntro": "Si le jeu ne détecte pas un addon, vérifie que son fichier .toc se trouve directement dans le dossier de l’addon.",
+    "gameFolder": "Dossier principal du jeu",
+    "fileMapItems": [
+      { "path": "WoW.exe", "title": "Exécutable de Blackout", "text": "Place ce fichier dans le dossier principal, à côté de Data et d’Interface. Utilise-le pour lancer le jeu." },
+      { "path": "Data", "title": "Fichiers de mise à jour", "text": "Copie ici les correctifs extraits de l’archive de Blackout." },
+      { "path": "Interface/AddOns", "title": "Dossiers des addons", "text": "Vérifie que les dossiers AIO_Client et DruidFix se trouvent dans AddOns. Les clients Blackout les incluent déjà." },
+      { "path": "Data/…/realmlist.wtf", "title": "Uniquement pour ton propre client", "text": "Dans Data, ouvre le dossier de ta langue, par exemple frFR. Ouvre realmlist.wtf, insère la ligne de Blackout et enregistre le fichier." }
+    ],
+    "downloads": "Téléchargements et installation",
+    "downloadIntro": "Suis un seul guide. Dans les deux cas, tu auras besoin des correctifs et du fichier WoW.exe de Blackout.",
+    "paths": [
+      {
+        "id": "nuevo",
+        "title": "Nouvelle installation",
+        "intro": "Les clients anglais et espagnol incluent déjà la configuration realmlist de Blackout et les deux addons, AIO et Druid C Fix.",
+        "steps": [
+          {
+            "title": "Télécharger le client",
+            "text": "Choisis un lien pour la langue souhaitée. Ferme le jeu et décompresse l’archive dans un nouveau dossier.",
+            "download": "client"
+          },
+          patchStep.fr,
+          {
+            "title": "Commencer à jouer",
+            "text": "Lance WoW.exe et connecte-toi. Sur l’écran de sélection du personnage, ouvre le menu AddOns et vérifie que AIO et Druid C Fix sont activés.",
+            "download": "none"
+          }
+        ]
+      },
+      {
+        "id": "existente",
+        "title": "J’ai déjà WoW 3.3.5a",
+        "intro": "Si ton client provient d’un autre serveur, fais une copie du dossier du jeu. Ferme le jeu et utilise cette copie pour la suite.",
+        "steps": [
+          patchStep.fr,
+          {
+            "title": "Installer les deux addons requis",
+            "text": "Télécharge et décompresse les deux archives. Copie les dossiers AIO_Client et DruidFix dans Interface/AddOns. Active les deux addons sur l’écran de sélection du personnage.",
+            "download": "addons"
+          },
+          {
+            "title": "Configurer le fichier realmlist",
+            "text": "Dans Data, ouvre le dossier de ta langue (frFR, enUS, esES, etc.). Remplace le contenu de realmlist.wtf par la ligne ci-dessous. Enregistre le fichier, lance WoW.exe et connecte-toi.",
+            "download": "realmlist"
+          }
+        ]
+      }
+    ],
+    "otherSource": "Autre lien de téléchargement",
+    "clientEs": "Espagnol",
+    "clientEn": "Anglais",
+    "realmTitle": "Realmlist officiel",
+    "realmHelp": "Les clients Blackout sont déjà configurés. Utilise cette ligne si tu as ton propre client.",
+    "copy": "Copier la ligne",
+    "copied": "Ligne copiée",
+    "copyError": "Si ton navigateur bloque l’accès au presse-papiers, copie la ligne manuellement.",
+    "updatesIntro": "Pour suivre l’actualité de Blackout,",
+    "updatesLink": "rejoins notre Discord",
+    "tips": "Des difficultés à te connecter ?",
+    "tipText": "Lance le jeu avec le fichier WoW.exe de Blackout et utilise ton identifiant de jeu. Si tu as oublié ton mot de passe, tu peux le réinitialiser par e-mail.",
+    "recover": "Réinitialiser le mot de passe"
   }
 };

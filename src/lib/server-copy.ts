@@ -412,5 +412,74 @@ export const serverCopy = {
     "communityText": "Folge der Anleitung, um deinen Client 3.3.5a einzurichten und dich mit Blackout zu verbinden. Hilfe findest du auf Discord.",
     "discord": "DISCORD BEITRETEN",
     "rules": "LESEN SIE DIE REGELN"
+  },
+  fr: {
+    "eyebrow": "LE SERVEUR · WOTLK 3.3.5a",
+    "title": "Découvre",
+    "accent": "Blackout 255",
+    "intro": "Découvre les classes et les sorts, apprends à améliorer ton équipement et choisis ton prochain défi JcJ.",
+    "join": "CRÉER UN COMPTE",
+    "download": "COMMENT JOUER",
+    "labels": [
+      "NIVEAU MAX.",
+      "RAIDS AU TOTAL",
+      "RAIDS SUR MESURE",
+      "CARTES INÉDITES"
+    ],
+    "customRaidsNote": "Compris dans les 35 raids",
+    "experience": "Raids, boss mondiaux et JcJ.",
+    "features": [
+      {
+        "title": "Raids et monde ouvert",
+        "tag": "JCE",
+        "items": [
+          "Plus de 45 boss mondiaux.",
+          "Équipement du palier T1 au T35.",
+          "Armes légendaires de V1 à V10.",
+          "Clés d’accès au contenu."
+        ]
+      },
+      {
+        "title": "Arènes et champs de bataille",
+        "tag": "JCJ",
+        "items": [
+          "Arènes en 1c1, 2c2, 3c3 et 5c5.",
+          "Champs de bataille aux cartes inédites ou revisitées, événements et zones de duel.",
+          "Classements JcJ.",
+          "Classes équilibrées pour le niveau 255 et JcJ interfactions."
+        ]
+      },
+      {
+        "title": "Combats à ta façon",
+        "tag": "PERSONNAGE",
+        "items": [
+          "3 classes supplémentaires : évocateur, chasseur de démons et moine.",
+          "Nouvelles spécialisations, Ambidextrie et Poigne du titan.",
+          "Plus de 500 montures, mascottes et transformations personnalisées.",
+          "Ensembles, ailes, auras et effets visuels personnalisés."
+        ]
+      },
+      {
+        "title": "Systèmes exclusifs",
+        "tag": "SYSTÈMES",
+        "items": [
+          "Systèmes intégrés via AIO et boutique personnalisée.",
+          "Bonus passifs de Paragon et passe de combat.",
+          "Plus de 100 000 apparences de transmogrification personnalisées.",
+          "Personnalisation des couleurs des formes de druide et des transformations.",
+          "Téléporteur, nouveau Mall et zones de progression.",
+          "Quêtes, vendeurs et jetons propres au serveur.",
+          "Métiers instantanés, améliorations et commandes utiles.",
+          "Interface et écrans de connexion et de chargement personnalisés."
+        ]
+      }
+    ],
+    "fair": "Des règles claires pour tous.",
+    "fairText": "Le règlement couvre le butin, le multiboxing et le JcJ. Il interdit la triche, les échanges de victoires et l’exploitation de failles.",
+    "communityTag": "REJOINDRE LE COMBAT",
+    "community": "Ton prochain personnage t’attend.",
+    "communityText": "Suis le guide pour configurer ton client 3.3.5a et rejoindre Blackout. Besoin d’aide ? Retrouve-nous sur Discord.",
+    "discord": "REJOINDRE DISCORD",
+    "rules": "LIRE LES RÈGLES"
   }
 };

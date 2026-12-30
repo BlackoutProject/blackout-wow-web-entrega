@@ -52,6 +52,13 @@ const labels = {
     complete: "Du hast auf jeder Seite eine Münze erhalten.", next: "Nächste Münze in",
     link: "Verlauf anzeigen", open: "Öffnen", blocked: "Der Tab wurde nicht geöffnet.",
   },
+  fr: {
+    balance: "Solde du compte", credit: "+1 Vote Coin sur", included: "Déjà inclus dans ton solde.",
+    allReady: "Tu peux gagner 1 Vote Coin sur chaque site.",
+    ready: (count: number, total: number) => `Sites disponibles : ${count} sur ${total}.`,
+    complete: "Tu as gagné une pièce sur chaque site.", next: "Prochaine pièce dans",
+    link: "Voir l’historique", open: "Ouvrir", blocked: "L’onglet ne s’est pas ouvert.",
+  },
 };
 
 type Props = {
@@ -70,7 +77,7 @@ type Props = {
 export function VoteWallet({language,summary,remaining,busy,status,failed,onRefresh,blocked,blockedUrl,onOpen}:Props) {
   const c = labels[language], wallet = voteWalletCopy(language);
   const display = walletDisplay(summary, language);
-  const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente", ru: "Повторить", it: "Riprova", de: "Erneut versuchen"}[language];
+  const retry = {es:"Reintentar", en:"Try again", pt:"Tentar novamente", ru: "Повторить", it: "Riprova", de: "Erneut versuchen", fr: "Réessayer"}[language];
   const providers = summary?.providers.filter(p => p.verification) ?? [];
   const timers = providers.map(site => site.nextVoteAt ? remaining(site.nextVoteAt) : 0) ?? [];
   const available = providers.filter(site => !site.nextVoteAt).length ?? 0;

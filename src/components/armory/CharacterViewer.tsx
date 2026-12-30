@@ -20,6 +20,7 @@ const copy = {
   ru: { title: "Внешний вид персонажа", hint: "Вращай мышью · Масштабируй колесом", loading: "Загрузка модели и текстур…", error: "Не удалось загрузить модель.", missing: "Для этого персонажа пока нет модели.", retry: "Повторить", reset: "По центру", left: "Влево", right: "Вправо", zoomIn: "Приблизить", zoomOut: "Отдалить", pause: "Приостановить анимацию", play: "Включить анимацию", keyboard: "Стрелки поворачивают модель, + и − меняют масштаб, 0 возвращает её в центр.", warning: "Не хватает некоторых файлов клиента. Модель может отображаться не полностью." },
   it: { title: "Aspetto del personaggio", hint: "Trascina per ruotare · Scorri per lo zoom", loading: "Caricamento modello e texture…", error: "Impossibile caricare il modello.", missing: "Modello non ancora disponibile.", retry: "Riprova", reset: "Centra personaggio", left: "Ruota a sinistra", right: "Ruota a destra", zoomIn: "Avvicina", zoomOut: "Allontana", pause: "Pausa animazione", play: "Avvia animazione", keyboard: "Usa le frecce per ruotare, + e − per lo zoom e 0 per centrare.", warning: "Mancano alcuni file del client. Il modello potrebbe essere incompleto." },
   de: { title: "Aussehen des Charakters", hint: "Ziehen zum Drehen · Scrollen zum Zoomen", loading: "Modell und Texturen werden geladen…", error: "Modell konnte nicht geladen werden.", missing: "Für diesen Charakter ist noch kein Modell verfügbar.", retry: "Erneut versuchen", reset: "Charakter zentrieren", left: "Nach links drehen", right: "Nach rechts drehen", zoomIn: "Vergrößern", zoomOut: "Verkleinern", pause: "Animation pausieren", play: "Animation starten", keyboard: "Drehe das Modell mit den Pfeiltasten, zoome mit + und − und zentriere es mit 0.", warning: "Einige Clientdateien fehlen. Das Modell wird möglicherweise unvollständig angezeigt." },
+  fr: { title: "Apparence du personnage", hint: "Fais glisser pour tourner · Utilise la molette pour zoomer", loading: "Chargement du modèle et des textures…", error: "Impossible de charger le modèle.", missing: "L’apparence de ce personnage n’est pas encore disponible.", retry: "Réessayer", reset: "Recentrer le personnage", left: "Tourner à gauche", right: "Tourner à droite", zoomIn: "Zoom avant", zoomOut: "Zoom arrière", pause: "Mettre l’animation en pause", play: "Lancer l’animation", keyboard: "Utilise les flèches pour tourner, + et − pour zoomer et 0 pour recentrer.", warning: "Certains fichiers du client manquent. L’affichage peut être incomplet." },
 };
 
 const appearanceCopy = {
@@ -29,6 +30,7 @@ const appearanceCopy = {
   ru: { transmog: "Трансмогрификация", original: "Исходное снаряжение", label: "Облик персонажа", applied: "Применённые облики", note: "Показаны характеристики надетых вещей.", base: "Показан исходный вид экипировки.", none: "Трансмогрификация не применена." },
   it: { transmog: "Trasmogrificazione", original: "Equipaggiamento originale", label: "Aspetto del personaggio", applied: "Aspetti applicati", note: "Le statistiche si riferiscono agli oggetti equipaggiati.", base: "Aspetto originale dell’equipaggiamento.", none: "Nessuna trasmogrificazione applicata." },
   de: { transmog: "Transmogrifikation", original: "Originalausrüstung", label: "Charakteransicht", applied: "Angewandte Vorlagen", note: "Die Werte beziehen sich auf die angelegten Gegenstände.", base: "Die Originalausrüstung wird angezeigt.", none: "Keine Transmogrifikation aktiv." },
+  fr: { transmog: "Transmo", original: "Équipement d’origine", label: "Apparence du personnage", applied: "Apparences appliquées", note: "Les caractéristiques restent celles des objets équipés.", base: "L’apparence d’origine de l’équipement est affichée.", none: "Aucune transmogrification appliquée." },
 };
 
 // The client bounds describe the body alone. Measure the opaque silhouette
@@ -333,6 +335,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     ru: "Базовая модель с текущей экипировкой. Лицо, причёска и облики могут отличаться.",
     it: "Modello base con l’equipaggiamento attuale. Volto, capelli e trasmogrificazioni possono variare.",
     de: "Grundmodell mit aktueller Ausrüstung. Gesicht, Haare und Transmog können abweichen.",
+    fr: "Modèle de base avec l’équipement actuel. Le visage, les cheveux et les transmogrifications peuvent varier.",
   }[language] : savedAt ? {
     es: "Equipo actual · Apariencia guardada el ",
     en: "Current gear · Appearance saved on ",
@@ -340,6 +343,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     ru: "Текущая экипировка · Облик сохранён ",
     it: "Equipaggiamento attuale · Aspetto salvato il ",
     de: "Aktuelle Ausrüstung · Aussehen gespeichert am ",
+    fr: "Équipement actuel · Apparence enregistrée le ",
   }[language] + new Date(savedAt).toLocaleString(language, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "";
   return <section className={`${styles.viewer} ${spotlight ? styles.spotlight : showroom ? styles.showroom : styles.profile}`} aria-label={`${c.title}: ${name}`}>
     {!showroom && !spotlight && <header><h2>{c.title}</h2></header>}
@@ -350,6 +354,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       ru: "Показан только персонаж. Модели надетых предметов недоступны.",
       it: "È visibile solo il personaggio. Mancano i modelli degli oggetti equipaggiati.",
       de: "Nur der Charakter wird angezeigt. Die Modelle der angelegten Ausrüstung fehlen.",
+      fr: "Seul le personnage est visible. Les modèles des objets équipés sont indisponibles.",
     }[language]}</p>}
     {hasTransmogs && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
       <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
@@ -359,7 +364,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       <div className={styles.floor} aria-hidden="true"/>
       <div ref={container} className={styles.canvas} tabIndex={ready ? 0 : -1} role="group" aria-label={`${name}. ${c.keyboard}`} onKeyDown={keys}/>
       {!ready && <div className={styles.state} role="status">{status === "error" ? <WarningCircle size={34}/> : <Shield size={34} weight="duotone"/>}<p>{!appearance ? c.missing : status === "error" ? c.error : c.loading}</p>{appearance && status === "error" && <button onClick={() => setAttempt(n => n+1)}>{c.retry}</button>}{appearance && status === "loading" && <span className={styles.loadingLine}/>}</div>}
-      {ready && <p className={styles.hint}><span className={styles.mouseHint}>{c.hint}</span><span className={styles.touchHint}>{{ es: "Arrastra para girar · Ajusta el zoom con + y −", en: "Drag to rotate · Zoom with + and −", pt: "Arraste para girar · Use + e − para o zoom", ru: "Потяни, чтобы повернуть · Масштаб + и −", it: "Trascina per ruotare · Zoom con + e −", de: "Zum Drehen ziehen · Zoom mit + und −" }[language]}</span></p>}
+      {ready && <p className={styles.hint}><span className={styles.mouseHint}>{c.hint}</span><span className={styles.touchHint}>{{ es: "Arrastra para girar · Ajusta el zoom con + y −", en: "Drag to rotate · Zoom with + and −", pt: "Arraste para girar · Use + e − para o zoom", ru: "Потяни, чтобы повернуть · Масштаб + и −", it: "Trascina per ruotare · Zoom con + e −", de: "Zum Drehen ziehen · Zoom mit + und −", fr: "Fais glisser pour tourner · Zoome avec + et −" }[language]}</span></p>}
     </div>
     <div className={styles.controls}>
       <button disabled={!ready} onClick={() => rotate(.3)} title={c.left} aria-label={c.left}><CaretLeft size={18}/></button>
@@ -371,7 +376,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       <button disabled={!ready} onClick={toggle} title={paused ? c.play : c.pause} aria-label={paused ? c.play : c.pause} aria-pressed={paused}>{paused ? <Play size={18}/> : <Pause size={18}/>}</button>
       <button disabled={!ready} onClick={reset} title={c.reset} aria-label={c.reset}><ArrowClockwise size={18}/></button>
     </div>
-    <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais", ru: "Визуальные эффекты", it: "Effetti visivi", de: "Visuelle Effekte" }[language]}</label>
+    <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais", ru: "Визуальные эффекты", it: "Effetti visivi", de: "Visuelle Effekte", fr: "Effets visuels" }[language]}</label>
     {coverage === "partial" && <p className={styles.warning} role="status">{c.warning}</p>}
     {ready && alternateTint && <p className={styles.note}>{{
       es: "Algunos tonos pueden variar respecto al juego.",
@@ -380,9 +385,10 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       ru: "Некоторые оттенки могут отличаться от игровых.",
       it: "Alcune tonalità possono differire da quelle del gioco.",
       de: "Einige Farbtöne können im Spiel leicht abweichen.",
+      fr: "Certaines couleurs peuvent varier légèrement en jeu.",
     }[language]}</p>}
     {ready && originalSlots.length > 0 && <p className={styles.warning} role="status">
-      {({ es: "Piezas con apariencia original", en: "Original appearance", pt: "Peças com aparência original", ru: "Исходный облик", it: "Aspetto originale", de: "Ursprüngliches Aussehen" })[language]} · {originalSlots.map(slot => armoryCopy[language].slots[slot]).join(", ")}
+      {({ es: "Piezas con apariencia original", en: "Original appearance", pt: "Peças com aparência original", ru: "Исходный облик", it: "Aspetto originale", de: "Ursprüngliches Aussehen", fr: "Apparence d’origine" })[language]} · {originalSlots.map(slot => armoryCopy[language].slots[slot]).join(", ")}
     </p>}
     {previewNote && <p className={styles.note}>{previewNote}</p>}
     {!spotlight && <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>}

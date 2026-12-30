@@ -12,7 +12,7 @@ const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH
 const url = base + "/armeria/clasificaciones?category=votes";
 const errors = [];
 try {
-  for (const [width, lang, staff] of [[1280,"es",true],[390,"en",true],[320,"pt"],[768,"it"],[360,"ru"],[1440,"de"],[390,"es",true]]) {
+  for (const [width, lang, staff] of [[1280,"es",true],[390,"en",true],[320,"pt"],[768,"it"],[360,"ru"],[1440,"de"],[320,"fr"],[390,"es",true]]) {
     const c = rankingCopy[lang];
     const context = await browser.newContext({ viewport: {width, height: 900}, serviceWorkers: "block" });
     await context.addCookies([{ name: "lang", value: lang, url: base }]);
