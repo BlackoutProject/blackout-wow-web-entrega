@@ -6,11 +6,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, UsersThree, WarningCircle } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, UsersThree, WarningCircle, X } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { armoryCopy, classColors, refreshCopy, itemStatLabel } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
-import { equipmentTotals, parseSearch } from "@/lib/armory/protocol";
+import { directoryQuery, equipmentTotals, normalizeArmoryName, parseSearch } from "@/lib/armory/protocol";
 import { statKeys, type ArmoryCharacter, type ArmoryItem, type ArmoryListing, type ArmoryProfile, type ArmorySnapshot, type ArmoryTransmog } from "@/lib/armory/types";
 import styles from "./Armory.module.css";
 import { ItemIcon } from "./ItemIcon";
@@ -89,29 +89,31 @@ function CharacterIdentity({ character }: { character: ArmoryCharacter }) {
 export function ArmoryDirectory() {
   const { copy, language, number } = useCopy();
   const params = useSearchParams();
-  const search = params.get("search") || "", page = params.get("page") || "1";
-  const [draft, setDraft] = useState(search);
+  const search = normalizeArmoryName(params.get("search") || ""), page = params.get("page") || "1";
+  const filter = directoryQuery(search, page);
+  const [edit, setEdit] = useState<{ filter: string; value: string; invalid: boolean } | null>(null);
+  const draft = edit?.filter === filter ? edit.value : search;
+  const invalid = edit?.filter === filter && edit.invalid;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const form = useRef<HTMLFormElement>(null);
-  const [invalid, setInvalid] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLElement>(null);
   const url = `/api/armory?${new URLSearchParams({ search, page, lang: language })}`;
   const { data, previous, error, retry, refreshing } = useRemote<ArmoryListing>(url);
-  useEffect(() => {
-    function restore() {
-      clearTimeout(timer.current);
-      setDraft(new URLSearchParams(window.location.search).get("search") || "");
-      setInvalid(false);
-    }
-    window.addEventListener("popstate", restore);
-    return () => { clearTimeout(timer.current); window.removeEventListener("popstate", restore); };
-  }, []);
+  // Also clear unfinished edits on same-route links (no popstate) and Back.
+  if (edit && edit.filter !== filter) setEdit(null);
+  useEffect(() => () => clearTimeout(timer.current), [filter]);
+  function showSearch() {
+    form.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
   function navigate(query: string, nextPage = 1, replace = false) {
     clearTimeout(timer.current);
     if (query === search && page === String(nextPage)) {
-      if (!replace) retry();
+      if (!replace && error && !refreshing) retry();
       return;
     }
     const target = new URL(window.location.href);
+    target.hash = "";
     if (query) target.searchParams.set("search", query);
     else target.searchParams.delete("search");
     if (nextPage !== 1) target.searchParams.set("page", String(nextPage));
@@ -119,33 +121,37 @@ export function ArmoryDirectory() {
     if (replace) window.history.replaceState(null, "", target);
     else window.history.pushState(null, "", target);
   }
-  function change(text: string) {
+  function change(text: string, composing = false) {
     clearTimeout(timer.current);
-    setDraft(text);
-    setInvalid(false);
+    setEdit({ filter, value: text, invalid: false });
+    if (composing) return;
     if (!text.trim()) { navigate("", 1, true); return; }
+    if (form.current && form.current.getBoundingClientRect().bottom + 200 > (window.visualViewport?.height ?? window.innerHeight)) showSearch();
     try {
       const { search: query } = parseSearch(new URLSearchParams({ search: text }));
       timer.current = setTimeout(() => navigate(query, 1, true), 320);
-    } catch { setInvalid(text.trim().length > 1); }
+    } catch { setEdit({ filter, value: text, invalid: normalizeArmoryName(text).length > 1 }); }
   }
   function turnPage(nextPage: number) {
     navigate(search, nextPage);
-    form.current?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(() => results.current?.scrollIntoView({ block: "start", behavior: "instant" }));
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clearTimeout(timer.current);
     try {
-      const { search: query } = parseSearch(new URLSearchParams({ search: draft }));
-      setInvalid(false);
+      const { search: query } = parseSearch(new URLSearchParams({ search: input.current?.value ?? draft }));
+      setEdit({ filter, value: query, invalid: false });
       navigate(query);
-      form.current?.scrollIntoView({ block: "start" });
+      if (window.matchMedia("(pointer: coarse)").matches) input.current?.blur();
+      showSearch();
     }
-    catch { setInvalid(true); }
+    catch { setEdit({ filter, value: draft, invalid: true }); input.current?.focus(); }
   }
-  const editing = draft.trim().normalize("NFC") !== search;
+  const editing = normalizeArmoryName(draft) !== search;
   const invalidQuery = !editing && error === "invalid_request";
+  const showSummaryFirst = !search && !editing && page === "1";
+  const waitingForName = editing && (invalid || normalizeArmoryName(draft).length < 2);
   const overview = previous?.demographics && <RealmOverview demographics={previous.demographics} language={language}/>;
   return <div className={styles.page}>
     <div className={styles.directoryHero}>
@@ -155,17 +161,31 @@ export function ArmoryDirectory() {
       <div><Sword size={30} weight="duotone"/><p><strong>{previous ? number(previous.characters) : "—"}</strong><span>{copy.characters}</span></p></div>
     </section></div>
     <LeaderboardLink/>
-      <form className={styles.search} onSubmit={submit} ref={form} role="search">
-        <label htmlFor="armory-name">{copy.search}</label>
-        <div><span className={styles.inputWrap}><MagnifyingGlass size={21}/><input id="armory-name" name="search" type="search" autoComplete="off" autoCapitalize="none" spellCheck={false} value={draft} onChange={event => change(event.target.value)} maxLength={12} placeholder={copy.placeholder} aria-describedby="armory-search-hint" aria-invalid={invalid || invalidQuery}/></span><button className={styles.primary} type="submit">{copy.search}<ArrowRight size={18}/></button>{(draft || search || page !== "1") && <button type="button" className={styles.secondary} onClick={() => { change(""); document.getElementById("armory-name")?.focus(); }}>{copy.clear}</button>}</div>
-        <p id="armory-search-hint" className={invalid || invalidQuery ? styles.invalid : styles.note}>{invalid || invalidQuery ? copy.invalid : copy.searchHint}</p>
+      <form id="armory-search" className={styles.search} onSubmit={submit} ref={form} role="search">
+        <div>
+          <label className={styles.inputWrap} htmlFor="armory-name">
+            <MagnifyingGlass size={21} aria-hidden/>
+            <input id="armory-name" ref={input} name="search" type="search" autoComplete="off" autoCapitalize="none"
+              autoCorrect="off" spellCheck={false} enterKeyHint="search" value={draft} maxLength={64}
+              onChange={event => change(event.target.value, (event.nativeEvent as InputEvent).isComposing)}
+              onCompositionEnd={event => change(event.currentTarget.value)}
+              aria-label={copy.search} placeholder={copy.placeholder} aria-describedby="armory-search-hint"
+              aria-controls="armory-results" aria-invalid={invalid || invalidQuery}/>
+          </label>
+          <button className={styles.primary} type="submit">{copy.search}<ArrowRight size={18} aria-hidden/></button>
+          {(draft || search || page !== "1") && <button type="button" className={styles.secondary} aria-label={copy.clear}
+            onClick={() => { change(""); input.current?.focus({ preventScroll: true }); }}>
+            <X size={18} aria-hidden/><span>{copy.clear}</span>
+          </button>}
+        </div>
+        <p id="armory-search-hint" role="status" className={invalid || invalidQuery ? styles.invalid : styles.note}>{invalid || invalidQuery ? copy.invalid : copy.searchHint}</p>
       </form>
-    {!search && !editing && page === "1" && overview}
-    <section className={styles.directory} aria-busy={refreshing}>
-      {editing ? <div role="status" className={styles.status}><p>{invalid || draft.trim().length < 2 ? copy.searchHint : copy.loading}</p></div> : !data ? invalidQuery ? <div className={styles.status}><p>{copy.invalid}</p></div> : <Status error={error} retry={retry}/> : <>
+    {showSummaryFirst && overview}
+    <section id="armory-results" ref={results} className={styles.directory} aria-busy={refreshing || (editing && !waitingForName)}>
+      {waitingForName || invalidQuery ? null : editing || !data ? <Status error={editing ? undefined : error} retry={retry}/> : <>
         <div className={styles.sectionHeading}><h2>{search ? copy.result : copy.browse}</h2>{search && <span aria-live="polite">{number(data.matches)}</span>}</div>
         {!!data.results.length && <div className={styles.listHeading} aria-hidden="true"><span>{copy.name}</span><span>{copy.guild}</span><span>{copy.level}</span><span>{copy.gear}</span></div>}
-        {data.results.length ? <ul className={styles.results}>{data.results.map(character => <li key={`${character.source}:${character.id}`}><Link href={`/armeria/personaje/${character.source}/${character.id}`} className={styles.characterLink}>
+        {data.results.length ? <ul className={styles.results}>{data.results.map(character => <li key={`${character.source}:${character.id}`}><Link href={`/armeria/personaje/${character.source}/${character.id}${filter}`} className={styles.characterLink}>
           <span className={styles.characterMark} style={{ "--class-color": classColors[character.classId] || "#d2b18e" } as CSSProperties}><Shield size={25} weight="duotone"/></span>
           <CharacterIdentity character={character}/><span className={styles.guild}>{character.guild || "—"}</span><span className={styles.level}>{copy.level}<strong>{character.level}</strong></span><span className={styles.inspect}>{copy.inspect}<ArrowRight size={19}/></span>
         </Link></li>)}</ul> : <div className={styles.status}><MagnifyingGlass size={30}/><h3>{copy.empty}</h3><p>{copy.emptyBody}</p></div>}
@@ -173,7 +193,7 @@ export function ArmoryDirectory() {
       </>}
     </section>
     {data && !editing && (data.snapshot ? <SnapshotStatus snapshot={data.snapshot}/> : <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error} retry={retry} refreshing={refreshing}/>)}
-    {(search || editing || page !== "1") && overview}
+    {!showSummaryFirst && overview}
   </div>;
 }
 
@@ -211,11 +231,11 @@ function EquipmentSummary({ equipment }: { equipment: ArmoryItem[] }) {
     <p className={styles.note}>{equipment.length ? labels[2] : copy.emptySlot}</p>
   </section>;
 }
-export function ArmoryCharacterProfile({ guid, source }: { guid: string; source: "original" | "new" }) {
+export function ArmoryCharacterProfile({ guid, source, filter = "" }: { guid: string; source: "original" | "new"; filter?: string }) {
   const { copy, language, number } = useCopy();
   const { data, error, retry, refreshing } = useRemote<ArmoryProfile>(`/api/armory/${source}/${guid}?lang=${language}`);
   return <div className={styles.page}>
-    <Link href="/armeria" className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>
+    <Link href={filter ? `/armeria${filter}#armory-search` : "/armeria"} className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>
     <LeaderboardLink/>
     {!data ? <Status error={error} retry={retry}/> : <>
       <header className={styles.profileHero}>

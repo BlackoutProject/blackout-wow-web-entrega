@@ -226,11 +226,25 @@ try {
               report.flows.push([lang,name,390,hasPicker?"picker + total + PvP":"total + PvP"]);
             }
             if(name==="armeria"){
-              await page.locator('#armory-name').fill("Druid");
-              await page.locator('#armory-name').press("Enter");
+              const input=page.locator('#armory-name');
+              const row=page.locator('#armory-results a').filter({hasText:"Druidmasters"});
+              await input.fill("  Druidmasters ");
+              await input.press("Enter");
+              await page.waitForURL(/search=Druidmasters(&|$)/);
+              await row.waitFor();
+              if (!await row.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+                throw Error("The first search result is outside the viewport");
+              await input.fill("Druid");
+              await input.press("Enter");
               await page.waitForURL(/search=Druid(&|$)/);
-              await page.locator('a[href*="/armeria/personaje/"]').filter({hasText:"Druidmasters"}).waitFor();
-              report.flows.push([lang,name,390,"search"]);
+              await row.tap();
+              await page.locator('main a[href^="/armeria?search=Druid#"]').tap();
+              await row.waitFor();
+              if(await input.inputValue()!=="Druid")throw Error("Lost filter on profile return");
+              await page.locator('#armory-search button[type=button]').tap();
+              await page.waitForURL(url=>!url.searchParams.has("search"));
+              if(await input.inputValue()!=="")throw Error("Search did not clear");
+              report.flows.push([lang,name,390,"pasted name + visible result + partial search + profile return + clear"]);
             }
             if(name==="servidor"){
               const sections=page.locator(".page-section-mobile select");

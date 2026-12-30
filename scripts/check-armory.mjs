@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { parseSearch, parseGuid, parseSource, publicCharacter, publicStats, publicEquipment, armoryFailure } from '../src/lib/armory/protocol.ts';
+import { directoryQuery, normalizeArmoryName, parseSearch, parseGuid, parseSource, publicCharacter, publicStats, publicEquipment, armoryFailure } from '../src/lib/armory/protocol.ts';
 import { armoryCopy } from '../src/lib/armory/copy.ts';
 import { startArmoryPolling, ARMORY_REFRESH_MS } from '../src/lib/armory/refresh.ts';
 import { publicAppearance } from '../src/lib/armory/appearance.ts';
@@ -105,6 +105,18 @@ test('local snapshots are explicitly development-only and do not replace product
   assert.match(assets,/if \(isDev && process.env.ARMORY_LOCAL_CLIENT === "true"\)/);
   assert.match(assets,/127\.0\.0\.1:4192/);
   assert.doesNotMatch(assets,/localhost:3306|rejectUnauthorized: false/);
+});
+
+test('pasted names, direct links and profile returns share the same directory filter', () => {
+  assert.equal(directoryQuery('', '1'), '');
+  assert.equal(directoryQuery('', '2'), '?page=2');
+  for (const [input, name] of [[' Druidmasters ', 'Druidmasters'], ['\u00a0A\u0301ngela ', 'Ángela'], ['Shàdøw', 'Shàdøw']]) {
+    assert.equal(normalizeArmoryName(input), name);
+    for (const page of ['1','2']) {
+      const filter = directoryQuery(normalizeArmoryName(input), page);
+      assert.deepEqual(parseSearch(new URLSearchParams(filter)), { search:name, page:Number(page), language:'es' });
+    }
+  }
 });
 
 test('bounded Unicode name prefixes; SQL fragments, wildcards and duplicate parameters rejected', () => {

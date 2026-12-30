@@ -36,13 +36,30 @@
 .gearSummary .note{line-height:1.65}
 .page>.search{
   margin-top:18px;
-  scroll-margin-top:110px;
   border:1px solid var(--arm-border);
   border-radius:8px;
   background:linear-gradient(112deg,#302b27aa,transparent 58%),#1c1f23;
   box-shadow:inset 0 1px #fff1,0 12px 35px #0e0e1028;
 }
 .search+.directory{margin-top:16px}
+.directory:empty{display:none}
+.search label.inputWrap{display:flex;margin:0;font:inherit;cursor:text}
+.search .inputWrap svg{flex-shrink:0}
+.search .inputWrap input{font-size:16px}
+.search .secondary svg{display:none}
+.search+.directory .status{min-height:180px;padding:32px 20px}
+@media(max-width:700px){
+  .page>.search{padding:16px}
+  .search>div{gap:10px}
+  .search .primary{padding-inline:10px;white-space:normal}
+  .search .note,.search .invalid{line-height:1.55}
+}
+@media(max-width:430px){
+  .search input::-webkit-search-cancel-button{appearance:none;display:none}
+  .search .secondary{width:50px;padding:0}
+  .search .secondary span{display:none}
+  .search .secondary svg{display:block}
+}
 .inputWrap input::-webkit-search-cancel-button{cursor:pointer;color-scheme:dark}
 .refreshButton{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -59,7 +76,6 @@
 @media(max-width:700px){
   .refreshStatus{gap:6px 12px}
   .refreshButton{min-height:44px}
-  .page>.search{scroll-margin-top:84px}
 }
 @media(max-width:480px){
   .paperdoll {grid-template-columns:minmax(0,1fr)}

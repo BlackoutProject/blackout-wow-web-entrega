@@ -9,14 +9,25 @@ export function parseSource(value: string) {
   if (value !== "original" && value !== "new") throw new ArmoryError("invalid_request", 400);
   return value;
 }
+export function normalizeArmoryName(value: string) {
+  return value.trim().normalize("NFC");
+}
 export function parseSearch(params: URLSearchParams) {
   for (const key of params.keys()) if (!["search", "page", "lang"].includes(key) || params.getAll(key).length !== 1) throw new ArmoryError("invalid_request", 400);
-  const search = (params.get("search") || "").trim().normalize("NFC");
+  const search = normalizeArmoryName(params.get("search") || "");
   // Player names only: no SQL wildcard syntax, arbitrary field names or SQL fragments.
   if (search && (search.length < 2 || search.length > 12 || !/^[\p{L}\p{M}]+$/u.test(search))) throw new ArmoryError("invalid_request", 400);
   const rawPage = params.get("page") || "1";
   if (!/^[1-9]\d{0,3}$/.test(rawPage)) throw new ArmoryError("invalid_request", 400);
   return { search, page: Number(rawPage), language: parseLanguage(params.get("lang")) };
+}
+// A profile can return to a filtered directory. Never accept a redirect URL.
+export function directoryQuery(search: string, page: string) {
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  if (page !== "1") params.set("page", page);
+  const query = params.toString();
+  return query ? "?" + query : "";
 }
 export function parseLanguage(value: string | null) {
   if (value && !isSupportedLanguage(value)) throw new ArmoryError("invalid_request", 400);
