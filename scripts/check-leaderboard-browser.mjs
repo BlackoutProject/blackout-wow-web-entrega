@@ -63,7 +63,10 @@ try {
     const checkHeading = async metric => {
       const header = board.locator("header");
       assert.equal((await header.locator("h2").textContent()).trim(), c.top + " · " + c.categories[metric]);
-      assert.equal(await header.locator("p, h2 ~ span").count(), 0);
+      const overview = metric === "playtime" ? c.hoursNote : metric === "pvp" ? c.overview.honor :
+        metric === "votes" && players === 10 ? c.overview.credits : c.overview[metric];
+      assert.deepEqual(await header.locator("p:visible").allTextContents(), [overview]);
+      assert.equal(await header.locator("h2 ~ span").count(), 0);
       assert.equal(await board.locator("details[open]").count(), 0);
       assert.ok(!(await board.innerText()).includes(c.creditsRule));
       assert.equal(new URL(page.url()).searchParams.get("lang"),lang);
@@ -147,7 +150,7 @@ try {
       await last.waitFor();
       await checkHeading(metric);
       await board.getByText(c.calculation,{exact:true}).click();
-      const rule = metric === "pvp" ? c.honorDetail : metric === "playtime" ? c.hoursNote : c.creaturesDetail;
+      const rule = metric === "pvp" ? c.honorDetail : metric === "playtime" ? c.accountNote : c.creaturesDetail;
       await board.getByText(rule,{exact:true}).waitFor();
       await board.getByText(c.records,{exact:true}).click();
       await board.getByText(c.rules,{exact:true}).waitFor();

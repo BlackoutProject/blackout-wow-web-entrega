@@ -1,5 +1,12 @@
 export const rankingCopy = {
   es: {
+    overview: {
+      creatures: "Los personajes que más criaturas han derrotado, incluidos los jefes.",
+      pvp: "Los personajes con más bajas en combate contra otros jugadores.",
+      honor: "Los personajes que más bajas con honor han conseguido.",
+      votes: "Las cuentas que más veces han votado por Blackout.",
+      credits: "Las cuentas que más Vote Coins han recibido.",
+    },
     accountPeriods: "Registros por cuenta",
     top: "Top 10",
     voteSync: "Registros disponibles desde el {date}.",
@@ -39,7 +46,7 @@ export const rankingCopy = {
     total: "Histórico",
     monthly: "Por mes",
     emptyTotal: "Aún no se han registrado resultados en esta categoría.",
-    hoursNote: "Se suma el tiempo de conexión de todos los personajes de la cuenta.",
+    hoursNote: "Cada cuenta suma el tiempo de juego de todos sus personajes.",
     hoursPartial: "Para los personajes creados antes de diciembre, el registro empieza el {date}.",
     totalRule: "El histórico se acumula. Los premios se deciden cada mes.",
     rosterDate: "Personajes vinculados al",
@@ -53,6 +60,13 @@ export const rankingCopy = {
     month: "Mes", current: "En curso", back: "Volver a la Armería", position: "Puesto", character: "Personaje", account: "Cuenta", loading: "Consultando la clasificación…", refresh: "Actualizar", updated: "Última consulta", empty: "Todavía no hay resultados", emptyBody: "No hay actividad registrada para esta categoría en este mes.", pending: "Clasificación no disponible", pendingBody: "Vuelve a intentarlo más tarde.", error: "No se pudo consultar la clasificación", errorBody: "Inténtalo de nuevo en unos instantes.", before: "Este mes no tiene historial", beforeBody: "El seguimiento comenzó después del mes seleccionado.", rules: "El Top 10 excluye a los GM y sus personajes. En caso de empate, gana el ID más bajo.", stale: "El registro del juego no se ha actualizado recientemente.", link: "Ver clasificaciones", accountFallback: "Cuenta sin personaje", invalid: "Revisa el mes y la categoría seleccionados.",
   },
   en: {
+    overview: {
+      creatures: "Characters with the most creature kills, including bosses.",
+      pvp: "Characters with the most kills against other players.",
+      honor: "Characters with the most honorable kills.",
+      votes: "Accounts with the most votes for Blackout.",
+      credits: "Accounts that received the most Vote Coins.",
+    },
     accountPeriods: "Account records",
     top: "Top 10",
     voteSync: "Records available since {date}.",
@@ -106,6 +120,13 @@ export const rankingCopy = {
     month: "Month", current: "In progress", back: "Back to the Armory", position: "Rank", character: "Character", account: "Account", loading: "Loading the leaderboard…", refresh: "Refresh", updated: "Last retrieved", empty: "No results yet", emptyBody: "No activity was recorded for this category in this month.", pending: "Leaderboard unavailable", pendingBody: "Try again later.", error: "Could not load the leaderboard", errorBody: "Please try again in a moment.", before: "No history for this month", beforeBody: "Tracking began after the selected month.", rules: "The top 10 excludes GMs and their characters. The lower ID breaks a tie.", stale: "Game tracking has not updated recently.", link: "View leaderboards", accountFallback: "Account without a character", invalid: "Check the selected month and category.",
   },
   pt: {
+    overview: {
+      creatures: "Personagens que mais derrotaram criaturas, incluindo chefes.",
+      pvp: "Personagens com mais abates de outros jogadores.",
+      honor: "Personagens com mais abates honrosos.",
+      votes: "Contas que mais votaram no Blackout.",
+      credits: "Contas que mais receberam Vote Coins.",
+    },
     accountPeriods: "Registros por conta",
     top: "Top 10",
     voteSync: "Registros disponíveis desde {date}.",
@@ -159,6 +180,13 @@ export const rankingCopy = {
     month: "Mês", current: "Em andamento", back: "Voltar ao Arsenal", position: "Posição", character: "Personagem", account: "Conta", loading: "Consultando a classificação…", refresh: "Atualizar", updated: "Última consulta", empty: "Ainda não há resultados", emptyBody: "Não há atividade registrada nesta categoria neste mês.", pending: "Ranking indisponível", pendingBody: "Tente novamente mais tarde.", error: "Não foi possível consultar a classificação", errorBody: "Tente novamente em instantes.", before: "Este mês não tem histórico", beforeBody: "O acompanhamento começou após o mês selecionado.", rules: "O Top 10 exclui GMs e seus personagens. Em caso de empate, vence o menor ID.", stale: "O registro do jogo não foi atualizado recentemente.", link: "Ver classificações", accountFallback: "Conta sem personagem", invalid: "Confira o mês e a categoria selecionados.",
   },
   ru: {
+    overview: {
+      creatures: "Персонажи, победившие больше всего существ, включая боссов.",
+      pvp: "Персонажи с наибольшим числом убийств других игроков.",
+      honor: "Персонажи с наибольшим числом почётных убийств.",
+      votes: "Аккаунты, с которых чаще всего голосовали за Blackout.",
+      credits: "Аккаунты, получившие больше всего Vote Coins.",
+    },
     accountPeriods: "Данные по аккаунтам",
     top: "Топ-10",
     voteSync: "Данные доступны с {date}.",
@@ -212,6 +240,13 @@ export const rankingCopy = {
     month: "Месяц", current: "Идёт подсчёт", back: "В Оружейную", position: "Место", character: "Персонаж", account: "Аккаунт", loading: "Загрузка рейтинга…", refresh: "Обновить", updated: "Последнее извлечение", empty: "Пока нет результатов", emptyBody: "В этом месяце никакой деятельности по этой категории зарегистрировано не было.", pending: "Рейтинг недоступен", pendingBody: "Попробуй ещё раз позже.", error: "Невозможно загрузить доску", errorBody: "Пожалуйста, попробуйте еще раз.", before: "Истории за этот месяц нет", beforeBody: "Отслеживание началось после установленного месяца.", rules: "ГМ и их персонажи не участвуют в топ-10. При равном счёте выше тот, у кого меньше ID.", stale: "Отслеживание игр в последнее время не обновлялось.", link: "Все рейтинги", accountFallback: "Аккаунт без персонажа", invalid: "Проверьте выбранный месяц и категорию.",
   },
   it: {
+    overview: {
+      creatures: "I personaggi che hanno sconfitto più creature, boss compresi.",
+      pvp: "I personaggi con più uccisioni in combattimento contro altri giocatori.",
+      honor: "I personaggi con più uccisioni onorevoli.",
+      votes: "Gli account che hanno votato più volte per Blackout.",
+      credits: "Gli account che hanno ricevuto più Vote Coins.",
+    },
     accountPeriods: "Dati per account",
     top: "Top 10",
     voteSync: "Dati disponibili dal {date}.",
@@ -265,6 +300,13 @@ export const rankingCopy = {
     month: "Mese", current: "In corso", back: "Torna all’Armeria", position: "Posizione", character: "Personaggio", account: "Account", loading: "Caricamento classifica…", refresh: "Aggiorna", updated: "Ultimo recupero", empty: "Ancora nessun risultato", emptyBody: "In questo mese nessuna attività è stata registrata per questa categoria.", pending: "Classifica non disponibile", pendingBody: "Riprova più tardi.", error: "Impossibile caricare la classifica", errorBody: "Riprova tra un attimo.", before: "Nessuna storia per questo mese", beforeBody: "Il tracking è iniziato dopo il mese selezionato.", rules: "I GM e i loro personaggi sono esclusi dalla top 10. A parità di punti prevale l’ID più basso.", stale: "Il tracciamento dei giochi non è stato aggiornato di recente.", link: "Vedi classifiche", accountFallback: "Account senza personaggi", invalid: "Controllare il mese e la categoria selezionati.",
   },
   de: {
+    overview: {
+      creatures: "Charaktere mit den meisten besiegten Kreaturen, einschließlich Bossen.",
+      pvp: "Charaktere mit den meisten Siegen über andere Spieler.",
+      honor: "Charaktere mit den meisten ehrenhaften Siegen.",
+      votes: "Konten mit den meisten Stimmen für Blackout.",
+      credits: "Konten, die die meisten Vote Coins erhalten haben.",
+    },
     accountPeriods: "Daten je Konto",
     top: "Top 10",
     voteSync: "Daten verfügbar seit dem {date}.",
@@ -318,6 +360,13 @@ export const rankingCopy = {
     month: "Monat", current: "Läuft", back: "Zurück zum Arsenal", position: "Rang", character: "Charakter", account: "Konto", loading: "Rangliste wird geladen…", refresh: "Aktualisieren", updated: "Zuletzt abgerufen", empty: "Noch keine Ergebnisse", emptyBody: "Für diese Kategorie wurden in diesem Monat keine Aktivitäten registriert.", pending: "Rangliste nicht verfügbar", pendingBody: "Versuche es später erneut.", error: "Die Rangliste konnte nicht geladen werden", errorBody: "Bitte versuchen Sie es gleich noch einmal.", before: "Keine Geschichte für diesen Monat", beforeBody: "Das Tracking begann nach dem ausgewählten Monat.", rules: "GM-Konten und ihre Charaktere sind ausgeschlossen. Bei Gleichstand gewinnt die niedrigere ID.", stale: "Das Spiel-Tracking hat vor kurzem nicht aktualisiert.", link: "Ranglisten ansehen", accountFallback: "Konto ohne Charakter", invalid: "Überprüfen Sie den ausgewählten Monat und Kategorie.",
   },
   fr: {
+    overview: {
+      creatures: "Les personnages qui ont vaincu le plus de créatures, boss compris.",
+      pvp: "Les personnages qui ont éliminé le plus de joueurs adverses.",
+      honor: "Les personnages qui comptent le plus de victoires honorables.",
+      votes: "Les comptes qui ont le plus voté pour Blackout.",
+      credits: "Les comptes qui ont reçu le plus de Vote Coins.",
+    },
     accountPeriods: "Relevés par compte",
     top: "Top 10",
     voteSync: "Données disponibles depuis le {date}.",

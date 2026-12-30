@@ -91,6 +91,9 @@
   text-wrap: balance; overflow-wrap: anywhere;
 }
 .categoryHeading h2 span { color: var(--gold); }
+.categoryHeading .overview {
+  margin-top: 5px; font-size: 14px; line-height: 1.5; color: #d3d9e1; text-wrap: pretty;
+}
 .filters { display: grid; grid-auto-flow: column; gap: 12px; align-items: center; min-width: 245px; }
 .switcher {
   display: flex; gap: 4px; padding: 4px;

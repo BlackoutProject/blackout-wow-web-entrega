@@ -140,8 +140,10 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
   const verified = data?.coverage === "verified_counts";
   const honor = metric === "pvp" && data?.coverage !== "tracked_activity";
+  const overview = metric === "playtime" ? c.hoursNote :
+    credits ? c.overview.credits : honor ? c.overview.honor : c.overview[metric];
   const scoring = metric === "pvp" ? (honor ? c.honorDetail : c.pvpDetail) :
-    metric === "creatures" ? c.creaturesDetail : credits ? c.creditsRule : metric === "votes" ? c.voteSyncDetail : c.hoursNote;
+    metric === "creatures" ? c.creaturesDetail : credits ? c.creditsRule : metric === "votes" ? c.voteSyncDetail : c.accountNote;
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
@@ -199,6 +201,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
       <header className={styles.boardHeader}>
         <div className={styles.categoryHeading}>
           <h2 id="ranking-heading">{c.top} <span aria-hidden="true">·</span> {c.categories[metric]}</h2>
+          {data && !invalid && <p className={styles.overview}>{overview}</p>}
           {!invalid && !total && <div className={styles.period}>
             {!hasPicker && <span><CalendarDots size={18} aria-hidden/>{labelMonth(month)}</span>}
             {prize && (month !== currentMonth || months.includes(previous)) &&
@@ -267,7 +270,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
                 <summary>{c.records}<CaretDown size={14} aria-hidden/></summary>
                 <div>
                   <p>{c.rules}</p>
-                  {byAccount && <p>{c.accountNote} {voteTable && c.voteEligibility}</p>}
+                  {voteTable && <p>{c.accountNote} {c.voteEligibility}</p>}
                   {data.voterRoster && data.voterRoster !== "live" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
                     {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}
                   </time></p>}
