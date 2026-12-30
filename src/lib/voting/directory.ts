@@ -163,5 +163,5 @@ export type VoteClickSummary = {
   alias?: string;
   history: {id:string;provider:string;at:string;points:number}[];
   serverNow: string;
-  providers: {key: VoteDirectoryKey; nextVoteAt: string | null; pending?: boolean; verification?: "check" | "callback" | null}[];
+  providers: {key: VoteDirectoryKey; nextVoteAt: string | null; pending?: boolean; verification?: "click" | "check" | "callback" | null}[];
 };

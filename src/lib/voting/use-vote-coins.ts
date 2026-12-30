@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { voteDirectory, type VoteClickSummary } from "./directory";
+import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./directory";
 import { accountSignal, type Recovery } from "../session-renewal";
 
 export class VoteCoinsRequestError extends Error {
@@ -39,7 +39,7 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
     typeof data.serverNow !== "string" || !Number.isFinite(Date.parse(data.serverNow)) ||
     !Array.isArray(data.providers) || data.providers.length !== voteDirectory.length ||
     !voteDirectory.every(site => data.providers.filter((p: VoteClickSummary["providers"][number]) => p?.key === site.key).length === 1) ||
-    !data.providers.every((p: VoteClickSummary["providers"][number]) => (p.verification == null || p.verification === "check" || p.verification === "callback") &&
+    !data.providers.every((p: VoteClickSummary["providers"][number]) => (p.verification == null || p.verification === "click" || p.verification === "check" || p.verification === "callback") &&
       (p.pending === undefined || typeof p.pending === "boolean") &&
       (p.nextVoteAt === null || (typeof p.nextVoteAt === "string" && Number.isFinite(Date.parse(p.nextVoteAt)))))) {
     throw new VoteCoinsRequestError("temporarily_unavailable");
@@ -63,6 +63,27 @@ export function latestSummary(previous: VoteClickSummary | null, incoming: VoteC
   const delta = BigInt(incoming.balance) - BigInt(previous.balance);
   return delta < BigInt(0) || (delta === BigInt(0) && Date.parse(incoming.serverNow) < Date.parse(previous.serverNow))
     ? previous : incoming;
+}
+
+export async function recordVoteClick(accessToken: string, provider: VoteDirectoryKey, requestId: string, signal: AbortSignal) {
+  const body = JSON.stringify({ provider, requestId });
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch("/api/vote-coins", {
+        method: "POST", cache: "no-store", body, signal: accountSignal(11000, signal),
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      });
+      return await readVoteCoinsResponse(response);
+    } catch (error) {
+      if (error instanceof VoteCoinsRequestError) {
+        if (!["busy", "temporarily_unavailable"].includes(error.message)) throw error;
+      }
+      if (signal.aborted || attempt) throw error;
+      // One bounded retry uses the exact same receipt, even if the first write succeeded.
+      await new Promise(resolve => setTimeout(resolve, 350));
+      signal.throwIfAborted?.();
+    }
+  }
 }
 
 export async function verifyAttempt(accessToken: string, site: typeof voteDirectory[number], attempt: string, signal: AbortSignal) {

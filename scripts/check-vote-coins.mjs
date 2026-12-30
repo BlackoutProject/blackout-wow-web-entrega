@@ -5,7 +5,7 @@ import {parseClick} from '../src/lib/voting/clicks.ts';
 import {voteDirectory} from '../src/lib/voting/directory.ts';
 import {isSameRequestOrigin} from '../src/lib/voting/request-origin.ts';
 import {nextVoteTime} from '../src/lib/voting/cooldowns.ts';
-import {latestSummary,readVoteCoinsResponse} from '../src/lib/voting/use-vote-coins.ts';
+import {latestSummary,readVoteCoinsResponse,recordVoteClick} from '../src/lib/voting/use-vote-coins.ts';
 import {webLedger} from '../src/lib/voting/web-ledger.ts';
 
 function isolatedWallet() {
@@ -16,14 +16,52 @@ function isolatedWallet() {
   });
 }
 
-test('the retired click route never credits an account, even for an old client',async()=>{
+test('a failed wallet read does not gate the first click and a lost receipt cannot double credit', async t=>{
+  const ledger=isolatedWallet(), requests=[];
+  t.mock.method(globalThis,'fetch',async (path,options)=>{
+    assert.equal(path,'/api/vote-coins');
+    assert.equal(options.method,'POST');
+    assert.equal(options.headers.Authorization,'Bearer test');
+    requests.push(options.body);
+    const data=await ledger.credit("11",JSON.parse(options.body));
+    if(requests.length===1)throw new TypeError("response lost");
+    return Response.json(data);
+  });
+  const receipt=await recordVoteClick('test','topg',randomUUID(),new AbortController().signal);
+  assert.equal(receipt.balance,'1');
+  assert.equal(receipt.history.length,1);
+  assert.equal(requests.length,2);
+  assert.equal(requests[0],requests[1]);
+  assert.equal(receipt.providers.filter(p=>p.nextVoteAt).length,1);
+  assert.equal((await ledger.balance("12")).balance,'0');
+});
+
+test('a click during a slow refresh obeys the server cooldown and never retries a refused session',async t=>{
+  const ledger=isolatedWallet();
+  await ledger.credit("11",{provider:'topg',requestId:randomUUID()});
+  const fetch=t.mock.method(globalThis,'fetch',async (path,options)=>{
+    if(options.headers.Authorization!=='Bearer test')return new Response(null,{status:401});
+    const data=await ledger.credit("11",JSON.parse(options.body));
+    return Response.json(data,{status:data.code==='cooldown'?409:200});
+  });
+  const click=token=>recordVoteClick(token,'topg',randomUUID(),new AbortController().signal);
+  await assert.rejects(click('test'),error=>{
+    assert.equal(error.message,'cooldown');
+    assert.equal(error.summary.balance,'1');
+    assert.ok(error.summary.providers.find(p=>p.key==='topg').nextVoteAt);
+    return true;
+  });
+  await assert.rejects(click('expired'),/session_expired/);
+  assert.equal(fetch.mock.callCount(),2);
+});
+
+test('VTOP100 still requires verification when the other sites award clicks',async()=>{
   const {POST}=await import('../src/app/api/vote-coins/route.ts');
-  for(const {key:provider} of voteDirectory){
-    const response=await POST(new Request('https://blackout-wow.com/api/vote-coins',{method:"POST",
-      body:JSON.stringify({provider,requestId:randomUUID()})}));
-    assert.equal(response.status,410);
-    assert.deepEqual(await response.json(),{code:"confirmation_required"});
-  }
+  const response=await POST(new Request('https://blackout-wow.com/api/vote-coins',{method:"POST",
+    headers:{origin:"https://blackout-wow.com","Content-Type":"application/json"},
+    body:JSON.stringify({provider:'vtop100',requestId:randomUUID()})}));
+  assert.equal(response.status,409);
+  assert.deepEqual(await response.json(),{code:"confirmation_required"});
 });
 
 test('a verification request never retries a refused session or supplies an account or verdict',async t=>{
@@ -157,7 +195,7 @@ import {beginVote,checkVote,rewardMode,withRewards,receiptId} from '../src/lib/v
 import {confirmedCallbacks} from '../src/lib/voting/verified-callbacks.ts';
 import {randomBytes} from 'node:crypto';
 
-test('disabling rewards never resets historical receipts or alters balances',async()=>{
+test('restoring 43 click rewards preserves historical receipts and every cooldown',async()=>{
   const ledger=isolatedWallet();
   await ledger.credit("11",{provider:'xtremetop100',requestId:randomUUID()});
   const old=await ledger.balance("11");
@@ -165,12 +203,21 @@ test('disabling rewards never resets historical receipts or alters balances',asy
   assert.equal(current.balance,old.balance);
   assert.deepEqual(current.history,old.history);
   assert.equal(current.providers.length,44);
-  assert.deepEqual(current.providers.filter(p=>p.verification).map(p=>p.key),['vtop100']);
-  for (const {key} of voteDirectory) if(!rewardMode(key)) {
+  assert.deepEqual(current.providers.filter(p=>p.verification==="check").map(p=>p.key),['vtop100']);
+  assert.equal(current.providers.filter(p=>p.verification==="click").length,43);
+  for (const {key} of voteDirectory) if(rewardMode(key)==="click") {
     await assert.rejects(beginVote(ledger,"11",key),/provider_unavailable/);
     await assert.rejects(checkVote(ledger,"11",key,{}),/provider_unavailable/);
-    assert.equal(current.providers.find(p=>p.key===key).nextVoteAt,null);
+    assert.equal(current.providers.find(p=>p.key===key).nextVoteAt,old.providers.find(p=>p.key===key).nextVoteAt);
+    const request={provider:key,requestId:randomUUID()};
+    const result=withRewards(await ledger.credit("12",request),"12");
+    assert.equal(result.credited,true);
+    const timer=result.providers.find(p=>p.key===key).nextVoteAt;
+    assert.equal(timer,nextVoteTime(key,new Date(result.history[0].at)).toISOString());
+    assert.equal((await ledger.credit("12",request)).code,"already_recorded");
+    assert.equal((await ledger.credit("12",{provider:key,requestId:randomUUID()})).code,"cooldown");
   }
+  assert.equal((await ledger.balance("12")).balance,"43");
   assert.ok(old.providers.find(p=>p.key==='xtremetop100').nextVoteAt);
   assert.deepEqual((await ledger.balance("11")).history,old.history);
 });

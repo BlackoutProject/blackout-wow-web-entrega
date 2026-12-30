@@ -11,14 +11,14 @@ const lifetime = 60 * 60 * 1000;
 
 export function rewardMode(key: VoteDirectoryKey) {
   if (key === vtop && process.env.VTOP100_REWARDS !== "off") return "check";
-  return callbackConfig(key) ? "callback" : null;
+  return callbackConfig(key) ? "callback" : "click";
 }
 
-// A directory entry alone never enables points. Keep all receipts, even when
-// the provider no longer offers a reliable way to verify new votes.
+// Keep the same account history and deadlines when switching reward modes.
 export function withRewards<T extends VoteClickSummary>(summary: T, account?: string) {
   return { ...summary, voteScope: account ? digest("vote-scope:"+account).toString("hex").slice(0,24) : undefined, providers: summary.providers.map(p => {
-    const verification = account && summary.balance !== null ? rewardMode(p.key) : null;
+    const mode = rewardMode(p.key);
+    const verification = mode === "click" || (account && summary.balance !== null) ? mode : null;
     return { ...p, verification, nextVoteAt: verification ? p.nextVoteAt : null };
   }) };
 }
@@ -39,7 +39,7 @@ export function receiptId(provider: string, externalId: string) {
 
 export async function beginVote(ledger: Ledger, account: string, provider: string) {
   const site = voteDirectory.find(s => s.key === provider);
-  if (!site || !rewardMode(site.key)) throw new VoteError("provider_unavailable",409);
+  if (!site || rewardMode(site.key) === "click") throw new VoteError("provider_unavailable",409);
   const state = await ledger.balance(account);
   const entry = state.providers.find(p => p.key === provider);
   if (!entry || state.balance === null) throw new VoteError("not_ready",503);

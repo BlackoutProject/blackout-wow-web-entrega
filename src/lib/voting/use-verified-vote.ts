@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { accountSignal } from "../session-renewal";
-import { verifyAttempt, VoteCoinsRequestError } from "./use-vote-coins";
-import type { voteDirectory, VoteClickSummary } from "./directory";
+import { recordVoteClick, verifyAttempt, VoteCoinsRequestError } from "./use-vote-coins";
+import { newVoteRequestId, type voteDirectory, type VoteClickSummary } from "./directory";
 import { reserveVoteTab } from "./vote-tab";
 
 type Attempt = {attempt: string; url: string; expires: number};
@@ -23,6 +23,7 @@ export function useVerifiedVote(site: Site, accessToken: string, mode: Mode, sto
   waiting: boolean, onReceipt: (summary: VoteClickSummary) => void, refresh: () => Promise<void>,
   onBlocked: (key: Site["key"], url: string) => void) {
   const {refreshSession} = useAuth();
+  const requestId = useRef<string | null>(null);
   const controller = useRef<AbortController | null>(null);
   const [active,setActive] = useState<Attempt | null>(null);
   const [action,setAction] = useState<"idle"|"starting"|"checking"|"failed"|"expired">("idle");
@@ -37,6 +38,10 @@ export function useVerifiedVote(site: Site, accessToken: string, mode: Mode, sto
 
   useEffect(() => {
     if (!mode) return;
+    if (mode === "click") {
+      if (waiting) { requestId.current = null; setAction("idle"); }
+      return () => { controller.current?.abort(); controller.current = null; };
+    }
     if (waiting) {
       save(null);
       setAction("idle");
@@ -108,11 +113,23 @@ export function useVerifiedVote(site: Site, accessToken: string, mode: Mode, sto
 
   async function start(labels: Parameters<typeof reserveVoteTab>[1], note: string) {
     if (!mode || waiting || controller.current) return;
-    const popup = reserveVoteTab(site,labels);
+    let popup: ReturnType<typeof reserveVoteTab> = null;
+    try { popup = reserveVoteTab(site,labels); } catch { /* A blocked tab has a direct fallback. */ }
     const task = new AbortController();
     controller.current = task;
     setAction("starting");
     try {
+      if (mode === "click") {
+        // A retry after a network interruption must reuse the same receipt.
+        requestId.current ??= newVoteRequestId();
+        const receipt = await recordVoteClick(accessToken,site.key,requestId.current,task.signal);
+        if (task.signal.aborted) { popup?.close(); return; }
+        requestId.current = null;
+        onReceipt(receipt);
+        setAction("idle");
+        if (!popup?.open(note,receipt.balance !== null)) onBlocked(site.key,site.url);
+        return;
+      }
       let data = active;
       if (!data || !valid(site,data)) {
         const response = await fetch("/api/voting/start/" + site.key, {

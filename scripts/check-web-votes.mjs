@@ -766,7 +766,9 @@ test('production web ledger requires a server-verified session, CSRF check and e
   const req=(host,token)=>new Request(url,{method:'POST',headers:{Origin:host,Authorization:token,'Content-Type':'application/json'},body:JSON.stringify(click())});
   t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:401}));
   assert.equal((await GET(new Request(url))).status,401);
-  assert.equal((await POST(req(origin,'Bearer expired'))).status,410);
+  assert.equal((await POST(req(origin,'Bearer expired'))).status,401);
+  assert.equal((await POST(req('https://other.example','Bearer expired'))).status,403);
+  assert.equal((await POST(req(origin,''))).status,401);
   const routes = [await import('../src/app/api/voting/start/[provider]/route.ts'),
     await import('../src/app/api/voting/check/[provider]/route.ts')];
   for (const route of routes) {
