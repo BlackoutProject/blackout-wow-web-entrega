@@ -1,4 +1,4 @@
-import { rewardMode, withRewards } from "@/lib/voting/confirmed";
+import { pilotLink, rewardMode, withRewards } from "@/lib/voting/confirmed";
 import { after } from "next/server";
 import { authenticatedVoteUser, requireSameOrigin } from "@/lib/voting/service";
 import { voteDatabase } from "@/lib/voting/database";
@@ -35,6 +35,10 @@ export async function POST(request: Request) {
       const { accountId } = await requireAccountSession(request);
       stage = "ledger";
       result = withRewards(await web.credit(accountId, body), accountId);
+      if (result.code === "credited" || result.code === "already_recorded") {
+        const pilot = await pilotLink(web,accountId,provider);
+        if (pilot) return voteJson({...result,pilot});
+      }
     } else {
       stage = "database";
       result = withRewards(await saveDatabaseClick(request, body));

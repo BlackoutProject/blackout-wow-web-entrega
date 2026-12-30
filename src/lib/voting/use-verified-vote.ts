@@ -13,10 +13,12 @@ type Mode = VoteClickSummary["providers"][number]["verification"];
 
 function valid(site: Site, data: Attempt) {
   if (!data || !Number.isSafeInteger(data.expires) || data.expires <= Date.now() ||
-      typeof data.attempt !== "string" || !/^[a-f0-9.]{50,72}$/.test(data.attempt) ||
+      typeof data.attempt !== "string" || !/^(?:[a-f0-9]{24}|[a-f0-9]{32}|[a-f0-9]{72}|\d{13}\.[a-f0-9]{36})$/.test(data.attempt) ||
       typeof data.url !== "string") return false;
-  const url = new URL(data.url);
-  return !url.username && !url.password && url.origin === new URL(site.url).origin;
+  try {
+    const url = new URL(data.url);
+    return !url.username && !url.password && url.origin === new URL(site.url).origin;
+  } catch { return false; }
 }
 
 export function useVerifiedVote(site: Site, accessToken: string, mode: Mode, storageKey: string,
@@ -26,7 +28,35 @@ export function useVerifiedVote(site: Site, accessToken: string, mode: Mode, sto
   const requestId = useRef<string | null>(null);
   const controller = useRef<AbortController | null>(null);
   const [active,setActive] = useState<Attempt | null>(null);
+  const [pilot,setPilot] = useState<Attempt | null>(null);
   const [action,setAction] = useState<"idle"|"starting"|"checking"|"failed"|"expired">("idle");
+
+  useEffect(() => {
+    if (!pilot || mode !== "click") return;
+    const task = new AbortController();
+    let checking = false;
+    async function returned() {
+      if (checking || !pilot || document.visibilityState !== "visible") return;
+      if (Date.now() >= pilot.expires) { setPilot(null); return; }
+      checking = true;
+      try {
+        const response = await fetch("/api/voting/check/"+site.key,{
+          method:"POST",cache:"no-store",signal:accountSignal(9000,task.signal),
+          headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},
+          body:JSON.stringify({pilot:pilot.attempt}),
+        });
+        if (response.ok && (await response.json()).verified === true) setPilot(null);
+      } catch { /* Optional trial never controls coins or the countdown. */ }
+      finally { checking = false; }
+    }
+    window.addEventListener("focus",returned);
+    document.addEventListener("visibilitychange",returned);
+    return () => {
+      task.abort();
+      window.removeEventListener("focus",returned);
+      document.removeEventListener("visibilitychange",returned);
+    };
+  },[pilot,mode,site.key,accessToken]);
 
   const save = useCallback((data: Attempt | null) => {
     setActive(data);
@@ -127,7 +157,10 @@ export function useVerifiedVote(site: Site, accessToken: string, mode: Mode, sto
         requestId.current = null;
         onReceipt(receipt);
         setAction("idle");
-        if (!popup?.open(note,receipt.balance !== null)) onBlocked(site.key,site.url);
+        const trial = receipt.pilot && valid(site,receipt.pilot) ? receipt.pilot : null;
+        if (trial?.check) setPilot(trial);
+        const url = trial?.url ?? site.url;
+        if (!popup?.open(note,receipt.balance !== null,url)) onBlocked(site.key,url);
         return;
       }
       let data = active;

@@ -153,6 +153,7 @@ export function newVoteRequestId(source: Crypto = globalThis.crypto): string {
   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
 }
 export type VoteClickSummary = {
+  pilot?: {url:string; attempt:string; expires:number; check:boolean};
   voteScope?: string;
   balance: string | null;
   award?: {kind: "gift" | "opening"; points: number; at: string; giftAt?: string};

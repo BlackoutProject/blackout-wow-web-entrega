@@ -16,7 +16,9 @@ type Wallet = { alias: string; events: Event[] };
 // A frozen set of recipients, independent of votes. Signing up later cannot
 // earn a gift. A restored balance is a floor at issuance, never a second gift.
 type Award = { version: 1; issuedAt: number; amounts: Record<string, number>; openingGiftAt?: number };
-export type Ledger = { version: 1; accounts: Record<string, Wallet>; pendingArchive?: true; queueSince?: number; archiveThrough?: number; award?: Award };
+type ShortLink = { sealed: string; expires: number };
+export type Ledger = { version: 1; accounts: Record<string, Wallet>; pendingArchive?: true; queueSince?: number; archiveThrough?: number; award?: Award;
+  shortLinks?: Record<string, ShortLink> };
 export type Store = {
   read(path: string): Promise<{ ledger: Ledger; etag: string }>;
   replace(path: string, ledger: Ledger, etag: string): Promise<boolean>;
@@ -131,7 +133,44 @@ export function webLedger(store: Store, clock = () => new Date()) {
     const hash = digest("blackout-web-v1:" + accountId);
     return { path: votePaths[hash[0] % votePaths.length], key: hash.toString("hex") };
   }
+  // Only for sites with a short username field. Store the encrypted attempt,
+  // never an account number, separately from balances and ranking events.
+  function reference(path: string, sealed: string) {
+    return votePaths.indexOf(path).toString() + digest(sealed).toString("hex").slice(0,31);
+  }
+  // An invalid optional link must never prevent balance reads or coin writes.
+  function validLinks(ledger: Ledger) {
+    const links = ledger.shortLinks ?? {};
+    if (typeof links !== "object" || Array.isArray(links) || Object.entries(links).some(([id,item]) =>
+      !/^[0-9a-f]{64}$/.test(id) || !/^[0-9a-f]{72}$/.test(item?.sealed) || !Number.isSafeInteger(item?.expires)))
+      throw new VoteError("not_ready",503);
+    return links;
+  }
   return {
+    async shortLink(accountId: string, scope: string, sealed: string, expires: number) {
+      const {path,key} = address(accountId);
+      const id = digest(scope+":"+key).toString("hex");
+      for (let i = 0; i < 5; i++) {
+        const {ledger,etag} = await store.read(path);
+        const now = clock().getTime();
+        const links = validLinks(ledger);
+        ledger.shortLinks = links;
+        for (const [k,v] of Object.entries(links)) if (v.expires <= now) delete links[k];
+        const old = links[id];
+        if (old && old.expires > now + 60000) return {token:reference(path,old.sealed),expires:old.expires};
+        links[id] = {sealed,expires};
+        if (await store.replace(path,ledger,etag)) return {token:reference(path,sealed),expires};
+      }
+      throw new VoteError("busy",503);
+    },
+    async resolveLink(token: string) {
+      if (!/^[0-3][a-f0-9]{31}$/.test(token)) return null;
+      const path = votePaths[Number(token[0])];
+      const {ledger} = await store.read(path);
+      const now = clock().getTime();
+      return Object.values(validLinks(ledger)).find(v =>
+        v.expires > now && reference(path,v.sealed) === token)?.sealed ?? null;
+    },
     async balance(accountId: string) {
       const { path, key } = address(accountId);
       const { ledger } = await store.read(path);

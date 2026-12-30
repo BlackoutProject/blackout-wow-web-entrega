@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test:smoke": "node scripts/smoke.mjs",
     "test:i18n": "node scripts/check-i18n.mjs",
-    "test:voting": "node --conditions=react-server --import tsx --test scripts/check-voting.mjs",
+    "test:voting": "node --conditions=react-server --import tsx --test scripts/check-voting.mjs scripts/check-provider-receipts.mjs",
     "test:logout": "node scripts/check-logout.mjs",
     "test:sound": "node scripts/check-interface-sound.mjs",
     "test:routes": "node scripts/check-localized-routes.mjs",

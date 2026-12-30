@@ -11,8 +11,7 @@ export function voteFailure(error: unknown) {
   return voteJson({ code: "temporarily_unavailable" }, 503);
 }
 
-export async function limitedJson(request: Request, maxBytes = 8192) {
-  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) throw new VoteError("invalid_request", 415);
+export async function limitedBody(request: Request, maxBytes = 8192) {
   if (!request.body) throw new VoteError("invalid_request");
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -26,6 +25,14 @@ export async function limitedJson(request: Request, maxBytes = 8192) {
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
-  try { return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown; }
-  catch { throw new VoteError("invalid_request"); }
+  return Buffer.concat(chunks);
+}
+
+export async function limitedJson(request: Request, maxBytes = 8192) {
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") throw new VoteError("invalid_request", 415);
+  try { return JSON.parse((await limitedBody(request,maxBytes)).toString("utf8")) as unknown; }
+  catch (error) {
+    if (error instanceof VoteError) throw error;
+    throw new VoteError("invalid_request");
+  }
 }

@@ -285,7 +285,7 @@ test('one verified vote is retryable after a lost response and starts exactly on
 test('callbacks require linked ownership, a successful vote, and an intact, unexpired attempt for the same provider',async t=>{
   const ledger=isolatedWallet();
   const secret=randomBytes(32).toString('hex');
-  const config={BLACKOUT_VOTE_INTENT_KEY:randomBytes(32).toString('hex'),GTOP100_PINGBACK_KEY:secret,
+  const config={BLACKOUT_VOTE_LIVE:"gtop100,rulocus,topg,gametop",BLACKOUT_VOTE_INTENT_KEY:randomBytes(32).toString('hex'),GTOP100_PINGBACK_KEY:secret,
     RULOCUS_CALLBACK_SECRET:secret,BLACKOUT_VERIFIED_PROVIDERS_JSON:JSON.stringify({
       topg:{secret,voteUrl:'https://www.topg.org/wow-private-servers/server-686666?p={token}'},
       gametop:{secret,voteUrl:'https://gametop.gg/vote/fixture?username={token}',serverId:'123'}})};

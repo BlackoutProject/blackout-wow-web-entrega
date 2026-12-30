@@ -4,13 +4,17 @@ import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./d
 import { digest, VoteError } from "./protocol";
 import type { webLedger } from "./web-ledger";
 import { callbackConfig, callbackUrl } from "./verified-callbacks";
+import { apiAttempt, apiConfig, confirmedByApi } from "./provider-checks";
+import { liveProvider, pilotAccount } from "./provider-settings";
 
-type Ledger = Pick<ReturnType<typeof webLedger>, "balance" | "credit">;
+type Ledger = Pick<ReturnType<typeof webLedger>, "balance" | "credit" | "shortLink">;
 const vtop = "vtop100";
 const lifetime = 60 * 60 * 1000;
 
 export function rewardMode(key: VoteDirectoryKey) {
   if (key === vtop && process.env.VTOP100_REWARDS !== "off") return "check";
+  if (!liveProvider(key)) return "click";
+  if (apiConfig(key)) return "check";
   return callbackConfig(key) ? "callback" : "click";
 }
 
@@ -37,6 +41,28 @@ export function receiptId(provider: string, externalId: string) {
   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
 }
 
+async function createLink(ledger: Ledger, account: string, site: typeof voteDirectory[number], trial: boolean) {
+  const now = Date.now();
+  if (site.key === vtop || apiConfig(site.key)) {
+    const attempt = now + "." + randomBytes(18).toString("hex");
+    const url = site.key === vtop ? site.url + "/" + playerCode(account,attempt) :
+      apiAttempt(site,account,attempt,trial).url;
+    return { attempt, expires: now + lifetime, url };
+  }
+  return callbackUrl(site,account,now,ledger,trial);
+}
+
+// The pilot runs after the ordinary click is committed. A provider outage must
+// never turn that success into an error or generate a second receipt.
+export async function pilotLink(ledger: Ledger, account: string, site: typeof voteDirectory[number]) {
+  if (!pilotAccount(account) || rewardMode(site.key) !== "click" || site.key === vtop) return;
+  try {
+    const check = !!apiConfig(site.key);
+    if (!check && !callbackConfig(site.key)) return;
+    return {...await createLink(ledger,account,site,true),check};
+  } catch { return; }
+}
+
 export async function beginVote(ledger: Ledger, account: string, provider: string) {
   const site = voteDirectory.find(s => s.key === provider);
   if (!site || rewardMode(site.key) === "click") throw new VoteError("provider_unavailable",409);
@@ -44,22 +70,23 @@ export async function beginVote(ledger: Ledger, account: string, provider: strin
   const entry = state.providers.find(p => p.key === provider);
   if (!entry || state.balance === null) throw new VoteError("not_ready",503);
   if (entry.nextVoteAt) throw new VoteError("cooldown",409);
-  const now = Date.now();
-  if (site.key === vtop) {
-    const attempt = now + "." + randomBytes(18).toString("hex");
-    return { attempt, expires: now + lifetime, url: site.url + "/" + playerCode(account,attempt) };
-  }
-  return callbackUrl(site, account, now);
+  return createLink(ledger,account,site,false);
 }
 
 export async function checkVote(ledger: Ledger, account: string, provider: string, body: unknown) {
-  if (provider !== vtop || rewardMode(vtop) !== "check") throw new VoteError("provider_unavailable",409);
+  const site = voteDirectory.find(s => s.key === provider);
+  if (!site || rewardMode(site.key) !== "check") throw new VoteError("provider_unavailable",409);
   if (!body || typeof body !== "object" || Object.keys(body).length !== 1 || !("attempt" in body))
     throw new VoteError("invalid_request");
   const {attempt} = body;
   if (typeof attempt !== "string" || !/^\d{13}\.[a-f0-9]{36}$/.test(attempt)) throw new VoteError("invalid_request");
   const issued = Number(attempt.slice(0,13));
   if (issued > Date.now() + 5000 || Date.now() - issued >= lifetime) throw new VoteError("expired_vote",410);
+  if (provider !== vtop) {
+    const id = await confirmedByApi(site,account,attempt,false);
+    if (!id) return null;
+    return withRewards(await ledger.credit(account,{provider,requestId:receiptId(provider,id)}),account);
+  }
   const player = playerCode(account, attempt);
   // Query the official status, never a URL or verdict supplied by the browser.
   // A read-only check can be retried if SQL or the network is unavailable.
