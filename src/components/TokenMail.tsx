@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
 import { ArrowRight, CheckCircle, EnvelopeSimple, Minus, Plus } from "@phosphor-icons/react";
 import { languageTag, type AppLanguage } from "@/i18n/settings";
 import type { TokenMailbox, VoteClickSummary } from "@/lib/voting/directory";
@@ -27,12 +28,18 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
   const review = useRef<HTMLDivElement>(null);
   const quantityField = useRef<HTMLInputElement>(null);
   const success = useRef<HTMLDivElement>(null);
+  const notice = useRef<HTMLDialogElement>(null);
   const wasReviewing = useRef(false);
   useEffect(() => {
     if (order) review.current?.focus();
-    else if (wasReviewing.current) (done ? success : quantityField).current?.focus();
+    else if (wasReviewing.current && !done) quantityField.current?.focus();
     wasReviewing.current = !!order;
   }, [order, done]);
+  // Only a successful submission creates a new receipt here. Refreshing the
+  // wallet, switching language or acknowledging the dialog never sends mail.
+  useEffect(() => {
+    if (done && notice.current && !notice.current.open) notice.current.showModal();
+  }, [done]);
   const amount = Number(quantity);
   const limit = Math.min(Number(balance), 50000);
   const valid = /^[1-9]\d{0,4}$/.test(quantity) && amount<=limit;
@@ -81,14 +88,41 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
   }
   return <section id="buzon" className={css.mail} aria-labelledby={id} tabIndex={-1}>
     <h3 id={id}><EnvelopeSimple weight="duotone" size={23} aria-hidden/>{c.title}</h3>
-    {done && <div ref={success} role="status" tabIndex={-1} className={css.success}>
+    {done && <>
+    <dialog className={css.notice} ref={notice} lang={locale}
+      aria-labelledby={id+"-sent"} aria-describedby={id+"-delivery "+id+"-instructions"}
+      onClose={()=>success.current?.focus({preventScroll:true})}>
+      <div className={css.noticeBody}>
+        <div className={css.seal} aria-hidden="true">
+          <EnvelopeSimple weight="duotone" size={38}/>
+          <CheckCircle weight="fill" size={22}/>
+        </div>
+        <h4 id={id+"-sent"}>{c.success}</h4>
+        <div id={id+"-delivery"} className={css.destination}>
+          <strong>
+            <Image src="/vote-token-61029.png" width={32} height={32} unoptimized alt=""/>
+            {amountText(done.amount)}
+          </strong>
+          <span>
+            <ArrowRight size={17} aria-label={c.to} role="img"/>
+            <bdi>{done.name}</bdi>
+          </span>
+        </div>
+        <div id={id+"-instructions"}>
+          <p>{c.refreshInbox}</p>
+          <p>{c.collect}</p>
+        </div>
+        <button type="button" className={css.primary} onClick={()=>notice.current?.close()}>{c.accept}</button>
+      </div>
+    </dialog>
+    <div ref={success} role="status" tabIndex={-1} className={css.success}>
       <CheckCircle weight="fill" size={22} aria-hidden/>
       <div>
         <strong>{c.success}</strong>
         <span>{amountText(done.amount)} <ArrowRight size={16} aria-hidden/> {done.name}</span>
-        <p>{c.collect} {c.refreshInbox}</p>
       </div>
-    </div>}
+    </div>
+    </>}
     {order ? <div ref={review} className={css.review} tabIndex={-1} role="group" aria-labelledby={id+"-order"}>
       <div className={css.summary}>
         <strong id={id+"-order"}>{amountText(order.amount)} <ArrowRight size={17} aria-hidden/> {order.name}</strong>

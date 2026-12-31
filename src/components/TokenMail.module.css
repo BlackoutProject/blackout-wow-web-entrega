@@ -110,7 +110,69 @@
   color:#a0e3c3;
 }
 .success span {display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#f5e7cc;margin-top:3px}
-.success p {margin-top:5px}
+.notice {
+  box-sizing:border-box;
+  width:min(440px,calc(100vw - 28px));
+  max-width:none;
+  max-height:calc(100vh - 28px);
+  max-height:calc(100dvh - 28px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  margin:auto;
+  padding:0;
+  color:#f8eedc;
+  border:1px solid #977144;
+  border-radius:12px;
+  background:radial-gradient(ellipse at 50% 0%,#a66d2e23,transparent 58%),
+    linear-gradient(155deg,#292b30,#171e26 72%);
+  box-shadow:inset 0 1px #ffdb9a40,0 24px 80px #000b;
+}
+.notice::backdrop {background:rgb(4 7 11 / 79%)}
+.noticeBody {padding:clamp(20px,4vw,30px);text-align:center}
+.seal {
+  position:relative;
+  display:grid;
+  place-items:center;
+  margin:0 auto 15px;
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  border:1px solid #b68b53;
+  color:#f4cd8a;
+  background:linear-gradient(145deg,#524232,#28241f);
+  box-shadow:0 0 0 4px #d1984510,0 4px 20px #0004;
+}
+.seal svg:last-child {position:absolute;bottom:0;right:-2px;border-radius:50%;background:#22262a;color:#a6e4c4}
+.notice h4 {font:600 clamp(21px,5vw,25px)/1.22 var(--font-geist-sans),sans-serif;letter-spacing:-.02em;color:#ffefd2;margin:0}
+.destination {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px 10px;
+  padding:13px 0;
+  margin:18px 0;
+  border-block:1px solid #ddb37938;
+  font-size:15px;
+  font-weight:550;
+  color:#f7d49a;
+}
+.destination :is(strong,span) {display:inline-flex;align-items:center;gap:10px;min-width:0}
+.destination img {flex:none;width:32px;height:32px;border:1px solid #ba925c;border-radius:5px}
+.destination bdi {color:#f3f5f7}
+.noticeBody p {margin:0;color:#e3e7ed;font-size:16px;line-height:1.55;text-wrap:pretty}
+.noticeBody p + p {margin-top:10px;font-size:14px;color:#b8c2cd}
+.noticeBody button.primary {margin-top:22px;min-height:48px;font-size:16px}
+@media (max-height:480px) {
+  .noticeBody {padding:16px 20px}
+  .seal {display:none}
+  .destination {padding:8px 0;margin:10px 0}
+  .noticeBody button.primary {margin-top:12px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .notice[open] {animation:showNotice .18s ease-out}
+  @keyframes showNotice {from {opacity:0;transform:translateY(7px)}}
+}
 .summary {
   display:flex;
   gap:12px;
