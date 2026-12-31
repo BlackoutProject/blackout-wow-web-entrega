@@ -112,7 +112,13 @@ export const queueCopy = {
   fr: { label: "En attente", recent: "Nouveaux jetons", note: "Vote enregistré. Le délai du vote précédent reste à vérifier.", missing: "Ton solde précédent est temporairement indisponible." },
 };
 
+const received = {
+  es: "Total recibido", en: "Total received", pt: "Total recebido", ru: "Всего получено",
+  fr: "Total reçu", de: "Insgesamt erhalten", it: "Totale ricevuto",
+};
+
 export function walletDisplay(summary: VoteClickSummary | null, language: string) {
+  if (summary?.receivedOnly) return {amount:summary.balance, label:received[resolveAppLanguage(language)], note:""};
   const text = queueCopy[resolveAppLanguage(language)];
   if (!summary || summary.balance !== null) return { amount: summary?.balance, label: "", note: "" };
   const count = summary.pendingCount ?? 0;

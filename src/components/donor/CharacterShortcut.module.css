@@ -1,11 +1,50 @@
-.bar {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px;padding:17px 20px;border:1px solid #bb965850;border-radius:8px;background:linear-gradient(110deg,#3b3128b0,#1b2129 52%,#20262f);color:#c3ccd4;font-size:14px}
-.bar h2,.bar a {display:flex;align-items:center;gap:10px;font-weight:600;line-height:1.45}
-.bar h2 {margin-right:auto;font-size:16px;color:#fae3bf}
+.bar {
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  color:#e4e6eb;
+  background:
+    linear-gradient(90deg, #171b21fc 3%, #1c2128eb 37%, #191e2555 100%),
+    linear-gradient(0deg,#14181efa,transparent 78%),
+    url(/warcraft/paladin.webp) center 35% / cover;
+}
+.bar h2,.bar a {display:flex;align-items:center;gap:10px}
+.bar h2 {
+  font:600 clamp(19px,2vw,23px)/1.25 var(--font-geist-sans),sans-serif;
+  letter-spacing:-.025em;
+  color:#f7ecd9;
+  text-shadow:0 2px 6px #000;
+}
 .bar h2 svg {color:#ebc186}
-.bar select,.bar a {border:1px solid #b29a7066;border-radius:5px;min-height:46px;padding:9px 14px}
-.bar select {flex:1 1 260px;max-width:380px;color-scheme:dark;background:#121920;color:#f2eee5;min-width:0}
-.bar a {background:linear-gradient(140deg,#945e2c,#6e3f1b);border-color:#d29e60;color:#fff4db;justify-content:center;text-align:center}
-.bar a:hover {filter:brightness(1.13)}
-.bar button {text-decoration:underline;color:#f3ce96;margin-inline-start:10px}
-.bar :focus-visible {outline:2px solid #ebb772;outline-offset:3px}
-@media(max-width:720px){.bar {padding:15px}.bar h2,.bar a,.bar select {width:100%;max-width:none}}
+.bar label {font-size:14px; color:#e1e3e7; text-shadow:0 1px 5px #000}
+.bar select,.bar a {
+  width:100%;
+  border:1px solid #cdb08066;
+  border-radius:6px;
+  min-height:46px;
+  padding:10px 12px;
+}
+.bar select {
+  display:block;
+  margin-top:6px;
+  color-scheme:dark;
+  background:#10171fe8;
+  color:#fff5e3;
+  font-size:16px;
+  text-overflow:ellipsis;
+  cursor:pointer;
+}
+.bar a {
+  margin-top:auto;
+  background:linear-gradient(135deg,#493522ef,#30261efd);
+  border-color:#c49c64aa;
+  color:#ffe0ac;
+  justify-content:center;
+  text-align:center;
+  font-weight:600;
+}
+.bar a:hover,.bar select:hover {border-color:#e0bb7e; color:#fff7e6}
+.bar button {text-decoration:underline;color:#f3ce96;margin-inline-start:10px; min-height:44px}
+@media (prefers-reduced-motion:no-preference) {
+  .bar a, .bar select {transition:color .18s,border-color .18s}
+}

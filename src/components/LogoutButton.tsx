@@ -15,6 +15,8 @@ export function LogoutButton() {
     <button
       type="button"
       className="account-logout"
+      aria-label={t("nav.logout")}
+      title={t("nav.logout")}
       onClick={() => {
         logout();
         router.replace("/login");
@@ -23,7 +25,7 @@ export function LogoutButton() {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 5H5v14h4M10 12h10m-4-4 4 4-4 4" />
       </svg>
-      {t("nav.logout")}
+      <span>{t("nav.logout")}</span>
     </button>
   );
 }

@@ -1,5 +1,8 @@
 export const mailCopy = {
   es: {
+    inactive: "El buzón aún no está habilitado. Mientras tanto, puedes seguir acumulando Vote Tokens.",
+    help: "Envía Vote Tokens a un personaje desconectado. Podrás revisar el envío antes de confirmarlo.",
+    zero: "Necesitas al menos 1 Vote Token para hacer un envío.",
     title: "Buzón del juego", choose: "Elige un personaje", level: "Nivel", online: "En línea",
     offline: "Desconecta al personaje y actualiza el saldo para seleccionarlo.", empty: "No hay personajes en este reino.",
     amount: "Cantidad", after: "Saldo restante", review: "Revisar envío", confirm: "Confirmar envío", back: "Volver",
@@ -8,6 +11,9 @@ export const mailCopy = {
     unknown: "No se pudo confirmar el envío. Reintenta con la misma solicitud.", retry: "Comprobar envío", unavailable: "El envío no está disponible. Actualiza el saldo.",
   },
   en: {
+    inactive: "The mailbox isn’t enabled yet. You can still earn Vote Tokens.",
+    help: "Send Vote Tokens to an offline character. You can review the delivery before confirming.",
+    zero: "You need at least 1 Vote Token to send mail.",
     title: "In-game mailbox", choose: "Choose a character", level: "Level", online: "Online",
     offline: "Log out of the character and refresh your balance to select it.", empty: "No characters on this realm.",
     amount: "Amount", after: "Remaining balance", review: "Review delivery", confirm: "Confirm delivery", back: "Back",
@@ -16,6 +22,9 @@ export const mailCopy = {
     unknown: "Delivery could not be confirmed. Retry the same request.", retry: "Check delivery", unavailable: "Delivery is unavailable. Refresh your balance.",
   },
   pt: {
+    inactive: "O correio ainda não está ativo. Você pode continuar acumulando Vote Tokens.",
+    help: "Envie Vote Tokens a um personagem desconectado. Confira os detalhes antes de confirmar.",
+    zero: "Você precisa de pelo menos 1 Vote Token para fazer um envio.",
     title: "Correio do jogo", choose: "Escolha um personagem", level: "Nível", online: "Online",
     offline: "Saia do personagem e atualize o saldo para selecioná-lo.", empty: "Nenhum personagem neste reino.",
     amount: "Quantidade", after: "Saldo restante", review: "Revisar envio", confirm: "Confirmar envio", back: "Voltar",
@@ -24,6 +33,9 @@ export const mailCopy = {
     unknown: "Não foi possível confirmar o envio. Repita a mesma solicitação.", retry: "Verificar envio", unavailable: "Envio indisponível. Atualize o saldo.",
   },
   fr: {
+    inactive: "Le courrier n’est pas encore activé. Tu peux continuer à gagner des Vote Tokens.",
+    help: "Envoie des Vote Tokens à un personnage déconnecté. Tu pourras vérifier l’envoi avant de confirmer.",
+    zero: "Il te faut au moins 1 Vote Token pour effectuer un envoi.",
     title: "Courrier en jeu", choose: "Choisis un personnage", level: "Niveau", online: "En ligne",
     offline: "Déconnecte le personnage et actualise ton solde pour le sélectionner.", empty: "Aucun personnage sur ce royaume.",
     amount: "Quantité", after: "Solde restant", review: "Vérifier l’envoi", confirm: "Confirmer l’envoi", back: "Retour",
@@ -32,6 +44,9 @@ export const mailCopy = {
     unknown: "Impossible de confirmer l’envoi. Réessaie avec la même demande.", retry: "Vérifier l’envoi", unavailable: "Envoi indisponible. Actualise ton solde.",
   },
   it: {
+    inactive: "La posta non è ancora attiva. Puoi continuare ad accumulare Vote Token.",
+    help: "Invia i Vote Token a un personaggio offline. Potrai controllare i dettagli prima di confermare.",
+    zero: "Serve almeno 1 Vote Token per effettuare un invio.",
     title: "Posta di gioco", choose: "Scegli un personaggio", level: "Livello", online: "Online",
     offline: "Disconnetti il personaggio e aggiorna il saldo per selezionarlo.", empty: "Nessun personaggio su questo reame.",
     amount: "Quantità", after: "Saldo residuo", review: "Rivedi invio", confirm: "Conferma invio", back: "Indietro",
@@ -40,6 +55,9 @@ export const mailCopy = {
     unknown: "Invio non confermato. Riprova con la stessa richiesta.", retry: "Verifica invio", unavailable: "Invio non disponibile. Aggiorna il saldo.",
   },
   de: {
+    inactive: "Der Postversand ist noch nicht freigeschaltet. Du kannst weiterhin Vote Tokens sammeln.",
+    help: "Sende Vote Tokens an einen ausgeloggten Charakter. Vor dem Bestätigen kannst du alle Angaben prüfen.",
+    zero: "Du brauchst mindestens 1 Vote Token für den Versand.",
     title: "Post im Spiel", choose: "Charakter auswählen", level: "Stufe", online: "Online",
     offline: "Logge den Charakter aus und aktualisiere dein Guthaben, um ihn auszuwählen.", empty: "Keine Charaktere auf diesem Realm.",
     amount: "Menge", after: "Restguthaben", review: "Versand prüfen", confirm: "Versand bestätigen", back: "Zurück",
@@ -48,6 +66,9 @@ export const mailCopy = {
     unknown: "Versand nicht bestätigt. Wiederhole dieselbe Anfrage.", retry: "Versand prüfen", unavailable: "Versand nicht verfügbar. Aktualisiere dein Guthaben.",
   },
   ru: {
+    inactive: "Отправка почты пока недоступна. Ты можешь продолжать копить Vote Tokens.",
+    help: "Отправь Vote Tokens персонажу, который не в игре. Перед подтверждением можно проверить детали.",
+    zero: "Для отправки нужен хотя бы 1 Vote Token.",
     title: "Игровая почта", choose: "Выбери персонажа", level: "Уровень", online: "В игре",
     offline: "Выйди из игры этим персонажем и обнови баланс, чтобы выбрать его.", empty: "В этом мире нет персонажей.",
     amount: "Количество", after: "Остаток", review: "Проверить отправку", confirm: "Подтвердить отправку", back: "Назад",

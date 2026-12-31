@@ -79,8 +79,7 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
       setError("unknown");
     } finally { lock.current=false; setBusy(false); }
   }
-  if (!limit && !mailbox.recent.length && !done && !order) return null;
-  return <section className={css.mail} aria-labelledby={id}>
+  return <section id="buzon" className={css.mail} aria-labelledby={id} tabIndex={-1}>
     <h3 id={id}><EnvelopeSimple weight="duotone" size={23} aria-hidden/>{c.title}</h3>
     {order ? <div ref={review} className={css.review} tabIndex={-1} role="group" aria-labelledby={id+"-order"}>
       <strong id={id+"-order"}>{amountText(order.amount)} <ArrowRight size={17} aria-hidden/> {order.name}</strong>
@@ -90,7 +89,9 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
         <button type="button" className={css.primary} disabled={busy || (error!=="unknown" && (!canReview || !!stale))}
           onClick={send}>{busy?c.sending:error==="unknown"?c.retry:c.confirm}</button>
       </div>
-    </div> : limit>0 && <>
+    </div> : limit===0 ? (!done && <p>{c.zero}</p>) : !mailbox.characters.length ? <p>{c.empty}</p> : <>
+      <p>{mailbox.characters.some(p=>p.online) ? c.offline : c.help}</p>
+      <div className={css.form}>
       <fieldset>
         <legend>{c.choose}</legend>
         <div className={css.characters}>
@@ -102,7 +103,6 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
           </button>)}
         </div>
       </fieldset>
-      {!mailbox.characters.length ? <p>{c.empty}</p> : mailbox.characters.some(p=>p.online) && <p>{c.offline}</p>}
       <div className={css.row}>
         <label htmlFor={id+"-amount"}>{c.amount} <small className={!valid ? css.invalid : undefined}>1 – {limit.toLocaleString(locale)}</small></label>
         <div className={css.stepper}>
@@ -121,6 +121,7 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
         reset();
         setOrder({requestId:crypto.randomUUID(),guid:recipient.guid,name:recipient.name,amount,before:mailbox.sent});
       }}>{c.review}<ArrowRight size={17} aria-hidden/></button>
+      </div>
     </>}
     {done && <div ref={success} role="status" tabIndex={-1} className={css.success}><strong>{c.success} · {done.name} · {amountText(done.amount)}</strong><p>{c.collect}</p></div>}
     {(error || stale) && !busy && <p className={css.error} role="alert">{c[error || "stale"]}</p>}

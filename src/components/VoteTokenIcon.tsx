@@ -37,7 +37,7 @@ type Props = {
 // Item 61029, display 100480 in the Blackout client.
 function TokenArt({ size }: { size: number }) {
   return <span className={styles.item} data-item-id="61029" data-display-id="100480" aria-hidden="true" style={{ width: size, height: size }}>
-    <Image src="/vote-token-61029.png" alt="" width={size} height={size} unoptimized />
+    <Image src="/vote-token-61029.png" alt="" width={size} height={size} loading={size >= 46 ? "eager" : "lazy"} unoptimized />
     {size >= 46 && <Info className={styles.hint} size={17} weight="fill" />}
   </span>;
 }

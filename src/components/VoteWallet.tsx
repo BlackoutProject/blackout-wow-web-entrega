@@ -94,7 +94,7 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
   }, [blocked]);
   return <section className={styles.wallet} aria-label={wallet.title}>
     <header className={styles.total}>
-      <VoteTokenIcon language={language} balance={summary?.balance} className={styles.inspect}>
+      <VoteTokenIcon language={language} balance={summary?.receivedOnly ? null : summary?.balance} className={styles.inspect}>
         <span className={styles.amount}>
           <span className={styles.label}>{display.label || c.balance}</span>
           <span aria-live="polite" aria-atomic="true">

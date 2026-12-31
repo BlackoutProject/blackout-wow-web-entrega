@@ -12,6 +12,8 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
   if (response.status === 401) throw new VoteCoinsRequestError("session_expired");
   const data = await response.json();
   const mailed = data?.mailbox?.sent ?? 0;
+  if (data?.receivedOnly !== undefined && (data.receivedOnly !== true || data.mailbox !== undefined || data.balance === null))
+    throw new VoteCoinsRequestError("temporarily_unavailable");
   if (data?.mailbox !== undefined && (!Number.isSafeInteger(mailed) || mailed < 0 ||
       data.mailbox?.sent !== mailed || !Array.isArray(data.mailbox.characters) || !Array.isArray(data.mailbox.recent)))
     throw new VoteCoinsRequestError("temporarily_unavailable");
@@ -65,6 +67,10 @@ export function latestSummary(previous: VoteClickSummary | null, incoming: VoteC
       ? previous : incoming;
   }
   // Both earned and mailed totals only increase. Never restore spent tokens from a stale tab.
+  if (previous.receivedOnly !== incoming.receivedOnly) {
+    const older = Date.parse(incoming.serverNow) < Date.parse(previous.serverNow);
+    return older ? previous : incoming;
+  }
   const sent = incoming.mailbox?.sent ?? 0, priorSent = previous.mailbox?.sent ?? 0;
   if (sent < priorSent) return previous;
   if (sent > priorSent) return incoming;

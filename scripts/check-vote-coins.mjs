@@ -91,6 +91,18 @@ test('an earlier response cannot remove a coin or restore a timer after another 
   assert.equal(latestSummary(reset,second),reset);
 });
 
+test('a permission outage preserves the credit log but never offers that total for delivery',async()=>{
+  const {walletDisplay}=await import('../src/lib/voting/wallet-copy.ts');
+  const wallet=await isolatedWallet().balance("11");
+  const received={...wallet,alias:'VC-TEST',balance:'350',receivedOnly:true,serverNow:'2026-03-05T00:01:00Z'};
+  const active={...wallet,balance:'300',mailbox:{sent:50,characters:[],recent:[]},serverNow:'2026-03-05T00:02:00Z'};
+  assert.deepEqual(await readVoteCoinsResponse(Response.json(received)),received);
+  assert.equal(walletDisplay(received,'es').label,'Total recibido');
+  assert.equal(latestSummary(received,active),active);
+  assert.equal(latestSummary(active,received),active);
+  await assert.rejects(readVoteCoinsResponse(Response.json({...active,receivedOnly:true})));
+});
+
 test('a late reply cannot put spent tokens back, even after a refresh or a new vote',async()=>{
   const original=await isolatedWallet().balance("11");
   const before={...original,alias:'VC-TEST',balance:'330',award:{kind:'opening',points:230,at:original.serverNow,giftAt:original.serverNow}};

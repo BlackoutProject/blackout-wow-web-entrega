@@ -159,6 +159,8 @@ export type TokenMailbox = {
 };
 export type VoteClickSummary = {
   mailbox?: TokenMailbox;
+  // Only for the private pilot when we can read credits but not delivery receipts.
+  receivedOnly?: true;
   pilot?: {url:string; attempt:string; expires:number; check:boolean};
   voteScope?: string;
   balance: string | null;

@@ -4,25 +4,27 @@
 }
 
 :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) {
-  min-height: clamp(182px, 23vh, 255px);
-  padding-block: 22px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: clamp(110px, 16vh, 158px);
+  padding: 18px 0 24px;
 }
-:global(.portal-page[data-route='/cuenta']) .layout :global(.account-toolbar) {
-  padding: 11px 14px;
-  border-radius: 8px;
-  background: var(--bo-surface);
-  box-shadow: var(--bo-shadow);
-  border: var(--bo-rim);
+:global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) h1 {
+  font-size: clamp(28px, 3.2vw, 42px);
+  letter-spacing: -.02em;
+  text-shadow: 0 2px 14px #000b;
 }
-:global(.portal-page[data-route='/cuenta']) .layout :global(.account-shortcuts) a {
-  color: #ffe1ab;
-  border-color: #b3945b65;
-  background: #d3a1520d;
-  letter-spacing: .01em;
+:global(.portal-page[data-route='/cuenta']) .layout :global(.account-logout) {
+  background: #17191ee3;
+  color: #eee3d1;
+  border-radius: 6px;
 }
-:global(.portal-page[data-route='/cuenta']) .layout :global(.account-shortcuts) a:hover {
-  background: #d3a15222;
-  border-color: var(--gold);
+:global(.portal-page[data-route='/cuenta']) .layout :global(.account-logout:hover) {
+  border-color: #bf9562;
+  background: #392b21;
 }
 
 .identity, .stats {
@@ -90,12 +92,12 @@
   .stats li:nth-child(odd) { border-left: 0; }
 }
 @media (max-width:760px) {
-  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) { min-height: 172px; padding: 22px 0 18px; }
-  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) h1 { font-size: clamp(27px,7vw,34px); }
-  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) p { font-size: 14px; line-height: 1.55; text-shadow: 0 1px 5px #000; }
-  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-toolbar) { padding: 8px; gap: 6px; }
-  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-shortcuts) { gap: 6px; }
-  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-shortcuts) a { padding: 8px 6px; gap: 5px; text-align: center; }
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) { min-height: 80px; padding: 8px 0 18px; flex-wrap:nowrap }
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) h1 { font-size: clamp(23px,6.6vw,32px); overflow-wrap:anywhere }
+}
+@media (max-width:575px) {
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-logout) { padding:0; width:44px; flex:none }
+  :global(.portal-page[data-route='/cuenta']) .layout :global(.account-logout) span { display:none }
 }
 @media (max-width:575px) {
   .identity { padding: 14px; gap: 9px 12px; }

@@ -19,7 +19,6 @@ import { SiteShell } from "@/components/SiteShell";
 import { LogoutButton } from "@/components/LogoutButton";
 import { useAuth } from "@/context/AuthContext";
 import { apiJson, ApiError } from "@/lib/api";
-import { voteCopy } from "@/lib/voting/copy";
 import { VoteCoinsPanel } from "@/components/VoteCoinsPanel";
 
 type GameAccountSummary = {
@@ -275,30 +274,21 @@ export default function AccountPage() {
   return (
     <SiteShell>
       <div className={`account-content mx-auto max-w-6xl px-4 py-10 md:py-12 ${profile.layout}`}>
-        {/* Sin `home-card`: su regla "> * { z-index:1 }" anulaba z-20 y `absolute`, tapando texto y vídeo */}
-        <div className="account-introduction relative isolate flex flex-col">
-
-          <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-4 py-3 text-center sm:px-6">
-            <h1 className="max-w-xl font-display text-base font-bold tracking-[0.08em] text-white [text-shadow:0_2px_12px_rgba(0,0,0,.95),0_0_28px_rgba(0,0,0,.5)] sm:text-lg md:text-xl">
-              {t("account.title")}
-            </h1>
-          </div>
+        <div className="account-introduction relative isolate">
+          <h1 className="font-display">{t("account.title")}</h1>
+          {accessToken && <LogoutButton />}
         </div>
-
-        {accessToken && <div className="account-toolbar">
-          <nav className="account-shortcuts" aria-label={t("account.navShortcuts")}>
-            <Link id="votos" className="account-donor-link" href="/votar">{voteCopy(i18n.language).nav}<span aria-hidden="true">↗</span></Link>
-            <Link id="donor" className="account-donor-link" href="/cuenta/showroom">Showroom<span aria-hidden="true">↗</span></Link>
-          </nav>
-          <LogoutButton />
-        </div>}
 
         {(!isAuthReady || !accessToken || (!error && dataToken !== accessToken)) &&
           <SessionPending path="/cuenta" redirecting={isAuthReady && !accessToken}/>}
         {accessToken && error && <AccountAccessNotice problem={error} onRetry={() => setAttempt(value => value + 1)} />}
+        {isAuthReady && accessToken && !error && (
+          <VoteCoinsPanel key={accessToken} accessToken={accessToken} username={dataToken === accessToken ? data?.username : undefined}>
+            <CharacterShortcut accessToken={accessToken} onCount={setRoster} />
+          </VoteCoinsPanel>
+        )}
         {isAuthReady && accessToken && !error && data && dataToken === accessToken && (
           <>
-            <CharacterShortcut key={accessToken} accessToken={accessToken} onCount={setRoster} />
             <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
               <aside className="account-navigation metal-border order-2 h-fit w-full shrink-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_28px_rgba(2,6,23,0.38)] lg:sticky lg:order-1 lg:top-24 lg:w-56 lg:self-start lg:p-5">
                 <p className="mb-3 font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
@@ -427,7 +417,6 @@ export default function AccountPage() {
 
           </>
         )}
-        {isAuthReady && accessToken && !error && <VoteCoinsPanel key={accessToken} accessToken={accessToken} username={dataToken === accessToken ? data?.username : undefined} />}
         {!data && (
           <div className="mt-10 flex flex-wrap gap-4">
             <Link

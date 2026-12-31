@@ -1,7 +1,6 @@
 .mail {
-  margin-top: 24px;
-  padding-top: 22px;
-  border-top: 1px solid #deb57542;
+  grid-column: 1/-1;
+  background: linear-gradient(120deg,#292828f7,#1b1f26fa 65%);
   color: #e2e4e6;
   font-size: 14px;
   line-height: 1.45;
@@ -15,12 +14,19 @@
 }
 .mail svg { flex:none; }
 .mail h3 {
-  font: 600 17px/1.35 var(--font-geist-sans), sans-serif;
+  font: 600 20px/1.35 var(--font-geist-sans), sans-serif;
   letter-spacing:-.02em;
   color:#fae3c2;
 }
 .mail h3 svg {color:#ebc684}
-.mail fieldset {border:0; min-width:0; margin:16px 0 0; padding:0}
+.form {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(168px,auto) minmax(160px, .55fr);
+  gap:18px;
+  align-items:end;
+  margin-top:18px;
+}
+.mail fieldset {border:0; min-width:0; margin:0; padding:0}
 .mail legend, .mail label {font-size:13px; font-weight:500; color:#cad2dc; padding:0}
 .mail legend {margin-bottom:8px}
 .characters {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:8px}
@@ -48,7 +54,10 @@
 .characters button svg {position:absolute; right:10px; top:calc(50% - 9px); color:#e8bc78}
 .mail small, .receipt time {display:block; font-size:12px; font-weight:400; color:#bbc3cf; margin-top:2px}
 .row,.receipt {justify-content:space-between; flex-wrap:wrap}
-.row {margin:16px 0}
+.row {flex-direction:column; align-items:stretch; gap:8px; min-width:0}
+.row label {display:flex; gap:6px; justify-content:space-between; flex-wrap:wrap}
+.form .primary,.form .stepper {min-height:60px}
+.row .stepper input {flex:1}
 .stepper {display:flex; align-items:stretch; border-radius:6px; background:#0f151c}
 .stepper input {
   width:74px;
@@ -86,7 +95,7 @@
 .review {margin-top:16px}
 .review strong {color:#ffe0a9; flex-wrap:wrap}
 .review p b {color:#f3d9aa; margin-inline-start:5px}
-.controls {margin-top:18px;flex-wrap:wrap}
+.controls {margin-top:18px;flex-wrap:wrap;max-width:440px}
 .controls button.primary { flex-basis:160px }
 .mail summary {cursor:pointer; min-height:44px; padding:14px 0 8px; color:#edca91; font-weight:500}
 .mail summary:hover {color:#ffebc5}
@@ -94,6 +103,14 @@
 .receipt b {font-weight:550; color:#eed5a9}
 @media (prefers-reduced-motion:no-preference) {
   .mail button { transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s }
+}
+@media(max-width:870px) {
+  .form {grid-template-columns: minmax(165px,1fr) minmax(0,1fr); gap:14px}
+  .form fieldset {grid-column:1/-1}
+  .form .primary,.form .stepper {min-height:48px}
+}
+@media(max-width:550px) {
+  .form {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:410px) {
   .characters {grid-template-columns:1fr}

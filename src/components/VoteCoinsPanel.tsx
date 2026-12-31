@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowClockwise, ArrowUpRight, Clock, ClockCounterClockwise } from "@phosphor-icons/react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { ArrowClockwise, ArrowUpRight, Clock, ClockCounterClockwise, EnvelopeSimple } from "@phosphor-icons/react";
+import { mailCopy } from "@/lib/voting/token-mail-copy";
 import { VoteTokenIcon } from "./VoteTokenIcon";
 import { TokenMail } from "./TokenMail";
 import { useTranslation } from "react-i18next";
@@ -30,7 +32,9 @@ export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSumm
   const locale = resolveAppLanguage(language);
   const pending = queueCopy[locale].label;
   return <section className={styles.history} aria-label={c.history}>
-    <header><ClockCounterClockwise size={21}/><div><h3>{c.history}</h3>{rows && rows.length>=20 && <p>{c.historyNote}</p>}</div></header>
+    <header><ClockCounterClockwise size={21} aria-hidden/><h3>{c.history}</h3>
+      {rows && rows.length>=20 && <p>{c.historyNote}</p>}
+    </header>
     {award?.giftAt && <div className={styles.award}>
       <strong>{awardCopy[resolveAppLanguage(language)].gift} · +100 Vote Tokens</strong>
       <time dateTime={award.giftAt}>{new Date(award.giftAt).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time>
@@ -51,30 +55,54 @@ export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSumm
   </section>;
 }
 
-export function VoteCoinsPanel({ accessToken, username }: { accessToken: string; username?: string }) {
+export function VoteCoinsPanel({ accessToken, username, children }: { accessToken: string; username?: string; children: ReactNode }) {
   const { i18n } = useTranslation();
   const { logout, refreshSession } = useAuth();
   const language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = voteWalletCopy(language);
   const { summary, status, error, refresh, updateSummary } = useVoteCoins(accessToken, refreshSession);
   const display = walletDisplay(summary, language);
+  const mail = mailCopy[language];
+  const reachedAnchor = useRef(false);
+  const mailReady = !!summary?.mailbox && summary.balance !== null;
+  useEffect(() => {
+    if (reachedAnchor.current) return;
+    const section = window.location.hash.slice(1);
+    if (!["vote-coins","buzon","donor","votos","historial"].includes(section)) return;
+    const target = document.getElementById(section);
+    if (!target || (!summary && section === "historial")) return;
+    reachedAnchor.current = true;
+    target.scrollIntoView({block:"start"});
+  }, [summary]);
   return <section id="vote-coins" className={styles.panel} aria-labelledby="account-vote-coins-title">
-    <div className={styles.overview}>
-      <header className={styles.heading}><VoteTokenIcon size={60} language={language} balance={summary?.balance}/>
-        <div><h2 id="account-vote-coins-title">{c.title}</h2><p>{username ? `${c.account} · ${username}` : c.total}</p></div></header>
+    <div id="votos" className={styles.overview}>
+      <header className={styles.heading}><VoteTokenIcon size={60} language={language} balance={summary?.receivedOnly ? null : summary?.balance}/>
+        <div><h2 id="account-vote-coins-title">{c.title}</h2>{username && <p>{c.account} · {username}</p>}</div>
+        <button type="button" className={styles.refresh} onClick={() => void refresh()} disabled={status === "loading"}
+          aria-label={c.refresh} title={c.refresh}><ArrowClockwise size={21} aria-hidden/></button>
+      </header>
       {display.amount != null && <div className={styles.balance} aria-live="polite"><strong>{BigInt(display.amount).toLocaleString(language)}</strong>{display.label || c.total}</div>}
       {display.note && <p className={styles.warning} role="status">{display.note}</p>}
-      {status === "loading" && <p className={styles.state} role="status">{c.loading}</p>}
-      {summary?.alias && <p className={styles.note}>{c.alias} · {summary.alias}</p>}
-      <p className={styles.note}>{c.note}</p>
+      {status === "loading" && !summary && <p className={styles.state} role="status">{c.loading}</p>}
       {status === "unavailable" && <p className={styles.warning} role="status">{voteWalletError(language, error)}</p>}
       <div className={styles.actions}>
         <Link onClick={error === "session_expired" ? logout : undefined} href={error === "session_expired" ? "/login?next=%2Fcuenta%23vote-coins" : "/votar"}>{error === "session_expired" ? c.login : c.vote}<ArrowUpRight size={17}/></Link>
-        <button type="button" onClick={() => void refresh()} disabled={status === "loading"}><ArrowClockwise size={16}/>{c.refresh}</button>
+        {mailReady && <a href="#buzon"><EnvelopeSimple size={19} aria-hidden/>{mail.title}</a>}
       </div>
-      {summary?.mailbox && summary.balance !== null &&
-        <TokenMail language={language} accessToken={accessToken} ready={status==="ready"}
-          balance={summary.balance} mailbox={summary.mailbox} refresh={refresh} updateSummary={updateSummary}/>}
     </div>
-    <div><VoteCoinsHistory summary={summary} language={language}/><LeaderboardLink votes/></div>
+    {children}
+    {summary?.receivedOnly && <section id="buzon" className={styles.notice} aria-label={mail.title}>
+      <h3><EnvelopeSimple size={22} aria-hidden/>{mail.title}</h3>
+      <p role="status">{mail.inactive}</p>
+    </section>}
+    {summary?.mailbox && summary.balance !== null &&
+      <TokenMail language={language} accessToken={accessToken} ready={status==="ready"}
+        balance={summary.balance} mailbox={summary.mailbox} refresh={refresh} updateSummary={updateSummary}/>}
+    <div className={styles.ledger} id="historial">
+      <VoteCoinsHistory summary={summary} language={language}/>
+      <div className={styles.rank}>
+        {summary?.alias && <p>{c.alias} · {summary.alias}</p>}
+        <LeaderboardLink votes/>
+      </div>
+    </div>
   </section>;
 }

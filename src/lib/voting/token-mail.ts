@@ -47,7 +47,16 @@ export async function ownerMailbox(identity: Identity, order?: Delivery): Promis
 // their own durable receipts. Never display gross credits as spendable on a read error.
 export async function personalBalance<T extends VoteClickSummary>(identity: Identity, summary: T, receipt?: TokenMailbox): Promise<T> {
   if (!isActivityOwner(identity) || summary.balance === null) return summary;
-  const mailbox = receipt ?? await ownerMailbox(identity);
+  let mailbox: TokenMailbox;
+  try {
+    mailbox = receipt ?? await ownerMailbox(identity);
+  } catch (error) {
+    // Permission to run the pilot is separate from permission to vote.
+    // No mailbox or spend action. The UI labels this figure as lifetime receipts.
+    if ((error as {code?:string})?.code === "ER_PROCACCESS_DENIED_ERROR")
+      return {...summary, receivedOnly:true};
+    throw error;
+  }
   const net = BigInt(summary.balance) - BigInt(mailbox.sent);
   if (net < BigInt(0)) throw new VoteError("mail_unavailable",503);
   return {...summary,balance:net.toString(),mailbox};

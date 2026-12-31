@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Cube } from "@phosphor-icons/react";
+import { ArrowUpRight, ShieldChevron } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
@@ -19,6 +19,11 @@ const copy = {
   it: { title: "I miei personaggi di Blackout", open: "Prova equipaggiamento Donor", empty: "Nessun personaggio collegato nel reame attuale." },
   de: { title: "Meine Blackout-Charaktere", open: "Donor-Ausrüstung anprobieren", empty: "Keine verknüpften Charaktere auf diesem Realm." },
   fr: { title: "Mes personnages sur Blackout", open: "Essayer l’équipement Donor", empty: "Aucun personnage lié sur le royaume actuel." },
+};
+
+const showroomTitle = {
+  es: "Probador Donor", en: "Donor showroom", pt: "Provador Donor",
+  ru: "Примерочная Donor", it: "Showroom Donor", de: "Donor-Anprobe", fr: "Cabine d’essayage Donor",
 };
 
 export async function fetchCharacters(accessToken: string, signal: AbortSignal) {
@@ -52,15 +57,18 @@ export function CharacterShortcut({ accessToken, onCount }: {
   }, [accessToken, attempt, onCount]);
 
   const selected = roster?.find(hero => hero.id === choice) ?? roster?.[0];
-  return <section className={styles.bar} aria-label={c.title}>
-    <h2><Cube size={23} aria-hidden="true"/>{c.title}</h2>
-    {selected ? <>
-      <select aria-label={c.title} value={selected.id} onChange={event => setChoice(Number(event.target.value))}>
+  return <section id="donor" className={styles.bar} aria-labelledby="donor-title">
+    <h2 id="donor-title"><ShieldChevron size={28} weight="duotone" aria-hidden/>{showroomTitle[language]}</h2>
+    {selected ? <label>
+      {c.title}
+      <select value={selected.id} onChange={event => setChoice(Number(event.target.value))}>
         {roster?.map(hero => <option key={hero.id} value={hero.id}>{hero.name} · {a.level} {hero.level}</option>)}
       </select>
-      <Link href={"/cuenta/showroom?personaje=" + selected.id}>{c.open}<ArrowUpRight size={17}/></Link>
-    </> : <div role="status">{failed ? showroomCopy[language].characterError : roster ? c.empty : a.loading}
+    </label> : <div role="status">{failed ? showroomCopy[language].characterError : roster ? c.empty : a.loading}
       {(failed || roster) && <button onClick={() => {setFailed(false); setRoster(null); setAttempt(value => value + 1);}}>{a.retry}</button>}
     </div>}
+    <Link href={selected ? "/cuenta/showroom?personaje=" + selected.id : "/cuenta/showroom"}>
+      {c.open}<ArrowUpRight size={17} aria-hidden/>
+    </Link>
   </section>;
 }
