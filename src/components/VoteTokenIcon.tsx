@@ -9,14 +9,21 @@ import { voteWalletCopy } from "@/lib/voting/wallet-copy";
 import styles from "./VoteTokenIcon.module.css";
 
 const copy = {
-  es: { inspect: "Ver detalles de Vote Token", quality: "Épico", earn: "Se obtiene al votar por Blackout.", shared: "Todos los personajes de tu cuenta comparten el mismo saldo." },
-  en: { inspect: "View Vote Token details", quality: "Epic", earn: "Earned by voting for Blackout.", shared: "All characters on your account share the same balance." },
-  pt: { inspect: "Ver detalhes do Vote Token", quality: "Épico", earn: "Obtido ao votar no Blackout.", shared: "Todos os personagens da sua conta compartilham o mesmo saldo." },
-  ru: { inspect: "Подробнее о Vote Token", quality: "Эпическое", earn: "Голосуй за Blackout, чтобы получить жетон.", shared: "У всех персонажей твоего аккаунта общий баланс." },
-  it: { inspect: "Vedi i dettagli del Vote Token", quality: "Epico", earn: "Si ottiene votando per Blackout.", shared: "Tutti i personaggi del tuo account condividono lo stesso saldo." },
-  de: { inspect: "Details zum Vote Token anzeigen", quality: "Episch", earn: "Du erhältst ihn, wenn du für Blackout abstimmst.", shared: "Alle Charaktere deines Kontos teilen sich ein Guthaben." },
-  fr: { inspect: "Voir les détails du Vote Token", quality: "Épique", earn: "S’obtient en votant pour Blackout.", shared: "Tous les personnages de ton compte partagent le même solde." },
+  es: { inspect: "Ver detalles de la ficha de votación de Blackout-WoW", name: "Ficha de votación de Blackout-WoW", quality: "Épica", bound: "Ligada a la cuenta", earn: "Se obtiene exclusivamente al votar por Blackout-WoW en la web oficial." },
+  en: { inspect: "View Blackout-WoW Voting Token details", name: "Blackout-WoW Voting Token", quality: "Epic", bound: "Account Bound", earn: "Earned exclusively by voting for Blackout-WoW on the official website." },
+  pt: { inspect: "Ver detalhes da ficha de votação de Blackout-WoW", name: "Ficha de votação de Blackout-WoW", quality: "Épica", bound: "Vinculada à conta", earn: "Obtida exclusivamente ao votar no Blackout-WoW pelo site oficial." },
+  ru: { inspect: "Подробнее о жетоне голосования Blackout-WoW", name: "Жетон голосования Blackout-WoW", quality: "Эпический", bound: "Привязан к учётной записи", earn: "Можно получить только за голосование за Blackout-WoW на официальном сайте." },
+  it: { inspect: "Vedi i dettagli del gettone di voto di Blackout-WoW", name: "Gettone di voto di Blackout-WoW", quality: "Epico", bound: "Vincolato all’account", earn: "Si ottiene esclusivamente votando per Blackout-WoW sul sito ufficiale." },
+  de: { inspect: "Details zur Abstimmungsmarke von Blackout-WoW anzeigen", name: "Abstimmungsmarke von Blackout-WoW", quality: "Episch", bound: "Accountgebunden", earn: "Du erhältst diese Marke ausschließlich, wenn du auf der offiziellen Website für Blackout-WoW abstimmst." },
+  fr: { inspect: "Voir les détails du jeton de vote de Blackout-WoW", name: "Jeton de vote de Blackout-WoW", quality: "Épique", bound: "Lié au compte", earn: "S’obtient exclusivement en votant pour Blackout-WoW sur le site officiel." },
 };
+const esMX = "Se obtiene exclusivamente al votar por Blackout-WoW en el sitio web oficial.";
+
+// Keep the realm name together without changing the text copied from the game.
+function itemText(text: string) {
+  const [before, after] = text.split("Blackout-WoW");
+  return after === undefined ? text : <>{before}<span className={styles.brand}>Blackout-WoW</span>{after}</>;
+}
 
 type Props = {
   language: AppLanguage;
@@ -29,7 +36,7 @@ type Props = {
 
 // Item 61029, display 100480 in the Blackout client.
 function TokenArt({ size }: { size: number }) {
-  return <span className={styles.item} data-item-id="61029" aria-hidden="true" style={{ width: size, height: size }}>
+  return <span className={styles.item} data-item-id="61029" data-display-id="100480" aria-hidden="true" style={{ width: size, height: size }}>
     <Image src="/vote-token-61029.png" alt="" width={size} height={size} unoptimized />
     {size >= 46 && <Info className={styles.hint} size={17} weight="fill" />}
   </span>;
@@ -73,6 +80,7 @@ export function VoteTokenIcon({ size = 56, language, balance, receipt, children,
   const timer = useRef<number | undefined>(undefined);
   const [mode, setMode] = useState<"hover" | "focus" | "pinned" | null>(null);
   const open = mode !== null;
+  const mexicanSpanish = open && language === "es" && /^es-MX(?:-|$)/i.test(navigator.language);
   const cancel = useCallback(() => window.clearTimeout(timer.current), []);
   const close = useCallback(() => {
     cancel();
@@ -141,16 +149,18 @@ export function VoteTokenIcon({ size = 56, language, balance, receipt, children,
       <TokenArt size={size}/>{children}
     </button>
     {open && createPortal(
-      <div ref={card} role="tooltip" id={id} lang={languageTag(language)} className={styles.card}
+      <div ref={card} role="tooltip" id={id} lang={mexicanSpanish ? "es-MX" : languageTag(language)} className={styles.card}
         onPointerEnter={cancel} onPointerLeave={leave}>
         <div className={styles.title}>
           <TokenArt size={42}/>
-          <div><strong>Vote Token</strong><span>{c.quality}</span></div>
-          <small>#61029</small>
+          <div>
+            <strong>{itemText(c.name)}</strong>
+            <span>{c.quality} · {c.bound}</span>
+          </div>
         </div>
         <div className={styles.rule} aria-hidden="true"/>
-        <p className={styles.earn}>{c.earn}</p>
-        <p>{c.shared}</p>
+        <p className={styles.earn}>{itemText(mexicanSpanish ? esMX : c.earn)}</p>
+        <div className={styles.ids}><small>#61029</small><small>Display 100480</small></div>
         {receipt ? <div className={styles.detail}><span>{receipt.site}</span><b>+{receipt.points} Vote Token</b></div>
           : balance != null && <div className={styles.detail}><span>{voteWalletCopy(language).total}</span>
             <b>{BigInt(balance).toLocaleString(languageTag(language))}<TokenArt size={18}/></b></div>}

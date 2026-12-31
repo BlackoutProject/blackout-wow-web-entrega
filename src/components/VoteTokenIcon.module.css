@@ -63,7 +63,7 @@ button.inspect {
   position: fixed;
   z-index: 10020;
   box-sizing: border-box;
-  width: 310px;
+  width: 342px;
   overflow: auto;
   padding: 16px 17px 15px;
   border-radius: 8px;
@@ -88,14 +88,18 @@ button.inspect {
 }
 .title strong {
   display: block;
-  font-size: 19px;
+  font-size: 18px;
+  text-wrap: balance;
   font-weight: 650;
   letter-spacing: -.025em;
   color: #db9aff;
   text-shadow: 0 1px 2px #000, 0 0 12px #b345ec45;
 }
-.title div span {display: block; margin-top: 3px; font-size: 13px; color: #d3b2f3;}
-.title small {margin-left: auto; font-size: 12px; color: #b7afbf; font-variant-numeric: tabular-nums;}
+.title div > span {display: block; margin-top: 5px; font-size: 13px; color: #e2dce9; text-wrap: pretty;}
+.brand {display:inline-block; max-width:100%}
+.ids {display:flex; align-items:center; gap:9px; margin-top:8px; color:#b7afbf; font-variant-numeric:tabular-nums;}
+.ids small {font-size:12px; line-height:1.2}
+.ids small + small {padding-left:9px; border-left:1px solid #c6b3db50}
 .rule {
   height: 1px;
   margin: 14px 0 12px;
@@ -111,7 +115,7 @@ button.inspect {
   background: #e5bf7d;
   box-shadow: 0 0 0 2px #171421, 0 0 9px #d6a64f70;
 }
-.card p { margin: 0; text-wrap: pretty; }
+.card p { margin: 0; text-wrap: balance; }
 .card .earn { color: #8de8a0; margin-bottom: 5px; font-weight: 500; }
 .detail {
   display: flex;
