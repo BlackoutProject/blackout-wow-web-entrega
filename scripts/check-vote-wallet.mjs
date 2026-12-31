@@ -39,6 +39,28 @@ test("the Blackout item labels existing account balances in all seven languages"
   }
 });
 
+test("mail receipts are separate from vote credits in every language", () => {
+  for (const language of ["es", "en", "pt", "ru", "it", "de", "fr"]) {
+    const mailbox = { characters: [], sent: 50, recent: [{ name: "Pewpewpain", amount: 50, at: "2026-12-31T12:00:00Z" }] };
+    const data = { ...summary, balance: "15", mailbox };
+    const renderHistory = account => renderToStaticMarkup(createElement(VoteCoinsHistory, { language, summary: account }));
+    const html = renderHistory(data);
+    assert.equal(html.match(/<section\b/g)?.length, 2);
+    assert.equal(html.match(/<time\b/g)?.length, 2);
+    assert.match(html, /X100Top/);
+    assert.match(html, /−50/);
+    assert.equal(html.match(/Pewpewpain/g)?.length, 1);
+    assert.doesNotMatch(html, /Invalid Date|undefined/);
+    const empty = renderHistory({ ...data, mailbox: { ...mailbox, sent: 0, recent: [] } });
+    assert.match(empty, /X100Top/);
+    assert.doesNotMatch(empty, /Pewpewpain|−50/);
+    const onlyMail = renderHistory({ ...data, history: [] });
+    assert.match(onlyMail, /Pewpewpain/);
+    assert.doesNotMatch(onlyMail, /X100Top/);
+    assert.equal(data.balance, "15");
+  }
+});
+
 test("account history shows only votes, including for accounts with opening credits and gifts", () => {
   for (const language of ["es", "en", "pt", "ru", "it", "de", "fr"]) {
     const history = data => renderToStaticMarkup(createElement(VoteCoinsHistory, { language, summary: data }));

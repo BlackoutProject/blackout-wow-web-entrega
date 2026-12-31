@@ -30,10 +30,16 @@ const addons: DownloadSource[] = [
   { label: "Druid C Fix", url: "https://drive.google.com/file/d/1_lURvxnmrZYuwzT5L7uGLgRV4G0CzIjd/view?usp=sharing", icon: PuzzlePiece }
 ];
 
-function DownloadSources({ title, sources, language }: { title: string; sources: DownloadSource[]; language?: string }) {
-  const group = language ? `${title} · ${language}` : title;
+type ClientLanguage = { name: string; region: string; code: "enUS" | "esES" };
+
+function DownloadSources({ title, sources, language }: { title: string; sources: DownloadSource[]; language?: ClientLanguage }) {
+  const group = language ? `${title} · ${language.name} (${language.region}) · ${language.code}` : title;
   return <div className="connection-sources" role="group" aria-label={group}>
-    {language && <strong className="connection-client-label">{language}</strong>}
+    {language && <div className="connection-client-label">
+      <strong>{language.name}</strong>
+      <span>{language.region}</span>
+      <bdi>{language.code}</bdi>
+    </div>}
     <div className="connection-download-actions">
       {sources.map(({ label, url, icon: Icon }) =>
         <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${group} · ${label}`}>
@@ -110,9 +116,10 @@ export default function ConnectContent() {
               <h3>{step.title}</h3>
               <InstallationText text={step.text}/>
               {step.download === "client" && <div className="connection-clients">
-                <DownloadSources title={step.title} language={`${c.clientEn} (enUS)`} sources={englishClient}/>
-                <DownloadSources title={step.title} language={`${c.clientEs} (esES)`} sources={spanishClient}/>
+                <DownloadSources title={step.title} language={{name:c.clientEn, region:c.regionEn, code:"enUS"}} sources={englishClient}/>
+                <DownloadSources title={step.title} language={{name:c.clientEs, region:c.regionEs, code:"esES"}} sources={spanishClient}/>
               </div>}
+              {"after" in step && <InstallationText text={step.after}/>}
               {step.download === "patch" && <DownloadSources title={step.title} sources={patchSources}/>}
               {step.download === "addons" && <DownloadSources title={step.title} sources={addons}/>}
               {step.download === "realmlist" && <div className="connection-realm"><RealmCommand copy={c}/></div>}

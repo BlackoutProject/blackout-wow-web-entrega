@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowClockwise, ArrowUpRight, Clock, ClockCounterClockwise, EnvelopeSimple } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowDownLeft, ArrowUpRight, Clock, ClockCounterClockwise, EnvelopeSimple } from "@phosphor-icons/react";
 import { mailCopy } from "@/lib/voting/token-mail-copy";
 import { VoteTokenIcon } from "./VoteTokenIcon";
 import { TokenMail } from "./TokenMail";
@@ -21,8 +21,12 @@ export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSumm
   const locale = resolveAppLanguage(language);
   const date = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : locale, { dateStyle: "medium", timeStyle: "short" });
   const pending = queueCopy[locale].label;
-  return <section className={styles.history} aria-label={c.history}>
-    <header><ClockCounterClockwise size={21} aria-hidden/><h3>{c.history}</h3>
+  const deliveries = summary?.mailbox?.recent;
+  const title = deliveries ? c.incoming : c.history;
+  const votes = <section className={styles.history} aria-label={title}>
+    <header>
+      {deliveries ? <ArrowDownLeft size={21} weight="bold" className={styles.credit} aria-hidden/> : <ClockCounterClockwise size={21} aria-hidden/>}
+      <h3>{title}</h3>
       {rows && rows.length >= 20 && <p>{c.historyNote}</p>}
     </header>
     {rows?.length ? <ol>{rows.map(row => {
@@ -35,6 +39,26 @@ export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSumm
       </li>;
     })}</ol> : summary && <p className={styles.empty}>{summary.balance != null ? c.empty : c.historyUnavailable}</p>}
   </section>;
+  if (!deliveries) return votes;
+
+  return <div className={styles.movements}>
+    {votes}
+    <section className={styles.history} aria-label={c.outgoing}>
+      <header>
+        <ArrowUpRight size={21} weight="bold" className={styles.debit} aria-hidden/>
+        <h3>{c.outgoing}</h3>
+        {deliveries.length >= 5 && <p>{c.sentNote}</p>}
+      </header>
+      {deliveries.length ? <ol>{deliveries.map((row, i) =>
+        <li key={row.at + ":" + i}>
+          <span className={styles.minus}><EnvelopeSimple size={22} aria-hidden/>−{row.amount.toLocaleString(locale)}</span>
+          <div><strong>{row.name}</strong>
+            <time dateTime={row.at}>{date.format(new Date(row.at))}</time>
+          </div>
+        </li>
+      )}</ol> : <p className={styles.empty}>{c.noMail}</p>}
+    </section>
+  </div>;
 }
 
 export function VoteCoinsPanel({ accessToken, username, children }: { accessToken: string; username?: string; children: ReactNode }) {

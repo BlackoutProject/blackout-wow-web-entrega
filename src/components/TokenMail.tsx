@@ -170,12 +170,5 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
       </div>
     </>}
     {(error || stale) && !busy && <p className={css.error} role="alert">{c[error || "stale"]}</p>}
-    {!!mailbox.recent.length && <details>
-      <summary>{c.recent}</summary>
-      {mailbox.recent.map((m,i)=><div className={css.receipt} key={i}>
-        <div>{m.name}<time dateTime={m.at}>{new Date(m.at).toLocaleString(locale,{dateStyle:"short",timeStyle:"short"})}</time></div>
-        <b>−{amountText(m.amount)}</b>
-      </div>)}
-    </details>}
   </section>;
 }

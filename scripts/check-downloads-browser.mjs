@@ -9,7 +9,7 @@ const base = new URL(process.argv[2] || "http://127.0.0.1:4248").origin;
 const browser = await chromium.launch({executablePath:process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined), headless:true});
 
 try {
-  for (const [width, lang] of [[1366,"es"],[390,"es"],[1035,"es"],[320,"pt"],[768,"en"],[961,"pt"],[1440,"en"]]) {
+  for (const [width, lang] of [[1366,"es"],[390,"es"],[1035,"es"],[320,"pt"],[768,"en"],[961,"pt"],[1440,"en"],[360,"ru"],[390,"de"],[1280,"it"],[375,"fr"]]) {
     const context = await browser.newContext({viewport:{width,height:width>=961?1480:900},serviceWorkers:"block",reducedMotion:"reduce"});
     await context.addCookies([{name:"lang",value:lang,url:base}]);
     await context.route("**/*",route=>{
@@ -46,7 +46,19 @@ try {
     assert.equal(uniqueStyles.size,1,JSON.stringify(styles));
     assert.deepEqual(styles[0].style.slice(1),["14px","600","rgb(255, 247, 232)","1"]);
     assert.ok(styles.every(row=>row.fits && row.iconCount===2 && row.target==="_blank"),JSON.stringify(styles));
+    const clientGroups = guide.locator(".connection-clients .connection-sources");
+    assert.equal(await clientGroups.count(), 2);
+    for (const [index,code] of ["enUS","esES"].entries()) {
+      const group = clientGroups.nth(index);
+      assert.equal(await group.locator("bdi").textContent(), code);
+      assert.ok((await group.locator("strong").textContent()).trim().length > 2);
+      assert.ok((await group.locator(".connection-client-label span").textContent()).trim().length > 1);
+      assert.equal(await group.locator("a").count(), 2);
+      for (const link of await group.locator("a").all()) assert.ok((await link.getAttribute("aria-label")).includes(code));
+    }
     const [en,enDrive,es,esDrive]=styles;
+    assert.ok(en.url.endsWith("/aBsjp0NA6") && enDrive.url.includes("/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/"));
+    assert.ok(es.url.endsWith("/t02fgrgCn") && esDrive.url.includes("/1WU5H1W1Ig6nW4ME2oHAAvxOeZqvrFoTe/"));
     assert.deepEqual([en,enDrive,es,esDrive].map(b=>b.label),["Storage.to","Google Drive","Storage.to","Google Drive"]);
     assert.ok(en.left===enDrive.left && en.bottom<enDrive.top && en.right<es.left && Math.abs(en.top-es.top)<1);
     assert.ok(es.left===esDrive.left && es.bottom<esDrive.top && Math.abs(enDrive.top-esDrive.top)<1);

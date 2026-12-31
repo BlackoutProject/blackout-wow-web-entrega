@@ -7,7 +7,7 @@
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-.mail h3, .primary, .review strong, .controls, .row, .receipt {
+.mail h3, .primary, .review strong, .controls, .row {
   display:flex;
   align-items:center;
   gap:10px;
@@ -52,8 +52,8 @@
   box-shadow:inset 0 0 0 2px #c79d5a10;
 }
 .characters button svg {position:absolute; right:10px; top:calc(50% - 9px); color:#e8bc78}
-.mail small, .receipt time {display:block; font-size:12px; font-weight:400; color:#bbc3cf; margin-top:2px}
-.row,.receipt {justify-content:space-between; flex-wrap:wrap}
+.mail small {display:block; font-size:12px; font-weight:400; color:#bbc3cf; margin-top:2px}
+.row {justify-content:space-between; flex-wrap:wrap}
 .row {flex-direction:column; align-items:stretch; gap:8px; min-width:0}
 .row label {display:flex; align-items:baseline; gap:6px; justify-content:space-between; flex-wrap:wrap}
 .row label small {margin-top:0;font-size:13px}
@@ -86,7 +86,7 @@
   box-shadow:inset 0 1px #fff2,0 3px 9px #08080b33;
 }
 .mail button.primary:enabled:hover { background:linear-gradient(#986331,#804822);color:white; }
-.mail :is(button,input,summary):focus-visible {outline:2px solid #f6d69d;outline-offset:3px; z-index:1}
+.mail :is(button,input):focus-visible {outline:2px solid #f6d69d;outline-offset:3px; z-index:1}
 /* Keep the focus ring inside the quantity control, clear of the +/- buttons. */
 :global(#buzon) .stepper input:focus {
   outline:2px solid #f6d69d;
@@ -190,10 +190,6 @@
 .review p b {color:#f3d9aa}
 .controls {margin:16px 0 0 auto;flex-wrap:wrap;max-width:440px}
 .controls button.primary { flex-basis:160px }
-.mail summary {cursor:pointer; min-height:44px; padding:14px 0 8px; color:#edca91; font-weight:500}
-.mail summary:hover {color:#ffebc5}
-.receipt {border-top:1px solid #ffffff15; font-size:13px; padding:8px 0}
-.receipt b {font-weight:550; color:#eed5a9}
 @media (prefers-reduced-motion:no-preference) {
   .mail button { transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s }
 }
