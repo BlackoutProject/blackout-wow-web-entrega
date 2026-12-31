@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { preparePortrait } from "@/components/armory/prepare-portrait";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, ArrowLeft, MagnifyingGlass, Sword, Shield, Check, X, DiscordLogo, Plus, ArrowsClockwise, CaretDown, Stack } from "@phosphor-icons/react";
+import { ArrowUpRight, ArrowLeft, ArrowDown, MagnifyingGlass, Sword, Shield, Check, X, DiscordLogo, Plus, ArrowsClockwise, CaretDown, Stack } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage, type AppLanguage } from "@/i18n/settings";
@@ -158,6 +159,7 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
         setLoaded({profile: result, language});
       }
     }).catch(() => { if (!controller.signal.aborted) { setLoaded(null); setProfileError(true); } });
+    preparePortrait();
     return () => controller.abort();
   }, [choice, language, retry]);
 
@@ -235,6 +237,12 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
     setSide("donor");
     options.current?.scrollTo({top:0,behavior:"instant"});
   }
+  function showCurrent() {
+    setTrying(false);
+    setSide("current");
+    setFilter(-1);
+    jump();
+  }
   function showTrial() {
     setTrying(true);
     setSide("donor");
@@ -298,7 +306,7 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
           <p>{preview && t.public+" · "}{a.level} {character.level} · {a.races[character.race]} · {a.classes[character.classId]}</p>
         </header>
         <div className={styles.mode} role="group" aria-label={d.preview}>
-          <button type="button" aria-pressed={!trying} aria-controls="donor-current donor-model" onClick={()=>{setTrying(false);setSide("current");setFilter(-1);jump()}}>
+          <button type="button" aria-pressed={!trying} aria-controls="donor-current donor-model" onClick={showCurrent}>
             <Shield size={17}/>{t.gear}
           </button>
           <button type="button" data-trial aria-pressed={trying} aria-controls="donor-catalog donor-model" onClick={showTrial} disabled={!catalog || !slots.size}>
@@ -311,21 +319,24 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
           : <p role="status" className={styles.notice}>{t.missing} <button className={styles.button} onClick={retry}>{a.retry}</button></p>}
         <div className={styles.tray} aria-live="polite">
           {count > 0 && trying && <>
+            <a className={styles.reset} href="#donor-stats">{l.stats}<ArrowDown size={16} aria-hidden/></a>
+            <button type="button" className={styles.reset} onClick={()=>{setTrial([]);setTrying(true);filterSlot(-1)}}>
+              <ArrowsClockwise size={16}/>{l.clear}
+            </button>
             <div className={styles.chips}>
               {trial.map(({slot,item})=><button key={slot} type="button" onClick={()=>pick({slot,item})}
                 title={a.slots[slot]+" · "+donorName(item)}
                 aria-label={d.remove+" · "+a.slots[slot]+" · "+donorName(item)}>
                 <ItemIcon displayId={item.displayId} size={31}/><X size={12}/></button>)}
             </div>
-            <a className={styles.reset} href="#donor-stats">{l.stats} ↓</a>
-            <button type="button" className={styles.reset} onClick={()=>{setTrial([]);setTrying(true);filterSlot(-1)}}>
-              <ArrowsClockwise size={16}/>{l.clear}
-            </button>
           </>}
         </div>
       </div>
       <section className={styles.donor} id="donor-catalog" aria-label={f.browse}>
         <h2 className={styles.panelTitle}><Sword size={21}/>Donor<span>{count > 0 ? trialLabel : ""}</span></h2>
+        {side === "donor" && !trying && <button type="button" className={styles.backToGear} onClick={showCurrent} aria-controls="donor-current">
+          <ArrowLeft size={17} aria-hidden/>{t.gear}
+        </button>}
         {!catalog ? <div className={styles.notice} role="status">{catalogFailed ? c.catalogError : a.loading}
           {catalogFailed && <button className={styles.button} onClick={retryCatalog}>{a.retry}</button>}</div>
           : !slots.size ? <p className={styles.notice}>{c.empty} · {c.compatible}</p> : <>

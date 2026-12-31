@@ -46,7 +46,17 @@
   pointer-events:none;opacity:.8;background:linear-gradient(135deg,#d2ac70,transparent 65%) top left / 100% 2px no-repeat, linear-gradient(160deg,#d2ac70,transparent 90%) top left / 2px 100% no-repeat,linear-gradient(135deg,#a38453 20%,transparent 21%);
 }
 .profile::after {left:auto;transform:scaleX(-1)}
-.profile header {padding:18px 20px 0}
+.profile {container-type:inline-size}
+.profile header {padding:15px 20px 0}
+@container (min-width:630px){
+  .profile .portraitHeading:has(.appearanceSwitch) {
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+    padding:14px 14px 0;gap:12px 20px;
+  }
+  .profile .portraitHeading header {padding:0}
+  .profile .portraitHeading header::after {display:none}
+  .profile .portraitHeading .appearanceSwitch {margin:0}
+}
 .profile header h2 {
   margin:0;color:#fae3c2;line-height:1.26;text-wrap:balance;
   font-size:clamp(18px,1.58vw,24px);text-shadow:0 2px 6px #000b;
@@ -94,6 +104,9 @@
 .profile .note {padding:10px 18px 15px;color:#c9c7c3}
 .profile :is(.note,.warning,.appearanceSwitch button,.hint) {font-size:13px!important}
 .showroom .stage .hint {bottom:0;padding:4px 8px}
+@media(min-width:1001px) and (max-width:1449px) {
+  .profile .stage {height:clamp(440px,54svh,570px)}
+}
 @media(min-width:1450px) {
   .profile .stage {height:clamp(570px,39vw,670px)}
 }
@@ -114,8 +127,16 @@
 }
 @media(pointer:coarse),(max-width:650px) {
   :is(.profile,.showroom,.spotlight) .stage .canvas canvas {touch-action:pan-y!important}
-  .profile header {padding:16px 15px 0}
+  .profile header {padding:12px 15px 0}
+  .profile header::after {margin-top:5px}
+  .profile .portraitHeading .appearanceSwitch {margin-top:7px}
   .profile header h2 {font-size:clamp(16px,4.6vw,22px)}
   :is(.profile,.showroom,.spotlight) .appearanceSwitch {flex-wrap:wrap}
   :is(.profile,.showroom,.spotlight) .appearanceSwitch button {padding:6px;min-height:44px;gap:4px;flex:1 1 min-content;overflow-wrap:normal}
+}
+
+@media(max-width:650px){
+  .profile .stage {height:clamp(308px,min(100vw,42svh),450px)}
+  .profile .stage::before,.showroom .stage::before {min-height:65%}
+  .viewer.profile .controls {padding-top:6px}
 }

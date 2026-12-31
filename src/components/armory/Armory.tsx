@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { preparePortrait } from "./prepare-portrait";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
@@ -258,6 +259,7 @@ function EquipmentSummary({ equipment }: { equipment: ArmoryItem[] }) {
 export function ArmoryCharacterProfile({ guid, source, filter = "" }: { guid: string; source: "original" | "new"; filter?: string }) {
   const { copy, language, number } = useCopy();
   const { data, error, retry, refreshing } = useRemote<ArmoryProfile>(`/api/armory/${source}/${guid}?lang=${language}`);
+  useEffect(() => { preparePortrait(); }, [source, guid]);
   return <div className={`${styles.page} ${styles.profilePage}`}>
     <div className={styles.profileLinks}>
       <Link href={filter ? `/armeria${filter}#armory-search` : "/armeria"} className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>

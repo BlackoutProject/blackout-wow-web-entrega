@@ -60,7 +60,9 @@ function frameOutfit(viewer: Viewer) {
   const up = camera.position.clone().set(0, 1, 0).applyQuaternion(camera.quaternion);
   controls.target.addScaledVector(up, ((bottom + top) / (2 * h) - .5) * height);
   const heightScale = Math.max(.65, (top - bottom) / h / .80);
-  const widthScale = width / w / .82;
+  // Weapons closer to the camera expand faster than the body when zooming in.
+  // Reserve lateral clearance for their tips, including the idle animation.
+  const widthScale = width / w / .74;
   const scale = Math.max(heightScale, widthScale);
   camera.position.copy(controls.target).addScaledVector(direction, scale);
   controls.update();
@@ -398,7 +400,13 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     fr: "Équipement actuel · Apparence enregistrée le ",
   }[language] + new Date(savedAt).toLocaleString(language, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "";
   return <section className={`${styles.viewer} ${spotlight ? styles.spotlight : showroom ? styles.showroom : styles.profile}`} aria-label={`${c.title}: ${name}`}>
-    {!showroom && !spotlight && <header><h2>{c.title}</h2></header>}
+    {!showroom && <div className={styles.portraitHeading}>
+      {!spotlight && <header><h2>{c.title}</h2></header>}
+      {hasTransmogs && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
+        <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
+        <button onClick={() => setShowTransmog(false)} aria-pressed={!showTransmog}>{a.original}</button>
+      </div>}
+    </div>}
     {ready && coverage === "body" && <p className={styles.warning} role="status">{{
       es: "Solo se muestra el personaje. Faltan los modelos del equipo que lleva puesto.",
       en: "Only the character is shown. Models for the equipped items are unavailable.",
@@ -408,10 +416,6 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       de: "Nur der Charakter wird angezeigt. Die Modelle der angelegten Ausrüstung fehlen.",
       fr: "Seul le personnage est visible. Les modèles des objets équipés sont indisponibles.",
     }[language]}</p>}
-    {hasTransmogs && !showroom && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
-      <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
-      <button onClick={() => setShowTransmog(false)} aria-pressed={!showTransmog}>{a.original}</button>
-    </div>}
     <div className={styles.stage}>
       <div className={styles.floor} aria-hidden="true"/>
       <div ref={container} className={styles.canvas} tabIndex={ready ? 0 : -1} role="group" aria-label={`${name}. ${c.keyboard}`} onKeyDown={keys}/>
