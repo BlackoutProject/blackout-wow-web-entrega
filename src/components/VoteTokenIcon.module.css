@@ -97,9 +97,6 @@ button.inspect {
 }
 .title div > span {display: block; margin-top: 5px; font-size: 13px; color: #e2dce9; text-wrap: pretty;}
 .brand {display:inline-block; max-width:100%}
-.ids {display:flex; align-items:center; gap:9px; margin-top:8px; color:#b7afbf; font-variant-numeric:tabular-nums;}
-.ids small {font-size:12px; line-height:1.2}
-.ids small + small {padding-left:9px; border-left:1px solid #c6b3db50}
 .rule {
   height: 1px;
   margin: 14px 0 12px;

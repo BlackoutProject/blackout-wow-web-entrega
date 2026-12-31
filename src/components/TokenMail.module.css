@@ -91,11 +91,34 @@
 .review:focus-visible,.success:focus-visible {outline:2px solid #f6d69d;outline-offset:5px}
 .mail p {margin:9px 0 0; font-size:13px; line-height:1.55; color:#c8ced6}
 .mail .error {color:#ffc19e}
-.mail .success {margin-top:14px; color:#a0e3c3}
+.mail .success {
+  margin-top:14px;
+  padding:14px;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  background:#68bd9010;
+  border:1px solid #68bd904d;
+  color:#a0e3c3;
+}
+.success span {display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#f5e7cc;margin-top:3px}
+.success p {margin-top:5px}
+.summary {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  padding:14px;
+  border-radius:6px;
+  background:#10192378;
+  border:1px solid #aeb9ca45;
+}
+.summary p {margin:0;display:flex;flex-wrap:wrap;gap:5px;align-items:baseline}
 .review {margin-top:16px}
 .review strong {color:#ffe0a9; flex-wrap:wrap}
-.review p b {color:#f3d9aa; margin-inline-start:5px}
-.controls {margin-top:18px;flex-wrap:wrap;max-width:440px}
+.review p b {color:#f3d9aa}
+.controls {margin:16px 0 0 auto;flex-wrap:wrap;max-width:440px}
 .controls button.primary { flex-basis:160px }
 .mail summary {cursor:pointer; min-height:44px; padding:14px 0 8px; color:#edca91; font-weight:500}
 .mail summary:hover {color:#ffebc5}
@@ -111,6 +134,9 @@
 }
 @media(max-width:550px) {
   .form {grid-template-columns:minmax(0,1fr)}
+  .summary {gap:6px;padding:12px}
+  .controls {max-width:none}
+  .mail .success {padding:12px;gap:8px}
 }
 @media(max-width:410px) {
   .characters {grid-template-columns:1fr}

@@ -160,7 +160,6 @@ export function VoteTokenIcon({ size = 56, language, balance, receipt, children,
         </div>
         <div className={styles.rule} aria-hidden="true"/>
         <p className={styles.earn}>{itemText(mexicanSpanish ? esMX : c.earn)}</p>
-        <div className={styles.ids}><small>#61029</small><small>Display 100480</small></div>
         {receipt ? <div className={styles.detail}><span>{receipt.site}</span><b>+{receipt.points} Vote Token</b></div>
           : balance != null && <div className={styles.detail}><span>{voteWalletCopy(language).total}</span>
             <b>{BigInt(balance).toLocaleString(languageTag(language))}<TokenArt size={18}/></b></div>}

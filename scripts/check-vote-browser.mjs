@@ -138,7 +138,9 @@ try {
     const token = wallet.locator("button:has([data-item-id='61029'])");
     const tooltip = page.getByRole("tooltip");
     await token.hover();
-    await tooltip.getByText("#61029",{exact:true}).waitFor();
+    await tooltip.waitFor();
+    assert.match(await tooltip.innerText(),/Blackout-WoW/);
+    assert.doesNotMatch(await tooltip.innerText(),/#61029|Display 100480/);
     assert.equal(await token.getAttribute("aria-describedby"),await tooltip.getAttribute("id"));
     assert.equal(await tooltip.getAttribute("lang"),lang==="pt"?"pt-BR":lang);
     await page.keyboard.press("Escape");

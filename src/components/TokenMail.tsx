@@ -21,7 +21,7 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
   const [quantity, setQuantity] = useState("1");
   const [order, setOrder] = useState<Order>();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<"full" | "offline" | "stale" | "unknown" | "unavailable">();
+  const [error, setError] = useState<"full" | "notSent" | "stale" | "unknown" | "unavailable">();
   const [done, setDone] = useState<Order>();
   const lock = useRef(false);
   const review = useRef<HTMLDivElement>(null);
@@ -36,9 +36,9 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
   const amount = Number(quantity);
   const limit = Math.min(Number(balance), 50000);
   const valid = /^[1-9]\d{0,4}$/.test(quantity) && amount<=limit;
-  const recipient = mailbox.characters.find(p=>p.guid===guid && !p.online);
+  const recipient = mailbox.characters.find(p=>p.guid===guid);
   const canReview = ready && valid && !!recipient;
-  const stale = order && (order.before!==mailbox.sent || !recipient || !valid);
+  const stale = order && (order.before!==mailbox.sent || recipient?.name!==order.name || !valid);
   const amountText = (n: number) => n.toLocaleString(locale) + (n===1 ? " Vote Token" : " Vote Tokens");
   function reset(){
     setOrder(undefined);
@@ -59,8 +59,8 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
       });
       if (!response.ok && response.status<500){
         const {code} = await response.json();
-        if (code==="mail_online") setError("offline");
-        else if (code==="mail_full") setError("full");
+        if (code==="mail_full") setError("full");
+        else if (code==="mail_online") setError("notSent");
         else if (["mail_stale","mail_conflict","mail_insufficient","mail_character"].includes(code)) setError("stale");
         else setError("unavailable");
         setOrder(undefined);
@@ -81,25 +81,35 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
   }
   return <section id="buzon" className={css.mail} aria-labelledby={id} tabIndex={-1}>
     <h3 id={id}><EnvelopeSimple weight="duotone" size={23} aria-hidden/>{c.title}</h3>
+    {done && <div ref={success} role="status" tabIndex={-1} className={css.success}>
+      <CheckCircle weight="fill" size={22} aria-hidden/>
+      <div>
+        <strong>{c.success}</strong>
+        <span>{amountText(done.amount)} <ArrowRight size={16} aria-hidden/> {done.name}</span>
+        <p>{c.collect}</p>
+      </div>
+    </div>}
     {order ? <div ref={review} className={css.review} tabIndex={-1} role="group" aria-labelledby={id+"-order"}>
-      <strong id={id+"-order"}>{amountText(order.amount)} <ArrowRight size={17} aria-hidden/> {order.name}</strong>
-      {!stale && <p>{c.after} <b>{(Number(balance)-order.amount).toLocaleString(locale)}</b></p>}
+      <div className={css.summary}>
+        <strong id={id+"-order"}>{amountText(order.amount)} <ArrowRight size={17} aria-hidden/> {order.name}</strong>
+        {!stale && <p>{c.after} <b>{amountText(Number(balance)-order.amount)}</b></p>}
+      </div>
       <div className={css.controls}>
         <button type="button" disabled={busy} onClick={reset}>{c.back}</button>
         <button type="button" className={css.primary} disabled={busy || (error!=="unknown" && (!canReview || !!stale))}
           onClick={send}>{busy?c.sending:error==="unknown"?c.retry:c.confirm}</button>
       </div>
     </div> : limit===0 ? (!done && <p>{c.zero}</p>) : !mailbox.characters.length ? <p>{c.empty}</p> : <>
-      <p>{mailbox.characters.some(p=>p.online) ? c.offline : c.help}</p>
+      {!done && <p>{c.help}</p>}
       <div className={css.form}>
       <fieldset>
         <legend>{c.choose}</legend>
         <div className={css.characters}>
-          {mailbox.characters.map(p=><button type="button" key={p.guid} disabled={p.online} aria-pressed={p.guid===guid && !p.online}
+          {mailbox.characters.map(p=><button type="button" key={p.guid} aria-pressed={p.guid===guid}
             onClick={()=>{reset();choose(p.guid);}}>
             <span>{p.name}</span>
-            <small>{p.online ? c.online : c.level+" "+p.level}</small>
-            {guid===p.guid && !p.online && <CheckCircle weight="fill" size={18} aria-hidden/>}
+            <small>{c.level} {p.level}</small>
+            {guid===p.guid && <CheckCircle weight="fill" size={18} aria-hidden/>}
           </button>)}
         </div>
       </fieldset>
@@ -123,7 +133,6 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
       }}>{c.review}<ArrowRight size={17} aria-hidden/></button>
       </div>
     </>}
-    {done && <div ref={success} role="status" tabIndex={-1} className={css.success}><strong>{c.success} · {done.name} · {amountText(done.amount)}</strong><p>{c.collect}</p></div>}
     {(error || stale) && !busy && <p className={css.error} role="alert">{c[error || "stale"]}</p>}
     {!!mailbox.recent.length && <details>
       <summary>{c.recent}</summary>

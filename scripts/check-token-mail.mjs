@@ -4,6 +4,18 @@ import {test} from "node:test";
 import {randomUUID} from "node:crypto";
 import {parseDelivery, personalBalance, ownerMailbox} from "../src/lib/voting/token-mail.ts";
 import {POST} from "../src/app/api/account/vote-mail/route.ts";
+import {mailCopy} from "../src/lib/voting/token-mail-copy.ts";
+
+test("mailbox instructions cover every locale and either connection state",()=>{
+  assert.deepEqual(Object.keys(mailCopy).sort(), ["de","en","es","fr","it","pt","ru"]);
+  for (const copy of Object.values(mailCopy)) {
+    assert.deepEqual(Object.keys(copy).sort(),Object.keys(mailCopy.es).sort());
+    assert.ok(Object.values(copy).every(value=>value.trim().length>0));
+    assert.doesNotMatch(copy.help,/offline|online|[cd]onectad|connecté|ausgeloggt|не в игре/i);
+    assert.match(copy.collect,/30/);
+    assert.notEqual(copy.notSent,copy.unknown);
+  }
+});
 
 test("the browser cannot pick an account, item, price or unbounded amount",()=>{
   const valid={requestId:randomUUID(),amount:1,before:0,guid:42};
