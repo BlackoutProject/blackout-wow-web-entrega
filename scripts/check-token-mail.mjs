@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {randomUUID} from "node:crypto";
-import {parseDelivery, personalBalance, ownerMailbox} from "../src/lib/voting/token-mail.ts";
+import {canUseTokenMailbox, parseDelivery, personalBalance, ownerMailbox} from "../src/lib/voting/token-mail.ts";
+import {isActivityOwner} from "../src/lib/owner-activity.ts";
 import {POST} from "../src/app/api/account/vote-mail/route.ts";
 import {mailCopy} from "../src/lib/voting/token-mail-copy.ts";
 
@@ -31,7 +32,30 @@ test("the browser cannot pick an account, item, price or unbounded amount",()=>{
     assert.throws(()=>parseDelivery({...valid,...field}),/invalid_request/);
 });
 
-test("players and other administrators never receive a mailbox or a debit",async()=>{
+test("the two pilot accounts can redeem tokens without inheriting the owner's analytics",async()=>{
+  for (const accountId of ["401","814"]) {
+    const user={accountId,username:"LocalFixture"};
+    assert.equal(canUseTokenMailbox(user),true);
+    assert.equal(isActivityOwner(user),false);
+    const gross={balance:"15",history:[{amount:15}]};
+    const mail={sent:15,characters:[],recent:[]};
+    const net=await personalBalance(user,gross,mail);
+    assert.equal(net.balance,"0");
+    assert.equal(gross.balance,"15");
+    assert.deepEqual(net.history,gross.history);
+    assert.equal(canUseTokenMailbox({...user,username:" "}),false);
+  }
+});
+
+test("uninvited accounts cannot unlock the mailbox by using a character name or role",async()=>{
+  for(const name of ["Ivy","Druidmasters","ANDRESROD97"]){
+    const identity={accountId:"100",username:name,portalRole:"ADMIN"};
+    assert.equal(canUseTokenMailbox(identity),false);
+    await assert.rejects(ownerMailbox(identity),/forbidden/);
+  }
+});
+
+test("uninvited players and other administrators never receive a mailbox or a debit",async()=>{
   const identity={accountId:"100",username:"Other",portalRole:"ADMIN"};
   const wallet={balance:"432"};
   assert.equal(await personalBalance(identity,wallet,{sent:10}),wallet);

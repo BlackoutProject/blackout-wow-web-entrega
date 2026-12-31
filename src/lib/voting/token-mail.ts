@@ -3,9 +3,20 @@ import type { RowDataPacket } from "mysql2/promise";
 import { openArmoryConnection } from "../armory/database";
 import { isActivityOwner } from "../owner-activity";
 import type { TokenMailbox, VoteClickSummary } from "./directory";
-import { VoteError } from "./protocol";
+import { digest, VoteError } from "./protocol";
 
 type Identity = { accountId: string; username: string };
+// Private mailbox pilot only. Never grant the owner's analytics or other
+// account privileges. SQL also checks the login and current realm ownership.
+const invited = new Set([
+  "f820635977b85671df044d098651b56de7d51bbb2bd2f3fdf9bdcc25cdfdf400",
+  "b9dfd1fa8e94ae68148fe9e24449517a204f92c3340844f9c69cda98d99a5fdb",
+]);
+export function canUseTokenMailbox(identity: Identity) {
+  return isActivityOwner(identity) || (identity.username.trim().length > 0 &&
+    invited.has(digest("blackout-web-v1:" + identity.accountId).toString("hex")));
+}
+
 export type Delivery = { requestId: string; guid: number; amount: number; before: number };
 
 export function parseDelivery(value: unknown): Delivery {
@@ -20,7 +31,8 @@ export function parseDelivery(value: unknown): Delivery {
 }
 
 export async function ownerMailbox(identity: Identity, order?: Delivery): Promise<TokenMailbox> {
-  if (!isActivityOwner(identity)) throw new VoteError("forbidden",403);
+  if (!canUseTokenMailbox(identity)) throw new VoteError("forbidden",403);
+  const owner = isActivityOwner(identity);
   const db = await openArmoryConnection();
   try {
     const args = [identity.accountId, identity.username.trim(), order?.requestId ?? null,
@@ -29,10 +41,13 @@ export async function ownerMailbox(identity: Identity, order?: Delivery): Promis
     // if MySQL rejected the v2 call before execution. Never replay a timeout.
     let sets: RowDataPacket[][];
     try {
-      [sets] = await db.execute<RowDataPacket[][]>("CALL blackout_armory.owner_token_mail_v2(?,?,?,?,?,?)", args);
+      const statement = owner
+        ? "CALL blackout_armory.owner_token_mail_v2(?,?,?,?,?,?)"
+        : "CALL blackout_armory.pilot_token_mail_v1(?,?,?,?,?,?)";
+      [sets] = await db.execute<RowDataPacket[][]>(statement, args);
     } catch (error) {
       const {code,sqlMessage} = error as {code?:string;sqlMessage?:string};
-      if ((code !== "ER_PROCACCESS_DENIED_ERROR" && code !== "ER_SP_DOES_NOT_EXIST")
+      if (!owner || (code !== "ER_PROCACCESS_DENIED_ERROR" && code !== "ER_SP_DOES_NOT_EXIST")
         || !sqlMessage?.includes("owner_token_mail_v2")) throw error;
       [sets] = await db.execute<RowDataPacket[][]>("CALL blackout_armory.owner_token_mail_v1(?,?,?,?,?,?)", args);
     }
@@ -56,14 +71,16 @@ export async function ownerMailbox(identity: Identity, order?: Delivery): Promis
 // Gross credits remain immutable for history, cooldowns and standings. Debits have
 // their own durable receipts. Never display gross credits as spendable on a read error.
 export async function personalBalance<T extends VoteClickSummary>(identity: Identity, summary: T, receipt?: TokenMailbox): Promise<T> {
-  if (!isActivityOwner(identity) || summary.balance === null) return summary;
+  if (!canUseTokenMailbox(identity) || summary.balance === null) return summary;
   let mailbox: TokenMailbox;
   try {
     mailbox = receipt ?? await ownerMailbox(identity);
   } catch (error) {
     // Permission to run the pilot is separate from permission to vote.
     // No mailbox or spend action. The UI labels this figure as lifetime receipts.
-    if ((error as {code?:string})?.code === "ER_PROCACCESS_DENIED_ERROR")
+    const code = (error as {code?:string})?.code;
+    if (code === "ER_PROCACCESS_DENIED_ERROR" || code === "ER_SP_DOES_NOT_EXIST" ||
+      (error instanceof VoteError && error.message === "mail_forbidden"))
       return {...summary, receivedOnly:true};
     throw error;
   }

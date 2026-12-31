@@ -1,9 +1,8 @@
 import { requireAccountSession } from "@/lib/account-session";
-import { isActivityOwner } from "@/lib/owner-activity";
 import { withRewards } from "@/lib/voting/confirmed";
 import { limitedJson, voteFailure, voteJson } from "@/lib/voting/http";
 import { requireSameOrigin } from "@/lib/voting/service";
-import { ownerMailbox, parseDelivery, personalBalance } from "@/lib/voting/token-mail";
+import { canUseTokenMailbox, ownerMailbox, parseDelivery, personalBalance } from "@/lib/voting/token-mail";
 import { configuredWebLedger } from "@/lib/voting/web-ledger";
 
 export const runtime = "nodejs";
@@ -13,7 +12,7 @@ export async function POST(request: Request) {
   try {
     requireSameOrigin(request);
     const identity = await requireAccountSession(request);
-    if (!isActivityOwner(identity)) return voteJson({code:"forbidden"},403);
+    if (!canUseTokenMailbox(identity)) return voteJson({code:"forbidden"},403);
     const order = parseDelivery(await limitedJson(request,512));
     const ledger = configuredWebLedger();
     if (!ledger) return voteJson({code:"mail_unavailable"},503);
