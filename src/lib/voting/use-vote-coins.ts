@@ -11,6 +11,10 @@ export class VoteCoinsRequestError extends Error {
 export async function readVoteCoinsResponse(response: Response): Promise<VoteClickSummary> {
   if (response.status === 401) throw new VoteCoinsRequestError("session_expired");
   const data = await response.json();
+  const mailed = data?.mailbox?.sent ?? 0;
+  if (data?.mailbox !== undefined && (!Number.isSafeInteger(mailed) || mailed < 0 ||
+      data.mailbox?.sent !== mailed || !Array.isArray(data.mailbox.characters) || !Array.isArray(data.mailbox.recent)))
+    throw new VoteCoinsRequestError("temporarily_unavailable");
   if (data?.award !== undefined && (!data.award || data.balance === null ||
       typeof data.award.at !== "string" || !Number.isFinite(Date.parse(data.award.at)) ||
       (data.award.kind === "gift" ? data.award.points !== 100 :
@@ -18,7 +22,7 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
       (data.award.giftAt !== undefined && (data.award.kind !== "opening" ||
         typeof data.award.giftAt !== "string" || !Number.isFinite(Date.parse(data.award.giftAt)) ||
         Date.parse(data.award.giftAt) < Date.parse(data.award.at))) ||
-      Number(data.balance) < data.award.points + (data.award.giftAt ? 100 : 0)))
+      Number(data.balance) + mailed < data.award.points + (data.award.giftAt ? 100 : 0)))
     throw new VoteCoinsRequestError("temporarily_unavailable");
   const cooldown = response.status === 409 && data?.code === "cooldown";
   if (!response.ok && !cooldown) throw new VoteCoinsRequestError(data?.code || "temporarily_unavailable");
@@ -60,6 +64,10 @@ export function latestSummary(previous: VoteClickSummary | null, incoming: VoteC
       (receipts(incoming) === receipts(previous) && Date.parse(incoming.serverNow) < Date.parse(previous.serverNow))
       ? previous : incoming;
   }
+  // Both earned and mailed totals only increase. Never restore spent tokens from a stale tab.
+  const sent = incoming.mailbox?.sent ?? 0, priorSent = previous.mailbox?.sent ?? 0;
+  if (sent < priorSent) return previous;
+  if (sent > priorSent) return incoming;
   const delta = BigInt(incoming.balance) - BigInt(previous.balance);
   return delta < BigInt(0) || (delta === BigInt(0) && Date.parse(incoming.serverNow) < Date.parse(previous.serverNow))
     ? previous : incoming;

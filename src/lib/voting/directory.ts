@@ -152,7 +152,13 @@ export function newVoteRequestId(source: Crypto = globalThis.crypto): string {
   const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
 }
+export type TokenMailbox = {
+  sent: number;
+  characters: { guid: number; name: string; level: number; online: boolean }[];
+  recent: { name: string; amount: number; at: string }[];
+};
 export type VoteClickSummary = {
+  mailbox?: TokenMailbox;
   pilot?: {url:string; attempt:string; expires:number; check:boolean};
   voteScope?: string;
   balance: string | null;

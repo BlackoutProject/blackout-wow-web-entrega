@@ -5,6 +5,7 @@ import { voteDirectory } from "@/lib/voting/directory";
 import { confirmedByApi } from "@/lib/voting/provider-checks";
 import { pilotAccount } from "@/lib/voting/provider-settings";
 import { configuredWebLedger } from "@/lib/voting/web-ledger";
+import { personalBalance } from "@/lib/voting/token-mail";
 import { limitedJson, voteFailure, voteJson } from "@/lib/voting/http";
 
 export const runtime = "nodejs";
@@ -13,7 +14,8 @@ export async function POST(request: Request, context: { params: Promise<{ provid
   try {
     requireSameOrigin(request);
     const { provider } = await context.params;
-    const { accountId } = await requireAccountSession(request);
+    const owner = await requireAccountSession(request);
+    const { accountId } = owner;
     const body = await limitedJson(request);
     if (body && typeof body === "object" && "pilot" in body) {
       const site = voteDirectory.find(s => s.key === provider);
@@ -29,6 +31,6 @@ export async function POST(request: Request, context: { params: Promise<{ provid
     if (!ledger) return voteJson({code:"not_ready"},503);
     const result = await checkVote(ledger,accountId,provider,body);
     if (!result) return voteJson({code:"awaiting_vote"},202);
-    return voteJson(result, result.code === "cooldown" ? 409 : result.code === "queued" ? 202 : 200);
+    return voteJson(await personalBalance(owner,result), result.code === "cooldown" ? 409 : result.code === "queued" ? 202 : 200);
   } catch (error) { return voteFailure(error); }
 }

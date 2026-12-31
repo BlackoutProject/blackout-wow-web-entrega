@@ -6,14 +6,15 @@ import { clickSummary, creditClick, parseClick } from "@/lib/voting/clicks";
 import { limitedJson, voteFailure, voteJson } from "@/lib/voting/http";
 import { requireAccountSession } from "@/lib/account-session";
 import { configuredWebLedger } from "@/lib/voting/web-ledger";
+import { personalBalance } from "@/lib/voting/token-mail";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const web = configuredWebLedger(after);
     if (web) {
-      const {accountId} = await requireAccountSession(request);
-      return voteJson(withRewards(await web.balance(accountId),accountId));
+      const owner = await requireAccountSession(request);
+      return voteJson(await personalBalance(owner, withRewards(await web.balance(owner.accountId),owner.accountId)));
     }
     const user = await authenticatedVoteUser(request,"click");
     return voteJson(withRewards(await clickSummary(voteDatabase("click"),user)));
@@ -32,9 +33,10 @@ export async function POST(request: Request) {
     let result;
     if (web) {
       stage = "session";
-      const { accountId } = await requireAccountSession(request);
+      const owner = await requireAccountSession(request);
+      const { accountId } = owner;
       stage = "ledger";
-      result = withRewards(await web.credit(accountId, body), accountId);
+      result = await personalBalance(owner, withRewards(await web.credit(accountId, body), accountId));
       if (result.code === "credited" || result.code === "already_recorded") {
         const pilot = await pilotLink(web,accountId,provider);
         if (pilot) return voteJson({...result,pilot});

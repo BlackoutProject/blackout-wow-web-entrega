@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowClockwise, ArrowUpRight, Clock, ClockCounterClockwise } from "@phosphor-icons/react";
 import { VoteTokenIcon } from "./VoteTokenIcon";
+import { TokenMail } from "./TokenMail";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { useAuth } from "@/context/AuthContext";
@@ -54,7 +55,7 @@ export function VoteCoinsPanel({ accessToken, username }: { accessToken: string;
   const { i18n } = useTranslation();
   const { logout, refreshSession } = useAuth();
   const language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = voteWalletCopy(language);
-  const { summary, status, error, refresh } = useVoteCoins(accessToken, refreshSession);
+  const { summary, status, error, refresh, updateSummary } = useVoteCoins(accessToken, refreshSession);
   const display = walletDisplay(summary, language);
   return <section id="vote-coins" className={styles.panel} aria-labelledby="account-vote-coins-title">
     <div className={styles.overview}>
@@ -70,6 +71,9 @@ export function VoteCoinsPanel({ accessToken, username }: { accessToken: string;
         <Link onClick={error === "session_expired" ? logout : undefined} href={error === "session_expired" ? "/login?next=%2Fcuenta%23vote-coins" : "/votar"}>{error === "session_expired" ? c.login : c.vote}<ArrowUpRight size={17}/></Link>
         <button type="button" onClick={() => void refresh()} disabled={status === "loading"}><ArrowClockwise size={16}/>{c.refresh}</button>
       </div>
+      {summary?.mailbox && summary.balance !== null &&
+        <TokenMail language={language} accessToken={accessToken} ready={status==="ready"}
+          balance={summary.balance} mailbox={summary.mailbox} refresh={refresh} updateSummary={updateSummary}/>}
     </div>
     <div><VoteCoinsHistory summary={summary} language={language}/><LeaderboardLink votes/></div>
   </section>;

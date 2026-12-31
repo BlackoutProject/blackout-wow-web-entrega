@@ -1,0 +1,39 @@
+// Run with node --conditions=react-server --import tsx --test scripts/check-token-mail.mjs
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {randomUUID} from "node:crypto";
+import {parseDelivery, personalBalance, ownerMailbox} from "../src/lib/voting/token-mail.ts";
+import {POST} from "../src/app/api/account/vote-mail/route.ts";
+
+test("the browser cannot pick an account, item, price or unbounded amount",()=>{
+  const valid={requestId:randomUUID(),amount:1,before:0,guid:42};
+  assert.deepEqual(parseDelivery(valid),valid);
+  for(const field of [{accountId:"1"},{username:"test"},{item:1},{balance:10},{amount:1.9},{amount:50001},
+    {amount:"1"},{amount:0},{before:-1},{guid:0},{guid:4294967296},{requestId:"none"}])
+    assert.throws(()=>parseDelivery({...valid,...field}),/invalid_request/);
+});
+
+test("players and other administrators never receive a mailbox or a debit",async()=>{
+  const identity={accountId:"100",username:"Other",portalRole:"ADMIN"};
+  const wallet={balance:"432"};
+  assert.equal(await personalBalance(identity,wallet,{sent:10}),wallet);
+  await assert.rejects(ownerMailbox(identity),/forbidden/);
+});
+
+test("an unauthenticated, external or impersonated request cannot reach the game",async()=>{
+  const origin="https://blackout-wow.com";
+  const request=(originHeader,auth)=>new Request(origin+"/api/account/vote-mail",{
+    method:"POST",headers:{origin:originHeader,authorization:auth,"Content-Type":"application/json"},
+    body:JSON.stringify({amount:1,guid:1,requestId:randomUUID(),before:0}),
+  });
+  const fetch = globalThis.fetch;
+  let calls=0;
+  try {
+    globalThis.fetch=async()=>{calls++;return Response.json({accountId:7,username:"Other",portalRole:"ADMIN"});};
+    assert.equal((await POST(request("https://example.invalid","Bearer test"))).status,403);
+    assert.equal((await POST(request(origin,""))).status,401);
+    assert.equal(calls,0);
+    assert.equal((await POST(request(origin,"Bearer test"))).status,403);
+    assert.equal(calls,1);
+  } finally {globalThis.fetch=fetch;}
+});

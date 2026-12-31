@@ -1,0 +1,98 @@
+.mail {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #deb57542;
+  color: #e2e4e6;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.mail h3, .primary, .review strong, .controls, .row, .receipt {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.mail svg { flex:none; }
+.mail h3 {
+  font: 600 17px/1.35 var(--font-geist-sans), sans-serif;
+  letter-spacing:-.02em;
+  color:#fae3c2;
+}
+.mail h3 svg {color:#ebc684}
+.mail fieldset {border:0; min-width:0; margin:16px 0 0; padding:0}
+.mail legend, .mail label {font-size:13px; font-weight:500; color:#cad2dc; padding:0}
+.mail legend {margin-bottom:8px}
+.characters {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:8px}
+.mail button {
+  min-height:44px;
+  padding:10px 12px;
+  min-width:0;
+  font:inherit;
+  font-weight:550;
+  border-radius:6px;
+  background:#10192378;
+  color:#e4e9ef;
+  border:1px solid #aeb9ca45;
+  cursor:pointer;
+}
+.mail button:disabled {opacity:.53;cursor:default}
+.mail button:enabled:hover {border-color:#d6b77d;color:#ffe9c1}
+.characters button {position:relative;text-align:left; padding-inline-end:32px}
+.characters button[aria-pressed=true] {
+  border-color:#cca258;
+  color:#ffe5b5;
+  background:linear-gradient(112deg,#73522973,#382f2461);
+  box-shadow:inset 0 0 0 2px #c79d5a10;
+}
+.characters button svg {position:absolute; right:10px; top:calc(50% - 9px); color:#e8bc78}
+.mail small, .receipt time {display:block; font-size:12px; font-weight:400; color:#bbc3cf; margin-top:2px}
+.row,.receipt {justify-content:space-between; flex-wrap:wrap}
+.row {margin:16px 0}
+.stepper {display:flex; align-items:stretch; border-radius:6px; background:#0f151c}
+.stepper input {
+  width:74px;
+  min-width:0;
+  color:#fff1d7;
+  font:600 16px/1.2 var(--font-geist-sans),sans-serif;
+  background:transparent;
+  padding:4px;
+  text-align:center;
+  border:1px solid #aeb9ca45;
+  border-radius:0;
+}
+.stepper input[aria-invalid=true] { border-color:#f99480; }
+.stepper button { width:44px; padding:0; display:grid;place-items:center; background:#25303b; color:#f5d399 }
+.stepper button:first-child {border-radius:6px 0 0 6px;border-right:none}
+.stepper button:last-child {border-radius:0 6px 6px 0;border-left:none}
+.mail button.primary {
+  flex:1;
+  width:100%;
+  color:#fff4dd;
+  justify-content:center;
+  background:linear-gradient(#94602f,#6b3b1d);
+  border-color:#d5a762;
+  box-shadow:inset 0 1px #fff2,0 3px 9px #08080b33;
+}
+.mail button.primary:enabled:hover { background:linear-gradient(#ab723d,#804822);color:white; }
+.mail :is(button,input,summary):focus-visible {outline:2px solid #f6d69d;outline-offset:3px; z-index:1}
+.mail p {margin:9px 0 0; font-size:13px; line-height:1.55; color:#c8ced6}
+.mail .error {color:#ffc19e}
+.mail .success {margin-top:14px; color:#a0e3c3}
+.review {margin-top:16px}
+.review strong {color:#ffe0a9; flex-wrap:wrap}
+.review p b {color:#f3d9aa; margin-inline-start:5px}
+.controls {margin-top:18px;flex-wrap:wrap}
+.controls button.primary { flex-basis:160px }
+.mail summary {cursor:pointer; padding:14px 0 4px; color:#edca91; font-weight:500}
+.receipt {border-top:1px solid #ffffff15; font-size:13px; padding:8px 0}
+.receipt b {font-weight:550; color:#eed5a9}
+@media (prefers-reduced-motion:no-preference) {
+  .mail button { transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s }
+}
+@media(max-width:410px) {
+  .characters {grid-template-columns:1fr}
+  .characters button {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px; padding-inline-end:36px}
+  .stepper {flex:auto}
+  .stepper input {flex:1}
+}
