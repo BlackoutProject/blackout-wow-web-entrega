@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowClockwise, ArrowUpRight, Coins, Clock, ClockCounterClockwise } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowUpRight, Clock, ClockCounterClockwise } from "@phosphor-icons/react";
+import { VoteTokenIcon } from "./VoteTokenIcon";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { useAuth } from "@/context/AuthContext";
@@ -29,16 +30,16 @@ export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSumm
   return <section className={styles.history} aria-label={c.history}>
     <header><ClockCounterClockwise size={21}/><div><h3>{c.history}</h3>{rows && rows.length>=20 && <p>{c.historyNote}</p>}</div></header>
     {award?.giftAt && <div className={styles.award}>
-      <strong>{awardCopy[resolveAppLanguage(language)].gift} · +100 Vote Coins</strong>
+      <strong>{awardCopy[resolveAppLanguage(language)].gift} · +100 Vote Tokens</strong>
       <time dateTime={award.giftAt}>{new Date(award.giftAt).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time>
     </div>}
     {award && <div className={styles.award}>
-      <strong>{awardCopy[resolveAppLanguage(language)][award.kind]} · {award.kind === "gift" ? "+" : ""}{award.points} Vote Coins</strong>
+      <strong>{awardCopy[resolveAppLanguage(language)][award.kind]} · {award.kind === "gift" ? "+" : ""}{award.points} Vote Tokens</strong>
       <time dateTime={award.at}>{new Date(award.at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time>
     </div>}
     {rows?.length ? <ol>{rows.map(row => <li key={row.id}>
       {"pending" in row && row.pending ? <span className={styles.review}><Clock size={18} aria-hidden/>{pending}</span> :
-        <span className={styles.plus}>+{row.points}</span>}<div><strong>{voteDirectory.find(site => site.key === row.provider)?.name ?? row.provider}</strong>
+        <span className={styles.plus}><VoteTokenIcon size={24}/>+{row.points}</span>}<div><strong>{voteDirectory.find(site => site.key === row.provider)?.name ?? row.provider}</strong>
         <time dateTime={row.at}>{new Date(row.at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time></div>
     </li>)}</ol> : !award && <p className={styles.empty}>{summary?.balance != null ? c.empty : c.historyUnavailable}</p>}
   </section>;
@@ -52,9 +53,9 @@ export function VoteCoinsPanel({ accessToken, username }: { accessToken: string;
   const display = walletDisplay(summary, language);
   return <section id="vote-coins" className={styles.panel} aria-labelledby="account-vote-coins-title">
     <div className={styles.overview}>
-      <header className={styles.heading}><span className={styles.coin} aria-hidden="true"><Coins size={32} weight="duotone"/></span>
+      <header className={styles.heading}><VoteTokenIcon size={60}/>
         <div><h2 id="account-vote-coins-title">{c.title}</h2><p>{username ? `${c.account} · ${username}` : c.total}</p></div></header>
-      {display.amount != null && <div className={styles.balance} aria-live="polite"><strong>{BigInt(display.amount).toLocaleString(language)}</strong>{display.label}</div>}
+      {display.amount != null && <div className={styles.balance} aria-live="polite"><strong>{BigInt(display.amount).toLocaleString(language)}</strong>{display.label || c.total}</div>}
       {display.note && <p className={styles.warning} role="status">{display.note}</p>}
       {status === "loading" && <p className={styles.state} role="status">{c.loading}</p>}
       {summary?.alias && <p className={styles.note}>{c.alias} · {summary.alias}</p>}

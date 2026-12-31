@@ -62,6 +62,7 @@ try {
     };
     const checkHeading = async metric => {
       const header = board.locator("header");
+      await header.locator("p").waitFor({state:"visible"});
       assert.equal((await header.locator("h2").textContent()).trim(), c.top + " · " + c.categories[metric]);
       const overview = metric === "playtime" ? c.hoursNote : metric === "pvp" ? c.overview.honor :
         metric === "votes" && players === 10 ? c.overview.credits : c.overview[metric];
@@ -73,6 +74,7 @@ try {
       await check();
     };
     await page.goto(url+"&lang="+lang, {waitUntil:"domcontentloaded"});
+    await page.getByRole("button",{name:c.categories.votes,exact:true}).locator('[data-item-id="61029"] img').waitFor();
     const rows = board.locator("ol[data-metric=votes] li");
     const monthly = board.getByRole("button",{name:c.thisMonth,exact:true});
     const lifetime = board.getByRole("button",{name:c.total,exact:true});
@@ -121,12 +123,12 @@ try {
     await board.getByText(c.calculation,{exact:true}).click();
     await board.getByText(c.partialTotal,{exact:true}).waitFor();
     await board.getByText(c.calculation,{exact:true}).click();
-    assert.ok((await rows.first().textContent()).includes("Vote Coins"));
+    assert.ok((await rows.first().textContent()).includes("Vote Tokens"));
     await check();
     restored = true;
     await board.getByRole("button",{name:c.refresh,exact:true}).click();
     await rows.first().getByText("99",{exact:true}).waitFor();
-    assert.ok((await rows.first().textContent()).includes("Vote Coins"));
+    assert.ok((await rows.first().textContent()).includes("Vote Tokens"));
     await checkHeading("votes");
     assert.equal(await board.getByText(c.partialTotal,{exact:true}).count(),0);
     await check();

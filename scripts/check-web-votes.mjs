@@ -495,7 +495,7 @@ test('new coins count after the archive cooldown, even before recovery, and neve
   assert.equal(fresh.balance,null);
   assert.equal(fresh.pendingCount,1);
   assert.equal(fresh.recentBalance,'1');
-  assert.equal(walletDisplay(fresh,'es').label,'Monedas nuevas');
+  assert.equal(walletDisplay(fresh,'es').label,'Tokens nuevos');
   assert.deepEqual(fresh.recentHistory.map(x=>[x.provider,x.pending]),[['TopG',false],['GTop100',true]]);
   assert.deepEqual(await readVoteCoinsResponse(Response.json(fresh)),fresh);
   assert.equal(latestSummary(fresh,queued),fresh);

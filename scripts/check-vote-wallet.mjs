@@ -26,17 +26,29 @@ const render = (props = {}) => renderToStaticMarkup(createElement(VoteWallet, {
   busy: false, blocked: null, onRefresh() {}, onOpen() {}, ...props,
 }));
 
+test("the Blackout item labels existing account balances in all seven languages", () => {
+  for (const language of ["es", "en", "pt", "ru", "it", "de", "fr"]) {
+    for (const balance of ["0", "1", "310"]) {
+      const html = render({ language, summary: { ...summary, balance, history: [] } });
+      assert.match(html, /data-item-id="61029"/);
+      assert.match(html, /src="\/vote-token-61029.png"/);
+      assert.ok(html.includes(`<strong>${balance}</strong> <span>Vote Token${balance === "1" ? "" : "s"}</span>`));
+      assert.doesNotMatch(html, /Vote Coins?|Vote Points?/i);
+    }
+  }
+});
+
 test("the receipt belongs to the displayed balance and availability counts sites", () => {
   for (const [language, saved, available] of [
-    ["es", "Ya está incluida en tu saldo.", `${count-1} de ${count} sitios`],
+    ["es", "Ya está incluido en tu saldo.", `${count-1} de ${count} sitios`],
     ["en", "Already included in your balance.", `${count-1} of ${count} sites`],
-    ["pt", "Já está incluída no seu saldo.", `${count-1} de ${count} sites`],
+    ["pt", "Já está incluído no seu saldo.", `${count-1} de ${count} sites`],
   ]) {
     const html = render({ language });
     assert.ok(html.includes(saved));
     assert.ok(html.includes(available));
     assert.match(html, /X100Top/);
-    assert.match(html, /\+1 Vote Coin/);
+    assert.match(html, /\+1 Vote Token/);
     assert.doesNotMatch(html, /<time/);
     assert.match(html, /href="\/cuenta#vote-coins"/);
     assert.doesNotMatch(html, /target="_blank"|href="https:|complete vote|completa el voto/i);
@@ -46,9 +58,9 @@ test("the receipt belongs to the displayed balance and availability counts sites
 test("available sites are distinct from the balance even before the first vote", () => {
   const providers = voteDirectory.map(({key}) => ({key,verification:"check",nextVoteAt:null}));
   const html = render({language:"es",summary:{...summary, balance:"0",history:[],providers}});
-  assert.match(html, /Puedes ganar 1 Vote Coin en cada sitio/);
+  assert.match(html, /Puedes ganar 1 Vote Token en cada sitio/);
   assert.ok(!html.includes(`${count} de ${count}`));
-  assert.doesNotMatch(html, /<time|incluida/);
+  assert.doesNotMatch(html, /<time|incluido/);
 });
 
 test("when all sites are waiting, show the earliest reward and keep the last coin in the balance", () => {
@@ -58,9 +70,9 @@ test("when all sites are waiting, show the earliest reward and keep the last coi
   const data = {...summary, providers, balance:"21", history:[{...summary.history[0],provider:"PrivateServerIndex"}]};
   const remaining = next => (Date.parse(next) - Date.parse(summary.serverNow))/1000;
   const html = render({language:"es", summary:data, remaining});
-  assert.match(html, /<strong>21<\/strong> <span>Vote Coins/);
-  assert.match(html, /\+1 Vote Coin de PrivateServerIndex/);
-  assert.match(html, /Ya recibiste una moneda de cada sitio/);
+  assert.match(html, /<strong>21<\/strong> <span>Vote Tokens/);
+  assert.match(html, /\+1 Vote Token de PrivateServerIndex/);
+  assert.match(html, /Ya recibiste un token de cada sitio/);
   assert.match(html, /01:00:00/);
   assert.doesNotMatch(html, /12:00:00|En espera|Punto guardado/);
   const atDeadline = next => remaining(next)-3600;
@@ -96,6 +108,6 @@ test("the clock keeps short intervals precise and monthly intervals readable", (
 test("support links never show old receipts as fresh rewards or start a countdown",()=>{
   const data = {...summary, providers:summary.providers.map(p=>({...p,verification:null}))};
   const html = render({summary:data});
-  assert.doesNotMatch(html,/each site|every site|X100Top|<time|\+1 Vote Coin/);
+  assert.doesNotMatch(html,/each site|every site|X100Top|<time|\+1 Vote Token/);
   assert.match(html,/View history/);
 });

@@ -16,12 +16,12 @@ export const metadataTranslations = {
     fr: { title: "Classements mensuels", description: "Top 10 mensuel de Blackout-WoW par catégorie : JcJ, créatures, votes et temps de jeu." },
   },
   "/votar": {
-    en: { title: "Voting · Vote Coins", description: "Support Blackout-WoW on its voting pages and view the Vote Coins on your web account." },
-    pt: { title: "Votação · Vote Coins", description: "Apoie Blackout-WoW nas páginas de votação e consulte os Vote Coins da sua conta web." },
-    ru: { title: "Голосование · Vote Coins", description: "Голосуй за Blackout-WoW и проверяй баланс Vote Coins в личном кабинете." },
-    it: { title: "Votazioni · Vote Coins", description: "Vota per Blackout-WoW e controlla il saldo dei Vote Coins nel tuo account." },
-    de: { title: "Abstimmen · Vote Coins", description: "Stimme für Blackout-WoW ab und prüfe dein Vote-Coin-Guthaben im Konto." },
-    fr: { title: "Votes · Vote Coins", description: "Soutiens Blackout-WoW sur les sites de vote et consulte tes Vote Coins sur ton compte web." },
+    en: { title: "Voting · Vote Tokens", description: "Support Blackout-WoW on its voting pages and view the Vote Tokens on your web account." },
+    pt: { title: "Votação · Vote Tokens", description: "Apoie Blackout-WoW nas páginas de votação e consulte os Vote Tokens da sua conta web." },
+    ru: { title: "Голосование · Vote Tokens", description: "Голосуй за Blackout-WoW и проверяй баланс Vote Tokens в личном кабинете." },
+    it: { title: "Votazioni · Vote Tokens", description: "Vota per Blackout-WoW e controlla il saldo dei Vote Tokens nel tuo account." },
+    de: { title: "Abstimmen · Vote Tokens", description: "Stimme für Blackout-WoW ab und prüfe dein Vote-Token-Guthaben im Konto." },
+    fr: { title: "Votes · Vote Tokens", description: "Soutiens Blackout-WoW sur les sites de vote et consulte tes Vote Tokens sur ton compte web." },
   },
   "/cuenta/showroom": {
     en: { title: "Donor Showroom", description: "Explore Donor gear, compare attributes and try combinations on your character. Donations through Blackout's Discord." },
@@ -146,27 +146,27 @@ export const metadataTranslations = {
   "/login": {
     "en": {
       "title": "Log in",
-      "description": "Log in to Blackout-WoW to view your characters, check your Vote Coin balance and manage your account security."
+      "description": "Log in to Blackout-WoW to view your characters, check your Vote Token balance and manage your account security."
     },
     "pt": {
       "title": "Entrar",
-      "description": "Entre no Blackout-WoW para ver seus personagens, consultar seu saldo de Vote Coins e gerenciar a segurança da sua conta."
+      "description": "Entre no Blackout-WoW para ver seus personagens, consultar seu saldo de Vote Tokens e gerenciar a segurança da sua conta."
     },
     ru: {
       "title": "Войти",
-      "description": "Войди в Blackout-WoW, чтобы посмотреть персонажей и баланс Vote Coins и управлять безопасностью аккаунта."
+      "description": "Войди в Blackout-WoW, чтобы посмотреть персонажей и баланс Vote Tokens и управлять безопасностью аккаунта."
     },
     it: {
       "title": "Accedi",
-      "description": "Accedi a Blackout-WoW per vedere i tuoi personaggi e il saldo dei Vote Coins e gestire la sicurezza dell’account."
+      "description": "Accedi a Blackout-WoW per vedere i tuoi personaggi e il saldo dei Vote Tokens e gestire la sicurezza dell’account."
     },
     de: {
       "title": "Anmelden",
-      "description": "Melde dich bei Blackout-WoW an, um Charaktere und Vote Coins einzusehen und deine Kontosicherheit zu verwalten."
+      "description": "Melde dich bei Blackout-WoW an, um Charaktere und Vote Tokens einzusehen und deine Kontosicherheit zu verwalten."
     },
     fr: {
       "title": "Se connecter",
-      "description": "Connecte-toi à Blackout-WoW pour consulter tes personnages, ton solde de Vote Coins et les paramètres de sécurité de ton compte."
+      "description": "Connecte-toi à Blackout-WoW pour consulter tes personnages, ton solde de Vote Tokens et les paramètres de sécurité de ton compte."
     }
   },
   "/registro": {

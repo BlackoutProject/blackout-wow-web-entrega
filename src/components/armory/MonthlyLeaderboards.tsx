@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ArrowClockwise, CalendarDots, CaretDown, Clock, Coins, Info, Shield, PawPrint, Sword, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowClockwise, CalendarDots, CaretDown, Clock, Info, Shield, PawPrint, Sword, Trophy } from "@phosphor-icons/react";
 import { publicLanguage } from "@/i18n/public-paths";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
@@ -11,9 +11,10 @@ import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
 import { firstCompetition, previousRankingMonth, prizeCalendar, type LifetimeMetric } from "@/lib/rankings/protocol";
 import { advanceRankingMonth, monthBounds, monthOptions, parseRankingQuery, playedTime, rankingMetrics, rankingPath, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
+import { VoteTokenIcon } from "../VoteTokenIcon";
 import { RankingMonthPicker } from "./RankingMonthPicker";
 import styles from "./MonthlyLeaderboards.module.css";
-const icons = { pvp: Sword, creatures: PawPrint, votes: Coins, playtime: Clock };
+const icons = { pvp: Sword, creatures: PawPrint, votes: VoteTokenIcon, playtime: Clock };
 export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const { i18n } = useTranslation(), language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = rankingCopy[language];
   const params = useSearchParams();
@@ -127,7 +128,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   })) : c.voteArchive;
   const credits = metric === "votes" && data?.voteBasis === "credits";
-  const unit = credits ? "Vote Coins" : c.column[metric];
+  const unit = credits ? "Vote Tokens" : c.column[metric];
   const hasPicker = !total && months.length > 1;
   const [title, body] = invalid ? [c.invalid, ""] :
     archiveOnly ? [c.before, c.voteArchive] :

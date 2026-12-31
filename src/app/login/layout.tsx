@@ -3,7 +3,7 @@ import { localizedPageMetadata } from "@/lib/page-metadata";
 export function generateMetadata() { return localizedPageMetadata({
   title: "Iniciar sesión",
   description:
-    "Entra en Blackout-WoW para ver tus personajes, consultar tu saldo de Vote Coins y gestionar la seguridad de tu cuenta.",
+    "Entra en Blackout-WoW para ver tus personajes, consultar tu saldo de Vote Tokens y gestionar la seguridad de tu cuenta.",
   pathname: "/login",
   noIndex: true,
 }); }

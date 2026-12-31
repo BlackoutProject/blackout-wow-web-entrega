@@ -24,7 +24,14 @@ try {
         return true;
       }
     };
-    const ledger=webLedger(store);
+    // The real API adds a reward mode after it reads the ledger.
+    // This fixture exercises click credits without contacting any provider.
+    const rawLedger=webLedger(store);
+    const withMode=data=>({...data,providers:data.providers.map(site=>({...site,verification:"click"}))});
+    const ledger={
+      balance:async id=>withMode(await rawLedger.balance(id)),
+      credit:async (id,body)=>withMode(await rawLedger.credit(id,body))
+    };
     const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"});
     await context.addCookies([{name:"lang",value:lang,url:base}]);
     await context.addInitScript(allowPopups=>{
@@ -117,6 +124,16 @@ try {
     const enabled=()=>page.locator("[data-provider]:enabled").count();
     await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
     await card("topg").waitFor();
+    await wallet.locator('[data-item-id="61029"] img').waitFor();
+    if(popups)await wallet.getByText('0',{exact:true}).waitFor();
+    else {
+      await wallet.locator('[role=status] button').waitFor();
+      assert.equal(await enabled(),siteCount);
+      mode="normal";
+      await card("topg").click();
+      await wallet.getByText('0',{exact:true}).waitFor();
+      assert.equal(posts.length,0,"a balance retry must not record a vote");
+    }
     const visible = page.locator("#votos [data-provider]:visible");
     const columns=width>=1270?4:width>=970?3:2;
     const search=page.locator('#votos input[type=text]');
@@ -162,12 +179,11 @@ try {
       const reserved=context.waitForEvent("page");
       await card("topg").click();
       const unconfirmed=await reserved;
-      await unconfirmed.getByText("Test directory").waitFor();
-      assert.equal(unconfirmed.url(),voteDirectory.find(s=>s.key==="topg").url);
+      await page.getByText(/No pudimos confirmar el Vote Token/).waitFor();
+      assert.equal(unconfirmed.isClosed(),true);
+      assert.equal(visits.length,0);
       assert.equal(await amount(),"0");
       assert.equal(await enabled(),siteCount);
-      await page.getByText(/La moneda sigue sin confirmar/).waitFor();
-      await unconfirmed.close();
       const attempt=posts.shift();
       mode="normal";
       for (const site of voteDirectory) {
@@ -196,7 +212,7 @@ try {
       assert.equal((await ledger.balance("1")).history.length, Math.min(20,siteCount));
       await verifyVoteAccounting(store);
       assert.equal(await wallet.locator("time").count(),1);
-      assert.ok(await wallet.getByText("Ya recibiste una moneda de cada sitio.").isVisible());
+      assert.ok(await wallet.getByText("Ya recibiste un token de cada sitio.").isVisible());
       if(process.env.VOTE_QA_OUTPUT)await wallet.screenshot({path:process.env.VOTE_QA_OUTPUT+"/wallet.png",animations:"disabled"});
       assert.equal(await amount(),String(siteCount));
       assert.equal(await enabled(),0);
@@ -205,7 +221,7 @@ try {
       if(process.env.VOTE_QA_OUTPUT)await page.locator('#votos').screenshot({path:process.env.VOTE_QA_OUTPUT+"/"+width+".png",animations:"disabled"});
       mode="expires";
       await page.reload({waitUntil:"domcontentloaded"});
-      await card("topg").getByText("Comprobando…").waitFor();
+      await card("topg").locator('[id="vote-countdown-topg"]').getByText("Comprobando…").waitFor();
       assert.equal(await card("topg").isDisabled(),true,"client clock must not release a site");
       mode="normal";
       verifyExpiry.resolve();
@@ -213,7 +229,7 @@ try {
       assert.equal(await enabled(),0);
       mode="stale";
       await page.reload({waitUntil:"domcontentloaded"});
-      await card("topg").getByText("Abrir",{exact:true}).waitFor();
+      await card("topg").getByText("+1 Vote Token",{exact:true}).waitFor();
       mode="normal";
       const before=visits.length;
       await card("topg").click();
@@ -227,8 +243,7 @@ try {
       await context.close();
       continue;
     }
-    await page.locator("#votos section[aria-label] [role=status] button").waitFor();
-    assert.equal(await enabled(),siteCount,"failed balance must not prevent a first click");
+    mode="outage";
     await card("topg").click();
     await page.locator('[data-provider=topg] ~ [role=status]').waitFor();
     assert.equal(posts.length,2);
@@ -236,11 +251,15 @@ try {
     assert.equal(await enabled(),siteCount,"one failed site must not block other sites");
     mode="storage";
     await card("topg").click();
-    const direct=wallet.locator('a[target="_blank"]');
-    await direct.waitFor();
-    assert.equal(await direct.getAttribute("href"),voteDirectory.find(s=>s.key==="topg").url);
+    await page.locator('[data-provider=topg] ~ [role=status]').waitFor();
+    assert.equal(await wallet.locator('a[target="_blank"]').count(),0);
     assert.equal(await enabled(),siteCount);
     assert.deepEqual(posts[0],posts[2]);
+    // Queued votes apply to accounts whose historical balance is still pending.
+    // Start with that account state, never replace a known balance with null.
+    mode="noRecent";
+    await page.reload({waitUntil:"domcontentloaded"});
+    await wallet.getByText(queueCopy[lang].missing,{exact:true}).waitFor();
     mode="queue";
     await card("topg").click();
     await waitForCoin("topg");
@@ -272,14 +291,14 @@ try {
       await wallet.getByText("100",{exact:true}).waitFor();
       assert.deepEqual(await queuedFilters.locator('span').allTextContents(),[String(siteCount),String(siteCount),'0']);
       await page.goto(base+"/cuenta#vote-coins",{waitUntil:"domcontentloaded"});
-      await page.locator("#vote-coins").getByText(/\+100 Vote Coins/).waitFor();
+      await page.locator("#vote-coins").getByText(/\+100 Vote Tokens/).waitFor();
       assert.equal(await page.locator("#vote-coins ol li").count(),0);
       mode="openingGift";
       await page.reload({waitUntil:"domcontentloaded"});
       const credited=page.locator("#vote-coins");
       await credited.getByText("330",{exact:true}).waitFor();
-      assert.equal(await credited.getByText(/\+100 Vote Coins/).count(),1);
-      assert.equal(await credited.getByText(/230 Vote Coins/).count(),1);
+      assert.equal(await credited.getByText(/\+100 Vote Tokens/).count(),1);
+      assert.equal(await credited.getByText(/230 Vote Tokens/).count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       mode="allQueued";
       await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
@@ -301,7 +320,10 @@ try {
     mode="slow";
     await page.goto(base+"/votar",{waitUntil:"domcontentloaded"});
     await card("gtop100").waitFor();
-    assert.equal(await enabled(),siteCount,"slow GET");
+    assert.equal(await enabled(),0,"wait for the provider modes before recording a vote");
+    firstRead.resolve();
+    await wallet.getByText("0",{exact:true}).waitFor();
+    assert.equal(await enabled(),siteCount);
     await card("gtop100").click();
     await waitForCoin("gtop100");
     const count=posts.length;
@@ -312,7 +334,6 @@ try {
     assert.equal(visits.length,1);
     assert.equal(count,posts.length,"popup recovery must not spend another click");
     await listing.close();
-    firstRead.resolve();
     assert.equal(await amount(),"1");
     assert.equal(await enabled(),siteCount-1);
     mode="normal";

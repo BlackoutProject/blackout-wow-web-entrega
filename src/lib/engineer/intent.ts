@@ -18,7 +18,7 @@ const examples:Partial<Record<Topic,string>>={
   vip:"vip|vip plus|vip+|beneficios vip|diferencia entre vip y vip plus|como ser vip|vip perks|vip benefits|vantagens vip",
   showroom:"show room|showroom|probador|equipo donor|set donor|donor gear|probar piezas|comparar set|vestidor|try on gear|provador|experimentar itens",
   votes:"votar|voto|votos|como se vota|donde voto|votacion|vote|how do i vote|voting|topg|xtremetop100|gtop100|votacao|como eu voto|votando|vote site|quiero votar|votar para ganar coins",
-  coins:"vote coin|vote coins|vp|puntos de voto|saldo|no recibi mi punto|ya vote|no me dio el punto|cada cuanto puedo votar|no me deja votar|cooldown|historial de votos|no points|vote points|vote balance|i voted|how often can i vote|ja votei|nao recebi os pontos|tempo de espera|saldo vote coins|ya vote y no sale mi moneda|no me llegaron los puntos",
+  coins:"vote token|vote tokens|token de voto|tokens de voto|saldo de tokens|no recibi mi token|no me dio el token|vote coin|vote coins|vp|puntos de voto|saldo|no recibi mi punto|ya vote|no me dio el punto|cada cuanto puedo votar|no me deja votar|cooldown|historial de votos|no points|vote points|vote balance|i voted|how often can i vote|ja votei|nao recebi os pontos|tempo de espera|saldo vote coins|ya vote y no sale mi moneda|no me llegaron los puntos",
   armory:"armeria|buscar personaje|ver mi personaje|equipo 3d|3d|armory|character search|arsenal|buscar personagem",
   ranking:"ranking|rankings|clasificacion|clasificaciones|premios del mes|salon de la fama|top 10|leaderboard|leaderboards|hall of fame|monthly rewards|premiacao|classificacao",
   playtime:"horas|horas jugadas|tiempo jugado|played|time played|playtime|tempo jogado|horas jogadas",

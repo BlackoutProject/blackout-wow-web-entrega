@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowClockwise, ArrowRight, ArrowUpRight, CheckCircle, Clock, Coins } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowRight, ArrowUpRight, CheckCircle, Clock } from "@phosphor-icons/react";
+import { VoteTokenIcon } from "./VoteTokenIcon";
 import type { AppLanguage } from "@/i18n/settings";
 import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "@/lib/voting/directory";
 import { formatVoteCountdown } from "@/lib/voting/use-vote-clock";
@@ -11,52 +12,52 @@ import styles from "./VoteWallet.module.css";
 
 const labels = {
   es: {
-    balance: "Saldo de tu cuenta", credit: "+1 Vote Coin de", included: "Ya está incluida en tu saldo.",
-    allReady: "Puedes ganar 1 Vote Coin en cada sitio.",
-    ready: (count: number, total: number) => `Puedes ganar monedas en ${count} de ${total} sitios.`,
-    complete: "Ya recibiste una moneda de cada sitio.", next: "Próxima moneda en",
+    balance: "Saldo de tu cuenta", credit: "+1 Vote Token de", included: "Ya está incluido en tu saldo.",
+    allReady: "Puedes ganar 1 Vote Token en cada sitio.",
+    ready: (count: number, total: number) => `Puedes ganar tokens en ${count} de ${total} sitios.`,
+    complete: "Ya recibiste un token de cada sitio.", next: "Próximo token en",
     link: "Ver historial", open: "Abrir", blocked: "La pestaña no se abrió.",
   },
   en: {
-    balance: "Account balance", credit: "+1 Vote Coin from", included: "Already included in your balance.",
-    allReady: "You can earn 1 Vote Coin on each site.",
-    ready: (count: number, total: number) => `You can earn coins on ${count} of ${total} sites.`,
-    complete: "You’ve earned a coin on every site.", next: "Next coin in",
+    balance: "Account balance", credit: "+1 Vote Token from", included: "Already included in your balance.",
+    allReady: "You can earn 1 Vote Token on each site.",
+    ready: (count: number, total: number) => `You can earn tokens on ${count} of ${total} sites.`,
+    complete: "You’ve earned a token on every site.", next: "Next token in",
     link: "View history", open: "Open", blocked: "The tab didn’t open.",
   },
   pt: {
-    balance: "Saldo da sua conta", credit: "+1 Vote Coin de", included: "Já está incluída no seu saldo.",
-    allReady: "Você pode ganhar 1 Vote Coin em cada site.",
-    ready: (count: number, total: number) => `Você pode ganhar moedas em ${count} de ${total} sites.`,
-    complete: "Você já recebeu uma moeda de cada site.", next: "Próxima moeda em",
+    balance: "Saldo da sua conta", credit: "+1 Vote Token de", included: "Já está incluído no seu saldo.",
+    allReady: "Você pode ganhar 1 Vote Token em cada site.",
+    ready: (count: number, total: number) => `Você pode ganhar tokens em ${count} de ${total} sites.`,
+    complete: "Você já recebeu um token de cada site.", next: "Próximo token em",
     link: "Ver histórico", open: "Abrir", blocked: "A aba não abriu.",
   },
   ru: {
-    balance: "Баланс аккаунта", credit: "+1 Vote Coin за", included: "Монета уже на балансе.",
-    allReady: "На каждом сайте можно получить 1 Vote Coin.",
-    ready: (count: number, total: number) => `Монеты доступны на ${count} из ${total} сайтов.`,
-    complete: "Монеты получены со всех сайтов.", next: "До монеты",
+    balance: "Баланс аккаунта", credit: "+1 Vote Token за", included: "Токен уже на балансе.",
+    allReady: "На каждом сайте можно получить 1 Vote Token.",
+    ready: (count: number, total: number) => `Токены доступны на ${count} из ${total} сайтов.`,
+    complete: "Токены получены со всех сайтов.", next: "До токена",
     link: "История", open: "Открыть", blocked: "Вкладка не открылась.",
   },
   it: {
-    balance: "Saldo dell’account", credit: "+1 Vote Coin da", included: "Già inclusa nel saldo.",
-    allReady: "Puoi ottenere 1 Vote Coin per sito.",
-    ready: (count: number, total: number) => `Puoi ottenere monete su ${count} siti su ${total}.`,
-    complete: "Hai ricevuto una moneta da ogni sito.", next: "Prossima moneta tra",
+    balance: "Saldo dell’account", credit: "+1 Vote Token da", included: "Già incluso nel saldo.",
+    allReady: "Puoi ottenere 1 Vote Token per sito.",
+    ready: (count: number, total: number) => `Puoi ottenere token su ${count} siti su ${total}.`,
+    complete: "Hai ricevuto un token da ogni sito.", next: "Prossimo token tra",
     link: "Cronologia", open: "Apri", blocked: "La scheda non si è aperta.",
   },
   de: {
-    balance: "Kontostand", credit: "+1 Vote Coin von", included: "Bereits im Guthaben enthalten.",
-    allReady: "Du kannst auf jeder Seite 1 Vote Coin erhalten.",
-    ready: (count: number, total: number) => `Auf ${count} von ${total} Seiten kannst du Münzen erhalten.`,
-    complete: "Du hast auf jeder Seite eine Münze erhalten.", next: "Nächste Münze in",
+    balance: "Kontostand", credit: "+1 Vote Token von", included: "Bereits im Guthaben enthalten.",
+    allReady: "Du kannst auf jeder Seite 1 Vote Token erhalten.",
+    ready: (count: number, total: number) => `Auf ${count} von ${total} Seiten kannst du Tokens erhalten.`,
+    complete: "Du hast auf jeder Seite einen Token erhalten.", next: "Nächster Token in",
     link: "Verlauf anzeigen", open: "Öffnen", blocked: "Der Tab wurde nicht geöffnet.",
   },
   fr: {
-    balance: "Solde du compte", credit: "+1 Vote Coin sur", included: "Déjà inclus dans ton solde.",
-    allReady: "Tu peux gagner 1 Vote Coin sur chaque site.",
+    balance: "Solde du compte", credit: "+1 Vote Token sur", included: "Déjà inclus dans ton solde.",
+    allReady: "Tu peux gagner 1 Vote Token sur chaque site.",
     ready: (count: number, total: number) => `Sites disponibles : ${count} sur ${total}.`,
-    complete: "Tu as gagné une pièce sur chaque site.", next: "Prochaine pièce dans",
+    complete: "Tu as gagné un jeton sur chaque site.", next: "Prochain jeton dans",
     link: "Voir l’historique", open: "Ouvrir", blocked: "L’onglet ne s’est pas ouvert.",
   },
 };
@@ -93,13 +94,13 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
   }, [blocked]);
   return <section className={styles.wallet} aria-label={wallet.title}>
     <header className={styles.total}>
-      <div className={styles.coin} aria-hidden="true"><Coins size={36} weight="duotone"/></div>
+      <VoteTokenIcon />
       <div className={styles.amount}>
         <p>{display.label || c.balance}</p>
         <div aria-live="polite" aria-atomic="true">
           {display.amount == null && display.note ? display.note : <>
             <strong>{display.amount != null ? BigInt(display.amount).toLocaleString(language) : "—"}</strong>{" "}
-            <span>{display.amount === "1" ? "Vote Coin" : "Vote Coins"}</span>
+            <span>{display.amount === "1" ? "Vote Token" : "Vote Tokens"}</span>
           </>}
         </div>
       </div>

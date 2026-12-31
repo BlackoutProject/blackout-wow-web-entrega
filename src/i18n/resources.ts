@@ -52,7 +52,7 @@ export const resources = {
           panelKicker: "Cuenta del servidor",
           panelHeading: "Vuelve al combate",
           panelDescription:
-            "Desde tu cuenta puedes votar por Blackout, consultar tu saldo de Vote Coins y probar equipo en el showroom.",
+            "Desde tu cuenta puedes votar por Blackout, consultar tu saldo de Vote Tokens y probar equipo en el showroom.",
           bulletGame: "Consulta tus personajes y tu actividad reciente",
           bulletAccount: "Administra tu acceso y la seguridad de tu cuenta",
           registeredBanner: "Cuenta creada. Ya puedes iniciar sesión con tus datos.",
@@ -330,7 +330,7 @@ export const resources = {
           panelKicker: "Server account",
           panelHeading: "Return to the fight",
           panelDescription:
-            "Sign in to vote for Blackout, check your Vote Coin balance and try on gear in the showroom.",
+            "Sign in to vote for Blackout, check your Vote Token balance and try on gear in the showroom.",
           bulletGame: "Review your characters and recent activity",
           bulletAccount: "Manage your access and account security",
           registeredBanner: "Account created. You can now sign in with your credentials.",
@@ -606,7 +606,7 @@ export const resources = {
           panelKicker: "Conta do servidor",
           panelHeading: "Volte ao combate",
           panelDescription:
-            "Entre para votar no Blackout, conferir seu saldo de Vote Coins e experimentar equipamentos no showroom.",
+            "Entre para votar no Blackout, conferir seu saldo de Vote Tokens e experimentar equipamentos no showroom.",
           bulletGame: "Confira seus personagens e sua atividade recente",
           bulletAccount: "Gerencie seu acesso e a segurança da sua conta",
           registeredBanner: "Conta criada. Você já pode entrar com seus dados.",
@@ -885,7 +885,7 @@ export const resources = {
           panelKicker: "Игровой аккаунт",
           panelHeading: "Вернуться в бой",
           panelDescription:
-            "Войди, чтобы проголосовать за Blackout, проверить баланс Vote Coins и примерить экипировку в примерочной.",
+            "Войди, чтобы проголосовать за Blackout, проверить баланс Vote Tokens и примерить экипировку в примерочной.",
           bulletGame: "Персонажи и недавние действия",
           bulletAccount: "Доступ и безопасность аккаунта",
           registeredBanner: "Аккаунт создан. Теперь можно войти.",
@@ -1161,7 +1161,7 @@ export const resources = {
           panelKicker: "Account di gioco",
           panelHeading: "Torna in battaglia",
           panelDescription:
-            "Accedi per votare Blackout, controllare il saldo di Vote Coins e provare l’equipaggiamento nello showroom.",
+            "Accedi per votare Blackout, controllare il saldo di Vote Tokens e provare l’equipaggiamento nello showroom.",
           bulletGame: "Controlla i personaggi e le attività recenti",
           bulletAccount: "Gestisci accesso e sicurezza",
           registeredBanner: "Account creato. Ora puoi accedere.",
@@ -1437,7 +1437,7 @@ export const resources = {
           panelKicker: "Spielkonto",
           panelHeading: "Zurück in den Kampf",
           panelDescription:
-            "Melde dich an, um für Blackout abzustimmen, deine Vote Coins zu sehen und Ausrüstung im Showroom anzuprobieren.",
+            "Melde dich an, um für Blackout abzustimmen, deine Vote Tokens zu sehen und Ausrüstung im Showroom anzuprobieren.",
           bulletGame: "Charaktere und letzte Aktivitäten",
           bulletAccount: "Zugang und Kontosicherheit verwalten",
           registeredBanner: "Konto erstellt. Du kannst dich jetzt anmelden.",
@@ -1713,7 +1713,7 @@ export const resources = {
           panelKicker: "Compte du serveur",
           panelHeading: "Retour au combat",
           panelDescription:
-            "Connecte-toi pour voter pour Blackout, consulter ton solde de Vote Coins et essayer de l’équipement dans la cabine d’essayage.",
+            "Connecte-toi pour voter pour Blackout, consulter ton solde de Vote Tokens et essayer de l’équipement dans la cabine d’essayage.",
           bulletGame: "Retrouve tes personnages et ton activité récente",
           bulletAccount: "Gère tes accès et la sécurité de ton compte",
           registeredBanner: "Compte créé. Tu peux te connecter avec tes identifiants.",
