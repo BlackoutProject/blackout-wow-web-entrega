@@ -75,7 +75,11 @@ export function guide(language:AppLanguage):Record<Topic, Answer> {
   const armory=route("/armeria","armory"), showroom=route("/cuenta/showroom","showroom");
   const ranks="/armeria/clasificaciones", rank=route(ranks,"ranking"), server=route("/servidor","server");
   const vote=route("/votar","votes"), policies=route("/terminos-y-condiciones","rules");
-  const path=(n:number)=>connection.paths[n].steps.map(s=>s.text);
+  const path=(n:number)=>connection.paths[n].steps.map(step=>[
+    ...("before" in step ? step.before ?? [] : []),
+    ...("text" in step && step.text ? [step.text] : []),
+    ...("after" in step ? step.after ?? [] : []),
+  ].join(" "));
   const rule=(id:string):Answer=>{
     const section=rules.sections.find(s=>s.id===id)!;
     return {text:section.title,steps:section.rules,links:[policies],next:["rules","discord"]};

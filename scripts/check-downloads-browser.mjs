@@ -65,11 +65,24 @@ try {
     assert.ok([enDrive,es,esDrive].every(b=>Math.abs(en.height-b.height)<1 && Math.abs(en.width-b.width)<1));
     for (const id of ["nuevo","existente"]) {
       const article=guide.locator("#instalacion-"+id);
-      assert.equal(await article.locator("li").count(),3);
-      const patchStep=article.locator("li").nth(id==="nuevo"?1:0);
+      assert.equal(await article.locator("ol > li").count(),3);
+      const patchStep=article.locator("ol > li").nth(id==="nuevo"?1:0);
       for(const name of ["Google Drive","Storage.to"]) assert.equal(await patchStep.getByText(name,{exact:true}).count(),1);
+      const tasks=patchStep.locator(".connection-tasks > li");
+      assert.equal(await tasks.count(),3);
+      assert.match(await tasks.nth(1).innerText(),/Data/);
+      assert.match(await tasks.nth(2).innerText(),/WoW\.exe/);
+      assert.ok(await patchStep.evaluate(el=>el.querySelector(".connection-tasks").getBoundingClientRect().top >
+        el.querySelector(".connection-download-actions").getBoundingClientRect().bottom + 7));
       const gap=await patchStep.evaluate(el=>el.querySelector("a").getBoundingClientRect().top-el.querySelector("p").getBoundingClientRect().bottom);
       assert.ok(gap>=8 && gap<=22, "Gap above patch links: "+gap);
+    }
+    for (const [index,n] of [2,3,3,3,2,3,2].entries()) {
+      const tasks=guide.locator("ul.connection-tasks").nth(index);
+      assert.equal(await tasks.locator("li").count(),n);
+      assert.ok(await tasks.evaluate(list=>[...list.children].every((item,i,all)=>
+        (!i || item.getBoundingClientRect().top >= all[i-1].getBoundingClientRect().bottom+5) &&
+        item.scrollWidth<=item.clientWidth+1)));
     }
     const output=process.env.GUIDE_QA_OUTPUT;
     if(output)await guide.screenshot({path:output+"/guide-"+width+".png",animations:"disabled",timeout:10000});

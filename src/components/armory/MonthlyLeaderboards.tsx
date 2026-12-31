@@ -9,7 +9,7 @@ import { resolveAppLanguage } from "@/i18n/settings";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
-import { firstCompetition, previousRankingMonth, prizeCalendar, type LifetimeMetric } from "@/lib/rankings/protocol";
+import { firstCompetition, previousRankingMonth, type LifetimeMetric } from "@/lib/rankings/protocol";
 import { advanceRankingMonth, monthBounds, monthOptions, parseRankingQuery, playedTime, rankingMetrics, rankingPath, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
 import { RankingMonthPicker } from "./RankingMonthPicker";
 import styles from "./MonthlyLeaderboards.module.css";
@@ -137,8 +137,6 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     error ? [c.error, c.errorBody] :
     metric === "votes" ? [c.noRecentVotes, recovering ? coverageText : ""] :
     [c.empty, total ? c.emptyTotal : c.emptyBody];
-  const archived = data?.coverage === "new_characters", sampled = data?.coverage === "counter_samples";
-  const verified = data?.coverage === "verified_counts";
   const honor = metric === "pvp" && data?.coverage !== "tracked_activity";
   const overview = metric === "playtime" ? c.hoursNote :
     credits ? c.overview.credits : honor ? c.overview.honor : c.overview[metric];
@@ -147,40 +145,18 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
-  const partial = data?.state === "partial";
-  const limitedHours = metric === "playtime" && data?.entries.some(entry => entry.minimum);
   const previous = previousRankingMonth(currentMonth);
-  const prize = !total && !invalid && month >= firstCompetition ? prizeCalendar(month) : null;
-  const { start } = monthBounds(month);
-  const awardDate = prize ? new Date(prize.awardAt).toLocaleDateString(language, {
-    day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
-  }) : "";
-  const tracked = data?.coverage === "tracked_activity" && !!data.trackingSince && !!data.lastRecordedAt;
   const hasScores = !invalid && !!data?.entries.length;
   const voteTable = metric === "votes";
   const showTable = data && hasScores;
   const byAccount = metric === "playtime" || metric === "votes";
   const winner = !error && data?.prize?.status === "winner" ? data.prize.winner : null;
-  const cut = data?.trackingSince && formatUTC(data.trackingSince);
   const stamp = data?.lastRecordedAt;
   const readings = data?.entries.filter(entry => entry.recordedAt) ?? [];
   const mixedDates = new Set(readings.map(entry => entry.recordedAt)).size > 1;
   const showRecorded = stamp && !mixedDates && Math.abs(Date.parse(stamp) - Date.parse(data.fetchedAt)) >= 60_000;
-  const lateStart = verified && data?.trackingSince && data.entries.some(entry =>
-    entry.countedFrom === data.trackingSince && Date.parse(entry.countedFrom) > start.getTime());
-  const gap = total ? c.partialTotal : lateStart && data.trackingSince
-    ? c.lateStart.replace("{date}", new Date(data.trackingSince).toLocaleDateString(language, {
-        day: "numeric", month: "long", timeZone: "UTC"
-      })) : c.partialMonth;
-  const periodFormat = new Intl.DateTimeFormat(language, {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC"
-  });
-  const explanation = archived ? c.newOnly.replace("{count}", String(data?.characterCount)) :
-    verified && cut ? c.basis.replace("{date}", cut) :
-    !total && metric === "playtime" && month === "2026-12" && partial && cut ? c.hoursPartial.replace("{date}", cut) :
-    sampled && partial && cut ? c.samples.replace("{date}", cut) : null;
-  const coverageNote = recovering && voteStart && !credits ? coverageText :
-    explanation ?? (partial ? gap : null);
+  const coverageNote = data?.state === "partial" || (recovering && !credits) ||
+    data?.entries.some(entry => entry.minimum) ? (total ? c.partialTotal : c.partialMonth) : null;
 
   return <div className={styles.page} data-category={metric}>
     <header className={styles.hero}>
@@ -204,7 +180,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
           {data && !invalid && <p className={styles.overview}>{overview}</p>}
           {!invalid && !total && <div className={styles.period}>
             {!hasPicker && <span><CalendarDots size={18} aria-hidden/>{labelMonth(month)}</span>}
-            {prize && (month !== currentMonth || months.includes(previous)) &&
+            {month >= firstCompetition && (month !== currentMonth || months.includes(previous)) &&
               <button type="button" onClick={() => choose(metric, month === currentMonth ? previous : currentMonth)}>
                 {month === currentMonth ? <><ArrowLeft size={16}/>{c.previous.replace("{month}", labelMonth(previous))}</> : <>{c.returnLive}<ArrowRight size={16}/></>}
               </button>}
@@ -262,34 +238,8 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
             <summary><Info size={17} aria-hidden/>{c.calculation}<CaretDown size={14} aria-hidden/></summary>
             <div>
               <p>{scoring}</p>
+              <p><span>{c.rules}</span>{!total && <> <span>{c.start}</span></>}</p>
               {coverageNote && <p>{coverageNote}</p>}
-              {limitedHours && <p>{c.hourBounds}</p>}
-              {prize && (data.prize?.status === "unconfirmed" ? <p>{c.unconfirmed}</p> :
-                month === currentMonth && <p>{c.award} · <time dateTime={prize.awardAt}>{awardDate}</time></p>)}
-              <details className={styles.records}>
-                <summary>{c.records}<CaretDown size={14} aria-hidden/></summary>
-                <div>
-                  <p>{c.rules}</p>
-                  {voteTable && <p>{c.accountNote} {c.voteEligibility}</p>}
-                  {data.voterRoster && data.voterRoster !== "live" && <p>{c.rosterDate} <time dateTime={data.voterRoster}>
-                    {new Date(data.voterRoster).toLocaleDateString(language, { dateStyle: "long", timeZone: "UTC" })}
-                  </time></p>}
-                  <p>{total ? c.totalRule : c.start + " " + (partial ? c.noPrize : c.reset)}</p>
-                  {tracked && cut && stamp && <p>{c.trackedPeriod} · {cut} – {formatUTC(stamp)}</p>}
-                  {(verified || mixedDates) && readings.length > 0 && <>
-                    <h3 className={styles.periodTitle}>{byAccount ? c.accountPeriods : c.periods}</h3>
-                    <dl className={styles.readings}>
-                      {readings.map(entry => entry.recordedAt && <div key={entry.rank}>
-                        <dt>{entry.name || c.accountFallback}</dt>
-                        <dd>
-                          {entry.countedFrom && <><time dateTime={entry.countedFrom}>{periodFormat.format(new Date(entry.countedFrom))}</time> – </>}
-                          <time dateTime={entry.recordedAt}>{byAccount ? formatUTC(entry.recordedAt) : periodFormat.format(new Date(entry.recordedAt))}</time>
-                        </dd>
-                      </div>)}
-                    </dl>
-                  </>}
-                </div>
-              </details>
             </div>
           </details>
           {voteTable && <Link href="/votar">{c.goVote}<ArrowRight size={17} aria-hidden/></Link>}

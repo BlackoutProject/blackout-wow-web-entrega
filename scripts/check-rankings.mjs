@@ -9,10 +9,13 @@ test('all locales explain provisional scores in words and name the unit for each
     assert.deepEqual(Object.keys(copy).sort(),Object.keys(rankingCopy.es).sort(),locale);
     assert.deepEqual(Object.keys(copy.column).sort(),[...rankingMetrics].sort(),locale);
     assert.match(copy.column.pvp,locale==="fr" ? /JcJ/ : /PvP/);
-    assert.match(copy.lateStart,/\{date\}/);
-    assert.match(copy.periods,/UTC/);
+    assert.match(copy.start,/UTC/);
+    for (const note of [copy.partialMonth,copy.partialTotal,copy.creaturesDetail,copy.rules]) {
+      assert.ok(note.trim().length > 0 && note.length <= 110,locale);
+      assert.doesNotMatch(note,/\{date\}|[0-9]{2}:[0-9]{2}:[0-9]{2}/);
+    }
     assert.doesNotMatch(JSON.stringify(copy),/≥|>=|al menos|at least|pelo menos/i);
-    assert.match(copy.basis,/\{date\}/);
+    assert.notEqual(copy.partialTotal,copy.partialMonth);
     assert.notEqual(copy.thisMonth,copy.total);
     assert.notEqual(copy.refreshing,copy.refresh);
   }

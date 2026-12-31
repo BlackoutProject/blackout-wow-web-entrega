@@ -53,8 +53,14 @@ function DownloadSources({ title, sources, language }: { title: string; sources:
 }
 
 function InstallationText({ text }: { text: string }) {
-  const parts = text.split(/(Interface\/AddOns|realmlist\.wtf|WoW\.exe|AIO_Client|DruidFix|\bData\b|\bInterface\b)/g);
+  const parts = text.split(/(Interface\/AddOns|realmlist\.wtf|WoW\.exe|AIO_Client|DruidFix|\b(?:Data|Interface|enUS|esES|deDE|ruRU|frFR)\b)/g);
   return <p>{parts.map((part, i) => i % 2 ? <code key={i}>{part}</code> : part)}</p>;
+}
+
+function InstallationTasks({ lines }: { lines: string[] }) {
+  return <ul className="connection-tasks">
+    {lines.map(line => <li key={line}><InstallationText text={line}/></li>)}
+  </ul>;
 }
 
 function RealmCommand({ copy: c }: { copy: (typeof connectionCopy)[keyof typeof connectionCopy] }) {
@@ -114,15 +120,16 @@ export default function ConnectContent() {
           <ol>{path.steps.map(step => <li key={step.title}>
             <div className="connection-step">
               <h3>{step.title}</h3>
-              <InstallationText text={step.text}/>
+              {"text" in step && step.text && <InstallationText text={step.text}/>}
+              {"before" in step && step.before && <InstallationTasks lines={step.before}/>}
               {step.download === "client" && <div className="connection-clients">
                 <DownloadSources title={step.title} language={{name:c.clientEn, region:c.regionEn, code:"enUS"}} sources={englishClient}/>
                 <DownloadSources title={step.title} language={{name:c.clientEs, region:c.regionEs, code:"esES"}} sources={spanishClient}/>
               </div>}
-              {"after" in step && <InstallationText text={step.after}/>}
               {step.download === "patch" && <DownloadSources title={step.title} sources={patchSources}/>}
               {step.download === "addons" && <DownloadSources title={step.title} sources={addons}/>}
               {step.download === "realmlist" && <div className="connection-realm"><RealmCommand copy={c}/></div>}
+              {"after" in step && step.after && <InstallationTasks lines={step.after}/>}
             </div>
           </li>)}</ol>
         </article>)}
@@ -138,7 +145,7 @@ export default function ConnectContent() {
         </div>)}</dl>
       </details>
       <div className="connection-final-steps">
-      <section className="connect-tips"><h2>{c.tips}</h2><p>{c.tipText}</p><Link href="/recuperar">{c.recover}<span aria-hidden="true"> →</span></Link></section>
+      <section className="connect-tips"><h2>{c.tips}</h2><InstallationText text={c.tipText}/><p>{c.passwordTip}</p><Link href="/recuperar">{c.recover}<span aria-hidden="true"> →</span></Link></section>
       </div>
     </section>
   </SiteShell>;

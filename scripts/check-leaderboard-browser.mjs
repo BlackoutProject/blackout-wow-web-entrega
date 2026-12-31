@@ -156,7 +156,8 @@ try {
       await board.getByText(c.calculation,{exact:true}).click();
       const rule = metric === "pvp" ? c.honorDetail : metric === "playtime" ? c.accountNote : c.creaturesDetail;
       await board.getByText(rule,{exact:true}).waitFor();
-      await board.getByText(c.records,{exact:true}).click();
+      assert.equal(await board.locator("details details, details dl, details time").count(),0);
+      await board.getByText(c.start,{exact:true}).waitFor();
       await board.getByText(c.rules,{exact:true}).waitFor();
       await check();
     }
