@@ -2,7 +2,7 @@
   --frame: 1px solid #c8a26552;
   --pad: clamp(18px, 2.2vw, 26px);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
   font: 400 14px/1.5 var(--font-geist-sans), sans-serif;
@@ -79,7 +79,7 @@
 .history ol {
   list-style:none;
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:minmax(0,1fr);
   column-gap:26px;
   margin:16px 0 0;
   padding:0;
@@ -101,9 +101,7 @@
 .rank a { margin:0 0 0 auto; padding:10px 12px; min-width:0; max-width:100% }
 .review { display:flex; flex-direction:column; gap:4px; max-width:42%; align-items:center; text-align:center; font-size:12px; color:#edc890; overflow-wrap:anywhere; }
 @media (max-width:760px) {
-  .panel, .history ol { grid-template-columns:minmax(0,1fr) }
   .panel { gap:12px }
-  .panel > :global(#buzon) { grid-row:2 }
   .rank a { width:100% }
 }
 @media (max-width:410px) {
@@ -120,3 +118,62 @@
   .refresh:disabled svg { animation:rotate 1.1s linear infinite }
 }
 @keyframes rotate { to { transform:rotate(360deg) } }
+.progress {
+  border-block: 1px solid #d5bd8d33;
+  padding-top: 14px;
+  color: #d3dae2;
+  font-variant-numeric: tabular-nums;
+}
+.progress p { margin: 6px 0 0; color: #c3ccda; font-size: 13px; }
+.totals, .sent, .sites li, .breakdown {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.totals > div { display: grid; align-content: start; gap: 3px; }
+.totals > div + div { text-align: end; }
+.totals span { font-size: 13px; }
+.totals b, .totals time { color: #fff3da; font-weight: 600; font-size: 20px; line-height: 1.3; }
+.totals time { font-size: 18px; color: #efcf97; }
+.progress summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  color: #f0cd90;
+}
+.progress summary::-webkit-details-marker { display:none; }
+.progress details[open] summary svg { transform: rotate(180deg); }
+.progress summary:hover { color: #fff4d8; }
+.progress :is(summary, ul):focus-visible, .history ol:focus-visible { outline: 2px solid #f6d69d; outline-offset: 2px; }
+.progress .breakdown { margin: 0 0 9px; }
+.sites {
+  margin: 0 0 14px;
+  padding: 0 12px;
+  list-style: none;
+  border-radius: 6px;
+  background: #10141994;
+  max-height: min(335px, 52vh);
+  overflow-y: auto;
+  scrollbar-color: #ad915e #15191e;
+  scrollbar-width: thin;
+}
+.sites li { align-items: center; padding: 10px 0; }
+.sites li + li { border-top: 1px solid #c5d6ef20; }
+.sites strong { font-weight: 500; color: #f3eee6; }
+.sites span { margin-inline-start: auto; text-align: end; font-size: 13px; color: #f0cb85; }
+.sites [data-state="available"] span { color: #9de5c5; }
+.sites [data-state="credited"] span { color: #b6d2fb; }
+.sites time { display: block; color: #cdd4db; }
+.sent { border-top: 1px solid #d5bd8d26; padding: 12px 0; font-size: 13px; }
+.sent b { color: #ebdcc4; font-weight: 550; }
+@media (max-width: 400px) {
+  .sites li { flex-direction: column; align-items: start; gap: 2px; }
+  .sites li span { text-align: start; margin: 0; }
+  .totals > div + div { text-align: start; }
+}

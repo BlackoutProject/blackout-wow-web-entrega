@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { voteProgress } from "../src/lib/voting/site-progress.ts";
 import { voteDirectory } from "../src/lib/voting/directory.ts";
 import { formatVoteCountdown } from "../src/lib/voting/use-vote-clock.ts";
 
@@ -10,6 +11,7 @@ import { formatVoteCountdown } from "../src/lib/voting/use-vote-clock.ts";
 const require = createRequire(import.meta.url);
 require.extensions[".css"] = module => { module.exports = {}; };
 const { VoteWallet } = require("../src/components/VoteWallet.tsx");
+const { VoteSiteStatus } = require("../src/components/VoteSiteStatus.tsx");
 delete require.extensions[".css"];
 
 const count = voteDirectory.length;
@@ -110,4 +112,63 @@ test("support links never show old receipts as fresh rewards or start a countdow
   const html = render({summary:data});
   assert.doesNotMatch(html,/each site|every site|X100Top|<time|\+1 Vote Token/);
   assert.match(html,/View history/);
+});
+
+test("account progress honors per-account reward eligibility, receipts and server expiry", () => {
+  const hour = "2026-12-12T01:00:00Z";
+  const minute = "2026-12-12T00:01:00Z";
+  const data = { balance: null, providers: [
+    {key:"xtremetop100", verification:"click", nextVoteAt:null, pending:true},
+    {key:"gtop100", verification:null, nextVoteAt:minute},
+    {key:"topg", verification:"click", nextVoteAt:minute, pending:true},
+    {key:"rulocus", verification:"click", nextVoteAt:hour, pending:false},
+    {key:"serveurprive", verification:"click", nextVoteAt:hour},
+  ] };
+  const time = date => date === hour ? 3600 : date ? 60 : 0;
+  const snapshot = JSON.stringify(data);
+  const a = voteProgress(data,time);
+  assert.deepEqual(a.sites.map(s => s.state), ["available","pending","credited","pending"]);
+  assert.deepEqual([a.available,a.pending,a.credited,a.next,a.expiryKey],[1,2,1,60,""]);
+  const b = voteProgress(data,date => date === hour ? 3540 : 0);
+  assert.equal(b.sites[1].state, "checking");
+  assert.equal(b.available,1);
+  assert.equal(b.next,3540);
+  assert.equal(b.expiryKey,"topg" + minute);
+  assert.equal(JSON.stringify(data),snapshot);
+});
+
+test("no reward sites means no possible credits and no countdown", () => {
+  const a = voteProgress({balance:"93",providers:[
+    {key:"gtop100", verification:null, nextVoteAt:null},
+  ]}, () => 0);
+  assert.deepEqual([a.sites.length,a.available,a.credited,a.pending,a.next,a.expiryKey],[0,0,0,0,null,""]);
+});
+
+test("ready and cooling providers have separate counts, including delayed verification methods", () => {
+  const a = voteProgress({balance:"100",providers:[
+    {key:"topg", verification:"check", nextVoteAt:null},
+    {key:"gtop100", verification:"callback", nextVoteAt:"2026-12-12T00:01:00Z"},
+  ]}, date => date ? 60 : 0);
+  assert.deepEqual([a.sites.length,a.available,a.credited,a.pending,a.next],[2,1,1,0,60]);
+});
+
+test("account view separates deliveries from rewards in all supported languages", () => {
+  const data = {...summary, providers:[
+    {key:"topg", verification:"click", nextVoteAt:null},
+    {key:"gtop100", verification:"callback", nextVoteAt:"2026-12-12T01:00:00Z"},
+    {key:"rulocus", verification:null, nextVoteAt:null},
+  ]};
+  for (const language of ["es","en","pt","it","fr","ru","de"]) {
+    const draw = summary => renderToStaticMarkup(createElement(VoteSiteStatus, {
+      summary, language, refresh: async () => {}, ready:true,
+    }));
+    const html = draw({...data, mailbox:{sent:17, recent:[], characters:[]}});
+    assert.match(html,/1 \/ 2/);
+    assert.match(html,/17 Vote Tokens/);
+    assert.match(html,/01:00:00/);
+    assert.match(html,/TopG/);
+    assert.match(html,/GTop100/);
+    assert.doesNotMatch(html,/RULOCUS|undefined|NaN/);
+    assert.doesNotMatch(draw({...data, receivedOnly:true}),/17 Vote Tokens/);
+  }
 });

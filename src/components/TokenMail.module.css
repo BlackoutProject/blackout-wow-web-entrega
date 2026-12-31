@@ -197,12 +197,12 @@
 @media (prefers-reduced-motion:no-preference) {
   .mail button { transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s }
 }
-@media(max-width:870px) {
+@media(max-width:870px), (min-width:1000px) {
   .form {grid-template-columns: minmax(165px,1fr) minmax(0,1fr); gap:14px}
   .form fieldset {grid-column:1/-1}
   .form .primary,.form .stepper {min-height:48px}
 }
-@media(max-width:550px) {
+@media(max-width:550px), (min-width:1000px) and (max-width:1099px) {
   .form {grid-template-columns:minmax(0,1fr)}
   .summary {gap:6px;padding:12px}
   .controls {max-width:none}

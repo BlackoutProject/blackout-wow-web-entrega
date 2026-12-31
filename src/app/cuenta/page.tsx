@@ -222,7 +222,7 @@ export default function AccountPage() {
 
   const sidebarActionClass = (active: boolean) =>
     [
-      "shrink-0 rounded-xl border px-4 py-2.5 text-left text-sm font-medium transition-colors lg:w-full",
+      "min-w-0 rounded-lg border px-3 py-2.5 text-center text-sm font-medium transition-colors",
       active
         ? "border-sky-400/40 bg-sky-950/35 text-sky-100"
         : "border-white/10 bg-zinc-950/65 text-zinc-200 hover:border-white/18 hover:bg-zinc-900/75",
@@ -283,51 +283,17 @@ export default function AccountPage() {
           <SessionPending path="/cuenta" redirecting={isAuthReady && !accessToken}/>}
         {accessToken && error && <AccountAccessNotice problem={error} onRetry={() => setAttempt(value => value + 1)} />}
         {isAuthReady && accessToken && !error && (
-          <VoteCoinsPanel key={accessToken} accessToken={accessToken} username={dataToken === accessToken ? data?.username : undefined}>
-            <CharacterShortcut accessToken={accessToken} onCount={setRoster} />
-          </VoteCoinsPanel>
-        )}
-        {isAuthReady && accessToken && !error && data && dataToken === accessToken && (
           <>
-            <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
-              <aside className="account-navigation metal-border order-2 h-fit w-full shrink-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_28px_rgba(2,6,23,0.38)] lg:sticky lg:order-1 lg:top-24 lg:w-56 lg:self-start lg:p-5">
-                <p className="mb-3 font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                  {t("account.panelNavHint")}
-                </p>
-                <nav
-                  className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden"
-                  aria-label={t("account.panelNavHint")}
-                >
-                  <button
-                    type="button"
-                    className={sidebarActionClass(openModal === "info")}
-                    aria-expanded={openModal === "info"}
-                    onClick={() => setOpenModal("info")}
-                  >
-                    {t("account.navAccountInfo")}
-                  </button>
-                  <button
-                    type="button"
-                    className={sidebarActionClass(openModal === "security")}
-                    aria-expanded={openModal === "security"}
-                    onClick={() => setOpenModal("security")}
-                  >
-                    {t("account.navSecurity")}
-                  </button>
-                </nav>
-                <div className="mt-5 border-t border-white/10 pt-4">
-                  <div className="flex flex-col gap-2">
-                    <Link
-                      href="/recuperar"
-                      className="rounded-lg border border-white/12 px-3 py-2 text-center text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 lg:text-left"
-                    >
-                      {t("account.recoverAccess")}
-                    </Link>
-                  </div>
-                </div>
-              </aside>
-
-              <div className="order-1 min-w-0 flex-1 space-y-6 lg:order-2">
+            {data && dataToken === accessToken && (
+              <nav className={profile.jump} aria-label={t("account.title")}>
+                <a href="#vote-coins">Vote Tokens</a>
+                <a href="#my-account-state">{copy.title}</a>
+              </nav>
+            )}
+            <div className={profile.columns}>
+              <VoteCoinsPanel key={accessToken} accessToken={accessToken}
+                username={dataToken === accessToken ? data?.username : undefined} />
+              {data && dataToken === accessToken && <>
                 <AccountStatusPanel key={accessToken + ":" + data.accountId} token={accessToken}
                   language={i18n.language} renderInfo={renderAccountInfo} refreshing={refreshing}
                   onRefresh={() => setAttempt(value => value + 1)}>
@@ -349,9 +315,40 @@ export default function AccountPage() {
                   </ul>
                   {profileStale && <p className={profile.warning} role="status">{copy.profileStale}</p>}
                 </AccountStatusPanel>
-              </div>
+                <aside className={`account-navigation ${profile.tools}`}>
+                  <p>
+                    {t("account.panelNavHint")}
+                  </p>
+                  <nav
+                    className={profile.actions}
+                    aria-label={t("account.panelNavHint")}
+                  >
+                    <button
+                      type="button"
+                      className={sidebarActionClass(openModal === "info")}
+                      aria-expanded={openModal === "info"}
+                      onClick={() => setOpenModal("info")}
+                    >
+                      {t("account.navAccountInfo")}
+                    </button>
+                    <button
+                      type="button"
+                      className={sidebarActionClass(openModal === "security")}
+                      aria-expanded={openModal === "security"}
+                      onClick={() => setOpenModal("security")}
+                    >
+                      {t("account.navSecurity")}
+                    </button>
+                  </nav>
+                  <Link href="/recuperar">{t("account.recoverAccess")}</Link>
+                </aside>
+              </>}
+              <CharacterShortcut key={accessToken + ":characters"} accessToken={accessToken} onCount={setRoster} />
             </div>
-
+          </>
+        )}
+        {isAuthReady && accessToken && !error && data && dataToken === accessToken && (
+          <>
             <AccountModal
               open={openModal === "security"}
               titleId={`${modalTitleId}-security`}

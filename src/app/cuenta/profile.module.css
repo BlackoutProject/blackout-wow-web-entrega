@@ -77,7 +77,7 @@
   border-top: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: 1.1fr .85fr .95fr 1.2fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   row-gap: 18px;
 }
 .stats li { min-width: 0; padding: 0 clamp(12px,1.3vw,20px); }
@@ -87,10 +87,7 @@
 .stats strong { display: block; margin-top: 6px; color: #f0ece4; font-weight: 600; font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .stats [data-online='true'] { color: #96e5bf; }
 .warning { margin: 8px 0 0; font-size: 14px; color: #ecce92; }
-@media (max-width: 1199px) {
-  .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .stats li:nth-child(odd) { border-left: 0; }
-}
+.stats li:nth-child(odd) { border-left: 0; }
 @media (max-width:760px) {
   :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) { min-height: 80px; padding: 8px 0 18px; flex-wrap:nowrap }
   :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) h1 { font-size: clamp(23px,6.6vw,32px); overflow-wrap:anywhere }
@@ -111,4 +108,87 @@
   .stats svg { display: none; }
   .stats li { padding-inline: 8px; }
   .stats strong { font-size: 13px; }
+}
+
+/* The activity section is mounted by AccountStatusPanel only for its owner. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.columns > * { min-width: 0; }
+.columns :global(#my-account-state) { scroll-margin-top: 136px; }
+.columns > :global(#actividad) { order: 1; grid-column: 1 / -1; scroll-margin-top: 112px; }
+.columns > [aria-labelledby="my-account-state"] > header {
+  flex-wrap: wrap;
+  flex-direction: row;
+  gap: 8px 12px;
+}
+.columns > [aria-labelledby="my-account-state"] > header a { order: 1; flex-basis: 100%; }
+.columns > [aria-labelledby="my-account-state"] > header button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  flex-shrink: 1;
+}
+.columns > :global(#donor), .tools {
+  border: var(--bo-rim, 1px solid #bc9a6255);
+  border-radius: 10px;
+  padding: clamp(16px, 2vw, 24px);
+  box-shadow: var(--bo-shadow);
+  scroll-margin-top: 112px;
+}
+.columns :global(#donor) select { max-width: 100%; }
+.tools { background: var(--bo-surface, #1a1c21); }
+.tools p { color: #ead9bc; font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+.tools > a {
+  display: inline-flex;
+  align-items: center;
+  color: #e9c78e;
+  font-size: 14px;
+  min-height: 44px;
+  margin: 4px 0 -8px;
+  text-underline-offset: 4px;
+}
+.tools > a:hover { text-decoration: underline; }
+.jump, .tools .actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+.jump { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 14px; }
+.jump a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #191b20ec;
+  color: #f0dfc2;
+  min-height: 44px;
+  padding: 8px;
+  text-align: center;
+  border: 1px solid #c5a36666;
+  border-radius: 7px;
+  font: 550 14px/1.35 var(--font-geist-sans), sans-serif;
+  overflow-wrap: anywhere;
+}
+.jump a:hover { background: #372c21; }
+.tools .actions button { white-space: normal; min-width: 0; min-height: 44px; }
+.jump a:focus-visible, .columns :global(#donor) :is(a,select,button):focus-visible, .tools :is(a,button):focus-visible {
+  outline: 2px solid #f6d69d;
+  outline-offset: 3px;
+}
+@media (min-width: 1000px) {
+  .jump { display: none; }
+  .columns {
+    gap: 16px 22px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .columns > :global(#vote-coins) { grid-column: 1; grid-row: 1 / 4; }
+  .columns > [aria-labelledby="my-account-state"] { grid-column: 2; grid-row: 1; padding: 22px; }
+  .columns > .tools { grid-column: 2; grid-row: 2; }
+  .columns > :global(#donor) { grid-column: 2; grid-row: 3; }
+  .columns > :global(#actividad) { grid-row: 4; }
 }
