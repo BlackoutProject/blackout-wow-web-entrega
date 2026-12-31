@@ -49,7 +49,7 @@
 .profile {container-type:inline-size}
 .profile header {padding:15px 20px 0}
 @container (min-width:630px){
-  .profile .portraitHeading:has(.appearanceSwitch) {
+  .profile .portraitHeading {
     display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
     padding:14px 14px 0;gap:12px 20px;
   }
