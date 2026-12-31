@@ -1,6 +1,10 @@
 .layout {
   --gold: #ecc681;
   --muted: #bcc4cb;
+  --panel-gap: 16px;
+  --panel-pad: clamp(18px, 2.2vw, 26px);
+  --panel-heading: 600 clamp(19px, 1.65vw, 22px)/1.3 var(--font-geist-sans), sans-serif;
+  --panel-border: 1px solid #c8a26552;
 }
 
 :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) {
@@ -9,8 +13,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  min-height: clamp(110px, 16vh, 158px);
-  padding: 18px 0 24px;
+  min-height: clamp(88px, 11vh, 112px);
+  padding: 10px 0 22px;
 }
 :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) h1 {
   font-size: clamp(28px, 3.2vw, 42px);
@@ -31,6 +35,141 @@
   border: 1px solid #bca07042;
   background: #17191c;
 }
+.status { margin-top: var(--panel-gap); }
+:global(.portal-page[data-route='/cuenta']) .layout .navigation {
+  margin: 0 0 var(--panel-gap);
+  padding: 0;
+  border: var(--panel-border);
+  border-radius: 10px;
+  background: linear-gradient(110deg,#25282ef7,#171b21f7);
+  box-shadow: inset 0 1px #fff1,0 6px 16px #0002;
+}
+:global(.portal-page[data-route='/cuenta']) .layout .navigation > nav {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 0;
+  padding: 5px;
+}
+:global(.portal-page[data-route='/cuenta']) .layout .navigation nav :is(a,button) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 9px;
+  font: 550 15px/1.35 var(--font-geist-sans), sans-serif;
+  color: #f3e7d4;
+  background: none;
+  text-align: center;
+  text-wrap: balance;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color .16s, color .16s;
+}
+.navigation nav > * + *::before {
+  content: "";
+  position: absolute;
+  inset: 20% auto 20% 0;
+  width: 1px;
+  background: #d7b57742;
+}
+.navigation svg { flex: none; width: 22px; height: 22px; color: var(--gold); }
+:global(.portal-page[data-route='/cuenta']) .layout .navigation nav :is(a,button):is(:hover,:focus-visible,[aria-expanded=true]) {
+  background: #efd19b12;
+  color: #ffe4ae;
+}
+.navigation :focus-visible, .dialog :focus-visible {
+  outline: 2px solid #efc680;
+  outline-offset: -2px;
+}
+
+.dialog {
+  width: min(510px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  color: #eee8df;
+  background: #1b2027;
+  border: 1px solid #9a794b;
+  border-radius: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #9c8058 #181d21;
+  scrollbar-width: thin;
+  box-shadow: 0 22px 65px #000a;
+  font: 400 15px/1.5 var(--font-geist-sans), sans-serif;
+  overflow-wrap: anywhere;
+}
+.dialog::backdrop { background: #030609ce; }
+.dialog header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(115deg,#342e26,#21262d 70%);
+  border-bottom: var(--panel-border);
+  padding: 12px var(--panel-pad);
+}
+.dialog header h2 {
+  font: var(--panel-heading);
+  letter-spacing: -.015em;
+  color: #fff0d6;
+}
+.dialog button {
+  min-height: 44px;
+  border-radius: 6px;
+  border: 1px solid #d5b27863;
+  padding: 8px 14px;
+  background: #171b21;
+  font: 600 14px/1.35 var(--font-geist-sans), sans-serif;
+  color: #f1d29e;
+  cursor: pointer;
+}
+.dialog button:enabled:hover { background: #453628; border-color: #e3b970; color: #fff4d8; }
+.dialogBody { padding: 8px var(--panel-pad) 16px; }
+.details { margin: 0; }
+.details > div {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: baseline;
+  gap: 3px 14px;
+  padding: 10px 0;
+}
+.details > div + div { border-top: 1px solid #b9c9de1f; }
+.details dt { color: #c1c9d2; font-size: 14px; }
+.details dd { margin: 0; text-align: right; font-weight: 550; font-variant-numeric: tabular-nums; }
+.dialog .password { display: grid; gap: 17px; padding: 12px 0 6px; }
+.layout .dialog .password label { font-size: 14px; color: #e6e1d8; font-weight: 550; }
+.layout .dialog .password input[type=password] {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 46px;
+  padding: 9px 12px;
+  font-size: 16px;
+  background: #10151b;
+  border-radius: 6px;
+  border: 1px solid #65717a;
+  color: #fff5e3;
+  scroll-margin-top: 104px;
+}
+.layout .dialog .password input[type=password]:focus { border-color: #edc57d; outline: 2px solid #edc57d; outline-offset: 1px; }
+.password p[role=status] { color: #a4e8cc; }
+.password p[role=alert] { color: #ffb8ad; }
+.layout .dialog .password button[type=submit]:enabled {
+  min-height: 48px;
+  border-radius: 6px;
+  color: #fff7e6;
+  border-color: #d5a762;
+  background: linear-gradient(#885328,#683919);
+}
+.layout .dialog .password button[type=submit]:enabled:hover { background: linear-gradient(#955d2a,#76421f); }
+.layout .dialog .password button[type=submit]:disabled { opacity: .7; cursor: wait; }
 .identity {
   display: flex;
   align-items: center;
@@ -77,7 +216,7 @@
   border-top: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: 1.1fr .85fr .95fr 1.2fr;
+  grid-template-columns: repeat(4,minmax(0,1fr));
   row-gap: 18px;
 }
 .stats li { min-width: 0; padding: 0 clamp(12px,1.3vw,20px); }
@@ -87,19 +226,37 @@
 .stats strong { display: block; margin-top: 6px; color: #f0ece4; font-weight: 600; font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .stats [data-online='true'] { color: #96e5bf; }
 .warning { margin: 8px 0 0; font-size: 14px; color: #ecce92; }
-@media (max-width: 1199px) {
+@media (max-width: 999px) {
   .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .stats li:nth-child(odd) { border-left: 0; }
 }
 @media (max-width:760px) {
+  .layout { --panel-gap: 12px; }
   :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) { min-height: 80px; padding: 8px 0 18px; flex-wrap:nowrap }
   :global(.portal-page[data-route='/cuenta']) .layout :global(.account-introduction) h1 { font-size: clamp(23px,6.6vw,32px); overflow-wrap:anywhere }
+}
+@media (max-width:620px) {
+  :global(.portal-page[data-route='/cuenta']) .layout .navigation > nav { grid-template-columns: minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.2fr); padding: 4px; }
+  :global(.portal-page[data-route='/cuenta']) .layout .navigation nav :is(a,button) {
+    flex-direction: column;
+    justify-content: flex-start;
+    font-size: 13px;
+    padding: 8px 3px;
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+  .navigation svg { width: 20px; height: 20px; }
+}
+@media (max-width:410px) {
+  .layout { --panel-pad: 15px; }
+  .details > div { grid-template-columns: minmax(0,1fr); padding: 9px 0; }
+  .details dd { text-align: left; }
+  .dialog header { padding-block: 9px; }
+  .dialog header button { padding-inline: 10px; }
 }
 @media (max-width:575px) {
   :global(.portal-page[data-route='/cuenta']) .layout :global(.account-logout) { padding:0; width:44px; flex:none }
   :global(.portal-page[data-route='/cuenta']) .layout :global(.account-logout) span { display:none }
-}
-@media (max-width:575px) {
   .identity { padding: 14px; gap: 9px 12px; }
   .emblem { width: 44px; font-size: 22px; }
   .linked { padding: 0; border: 0; background: none; flex-basis: 100%; margin-left: 56px; }

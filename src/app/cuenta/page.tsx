@@ -6,11 +6,10 @@ import { gameAccountProblem, gameIdentity, type AccountProblem } from "@/lib/acc
 import { AccountAccessNotice } from "@/components/AccountAccessNotice";
 import { SessionPending } from "@/components/SessionPending";
 import { AccountStatusPanel } from "@/components/AccountStatusPanel";
-import { CalendarBlank, ClockCounterClockwise, GameController, LinkSimple, UsersThree } from "@phosphor-icons/react";
+import { CalendarBlank, ClockCounterClockwise, EnvelopeSimple, GameController, IdentificationCard, LinkSimple, LockKey, UsersThree } from "@phosphor-icons/react";
 import profile from "./profile.module.css";
 import { accountCopy } from "@/lib/account-status-copy";
 
-import {useDialogFocus} from "@/lib/use-dialog-focus";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -49,70 +48,45 @@ function profileDate(value: string | null, language: string, withTime = false) {
 type AccountModalId = "info" | "security";
 
 function AccountModal({
-  open,
-  titleId,
-  title,
-  subtitle,
-  closeLabel,
-  onClose,
-  children,
+  open, titleId, title, closeLabel, onClose, children,
 }: {
   open: boolean;
   titleId: string;
   title: string;
-  subtitle?: string;
   closeLabel: string;
   onClose: () => void;
   children: React.ReactNode;
 }) {
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useDialogFocus(open, panelRef, onClose);
+  const panel = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = panel.current;
+    if (!dialog || !open) return;
+    dialog.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = overflow;
+    };
+  }, [open]);
 
   if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-100 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        aria-label={closeLabel}
-        onClick={onClose}
-      />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={`home-card metal-border relative z-10 flex max-h-[min(92dvh,900px)] w-full flex-col rounded-t-2xl border border-white/12 border-b-0 bg-zinc-950/95 shadow-2xl shadow-black/60 sm:max-h-[85vh] sm:rounded-2xl sm:border-b sm:max-w-lg`}
-      >
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
-          <div className="min-w-0">
-            <h2
-              id={titleId}
-              className="font-display text-lg font-semibold tracking-tight text-zinc-50 sm:text-xl"
-            >
-              {title}
-            </h2>
-            {subtitle ? (
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
-                {subtitle}
-              </p>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-white/15 bg-black/35 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-zinc-100"
-          >
-            {closeLabel}
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
-          {children}
-        </div>
+    <dialog
+      ref={panel}
+      className={profile.dialog}
+      aria-labelledby={titleId}
+      onCancel={onClose}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <div>
+        <header>
+          <h2 id={titleId}>{title}</h2>
+          <button type="button" onClick={onClose}>{closeLabel}</button>
+        </header>
+        <div className={profile.dialogBody}>{children}</div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -220,31 +194,22 @@ export default function AccountPage() {
     }
   }
 
-  const sidebarActionClass = (active: boolean) =>
-    [
-      "shrink-0 rounded-xl border px-4 py-2.5 text-left text-sm font-medium transition-colors lg:w-full",
-      active
-        ? "border-sky-400/40 bg-sky-950/35 text-sky-100"
-        : "border-white/10 bg-zinc-950/65 text-zinc-200 hover:border-white/18 hover:bg-zinc-900/75",
-    ].join(" ");
-
   const renderAccountInfo = (statusRows: {label: string; value: string}[]) => data && (
     <AccountModal
       open={openModal === "info"}
       titleId={`${modalTitleId}-info`}
       title={t("account.navAccountInfo")}
-      subtitle={t("account.modalInfoSubtitle")}
       closeLabel={t("account.closeModal")}
       onClose={() => setOpenModal(null)}
     >
-      <dl className="space-y-2.5 text-sm">
+      <dl className={profile.details}>
         {[
           { label: t("account.statUser"), value: data.username },
           { label: t("account.statAccountId"), value: "#" + data.accountId },
           { label: t("account.infoEmail"), value: data.email },
           ...statusRows,
-          { label: copy.web, value: data.portalRole || t("common.dash") },
-          { label: copy.connection, value: data.online ? t("account.online") : t("account.offline") },
+          { label: copy.web, value: data.portalRole === "PLAYER" ? copy.player : data.portalRole === "ADMIN" ? copy.admin : data.portalRole || t("common.dash") },
+          { label: copy.connection, value: typeof data.online === "boolean" ? t(data.online ? "account.online" : "account.offline") : t("common.dash") },
           { label: t("account.statChars"), value: characterCount ?? t("common.dash") },
           {
             label: t("account.infoCreated"),
@@ -255,16 +220,9 @@ export default function AccountPage() {
             value: profileDate(data.lastLogin, i18n.language, true),
           },
         ].map((row) => (
-          <div
-            key={row.label}
-            className="flex flex-col gap-0.5 rounded-xl border border-white/6 bg-black/30 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-          >
-            <dt className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-              {row.label}
-            </dt>
-            <dd className="min-w-0 wrap-anywhere text-zinc-200 sm:text-right">
-              {row.value}
-            </dd>
+          <div key={row.label}>
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
           </div>
         ))}
       </dl>
@@ -279,6 +237,22 @@ export default function AccountPage() {
           {accessToken && <LogoutButton />}
         </div>
 
+        {isAuthReady && accessToken && !error && data && dataToken === accessToken && (
+          <div className={`account-navigation ${profile.navigation}`}>
+            <nav aria-label={t("account.panelNavHint")}>
+              <button type="button" aria-haspopup="dialog" aria-expanded={openModal === "info"} onClick={() => setOpenModal("info")}>
+                <IdentificationCard aria-hidden weight="duotone"/>{t("account.navAccountInfo")}
+              </button>
+              <button type="button" aria-haspopup="dialog" aria-expanded={openModal === "security"} onClick={() => setOpenModal("security")}>
+                <LockKey aria-hidden weight="duotone"/>{t("account.navSecurity")}
+              </button>
+              <Link href="/recuperar">
+                <EnvelopeSimple aria-hidden weight="duotone"/>{t("account.recoverAccess")}
+              </Link>
+            </nav>
+          </div>
+        )}
+
         {(!isAuthReady || !accessToken || (!error && dataToken !== accessToken)) &&
           <SessionPending path="/cuenta" redirecting={isAuthReady && !accessToken}/>}
         {accessToken && error && <AccountAccessNotice problem={error} onRetry={() => setAttempt(value => value + 1)} />}
@@ -289,98 +263,53 @@ export default function AccountPage() {
         )}
         {isAuthReady && accessToken && !error && data && dataToken === accessToken && (
           <>
-            <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
-              <aside className="account-navigation metal-border order-2 h-fit w-full shrink-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_28px_rgba(2,6,23,0.38)] lg:sticky lg:order-1 lg:top-24 lg:w-56 lg:self-start lg:p-5">
-                <p className="mb-3 font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                  {t("account.panelNavHint")}
-                </p>
-                <nav
-                  className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden"
-                  aria-label={t("account.panelNavHint")}
-                >
-                  <button
-                    type="button"
-                    className={sidebarActionClass(openModal === "info")}
-                    aria-expanded={openModal === "info"}
-                    onClick={() => setOpenModal("info")}
-                  >
-                    {t("account.navAccountInfo")}
-                  </button>
-                  <button
-                    type="button"
-                    className={sidebarActionClass(openModal === "security")}
-                    aria-expanded={openModal === "security"}
-                    onClick={() => setOpenModal("security")}
-                  >
-                    {t("account.navSecurity")}
-                  </button>
-                </nav>
-                <div className="mt-5 border-t border-white/10 pt-4">
-                  <div className="flex flex-col gap-2">
-                    <Link
-                      href="/recuperar"
-                      className="rounded-lg border border-white/12 px-3 py-2 text-center text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 lg:text-left"
-                    >
-                      {t("account.recoverAccess")}
-                    </Link>
+            <div className={profile.status}>
+              <AccountStatusPanel key={accessToken + ":" + data.accountId} token={accessToken}
+                language={i18n.language} renderInfo={renderAccountInfo} refreshing={refreshing}
+                onRefresh={() => setAttempt(value => value + 1)}>
+                <div className={profile.identity}>
+                  <span className={profile.emblem} aria-hidden="true">{Array.from(data.username.trim())[0]?.toUpperCase()}</span>
+                  <div className={profile.name}>
+                    <strong><bdi>{data.username}</bdi></strong>
+                    <span>{t("account.statAccountId")} #{data.accountId}</span>
                   </div>
+                  <span className={profile.linked}><LinkSimple aria-hidden="true" size={17} weight="bold"/>{copy.linked}</span>
                 </div>
-              </aside>
-
-              <div className="order-1 min-w-0 flex-1 space-y-6 lg:order-2">
-                <AccountStatusPanel key={accessToken + ":" + data.accountId} token={accessToken}
-                  language={i18n.language} renderInfo={renderAccountInfo} refreshing={refreshing}
-                  onRefresh={() => setAttempt(value => value + 1)}>
-                  <div className={profile.identity}>
-                    <span className={profile.emblem} aria-hidden="true">{Array.from(data.username.trim())[0]?.toUpperCase()}</span>
-                    <div className={profile.name}>
-                      <strong><bdi>{data.username}</bdi></strong>
-                      <span>{t("account.statAccountId")} #{data.accountId}</span>
-                    </div>
-                    <span className={profile.linked}><LinkSimple aria-hidden="true" size={17} weight="bold"/>{copy.linked}</span>
-                  </div>
-                  <ul className={profile.stats}>
-                    <li><span><GameController/>{copy.connection}</span>
-                      <strong data-online={data.online}>{typeof data.online === "boolean" ?
-                        data.online ? t("account.online") : t("account.offline") : t("common.dash")}</strong></li>
-                    <li><span><UsersThree/>{t("account.statChars")}</span><strong>{characterCount ?? t("common.dash")}</strong></li>
-                    <li><span><CalendarBlank/>{t("account.infoCreated")}</span><strong>{profileDate(data.joinDate,i18n.language)}</strong></li>
-                    <li><span><ClockCounterClockwise/>{t("account.infoLastAccess")}</span><strong>{profileDate(data.lastLogin,i18n.language,true)}</strong></li>
-                  </ul>
-                  {profileStale && <p className={profile.warning} role="status">{copy.profileStale}</p>}
-                </AccountStatusPanel>
-              </div>
+                <ul className={profile.stats}>
+                  <li><span><GameController/>{copy.connection}</span>
+                    <strong data-online={data.online}>{typeof data.online === "boolean" ?
+                      data.online ? t("account.online") : t("account.offline") : t("common.dash")}</strong></li>
+                  <li><span><UsersThree/>{t("account.statChars")}</span><strong>{characterCount ?? t("common.dash")}</strong></li>
+                  <li><span><CalendarBlank/>{t("account.infoCreated")}</span><strong>{profileDate(data.joinDate,i18n.language)}</strong></li>
+                  <li><span><ClockCounterClockwise/>{t("account.infoLastAccess")}</span><strong>{profileDate(data.lastLogin,i18n.language,true)}</strong></li>
+                </ul>
+                {profileStale && <p className={profile.warning} role="status">{copy.profileStale}</p>}
+              </AccountStatusPanel>
             </div>
 
             <AccountModal
               open={openModal === "security"}
               titleId={`${modalTitleId}-security`}
-              title={t("account.navSecurity")}
-              subtitle={t("account.modalSecuritySubtitle")}
+              title={t("account.changePassword")}
               closeLabel={t("account.closeModal")}
               onClose={() => setOpenModal(null)}
             >
-              <form
-                onSubmit={onChangePassword}
-                className="space-y-3 rounded-xl border border-white/6 bg-black/25 p-4"
-              >
+              <form onSubmit={onChangePassword} className={profile.password}>
                 <div>
-                  <label htmlFor="current-password" className="block text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  <label htmlFor="current-password">
                     {t("account.pwdCurrent")}
                   </label>
-                  <input id="current-password" type="password"
-                    className="mt-1.5 w-full rounded-lg border border-white/12 bg-black/45 px-3 py-2.5 text-zinc-100 outline-none ring-amber-500/0 transition-[border-color,box-shadow] focus:border-amber-500/55 focus:ring-2 focus:ring-amber-500/20"
+                  <input id="current-password" type="password" autoComplete="current-password"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     required
                   />
                 </div>
                 <div>
-                  <label htmlFor="new-password" className="block text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  <label htmlFor="new-password">
                     {t("account.pwdNew")}
                   </label>
-                  <input id="new-password" type="password"
-                    className="mt-1.5 w-full rounded-lg border border-white/12 bg-black/45 px-3 py-2.5 text-zinc-100 outline-none ring-amber-500/0 transition-[border-color,box-shadow] focus:border-amber-500/55 focus:ring-2 focus:ring-amber-500/20"
+                  <input id="new-password" type="password" autoComplete="new-password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     minLength={8}
@@ -388,11 +317,10 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="confirm-new-password" className="block text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  <label htmlFor="confirm-new-password">
                     {t("account.pwdConfirm")}
                   </label>
-                  <input id="confirm-new-password" type="password"
-                    className="mt-1.5 w-full rounded-lg border border-white/12 bg-black/45 px-3 py-2.5 text-zinc-100 outline-none ring-amber-500/0 transition-[border-color,box-shadow] focus:border-amber-500/55 focus:ring-2 focus:ring-amber-500/20"
+                  <input id="confirm-new-password" type="password" autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     minLength={8}
@@ -400,15 +328,14 @@ export default function AccountPage() {
                   />
                 </div>
                 {passwordMsg && (
-                  <p className="text-sm text-emerald-400">{passwordMsg}</p>
+                  <p role="status">{passwordMsg}</p>
                 )}
                 {passwordError && (
-                  <p className="text-sm text-red-400">{passwordError}</p>
+                  <p role="alert">{passwordError}</p>
                 )}
                 <button
                   type="submit"
                   disabled={savingPassword}
-                  className="metal-border w-full rounded-lg bg-linear-to-r from-amber-600 to-orange-500 py-2.5 text-sm font-semibold text-black transition-[filter] hover:brightness-110 disabled:opacity-60"
                 >
                   {savingPassword ? t("account.saving") : t("account.changePassword")}
                 </button>
@@ -417,7 +344,7 @@ export default function AccountPage() {
 
           </>
         )}
-        {!data && (
+        {error && !data && (
           <div className="mt-10 flex flex-wrap gap-4">
             <Link
               href="/recuperar"

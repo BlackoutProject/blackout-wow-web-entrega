@@ -108,7 +108,7 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
       <div className={styles.item} data-tone={vipLevel ? "gold" : "neutral"}>
         <dt><Crown weight="duotone"/>{c.plan}</dt>
         <dd><strong>{labels.membership}</strong>
-          <span>{vipLevel === 0 ? c.standardInfo : c.accountWide}</span>
+          {vipLevel > 0 && <span>{c.accountWide}</span>}
           {vipLevel<=2 && <VipBenefits level={vipLevel} language={language}/>}
         </dd>
       </div>
@@ -116,7 +116,7 @@ export function AccountStatusDetails({data, language}: {data: MyAccountStatus; l
         <dt><Clock weight="duotone"/>{c.play}</dt>
         <dd><strong>{labels.play}</strong>
           {data.highestLevel > 0 && <span>{c.highest} · {data.highestLevel}</span>}
-          <span>{c.total}</span>
+          {data.highestLevel > 0 && <span>{c.total}</span>}
         </dd>
       </div>
     </dl>
@@ -191,9 +191,9 @@ export function AccountStatusPanel({token, language, children, renderInfo, refre
     };
   },[token,attempt,refreshSession]);
   const labels = data && status === "ready" ? statusLabels(data,language) : null;
-  const rows = labels ? [
+  const rows = data && labels ? [
     {label:c.access, value:labels.access},
-    {label:c.gm, value:[labels.gm, labels.role].filter(Boolean).join(" · ")},
+    {label:c.gm, value:data.gmLevel === 0 ? labels.gm : [labels.gm, labels.role].filter(Boolean).join(" · ")},
     {label:c.plan, value:labels.membership},
     {label:c.play, value:labels.play},
   ] : [];
@@ -210,8 +210,8 @@ export function AccountStatusPanel({token, language, children, renderInfo, refre
           onRefresh();
           setStatus("loading");
           setAttempt(v=>v+1);
-        }} disabled={updating}>
-          <ArrowClockwise aria-hidden="true"/>{c.refresh}
+        }} disabled={updating} aria-label={c.refresh} title={c.refresh}>
+          <ArrowClockwise aria-hidden="true"/><span>{c.refresh}</span>
         </button>
       </header>
       <div className={styles.profile}>{children}</div>

@@ -4,19 +4,19 @@
   gap:15px;
   color:#e4e6eb;
   background:
-    linear-gradient(90deg, #171b21fc 3%, #1c2128eb 37%, #191e2555 100%),
+    linear-gradient(90deg, #171b21fc 3%, #1c2128eb 37%, #191e2570 100%),
     linear-gradient(0deg,#14181efa,transparent 78%),
     url(/warcraft/paladin.webp) center 35% / cover;
 }
 .bar h2,.bar a {display:flex;align-items:center;gap:10px}
 .bar h2 {
-  font:600 clamp(19px,2vw,23px)/1.25 var(--font-geist-sans),sans-serif;
+  font:var(--panel-heading);
   letter-spacing:-.025em;
   color:#f7ecd9;
   text-shadow:0 2px 6px #000;
 }
 .bar h2 svg {color:#ebc186}
-.bar label {font-size:14px; color:#e1e3e7; text-shadow:0 1px 5px #000}
+.bar label {font-size:14px; color:#e1e3e7; font-weight:500; text-shadow:0 1px 5px #000}
 .bar select,.bar a {
   width:100%;
   border:1px solid #cdb08066;
@@ -44,7 +44,9 @@
   font-weight:600;
 }
 .bar a:hover,.bar select:hover {border-color:#e0bb7e; color:#fff7e6}
-.bar button {text-decoration:underline;color:#f3ce96;margin-inline-start:10px; min-height:44px}
+.bar [role=status] {display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;text-shadow:0 1px 5px #000}
+.bar button {text-decoration:underline;text-underline-offset:4px;color:#ffda99; min-height:44px}
+@media(max-width:410px) { .bar h2 {font-size:18px} }
 @media (prefers-reduced-motion:no-preference) {
   .bar a, .bar select {transition:color .18s,border-color .18s}
 }

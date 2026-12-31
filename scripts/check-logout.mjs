@@ -225,7 +225,7 @@ const { CharacterShortcut } = await load('src/components/donor/CharacterShortcut
 });
 const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
   '@phosphor-icons/react':Object.assign({},...await Promise.all(
-    ['CalendarBlank','ClockCounterClockwise','GameController','LinkSimple','UsersThree']
+    ['CalendarBlank','ClockCounterClockwise','EnvelopeSimple','GameController','IdentificationCard','LinkSimple','LockKey','UsersThree']
       .map(icon=>import('@phosphor-icons/react/dist/ssr/'+icon)))),
   '@/lib/account-status-copy': statusCopy,
   '@/components/AccountStatusPanel': {AccountStatusPanel: ({children}) => React.createElement('section', {id:'private-account-status'},children)},
@@ -235,7 +235,6 @@ const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
   '@/components/donor/CharacterShortcut': { CharacterShortcut },
   ...navigationMocks,
   react: { ...React, useState: initial => { const slot=accountStateIndex++; return React.useState(slot === 0 ? accountFixture : slot === 1 && accountFixture ? 'test-session' : initial); } },
-  '@/lib/use-dialog-focus': { useDialogFocus: () => {} },
   '@/lib/api': { apiJson: () => { throw new Error('No API requests in navigation test'); } },
   '@/components/SiteShell': { SiteShell },
   '@/components/StoreShowcase': { StoreShowcase },

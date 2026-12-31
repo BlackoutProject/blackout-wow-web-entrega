@@ -14,9 +14,9 @@
 }
 .mail svg { flex:none; }
 .mail h3 {
-  font: 600 20px/1.35 var(--font-geist-sans), sans-serif;
+  font: var(--panel-heading);
   letter-spacing:-.02em;
-  color:#fae3c2;
+  color:#f7ecd9;
 }
 .mail h3 svg {color:#ebc684}
 .form {
@@ -42,7 +42,9 @@
   border:1px solid #aeb9ca45;
   cursor:pointer;
 }
-.mail button:disabled {opacity:.53;cursor:default}
+.mail button:disabled {cursor:default}
+.mail .stepper button:disabled {background:#191f26;color:#89929b}
+.mail button.primary:disabled {background:#2c3036;color:#b1bac5;border-color:#515962;box-shadow:none}
 .mail button:enabled:hover {border-color:#d6b77d;color:#ffe9c1}
 .characters button {position:relative;text-align:left; padding-inline-end:32px}
 .characters button[aria-pressed=true] {
@@ -81,11 +83,11 @@
   width:100%;
   color:#fff4dd;
   justify-content:center;
-  background:linear-gradient(#94602f,#6b3b1d);
+  background:linear-gradient(#885328,#683919);
   border-color:#d5a762;
   box-shadow:inset 0 1px #fff2,0 3px 9px #08080b33;
 }
-.mail button.primary:enabled:hover { background:linear-gradient(#986331,#804822);color:white; }
+.mail button.primary:enabled:hover { background:linear-gradient(#955d2a,#76421f);color:white; }
 .mail :is(button,input):focus-visible {outline:2px solid #f6d69d;outline-offset:3px; z-index:1}
 /* Keep the focus ring inside the quantity control, clear of the +/- buttons. */
 :global(#buzon) .stepper input:focus {

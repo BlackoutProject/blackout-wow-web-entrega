@@ -1,9 +1,9 @@
 .panel {
-  --frame: 1px solid #c8a26552;
-  --pad: clamp(18px, 2.2vw, 26px);
+  --frame: var(--panel-border, 1px solid #c8a26552);
+  --pad: var(--panel-pad, 22px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--panel-gap, 16px);
   min-width: 0;
   font: 400 14px/1.5 var(--font-geist-sans), sans-serif;
   color: #d7dce3;
@@ -25,11 +25,11 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: radial-gradient(ellipse at 5% 0%, #724c982e, transparent 70%), linear-gradient(120deg, #292831, #171b21 80%);
+  background: radial-gradient(ellipse at 4% 0%, #b376312b, transparent 70%), linear-gradient(120deg, #24262d, #171b21 80%);
 }
 .heading { display:flex; align-items:center; gap:14px }
 .heading > div { min-width:0 }
-.heading h2 { font:600 clamp(19px,2vw,23px)/1.25 var(--font-geist-sans),sans-serif; color:#f7ecd9; letter-spacing:-.025em }
+.heading h2 { font:var(--panel-heading); color:#f7ecd9; letter-spacing:-.025em }
 .heading p, .rank p, .history header p { font-size:13px; color:#c2c8d3; margin-top:4px }
 .refresh {
   margin-left:auto;
@@ -65,10 +65,10 @@
   padding:10px;
   min-height:46px;
   color:#fff5e0;
-  background:linear-gradient(#925a29,#693919);
+  background:linear-gradient(#885328,#683919);
 }
-.actions a:hover { background:linear-gradient(#a36832,#81461c) }
-.actions a + a { flex-basis:160px; color:#f2d098; border-color:#d6b07173; background:#392e2485 }
+.actions a:hover { background:linear-gradient(#955d2a,#76421f) }
+.actions a + a { flex-basis:155px; color:#f2d098; border-color:#d6b07173; background:#392e2485 }
 .actions a + a:hover { background:#463726; border-color:#d6b071 }
 .ledger {
   grid-column:1/-1;
@@ -77,9 +77,8 @@
 .movements { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(20px,4vw,48px) }
 .movements .history { min-width:0 }
 .movements .history ol { grid-template-columns:minmax(0,1fr) }
-.movements .history header { grid-template-columns:21px minmax(0,1fr); align-content:center }
+.movements .history header { grid-template-columns:21px minmax(0,1fr); align-content:start }
 .movements .history header p { grid-column:2 }
-.movements .history li { min-height:68px }
 .credit { color:#a5e0bb }
 .debit,.minus { color:#f3be8c }
 .minus { display:inline-flex; align-items:center; gap:8px; padding:0 3px; min-height:44px; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums }
@@ -93,12 +92,12 @@
   column-gap:26px;
   margin:16px 0 0;
   padding:0;
-  max-height:218px;
+  max-height:204px;
   overflow-y:auto;
   scrollbar-width:thin;
   scrollbar-color:#af956c #161b23;
 }
-.history li { display:flex; align-items:center; gap:14px; padding:12px 4px; border-top:1px solid #b5c3cc22; min-width:0 }
+.history li { min-height:68px; display:flex; align-items:center; gap:14px; padding:12px 4px; border-top:1px solid #b5c3cc22; min-width:0 }
 .history li>div { display:flex; align-items:baseline; gap:2px 12px; flex-wrap:wrap; justify-content:space-between; min-width:0; flex:1 }
 .history li strong { color:#f0e9dd; font-weight:600; line-height:1.45 }
 .history time { font-size:13px; color:#c2cbd6; font-variant-numeric:tabular-nums }
@@ -106,6 +105,12 @@
 .empty { color:#bec8d2; padding:14px 0 0 }
 .rank { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px }
 .rank p { margin:0 }
+@media(min-width:761px) and (max-width:990px) {
+  .history li>div { flex-direction:column; gap:1px }
+  .history li { padding:9px 3px }
+  .heading { gap:10px }
+  .heading [data-item-id] { max-width:50px; max-height:50px }
+}
 .rank a { margin:0 0 0 auto; padding:10px 12px; min-width:0; max-width:100% }
 .review { display:flex; flex-direction:column; gap:4px; max-width:42%; align-items:center; text-align:center; font-size:12px; color:#edc890; overflow-wrap:anywhere; }
 @media (max-width:760px) {
@@ -117,7 +122,8 @@
   .rank a { width:100%; min-height:44px }
   .history header { grid-template-columns:21px minmax(0,1fr) }
   .history header p { grid-column:2 }
-  .history li { gap:10px }
+  .history li { gap:10px; padding:10px 4px }
+  .history ol { margin-top:10px }
   .history li>div { flex-direction:column }
 }
 @media (max-width:410px) {
