@@ -95,6 +95,16 @@ try {
       }
       assert.equal(await page.locator('#votos header [aria-live="polite"] strong').innerText(),String(posts.length));
     }
+    await page.mouse.move(1,1);
+    const cards=page.locator('#vote-grid [data-provider]');
+    assert.equal(await page.locator('#votos [data-provider="voterank"], #votos a[href*="voterank.net"]').count(),0);
+    const palettes=await cards.evaluateAll(nodes=>new Set(nodes.map(button=>{
+      const style=getComputedStyle(button);
+      return [style.backgroundImage,style.backgroundColor,style.borderColor,
+        getComputedStyle(button.querySelector("small")).color,
+        getComputedStyle(button.querySelector("span")).color].join("|");
+    })).size);
+    assert.equal(palettes,1,'All directories use the same palette, including verified votes and cooldowns');
     await filters.nth(1).click();
     assert.equal(await page.locator('#vote-grid button[data-provider]:visible').count(),voteDirectory.length-pilotSites.length);
     await filters.nth(2).click();
