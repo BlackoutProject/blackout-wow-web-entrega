@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowClockwise, CaretLeft, CaretRight, Shield, Minus, Pause, Play, Plus, WarningCircle } from "@phosphor-icons/react";
-import type { Viewer } from "@roboto_/wotlk-viewer-core";
+import type { Viewer, GameData } from "@roboto_/wotlk-viewer-core";
 import type { Object3D } from "three";
 import type { ArmoryAppearance, ArmoryTransmog } from "@/lib/armory/types";
 import { appearanceWithTransmogs } from "@/lib/armory/transmog";
@@ -10,7 +10,7 @@ import { armoryCopy } from "@/lib/armory/copy";
 import { readDisplayInfo } from "@/lib/armory/client-assets";
 import { decodePreviewTexture, hasEquipmentTextures, hasPreviewAsset, readPreviewAsset } from "@/lib/armory/preview-assets";
 import { includeFeet } from "@/lib/armory/model-parts";
-import { portraitPixelRatio } from "@/lib/armory/render-quality";
+import { portraitPixelRatio, SurfaceCache } from "@/lib/armory/render-quality";
 import type { AppLanguage } from "@/i18n/settings";
 import styles from "./CharacterViewer.module.css";
 
@@ -60,7 +60,7 @@ function frameOutfit(viewer: Viewer) {
   const up = camera.position.clone().set(0, 1, 0).applyQuaternion(camera.quaternion);
   controls.target.addScaledVector(up, ((bottom + top) / (2 * h) - .5) * height);
   const heightScale = Math.max(.65, (top - bottom) / h / .80);
-  const widthScale = width / w / .76;
+  const widthScale = width / w / .82;
   const scale = Math.max(heightScale, widthScale);
   camera.position.copy(controls.target).addScaledVector(direction, scale);
   controls.update();
@@ -86,6 +86,10 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
   const a = appearanceCopy[language];
   const container = useRef<HTMLDivElement>(null);
   const active = useRef<Viewer | null>(null);
+  // Only immutable client tables and decoded pixels survive a change of outfit.
+  // Meshes, WebGL contexts and per-outfit cancellation stay with their scene.
+  const tables = useRef<GameData | null>(null);
+  const surfaces = useRef<SurfaceCache | null>(null);
   const effectMeshes = useRef<Object3D[]>([]);
   const effectPreference = useRef(false);
   const [effects, setEffects] = useState(false);
@@ -151,8 +155,14 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     const applyResolution = () => {
       if (!viewer) return;
       const { renderer } = viewer;
-      const ratio = portraitPixelRatio(element.clientWidth, element.clientHeight, window.devicePixelRatio, renderer.capabilities.maxTextureSize);
+      const ratio = portraitPixelRatio(element.clientWidth, element.clientHeight, window.devicePixelRatio,
+        renderer.capabilities.maxTextureSize, !!pausePreference.current);
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    };
+    // Wide weapons can force the camera back on phones. Keep the floor at
+    // the boots using the same fitted scale, without reading the GPU again.
+    const alignFloor = () => {
+      element.parentElement?.style.setProperty("--floor-lift", `${40 * (1 - 1 / portraitScale)}%`);
     };
     // Let the viewer resize its camera first. A buffer resize clears the
     // canvas, so paused characters need a fresh frame too.
@@ -162,6 +172,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
         if (!viewer || disposed || !modelReady || lost || !element.clientWidth || !element.clientHeight) return;
         applyResolution();
         portraitScale = fitPortrait(viewer, portraitScale, minimumAspect);
+        alignFloor();
         draw();
       });
     };
@@ -176,6 +187,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     const updateVisibility = () => {
       cancelAnimationFrame(frame); frame = 0; last = 0;
       if (disposed || !viewer || !modelReady || lost || document.hidden || !inViewport) return;
+      applyResolution();
       draw();
       if (modelReady && !pausePreference.current) frame = requestAnimationFrame(tick);
     };
@@ -191,7 +203,10 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     window.addEventListener("pageshow", updateVisibility);
     motion.addEventListener("change", updateMotion);
     void (async () => {
-      const { Viewer: WowViewer, AssetManager, CharacterBuilder, GameData, FileNotFoundError, AnimationId, M2Instance, ITEM_TEXTURE_SLOTS } = await import("@roboto_/wotlk-viewer-core");
+      const [{ Viewer: WowViewer, AssetManager, CharacterBuilder, GameData, FileNotFoundError, AnimationId, M2Instance, ITEM_TEXTURE_SLOTS }] = await Promise.all([
+        import("@roboto_/wotlk-viewer-core"),
+        readDisplayInfo(abort.signal),
+      ]);
       if (disposed) return;
       // Retain the last frame while paused or backgrounded. The context must
       // be configured before Three.js first opens the canvas.
@@ -241,13 +256,32 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
           return found;
         },
       });
+      const cache = surfaces.current ??= new SurfaceCache();
       const textures = new Map<string, ReturnType<typeof decodePreviewTexture>>();
       assets.loadBlp = file => {
         const key = file.toLowerCase().replaceAll("\\", "/");
-        if (!textures.has(key)) textures.set(key, assets.readFile(file).then(bytes => decodePreviewTexture(bytes, key)));
+        if (!textures.has(key)) textures.set(key, assets.readFile(file).then(async bytes => {
+          abort.signal.throwIfAborted();
+          const cached = cache.get(key);
+          if (cached) return cached;
+          const image = await decodePreviewTexture(bytes, key);
+          abort.signal.throwIfAborted();
+          cache.set(key, image);
+          return image;
+        }));
         return textures.get(key)!;
       };
-      const data = new GameData(assets);
+      // Keep the parsed item table out of the hot path when swapping a single piece.
+      // Shared reads must not capture the first outfit's abort signal.
+      const data = tables.current ??= new GameData(new AssetManager({
+        async readFile(file) {
+          if (file.replaceAll("\\", "/").toLowerCase() === "dbfilesclient/itemdisplayinfo.dbc") return readDisplayInfo();
+          const bytes = await readPreviewAsset(file);
+          if (!bytes) throw new FileNotFoundError(file);
+          return bytes;
+        },
+        exists: file => hasPreviewAsset(file),
+      }));
       const [original, changes] = JSON.parse(appearanceKey) as [ArmoryAppearance, ArmoryTransmog[]];
       const displays = await data.itemDisplayInfo();
       if (disposed) return;
@@ -284,9 +318,9 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       if (disposed || lost) return;
       viewer.resize();
       minimumAspect = frameOutfit(viewer) ?? viewer.camera.aspect;
-      applyResolution();
       viewer.controls.saveState();
       portraitScale = Math.max(1, minimumAspect / viewer.camera.aspect);
+      alignFloor();
       modelReady = true;
       updateVisibility();
       if (!modelReady) return;
@@ -316,6 +350,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       viewer?.dispose();
       if (active.current === viewer) active.current = null;
       effectMeshes.current = [];
+      element.parentElement?.style.removeProperty("--floor-lift");
       element.replaceChildren();
     };
   }, [appearanceKey,attempt,showroom,spotlight,near]);
@@ -372,7 +407,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       de: "Nur der Charakter wird angezeigt. Die Modelle der angelegten Ausrüstung fehlen.",
       fr: "Seul le personnage est visible. Les modèles des objets équipés sont indisponibles.",
     }[language]}</p>}
-    {hasTransmogs && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
+    {hasTransmogs && !showroom && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
       <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
       <button onClick={() => setShowTransmog(false)} aria-pressed={!showTransmog}>{a.original}</button>
     </div>}
@@ -392,7 +427,12 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       <button disabled={!ready} onClick={toggle} title={paused ? c.play : c.pause} aria-label={paused ? c.play : c.pause} aria-pressed={paused}>{paused ? <Play size={18}/> : <Pause size={18}/>}</button>
       <button disabled={!ready} onClick={reset} title={c.reset} aria-label={c.reset}><ArrowClockwise size={18}/></button>
     </div>
-    <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais", ru: "Визуальные эффекты", it: "Effetti visivi", de: "Visuelle Effekte", fr: "Effets visuels" }[language]}</label>
+    <div className={styles.options}>
+      {showroom && hasTransmogs && <label className={styles.effectControl}>
+        <input type="checkbox" checked={showTransmog} onChange={event => setShowTransmog(event.target.checked)}/>{a.transmog}
+      </label>}
+      <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais", ru: "Визуальные эффекты", it: "Effetti visivi", de: "Visuelle Effekte", fr: "Effets visuels" }[language]}</label>
+    </div>
     {coverage === "partial" && <p className={styles.warning} role="status">{c.warning}</p>}
     {ready && alternateTint && <p className={styles.note}>{{
       es: "Algunos tonos pueden variar respecto al juego.",
@@ -407,6 +447,6 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       {({ es: "Piezas con apariencia original", en: "Original appearance", pt: "Peças com aparência original", ru: "Исходный облик", it: "Aspetto originale", de: "Ursprüngliches Aussehen", fr: "Apparence d’origine" })[language]} · {originalSlots.map(slot => armoryCopy[language].slots[slot]).join(", ")}
     </p>}
     {previewNote && <p className={styles.note}>{previewNote}</p>}
-    {!spotlight && <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>}
+    {!spotlight && appearanceNote !== "" && <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>}
   </section>;
 }

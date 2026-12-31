@@ -8,7 +8,7 @@ import { publicAppearance } from '../src/lib/armory/appearance.ts';
 import { publicTransmogs, appearanceWithTransmogs } from '../src/lib/armory/transmog.ts';
 import { realmDemographics } from '../src/lib/armory/demographics.ts';
 import { fetchRealmStatus } from '../src/lib/realm-public.ts';
-import { bodyAtlasSize, portraitPixelRatio, refineSurface } from '../src/lib/armory/render-quality.ts';
+import { bodyAtlasSize, portraitPixelRatio, refineSurface, SurfaceCache } from '../src/lib/armory/render-quality.ts';
 
 test('small base skins do not downsample face, tabard and equipment layers', () => {
   for (const [race, sex, tint] of [['human','male','16'], ['orc','male','43'], ['scourge','male','16'], ['troll','female','00']]) {
@@ -23,12 +23,33 @@ test('small base skins do not downsample face, tabard and equipment layers', () 
 
 test('portrait renders at high density within memory and hardware limits', () => {
   assert.equal(portraitPixelRatio(758,570,1,8192),2);
+  assert.equal(portraitPixelRatio(390,400,1,8192,true),3);
+  const still = portraitPixelRatio(758,570,1,8192,true);
+  assert.ok(still>2 && Math.floor(758*still)*Math.floor(570*still)<=2_100_000);
   assert.equal(portraitPixelRatio(349,470,3,8192),3);
   assert.equal(portraitPixelRatio(320,480,4,8192),3);
   assert.equal(portraitPixelRatio(0,0,3,8192),1);
   assert.equal(portraitPixelRatio(2000,200,2,2048),1.024);
   const scale=portraitPixelRatio(1080,900,3,8192);
   assert.ok(Math.floor(1080*scale)*Math.floor(900*scale)<=2_100_000);
+});
+
+test('outfit changes reuse recent pixels within a fixed budget', () => {
+  const cache = new SurfaceCache(12);
+  const small = {width:1,height:1,data:new Uint8Array(4)};
+  const large = {width:2,height:1,data:new Uint8Array(8)};
+  cache.set('face',small);
+  cache.set('helm',large);
+  assert.equal(cache.get('face'),small);
+  cache.set('boots',small);
+  assert.equal(cache.get('helm'),undefined);
+  assert.equal(cache.get('face'),small);
+  cache.set('boots',large);
+  assert.equal(cache.get('face'),small);
+  assert.equal(cache.get('boots'),large);
+  cache.set('armor',{width:2,height:2,data:new Uint8Array(16)});
+  assert.equal(cache.get('armor'),undefined);
+  assert.equal(cache.get('boots'),large);
 });
 
 test('armor detail preserves flat colors, alpha and cutout borders', () => {

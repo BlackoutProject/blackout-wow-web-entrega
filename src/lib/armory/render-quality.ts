@@ -1,12 +1,47 @@
+import type { BlpImage } from "@roboto_/wotlk-viewer-core";
+
 // Supersample on standard screens, keep native density on phones, and bound
 // the cost of the multisampled color and depth buffers on large displays.
-export function portraitPixelRatio(width: number, height: number, density: number, maxSide: number) {
+export function portraitPixelRatio(width: number, height: number, density: number, maxSide: number, still = false) {
   if (width <= 0 || height <= 0) return 1;
   return Math.min(
-    Math.max(2, density || 1), 3,
+    still ? 3 : Math.max(2, density || 1), 3,
     Math.sqrt(2_100_000 / (width * height)),
     maxSide / Math.max(width, height),
   );
+}
+
+// Keep a small, per-character set of decoded layers for quick outfit changes.
+// Only completed, immutable images enter the cache. Evict by bytes, not item count.
+export class SurfaceCache {
+  private readonly images = new Map<string, BlpImage>();
+  private bytes = 0;
+  constructor(private readonly maxBytes = 12 * 1024 * 1024) {}
+
+  get(key: string) {
+    const image = this.images.get(key);
+    if (image) {
+      this.images.delete(key);
+      this.images.set(key, image);
+    }
+    return image;
+  }
+
+  set(key: string, image: BlpImage) {
+    if (image.data.byteLength > this.maxBytes || !image.data.byteLength) return;
+    const previous = this.images.get(key);
+    if (previous) {
+      this.bytes -= previous.data.byteLength;
+      this.images.delete(key);
+    }
+    this.images.set(key, image);
+    this.bytes += image.data.byteLength;
+    for (const [name, surface] of this.images) {
+      if (this.bytes <= this.maxBytes) break;
+      this.images.delete(name);
+      this.bytes -= surface.data.byteLength;
+    }
+  }
 }
 
 // CharacterBuilder uses the base skin dimensions for the whole atlas.

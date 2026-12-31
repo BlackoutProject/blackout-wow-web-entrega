@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -259,15 +258,23 @@ function EquipmentSummary({ equipment }: { equipment: ArmoryItem[] }) {
 export function ArmoryCharacterProfile({ guid, source, filter = "" }: { guid: string; source: "original" | "new"; filter?: string }) {
   const { copy, language, number } = useCopy();
   const { data, error, retry, refreshing } = useRemote<ArmoryProfile>(`/api/armory/${source}/${guid}?lang=${language}`);
-  return <div className={styles.page}>
-    <Link href={filter ? `/armeria${filter}#armory-search` : "/armeria"} className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>
-    <LeaderboardLink/>
+  return <div className={`${styles.page} ${styles.profilePage}`}>
+    <div className={styles.profileLinks}>
+      <Link href={filter ? `/armeria${filter}#armory-search` : "/armeria"} className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>
+      <LeaderboardLink/>
+    </div>
     {!data ? <Status error={error} retry={retry}/> : <>
       <header className={styles.profileHero}>
-        <div><p className={styles.eyebrow}>{copy.title} · BLACKOUT</p><h1 style={{ color: classColors[data.character.classId] || "#ecd5b9" }}>{data.character.name}</h1><p>{copy.classes[data.character.classId] || `${copy.characterClass} #${data.character.classId}`} · {copy.races[data.character.race] || `${copy.race} #${data.character.race}`} · {copy.level} {data.character.level}</p>{data.character.guild && <span className={styles.guildBadge}>{data.character.guild}</span>}</div>
-        <Image src="/warcraft/crest.webp" width={210} height={156} loading="eager" alt="" className={styles.crest}/>
+        <div>
+          <h1 style={{ color: classColors[data.character.classId] || "#ecd5b9" }}>{data.character.name}</h1>
+          <div className={styles.identityLine}>
+            <p>{copy.classes[data.character.classId] || `${copy.characterClass} #${data.character.classId}`} · {copy.races[data.character.race] || `${copy.race} #${data.character.race}`} · {copy.level} {data.character.level}</p>
+            {data.character.guild && <span className={styles.guildBadge}>{data.character.guild}</span>}
+          </div>
+        </div>
+        {!data.snapshot && <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error} retry={retry} refreshing={refreshing}/>}
       </header>
-      {data.snapshot ? <SnapshotStatus snapshot={data.snapshot}/> : <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error} retry={retry} refreshing={refreshing}/>}
+      {data.snapshot && <SnapshotStatus snapshot={data.snapshot}/>}
       <section className={styles.inspection} aria-label={copy.gear}>
         <div className={styles.sectionHeading}><h2>{copy.gear}</h2><p className={styles.note}>{copy.gearIntro}</p></div>
         <div className={styles.paperdoll}>

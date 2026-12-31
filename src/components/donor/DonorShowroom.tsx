@@ -185,13 +185,13 @@ export function DonorShowroom({ catalog, accessToken, catalogFailed, retryCatalo
 }
 
 const labels = {
-  es: {start:"Probar Donor", clear:"Quitar todo", all:"Todas las ranuras", instruct:"Elige una pieza para verla en 3D", stats:"Comparar atributos", current:"Actual", stat:"Atributo", blank:"Sin equipo", full:"Set completo", accessory:"Solo atributos", note:"La columna Donor solo suma las piezas de la prueba. No incluye talentos, gemas, encantamientos ni efectos."},
-  en: {start:"Try Donor", clear:"Remove all", all:"All slots", instruct:"Choose a piece to see it in 3D", stats:"Compare stats", current:"Current", stat:"Stat", blank:"No gear", full:"Full set", accessory:"Stats only", note:"The Donor column includes only the pieces you try on. Talents, gems, enchants and effects are excluded."},
-  pt: {start:"Provar Donor", clear:"Remover tudo", all:"Todos os espaços", instruct:"Escolha uma peça para vê-la em 3D", stats:"Comparar atributos", current:"Atual", stat:"Atributo", blank:"Sem equipamento", full:"Conjunto completo", accessory:"Só atributos", note:"A coluna Donor soma apenas as peças em teste. Talentos, gemas, encantamentos e efeitos ficam de fora."},
-  ru: {start:"Примерить Donor", clear:"Снять всё", all:"Все ячейки", instruct:"Выбери предмет для примерки в 3D", stats:"Сравнение характеристик", current:"Сейчас", stat:"Характеристика", blank:"Без экипировки", full:"Весь комплект", accessory:"Только характеристики", note:"В столбце Donor учитываются только примеряемые предметы. Таланты, камни, чары и эффекты не учитываются."},
-  it: {start:"Prova Donor", clear:"Togli tutto", all:"Tutti gli slot", instruct:"Scegli un pezzo per vederlo in 3D", stats:"Confronta statistiche", current:"Attuale", stat:"Statistica", blank:"Senza equipaggiamento", full:"Set completo", accessory:"Solo statistiche", note:"La colonna Donor include solo i pezzi in prova. Talenti, gemme, incantamenti ed effetti sono esclusi."},
-  de: {start:"Donor anprobieren", clear:"Alles ablegen", all:"Alle Plätze", instruct:"Wähle ein Teil für die 3D-Ansicht", stats:"Werte vergleichen", current:"Aktuell", stat:"Wert", blank:"Ohne Ausrüstung", full:"Ganzes Set", accessory:"Nur Werte", note:"Die Spalte Donor zählt nur die anprobierten Teile. Talente, Edelsteine, Verzauberungen und Effekte sind ausgenommen."},
-  fr: {start:"Essayer le set Donor", clear:"Tout retirer", all:"Tous les emplacements", instruct:"Choisis une pièce pour la voir en 3D", stats:"Comparer les caractéristiques", current:"Actuel", stat:"Caractéristique", blank:"Sans équipement", full:"Ensemble complet", accessory:"Caractéristiques seules", note:"La colonne Donor comprend uniquement les pièces essayées, hors talents, gemmes, enchantements et effets."},
+  es: {start:"Probar Donor", clear:"Quitar todo", all:"Todas las ranuras", instruct:"Elige una pieza o un set completo.", stats:"Comparar atributos", current:"Actual", stat:"Atributo", blank:"Sin equipo", full:"Set completo", accessory:"Solo atributos", note:"La columna Donor solo suma las piezas de la prueba. No incluye talentos, gemas, encantamientos ni efectos."},
+  en: {start:"Try Donor", clear:"Remove all", all:"All slots", instruct:"Choose an item or a full set.", stats:"Compare stats", current:"Current", stat:"Stat", blank:"No gear", full:"Full set", accessory:"Stats only", note:"The Donor column includes only the pieces you try on. Talents, gems, enchants and effects are excluded."},
+  pt: {start:"Provar Donor", clear:"Remover tudo", all:"Todos os espaços", instruct:"Escolha uma peça ou um conjunto completo.", stats:"Comparar atributos", current:"Atual", stat:"Atributo", blank:"Sem equipamento", full:"Conjunto completo", accessory:"Só atributos", note:"A coluna Donor soma apenas as peças em teste. Talentos, gemas, encantamentos e efeitos ficam de fora."},
+  ru: {start:"Примерить Donor", clear:"Снять всё", all:"Все ячейки", instruct:"Выбери предмет или целый комплект.", stats:"Сравнение характеристик", current:"Сейчас", stat:"Характеристика", blank:"Без экипировки", full:"Весь комплект", accessory:"Только характеристики", note:"В столбце Donor учитываются только примеряемые предметы. Таланты, камни, чары и эффекты не учитываются."},
+  it: {start:"Prova Donor", clear:"Togli tutto", all:"Tutti gli slot", instruct:"Scegli un oggetto o un set completo.", stats:"Confronta statistiche", current:"Attuale", stat:"Statistica", blank:"Senza equipaggiamento", full:"Set completo", accessory:"Solo statistiche", note:"La colonna Donor include solo i pezzi in prova. Talenti, gemme, incantamenti ed effetti sono esclusi."},
+  de: {start:"Donor anprobieren", clear:"Alles ablegen", all:"Alle Plätze", instruct:"Wähle ein Teil oder ein ganzes Set.", stats:"Werte vergleichen", current:"Aktuell", stat:"Wert", blank:"Ohne Ausrüstung", full:"Ganzes Set", accessory:"Nur Werte", note:"Die Spalte Donor zählt nur die anprobierten Teile. Talente, Edelsteine, Verzauberungen und Effekte sind ausgenommen."},
+  fr: {start:"Essayer le set Donor", clear:"Tout retirer", all:"Tous les emplacements", instruct:"Choisis une pièce ou un ensemble complet.", stats:"Comparer les caractéristiques", current:"Actuel", stat:"Caractéristique", blank:"Sans équipement", full:"Ensemble complet", accessory:"Caractéristiques seules", note:"La colonne Donor comprend uniquement les pièces essayées, hors talents, gemmes, enchantements et effets."},
 };
 
 type WardrobeProps = {
@@ -220,7 +220,6 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
   const outfit = useMemo(() => donorOutfit(profile,trial),[profile,trial]);
   const appearance = trying ? outfit.appearance : profile.appearance;
   const count = trial.length;
-  const showing = trying || count > 0;
   const activeSet = sets.find(([,items]) => items.every(({slot,item}) =>
     trial.some(piece => piece.slot === slot && piece.item.entry === item.entry)));
   const trialLabel = count ? count+" "+(count === 1 ? d.fittingOne : d.fitting) : l.blank;
@@ -264,7 +263,18 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
             if (!item && !choices) return null;
             return <button key={slot} className={styles.row} disabled={!choices} data-slot={slot}
               aria-pressed={filter === slot} aria-controls="donor-catalog"
-              onClick={() => filterSlot(filter === slot && side==="donor" ? -1 : slot)}>
+              onClick={event => {
+                const reset = filter === slot && side === "donor";
+                filterSlot(reset ? -1 : slot);
+                const keyboard = event.detail === 0;
+                requestAnimationFrame(() => {
+                  const panel = options.current;
+                  if (keyboard && !reset) panel?.querySelector("button")?.focus({preventScroll:true});
+                  if (keyboard || window.matchMedia("(max-width: 930px)").matches) {
+                    panel?.closest("section")?.scrollIntoView({block:"nearest",behavior:"instant"});
+                  }
+                });
+              }}>
               <ItemIcon displayId={item?.displayId} size={38}/>
               <span className={styles.itemText}>
                 <small>{a.slots[slot]}</small>
@@ -288,19 +298,19 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
           <p>{preview && t.public+" · "}{a.level} {character.level} · {a.races[character.race]} · {a.classes[character.classId]}</p>
         </header>
         <div className={styles.mode} role="group" aria-label={d.preview}>
-          <button aria-pressed={!trying} onClick={()=>{setTrying(false);setSide("current")}}>
+          <button type="button" aria-pressed={!trying} aria-controls="donor-current donor-model" onClick={()=>{setTrying(false);setSide("current");setFilter(-1);jump()}}>
             <Shield size={17}/>{t.gear}
           </button>
-          <button data-trial aria-pressed={trying} onClick={showTrial} disabled={!catalog || !slots.size}>
+          <button type="button" data-trial aria-pressed={trying} aria-controls="donor-catalog donor-model" onClick={showTrial} disabled={!catalog || !slots.size}>
             <Sword size={18}/>{count ? "Donor · "+count : l.start}
           </button>
         </div>
         {appearance ? <CharacterViewer showroom appearance={appearance} name={character.name}
           transmogs={trying ? undefined : transmogs} language={language}
-          appearanceNote={trying ? (count ? trialLabel : l.instruct) : d.visual}/>
+          appearanceNote={trying && !count ? l.instruct : ""}/>
           : <p role="status" className={styles.notice}>{t.missing} <button className={styles.button} onClick={retry}>{a.retry}</button></p>}
         <div className={styles.tray} aria-live="polite">
-          {count > 0 && <>
+          {count > 0 && trying && <>
             <div className={styles.chips}>
               {trial.map(({slot,item})=><button key={slot} type="button" onClick={()=>pick({slot,item})}
                 title={a.slots[slot]+" · "+donorName(item)}
@@ -313,10 +323,6 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
             </button>
           </>}
         </div>
-      </div>
-      <div className={styles.tabs} role="group" aria-label={c.slot}>
-        <button aria-pressed={side==="current"} aria-controls="donor-current" onClick={()=>setSide("current")}>{t.gear}</button>
-        <button aria-pressed={side==="donor"} aria-controls="donor-catalog" onClick={()=>setSide("donor")}>Donor</button>
       </div>
       <section className={styles.donor} id="donor-catalog" aria-label={f.browse}>
         <h2 className={styles.panelTitle}><Sword size={21}/>Donor<span>{count > 0 ? trialLabel : ""}</span></h2>
@@ -340,7 +346,7 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
             {fittingSlots.filter(slot=>filter<0||filter===slot).flatMap(slot=>(slots.get(slot)??[]).map(item=>{
               const used = trial.some(t=>t.slot===slot && t.item.entry===item.entry);
               return <button key={slot+"-"+item.entry} className={styles.row} data-slot={slot} data-entry={item.entry}
-                aria-pressed={used} aria-controls="donor-model donor-stats" onClick={()=>pick({slot,item})}>
+                aria-pressed={used} aria-controls={count ? "donor-model donor-stats" : "donor-model"} onClick={()=>pick({slot,item})}>
                 <ItemIcon displayId={item.displayId} size={38}/>
                 <span className={styles.itemText}>
                   <small>{a.slots[slot]}{!showsOnModel(item,slot) && " · "+l.accessory}</small>
@@ -354,12 +360,12 @@ function Wardrobe({profile, language, preview, catalog, catalogFailed, retryCata
         </>}
       </section>
     </div>
-    <Comparison language={language} profile={profile} items={outfit.equipment} showing={showing}/>
+    {count > 0 && <Comparison language={language} profile={profile} items={outfit.equipment}/>}
   </>;
 }
 
-function Comparison({profile, items, language, showing}: {
-  profile: ArmoryProfile; items: DonorItem[]; language: AppLanguage; showing: boolean;
+function Comparison({profile, items, language}: {
+  profile: ArmoryProfile; items: DonorItem[]; language: AppLanguage;
 }) {
   const c = showroomCopy[language], l = labels[language], a = armoryCopy[language];
   const rows = compareOutfits(profile.equipment,items);
@@ -367,11 +373,12 @@ function Comparison({profile, items, language, showing}: {
   const incomplete = profile.equipment.some(item=>!item.name);
   return <section className={styles.comparison} id="donor-stats" aria-labelledby="donor-comparison">
     <h2 id="donor-comparison">{l.stats}</h2>
+    <p>{incomplete ? c.cannotCompare : l.note}</p>
     {!rows.length ? <p>{c.emptyStats}</p> : <table>
       <thead><tr>
         <th scope="col">{l.stat}</th>
         <th scope="col">{l.current} ({profile.equipment.length})</th>
-        <th scope="col">Donor{showing && " ("+items.length+")"}</th>
+        <th scope="col">Donor ({items.length})</th>
         <th scope="col">{c.difference}</th>
       </tr></thead>
       <tbody>{rows.map(row=>{
@@ -381,14 +388,13 @@ function Comparison({profile, items, language, showing}: {
         return <tr key={row.key} data-stat={row.key}>
           <th scope="row">{label}</th>
           <td>{incomplete ? "—" : number(row.current)}</td>
-          <td>{showing ? number(row.candidate) : "—"}</td>
-          <td className={!showing || incomplete || !diff ? styles.neutral : diff>0 ? styles.gain : styles.loss}>
-            {!showing || incomplete ? "—" : (diff>0?"+":"")+number(diff)}
+          <td>{number(row.candidate)}</td>
+          <td className={incomplete || !diff ? styles.neutral : diff>0 ? styles.gain : styles.loss}>
+            {incomplete ? "—" : (diff>0?"+":"")+number(diff)}
           </td>
         </tr>;
       })}</tbody>
     </table>}
-    <p>{incomplete ? c.cannotCompare : l.note}</p>
   </section>;
 }
 
