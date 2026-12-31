@@ -145,6 +145,18 @@ try {
     assert.equal(await tooltip.getAttribute("lang"),lang==="pt"?"pt-BR":lang);
     await page.keyboard.press("Escape");
     await tooltip.waitFor({state:"detached"});
+    if(width===768){
+      await page.setViewportSize({width:844,height:390});
+      await token.click();
+      await tooltip.waitFor();
+      assert.ok(await token.evaluate(button=>{
+        const {x,y,width,height}=button.getBoundingClientRect();
+        return button.contains(document.elementFromPoint(x+width/2,y+height/2));
+      }),"landscape token card must leave the toggle reachable");
+      await token.click();
+      await tooltip.waitFor({state:"detached"});
+      await page.setViewportSize({width,height:900});
+    }
     assert.equal(posts.length,0,"inspecting the token must not cast a vote");
     const columns=width>=1270?4:width>=970?3:2;
     const search=page.locator('#votos input[type=text]');

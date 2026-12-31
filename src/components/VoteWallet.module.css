@@ -9,7 +9,11 @@
 .wallet::before {content:"";position:absolute;inset:-1px 14% auto;height:1px;background:linear-gradient(90deg,transparent,#f3d9a1,transparent)}
 .total,.timer,.history,.receipt,.popup,.popup a {display:flex;align-items:center}
 .total {gap:12px}
-.inspect {flex:1;gap:14px}
+.inspect {gap:14px}
+/* Keep the tap target next to the card in landscape, not underneath it. */
+@media(min-width:541px) {
+  .total .inspect {flex:0 1 auto;margin-inline-end:auto}
+}
 .amount {min-width:0}
 .amount .label {display:block;font-size:11px;font-weight:600;letter-spacing:.05em;color:#e5d6bc;text-wrap:balance;text-transform:uppercase}
 .amount strong {display:inline-block;font-size:30px;line-height:1.13;color:#fff1cf;font-weight:650;letter-spacing:-.03em;margin:2px 4px 2px 0}
