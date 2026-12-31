@@ -51,10 +51,17 @@ export function LanguageSwitcher({menuId="language-options"}:{menuId?:string}) {
     router.refresh();
   };
   const focusItem=(index:number)=>root.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')[index]?.focus();
-  return <div className="site-language language-picker" ref={root} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOpen(false);}} onKeyDown={e=>{
+  // WebKit can leave focus on the page after a tap. Keep Escape and arrow
+  // keys in this picker, including when it sits inside the mobile menu.
+  return <div className="site-language language-picker" ref={root}
+    onMouseDown={e=>{if(e.button===0)e.preventDefault();}}
+    onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOpen(false);}} onKeyDown={e=>{
     if(e.key==="Escape" && open){e.preventDefault();setOpen(false);trigger.current?.focus({preventScroll:true});}
   }}>
-    <button ref={trigger} type="button" className="language-trigger" aria-label={label} aria-expanded={open} aria-haspopup="menu" aria-controls={menuId} onClick={()=>setOpen(value=>!value)} onKeyDown={e=>{
+    <button ref={trigger} type="button" className="language-trigger" aria-label={label} aria-expanded={open} aria-haspopup="menu" aria-controls={menuId} onClick={e=>{
+      e.currentTarget.focus({preventScroll:true});
+      setOpen(value=>!value);
+    }} onKeyDown={e=>{
       if(["ArrowDown","ArrowUp","Enter"," "].includes(e.key)){e.preventDefault();setOpen(true);requestAnimationFrame(()=>focusItem(e.key==="ArrowUp"?total-1:e.key==="ArrowDown"?0:supportedLngs.indexOf(language)));}
     }}><Flag language={language}/><span>{language.toUpperCase()}</span><span className="language-chevron" aria-hidden="true">⌄</span></button>
     <div className="language-options" id={menuId} role="menu" aria-label={label} hidden={!open}>
