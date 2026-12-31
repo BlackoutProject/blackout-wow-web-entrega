@@ -212,7 +212,7 @@
 .emptyIcon { display: grid; place-items: center; color: var(--gold); margin-bottom: 6px; }
 .empty h3 { margin: 0; font-size: 20px; font-weight: 550; line-height: 1.45; color: #f6e4c9; }
 .empty p { font-size: 14px; line-height: 1.6; color: #c8cbd1; max-width: 420px; }
-.empty a, .empty button {
+.empty a, .empty > button {
   margin-top: 10px; display: flex; align-items: center; gap: 10px; min-height: 44px;
   font-size: 14px; text-decoration: none; color: #ffe2ae; padding: 12px 20px;
   border: 1px solid #c5a26c85; border-radius: 6px; background: #8a6c3e33;

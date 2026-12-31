@@ -135,6 +135,15 @@ try {
       assert.equal(posts.length,0,"a balance retry must not record a vote");
     }
     const visible = page.locator("#votos [data-provider]:visible");
+    const token = wallet.locator("button:has([data-item-id='61029'])");
+    const tooltip = page.getByRole("tooltip");
+    await token.hover();
+    await tooltip.getByText("#61029",{exact:true}).waitFor();
+    assert.equal(await token.getAttribute("aria-describedby"),await tooltip.getAttribute("id"));
+    assert.equal(await tooltip.getAttribute("lang"),lang==="pt"?"pt-BR":lang);
+    await page.keyboard.press("Escape");
+    await tooltip.waitFor({state:"detached"});
+    assert.equal(posts.length,0,"inspecting the token must not cast a vote");
     const columns=width>=1270?4:width>=970?3:2;
     const search=page.locator('#votos input[type=text]');
     const checkGrid=async expected=>{

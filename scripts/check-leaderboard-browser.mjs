@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { rankingCopy } from "../src/lib/rankings/copy.ts";
+import { voteWalletCopy } from "../src/lib/voting/wallet-copy.ts";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE || "playwright-core");
 const edge = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
@@ -74,11 +75,21 @@ try {
       await check();
     };
     await page.goto(url+"&lang="+lang, {waitUntil:"domcontentloaded"});
-    await page.getByRole("button",{name:c.categories.votes,exact:true}).locator('[data-item-id="61029"] img').waitFor();
+    const tokenButton = page.getByRole("button",{name:c.categories.votes,exact:true});
+    await tokenButton.locator('[data-item-id="61029"] img').waitFor();
     const rows = board.locator("ol[data-metric=votes] li");
     const monthly = board.getByRole("button",{name:c.thisMonth,exact:true});
     const lifetime = board.getByRole("button",{name:c.total,exact:true});
     await board.getByText(c.noRecentVotes,{exact:true}).waitFor();
+    await tokenButton.hover();
+    const tip = page.getByRole("tooltip");
+    await tip.getByText("#61029",{exact:true}).waitFor();
+    assert.equal(await tip.getByText(voteWalletCopy(lang).total,{exact:true}).count(),0,"the public token card cannot contain a personal balance");
+    const box = await tip.boundingBox(), controls = await monthly.boundingBox();
+    assert.ok(box.y + box.height <= controls.y || box.x >= controls.x+controls.width ||
+      box.x+box.width <= controls.x || box.y >= controls.y+controls.height,"the token card must not cover the month switch");
+    await page.keyboard.press("Escape");
+    await tip.waitFor({state:"detached"});
     assert.equal(await monthly.getAttribute("aria-pressed"),"true");
     assert.equal(await rows.count(),0);
     await checkHeading("votes");

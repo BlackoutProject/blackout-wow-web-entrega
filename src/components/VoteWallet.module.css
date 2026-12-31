@@ -9,10 +9,11 @@
 .wallet::before {content:"";position:absolute;inset:-1px 14% auto;height:1px;background:linear-gradient(90deg,transparent,#f3d9a1,transparent)}
 .total,.timer,.history,.receipt,.popup,.popup a {display:flex;align-items:center}
 .total {gap:12px}
-.amount {flex:1;min-width:0}
-.amount p {font-size:11px;font-weight:600;letter-spacing:.05em;color:#e5d6bc;text-wrap:balance;text-transform:uppercase;margin:0}
+.inspect {flex:1;gap:14px}
+.amount {min-width:0}
+.amount .label {display:block;font-size:11px;font-weight:600;letter-spacing:.05em;color:#e5d6bc;text-wrap:balance;text-transform:uppercase}
 .amount strong {display:inline-block;font-size:30px;line-height:1.13;color:#fff1cf;font-weight:650;letter-spacing:-.03em;margin:2px 4px 2px 0}
-.amount span {white-space:nowrap;color:#f2c887;font-size:14px;font-weight:600}
+.amount span span {white-space:nowrap;color:#f2c887;font-size:14px;font-weight:600}
 .history,.popup a,.status button,.wallet .refresh {color:#f2d299;cursor:pointer;min-height:42px}
 .wallet .refresh,.popup a,.status button {background:#e9bd740c;border:1px solid #e6b97045;border-radius:6px}
 .refresh {display:grid;place-items:center;flex:none;width:42px}
@@ -36,16 +37,17 @@
 @media(max-width:440px) {
   .wallet {padding:10px 12px}
   .total {gap:8px}
-  .amount p {letter-spacing:.02em}
-  .amount span,.history {font-size:12px}
+  .amount .label {letter-spacing:.02em}
+  .amount span span,.history {font-size:12px}
   .amount strong {font-size:22px}
   .history svg {display:none}
 }
 @media(max-width:540px) {
-  .total {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px}
-  .total > [data-item-id] {grid-row:1/3;max-width:46px;max-height:46px}
-  .history {grid-row:2;grid-column:2/4;justify-self:start;min-height:32px}
-  .refresh {grid-row:1;grid-column:3}
+  .total {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
+  .inspect {gap:12px}
+  .inspect > [data-item-id] {max-width:46px;max-height:46px}
+  .history {grid-row:2;grid-column:1/3;justify-self:start;min-height:32px;margin-left:58px}
+  .refresh {grid-row:1;grid-column:2}
 }
 @media(prefers-reduced-motion:no-preference) {
   .refresh:disabled svg {animation:spin .85s linear infinite}

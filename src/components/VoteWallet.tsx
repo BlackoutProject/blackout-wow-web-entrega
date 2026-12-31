@@ -94,16 +94,17 @@ export function VoteWallet({language,summary,remaining,busy,status,failed,onRefr
   }, [blocked]);
   return <section className={styles.wallet} aria-label={wallet.title}>
     <header className={styles.total}>
-      <VoteTokenIcon />
-      <div className={styles.amount}>
-        <p>{display.label || c.balance}</p>
-        <div aria-live="polite" aria-atomic="true">
-          {display.amount == null && display.note ? display.note : <>
-            <strong>{display.amount != null ? BigInt(display.amount).toLocaleString(language) : "—"}</strong>{" "}
-            <span>{display.amount === "1" ? "Vote Token" : "Vote Tokens"}</span>
-          </>}
-        </div>
-      </div>
+      <VoteTokenIcon language={language} balance={summary?.balance} className={styles.inspect}>
+        <span className={styles.amount}>
+          <span className={styles.label}>{display.label || c.balance}</span>
+          <span aria-live="polite" aria-atomic="true">
+            {display.amount == null && display.note ? display.note : <>
+              <strong>{display.amount != null ? BigInt(display.amount).toLocaleString(language) : "—"}</strong>{" "}
+              <span>{display.amount === "1" ? "Vote Token" : "Vote Tokens"}</span>
+            </>}
+          </span>
+        </span>
+      </VoteTokenIcon>
       <Link className={styles.history} href="/cuenta#vote-coins">{c.link}<ArrowRight size={16} aria-hidden="true"/></Link>
       <button type="button" className={styles.refresh} disabled={busy} onClick={onRefresh}
         aria-label={failed ? retry : wallet.refresh} title={failed ? retry : wallet.refresh}>
