@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { profileVisuals } from "../src/lib/armory/profile-visuals.ts";
-import { readPreviewAsset, hasPreviewAsset, hasEquipmentTextures } from "../src/lib/armory/preview-assets.ts";
+import { readPreviewAsset, hasPreviewAsset, hasEquipmentTextures, warmBodyPack } from "../src/lib/armory/preview-assets.ts";
 import { includeFeet } from "../src/lib/armory/model-parts.ts";
 import { parseSkin, AssetManager, GameData, ITEM_TEXTURE_SLOTS } from "@roboto_/wotlk-viewer-core";
 
@@ -108,6 +108,28 @@ test("the viewer shares the table download and avoids remote probes for missing 
   assert.equal(await hasPreviewAsset(tabard + "u.blp"),true);
   assert.deepEqual(await readPreviewAsset(tabard + "u.blp"),await readPreviewAsset(tabard + "m.blp"));
   assert.equal(await hasPreviewAsset(tabard + "missing_u.blp"),false);
+});
+
+test("the selected body shares its pack with the viewer and survives an outfit of small packs", async context => {
+  const mock = context.mock.method(globalThis, "fetch", async url => new Response(readFileSync("public" + url)));
+  const index = JSON.parse(readFileSync("public/armory-v1/index.json", "utf8"));
+  const model = "character/nightelf/male/nightelfmale.m2";
+  const bodyPack = index[model][0];
+  await Promise.all([warmBodyPack(4, 0), warmBodyPack(4, 0)]);
+  assert.equal(mock.mock.calls.filter(c=>c.arguments[0].includes(bodyPack)).length, 1);
+  const icons = new Map();
+  for (const [file, [id]] of Object.entries(index)) {
+    if (file.startsWith("interface/icons/")) icons.set(id, file);
+    if (icons.size === 24) break;
+  }
+  assert.equal(icons.size,24);
+  for (const file of icons.values()) assert.ok(await readPreviewAsset(file));
+  assert.ok(await readPreviewAsset(model));
+  assert.equal(mock.mock.calls.filter(c=>c.arguments[0].includes(bodyPack)).length, 1);
+  const requests = mock.mock.callCount();
+  await warmBodyPack(9, 0);
+  await assert.rejects(warmBodyPack(1, 0, AbortSignal.abort()), {name:"AbortError"});
+  assert.equal(mock.mock.callCount(), requests);
 });
 
 test("the viewer resolves a weapon reflection followed by a TXAC chunk", async context => {

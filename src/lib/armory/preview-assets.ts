@@ -6,6 +6,10 @@ const base = "/armory-v1/";
 // Some weapon models include the start of the next TXAC chunk in the texture name.
 const normalize = (file: string) => file.replaceAll("\\", "/").toLowerCase().replace(/\.blp\u00fftxac\s*$/, ".blp");
 let manifest: Promise<Index> | undefined;
+// A single outfit can use over 40 small packs. Bound decoded bytes rather
+// than evicting common tables and face layers while the outfit is loading.
+const byteLimit = 12 * 1024 * 1024;
+let cacheBytes = 0;
 const cache = new Map<string, ArrayBuffer>();
 const requests = new Map<string, Promise<ArrayBuffer>>();
 
@@ -66,9 +70,38 @@ async function unpack(id: string) {
   if (!response.body) throw new Error("empty_preview_pack");
   const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
   const bytes = await new Response(stream).arrayBuffer();
-  cache.set(id, bytes);
-  if (cache.size > 18) cache.delete(cache.keys().next().value!);
+  if (bytes.byteLength && bytes.byteLength <= byteLimit) {
+    for (const [key, pack] of cache) {
+      if (cacheBytes + bytes.byteLength <= byteLimit) break;
+      cache.delete(key);
+      cacheBytes -= pack.byteLength;
+    }
+    cache.set(id, bytes);
+    cacheBytes += bytes.byteLength;
+  }
   return bytes;
+}
+
+function readPack(id: string) {
+  const cached = cache.get(id);
+  if (cached) {
+    cache.delete(id);
+    cache.set(id, cached);
+    return cached;
+  }
+  if (!requests.has(id)) requests.set(id, unpack(id).finally(() => requests.delete(id)));
+  return requests.get(id)!;
+}
+
+// Start just the selected body's pack in parallel with the viewer module.
+// The normal model read joins the same request and may retry if it failed.
+const raceFolders = ["", "human", "orc", "dwarf", "nightelf", "scourge", "tauren", "gnome", "troll", "", "bloodelf", "draenei"];
+export async function warmBodyPack(race: number, gender: 0 | 1, signal?: AbortSignal) {
+  const folder = raceFolders[race];
+  if (!folder) return;
+  const sex = gender === 1 ? "female" : "male";
+  const location = await entry(`character/${folder}/${sex}/${folder}${sex}.m2`, signal);
+  if (location) await readPack(location[0]);
 }
 
 export async function hasPreviewAsset(file: string, signal?: AbortSignal) {
@@ -102,12 +135,8 @@ export async function readPreviewAsset(file: string, signal?: AbortSignal, onAlt
   const location = await entry(file, signal, onAlternateTint);
   if (!location) return null;
   const [id, offset, length] = location;
-  let pack = cache.get(id);
-  if (!pack) {
-    if (!requests.has(id)) requests.set(id, unpack(id).finally(() => requests.delete(id)));
-    pack = await requests.get(id)!;
-    signal?.throwIfAborted();
-  }
+  const pack = await readPack(id);
+  signal?.throwIfAborted();
   if (offset < 0 || length <= 0 || offset + length > pack.byteLength) throw new Error("invalid_preview_range");
   return pack.slice(offset, offset + length);
 }

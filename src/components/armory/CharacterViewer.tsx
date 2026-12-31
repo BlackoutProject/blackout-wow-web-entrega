@@ -8,7 +8,7 @@ import type { ArmoryAppearance, ArmoryTransmog } from "@/lib/armory/types";
 import { appearanceWithTransmogs } from "@/lib/armory/transmog";
 import { armoryCopy } from "@/lib/armory/copy";
 import { readDisplayInfo } from "@/lib/armory/client-assets";
-import { decodePreviewTexture, hasEquipmentTextures, hasPreviewAsset, readPreviewAsset } from "@/lib/armory/preview-assets";
+import { decodePreviewTexture, hasEquipmentTextures, hasPreviewAsset, readPreviewAsset, warmBodyPack } from "@/lib/armory/preview-assets";
 import { includeFeet } from "@/lib/armory/model-parts";
 import { portraitPixelRatio, SurfaceCache } from "@/lib/armory/render-quality";
 import type { AppLanguage } from "@/i18n/settings";
@@ -203,6 +203,8 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     window.addEventListener("pageshow", updateVisibility);
     motion.addEventListener("change", updateMotion);
     void (async () => {
+      const [original, changes] = JSON.parse(appearanceKey) as [ArmoryAppearance, ArmoryTransmog[]];
+      void warmBodyPack(original.race, original.gender, abort.signal).catch(() => undefined);
       const [{ Viewer: WowViewer, AssetManager, CharacterBuilder, GameData, FileNotFoundError, AnimationId, M2Instance, ITEM_TEXTURE_SLOTS }] = await Promise.all([
         import("@roboto_/wotlk-viewer-core"),
         readDisplayInfo(abort.signal),
@@ -282,7 +284,6 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
         },
         exists: file => hasPreviewAsset(file),
       }));
-      const [original, changes] = JSON.parse(appearanceKey) as [ArmoryAppearance, ArmoryTransmog[]];
       const displays = await data.itemDisplayInfo();
       if (disposed) return;
       const fallback: number[] = [];
