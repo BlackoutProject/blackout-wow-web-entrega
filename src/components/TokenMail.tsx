@@ -86,7 +86,7 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
       <div>
         <strong>{c.success}</strong>
         <span>{amountText(done.amount)} <ArrowRight size={16} aria-hidden/> {done.name}</span>
-        <p>{c.collect}</p>
+        <p>{c.collect} {c.refreshInbox}</p>
       </div>
     </div>}
     {order ? <div ref={review} className={css.review} tabIndex={-1} role="group" aria-labelledby={id+"-order"}>

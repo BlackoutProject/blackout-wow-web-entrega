@@ -13,6 +13,8 @@ test("mailbox instructions cover every locale and either connection state",()=>{
     assert.ok(Object.values(copy).every(value=>value.trim().length>0));
     assert.doesNotMatch(copy.help,/offline|online|[cd]onectad|connecté|ausgeloggt|не в игре/i);
     assert.match(copy.collect,/30/);
+    assert.ok(copy.refreshInbox.length > 30);
+    assert.notEqual(copy.collect,copy.refreshInbox);
     assert.notEqual(copy.notSent,copy.unknown);
   }
 });
