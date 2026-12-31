@@ -194,7 +194,7 @@ const VoteCard = memo(function VoteCard({site,c,queue,pendingArchive,accessToken
   const identity = <>
     <span className={styles.providerMark} aria-hidden="true">{marks[site.key]}</span>
     <span className={styles.provider}>
-      <strong>{site.name.split(/(?<=[a-z])(?=[A-Z])|(?<=\.)/).map((part,i) =>
+      <strong>{site.name.split(/(?<=[a-z])(?=[A-Z])|(?<=[.-])/).map((part,i) =>
         <span key={i}>{i > 0 && <wbr/>}{part}</span>)}</strong>
       <small>{label}</small>
     </span>

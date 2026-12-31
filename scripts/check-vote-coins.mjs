@@ -91,6 +91,20 @@ test('an earlier response cannot remove a coin or restore a timer after another 
   assert.equal(latestSummary(reset,second),reset);
 });
 
+test('a late reply cannot put spent tokens back, even after a refresh or a new vote',async()=>{
+  const original=await isolatedWallet().balance("11");
+  const before={...original,alias:'VC-TEST',balance:'330',award:{kind:'opening',points:230,at:original.serverNow,giftAt:original.serverNow}};
+  const spent={...before,balance:'0',mailbox:{sent:330,characters:[],recent:[]}};
+  const next={...spent,balance:'1'};
+  assert.deepEqual(await readVoteCoinsResponse(Response.json(spent)),spent);
+  assert.equal(latestSummary(before,spent),spent);
+  assert.equal(latestSummary(spent,{...before,serverNow:'2099-01-01T00:00:00Z'}),spent);
+  assert.equal(latestSummary(spent,next),next);
+  assert.equal(latestSummary(next,spent),next);
+  for (const sent of [-1,329,0.5,null,"330"])
+    await assert.rejects(readVoteCoinsResponse(Response.json({...spent,mailbox:{...spent.mailbox,sent}})));
+});
+
 test('provider timers use the elapsed time since the last credit',()=>{
  const last=new Date('2026-12-12T10:15:30Z');
  for(const [key,hours] of Object.entries({topg:6,gtop100:24,gametop:12,ggserverlist:24,gamestop200:12,epictop100:12,x100top:12,topserver:12,privateserverindex:12,xtremetop100:12}))

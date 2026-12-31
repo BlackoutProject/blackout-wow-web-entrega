@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, CheckCircle, EnvelopeSimple, Minus, Plus } from "@phosphor-icons/react";
 import { languageTag, type AppLanguage } from "@/i18n/settings";
 import type { TokenMailbox, VoteClickSummary } from "@/lib/voting/directory";
@@ -24,6 +24,15 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
   const [error, setError] = useState<"full" | "offline" | "stale" | "unknown" | "unavailable">();
   const [done, setDone] = useState<Order>();
   const lock = useRef(false);
+  const review = useRef<HTMLDivElement>(null);
+  const quantityField = useRef<HTMLInputElement>(null);
+  const success = useRef<HTMLDivElement>(null);
+  const wasReviewing = useRef(false);
+  useEffect(() => {
+    if (order) review.current?.focus();
+    else if (wasReviewing.current) (done ? success : quantityField).current?.focus();
+    wasReviewing.current = !!order;
+  }, [order, done]);
   const amount = Number(quantity);
   const limit = Math.min(Number(balance), 50000);
   const valid = /^[1-9]\d{0,4}$/.test(quantity) && amount<=limit;
@@ -73,9 +82,9 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
   if (!limit && !mailbox.recent.length && !done && !order) return null;
   return <section className={css.mail} aria-labelledby={id}>
     <h3 id={id}><EnvelopeSimple weight="duotone" size={23} aria-hidden/>{c.title}</h3>
-    {order ? <div className={css.review}>
-      <strong>{amountText(order.amount)} <ArrowRight size={17} aria-hidden/> {order.name}</strong>
-      {!stale && <p>{c.after} <b>{Number(balance)-order.amount}</b></p>}
+    {order ? <div ref={review} className={css.review} tabIndex={-1} role="group" aria-labelledby={id+"-order"}>
+      <strong id={id+"-order"}>{amountText(order.amount)} <ArrowRight size={17} aria-hidden/> {order.name}</strong>
+      {!stale && <p>{c.after} <b>{(Number(balance)-order.amount).toLocaleString(locale)}</b></p>}
       <div className={css.controls}>
         <button type="button" disabled={busy} onClick={reset}>{c.back}</button>
         <button type="button" className={css.primary} disabled={busy || (error!=="unknown" && (!canReview || !!stale))}
@@ -95,12 +104,14 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
       </fieldset>
       {!mailbox.characters.length ? <p>{c.empty}</p> : mailbox.characters.some(p=>p.online) && <p>{c.offline}</p>}
       <div className={css.row}>
-        <label htmlFor={id+"-amount"}>{c.amount} <small>1 – {limit.toLocaleString(locale)}</small></label>
+        <label htmlFor={id+"-amount"}>{c.amount} <small className={!valid ? css.invalid : undefined}>1 – {limit.toLocaleString(locale)}</small></label>
         <div className={css.stepper}>
-          <button type="button" aria-label={c.amount+" −1"} disabled={amount<=1} onClick={()=>{reset();setQuantity(String(amount-1));}}><Minus size={16}/></button>
-          <input type="text" inputMode="numeric" id={id+"-amount"} maxLength={5} autoComplete="off"
+          <button type="button" aria-label={c.amount+" −1"} disabled={amount<=1} onClick={()=>{reset();setQuantity(String(Math.min(limit,amount-1)));}}><Minus size={16}/></button>
+          <input ref={quantityField} type="text" inputMode="numeric" id={id+"-amount"} autoComplete="off"
             value={quantity} aria-invalid={!valid} onChange={e=>{
-              if (/^\d{0,5}$/.test(e.target.value)) {reset();setQuantity(e.target.value);}
+              reset();
+              const next = e.target.value.trim();
+              setQuantity(/^\d{0,5}$/.test(next) ? next.replace(/^0+(?=\d)/, "") : "");
             }}/>
           <button type="button" aria-label={c.amount+" +1"} disabled={amount>=limit} onClick={()=>{reset();setQuantity(String(amount+1));}}><Plus size={16}/></button>
         </div>
@@ -111,7 +122,7 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
         setOrder({requestId:crypto.randomUUID(),guid:recipient.guid,name:recipient.name,amount,before:mailbox.sent});
       }}>{c.review}<ArrowRight size={17} aria-hidden/></button>
     </>}
-    {done && <div role="status" className={css.success}><strong>{c.success} · {done.name}</strong><p>{c.collect}</p></div>}
+    {done && <div ref={success} role="status" tabIndex={-1} className={css.success}><strong>{c.success} · {done.name} · {amountText(done.amount)}</strong><p>{c.collect}</p></div>}
     {(error || stale) && !busy && <p className={css.error} role="alert">{c[error || "stale"]}</p>}
     {!!mailbox.recent.length && <details>
       <summary>{c.recent}</summary>

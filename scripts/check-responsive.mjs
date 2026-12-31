@@ -177,7 +177,7 @@ try {
             const film=hero.locator("video");
             if(await hero.locator("button").count() || await page.locator(".wc-ambient video[controls]").count())
               throw Error("Playback controls on ambient video");
-            if(!await film.evaluate(v=>v.muted && v.loop && v.playsInline))throw Error("Unexpected background playback mode");
+            if(!await film.evaluate(v=>v.muted && v.loop && (v.playsInline ?? v.hasAttribute("playsinline"))))throw Error("Unexpected background playback mode");
             await page.emulateMedia({reducedMotion:"reduce"});
             await page.waitForFunction(()=>[...document.querySelectorAll(".wc-ambient video")].every(v=>!v.hasAttribute("src") && v.paused));
             await page.emulateMedia({reducedMotion:"no-preference"});
