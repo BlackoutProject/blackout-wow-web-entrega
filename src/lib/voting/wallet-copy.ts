@@ -76,7 +76,7 @@ const copy = {
     title: "Deine Vote Tokens", account: "Konto", total: "Verfügbares Guthaben", active: "Gutschriften aktiv", alias: "Ranglistenalias",
     loading: "Guthaben wird geladen…", unavailable: "Guthaben konnte nicht geladen werden", activation: "Vote Tokens noch nicht aktiv", paused: "Aktivierung ausstehend", history: "Abstimmungsverlauf",
     historyNote: "Letzte 20 Stimmen", empty: "Noch keine Stimmen erfasst.",
-    refresh: "Guthaben aktualisieren", vote: "Zur Abstimmung", view: "Guthaben und Verlauf unter „Mein Konto“",
+    refresh: "Guthaben aktualisieren", vote: "Abstimmen", view: "Guthaben und Verlauf unter „Mein Konto“",
     note: "Dein Guthaben ist in deinem Blackout-Konto gespeichert.",
     notReady: "Deine Vote Tokens konnten nicht geladen werden. Versuche es in ein paar Minuten erneut.",
     session: "Deine Sitzung ist abgelaufen. Melde dich erneut an, um dein Guthaben zu prüfen.",

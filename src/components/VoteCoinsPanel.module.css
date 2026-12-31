@@ -56,7 +56,8 @@
   align-items:center;
   justify-content:center;
   text-align:center;
-  flex:1 1 124px;
+  flex:1 1 150px;
+  overflow-wrap:normal;
   gap:8px;
   border:1px solid #d5a762;
   border-radius:6px;
