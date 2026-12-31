@@ -12,5 +12,32 @@ html{scroll-behavior:smooth;scroll-padding-top:105px;color-scheme:dark}body{marg
 .class-spells{margin-top:55px;padding:42px 36px;border:1px solid #d4a16a40;background:linear-gradient(120deg,#1c2015f5,#0a120ff5);display:grid;grid-template-columns:1fr 1.15fr;gap:35px 50px;scroll-margin-top:115px}.class-spells h2{font-size:32px;line-height:1.3;margin:18px 0}.class-spells-intro>p{font-size:13px;line-height:1.9;color:#b1baa9;max-width:410px}.class-spells-classes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-content:center}.class-spells-classes li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--portal-line);font-size:12px;color:#e3d5be}.class-spells-classes li span{color:#ad8957;font-size:9px;align-self:center}.class-spells-origins{grid-column:1/-1;border-top:1px solid var(--portal-line);padding-top:25px}.class-spells-origins p{margin-top:14px;font-family:var(--font-cinzel),Georgia,serif;font-size:14px;line-height:2;color:#dfc5a2}.class-spells-origins em{font-style:normal;color:#939d8b}
 @media(max-width:700px){.class-spells{padding:28px 24px;grid-template-columns:1fr;gap:24px;margin-top:30px}.class-spells h2{font-size:26px}.class-spells-classes{gap:0 15px}.class-spells-classes li{font-size:11px;gap:10px}.class-spells-origins p{font-size:12px}}
 .portal-main .grid>*,.portal-main section{min-width:0}.portal-main .grid input,.portal-main .grid select{min-width:0;max-width:100%}
-@media(max-width:600px){.portal-page[data-route='/dashboard/productos'] .inline-flex{display:flex;flex-wrap:wrap;max-width:100%;width:100%}.portal-page[data-route='/dashboard/productos'] .inline-flex>button{flex:1 0 42%;font-size:12px}}
+.realm-admin {
+  background:linear-gradient(180deg, #0d1119cb, #0d111995 18rem, transparent 30rem);
+  overflow-wrap:anywhere;
+}
+.realm-admin > h1 {color:#f4e4cc; text-wrap:balance}
+.realm-admin > p, .realm-admin section .text-zinc-400, .realm-admin section .text-zinc-500 {color:#c1c8d1}
+.realm-admin .admin-field {display:grid; gap:5px}
+.realm-admin .admin-field + .admin-field {margin-top:14px}
+.realm-admin .grid > section {min-width:0; container-type:inline-size}
+.realm-admin table:has(tbody:empty) {display:none}
+@media(max-width:600px){
+  .realm-admin > h1 {font-size:clamp(1.35rem,6.3vw,1.75rem); line-height:1.24}
+  .realm-admin .inline-flex {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; gap:4px}
+  .realm-admin .inline-flex > button {min-height:44px; padding:6px; font-size:14px; line-height:1.3}
+}
+/* Keep the column names with their values in narrow dashboard panels. */
+@container (max-width: 700px) {
+  .realm-admin table, .realm-admin tbody, .realm-admin tr {display:block}
+  .realm-admin thead, .realm-admin th {position:absolute; width:1px; height:1px; padding:0; overflow:hidden; white-space:nowrap; clip-path:inset(50%)}
+  .realm-admin tbody tr {padding:12px 0; border-top:1px solid #dcb78038}
+  .realm-admin td[data-label] {
+    display:grid; grid-template-columns:38% minmax(0,1fr); align-items:baseline; gap:6px 12px;
+    max-width:none; padding:5px 0; font-size:14px; white-space:normal; overflow-wrap:anywhere;
+  }
+  .realm-admin td[data-label]::before {content:attr(data-label); font:500 14px/1.5 var(--font-sans,sans-serif); color:#dcb780}
+  .realm-admin td[data-label]:has(button) {display:flex; flex-wrap:wrap; align-items:center}
+  .realm-admin td[data-label] button {min-height:40px; margin:0; font-size:14px}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}.portal-main .reveal-up{opacity:1;transform:none}}

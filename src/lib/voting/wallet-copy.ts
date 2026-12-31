@@ -3,7 +3,7 @@ import type { VoteClickSummary } from "./directory";
 
 const copy = {
   es: {
-    title: "Tus Vote Tokens", account: "Cuenta", total: "Saldo total", active: "Registro activo", alias: "Alias del ranking",
+    title: "Tus Vote Tokens", account: "Cuenta", total: "Saldo disponible", active: "Registro activo", alias: "Alias del ranking",
     loading: "Consultando tu saldo…", unavailable: "No se pudo consultar el saldo", activation: "Vote Tokens pendientes de activación", paused: "Pendiente de activación", history: "Historial de movimientos",
     historyNote: "Últimos 20 movimientos", empty: "Aún no tienes movimientos.",
     refresh: "Actualizar saldo", vote: "Ir a votar", view: "Ver saldo e historial en Mi cuenta",
@@ -17,7 +17,7 @@ const copy = {
     opened: "Se abrió el sitio sin sumar un token. Revisa tu saldo antes de volver a votar.",
   },
   en: {
-    title: "Your Vote Tokens", account: "Account", total: "Total balance", active: "Token credits active", alias: "Leaderboard alias",
+    title: "Your Vote Tokens", account: "Account", total: "Available balance", active: "Token credits active", alias: "Leaderboard alias",
     loading: "Loading your balance…", unavailable: "Could not load your balance", activation: "Vote Tokens activation pending", paused: "Activation pending", history: "Transaction history",
     historyNote: "Latest 20 entries", empty: "You have no transactions yet.",
     refresh: "Refresh balance", vote: "Go vote", view: "View balance and history in My account",
@@ -31,7 +31,7 @@ const copy = {
     opened: "The site opened without crediting a token. Check your balance before voting again.",
   },
   pt: {
-    title: "Seus Vote Tokens", account: "Conta", total: "Saldo total", active: "Registro ativo", alias: "Apelido no ranking",
+    title: "Seus Vote Tokens", account: "Conta", total: "Saldo disponível", active: "Registro ativo", alias: "Apelido no ranking",
     loading: "Consultando seu saldo…", unavailable: "Não foi possível consultar o saldo", activation: "Ativação de Vote Tokens pendente", paused: "Ativação pendente", history: "Histórico de movimentações",
     historyNote: "Últimos 20 movimentos", empty: "Você ainda não tem movimentações.",
     refresh: "Atualizar saldo", vote: "Ir votar", view: "Ver saldo e histórico em Minha conta",
@@ -45,7 +45,7 @@ const copy = {
     opened: "O site abriu sem creditar um token. Confira seu saldo antes de votar de novo.",
   },
   ru: {
-    title: "Твои Vote Tokens", account: "Аккаунт", total: "Общий баланс", active: "Начисление активно", alias: "Псевдоним в рейтинге",
+    title: "Твои Vote Tokens", account: "Аккаунт", total: "Доступно", active: "Начисление активно", alias: "Псевдоним в рейтинге",
     loading: "Загрузка баланса…", unavailable: "Не удалось загрузить баланс", activation: "Ожидается активация Vote Tokens", paused: "Ожидается активация", history: "История начислений",
     historyNote: "Последние 20 записей", empty: "Пока нет операций.",
     refresh: "Обновить баланс", vote: "Голосовать", view: "Баланс и история в личном кабинете",
@@ -59,7 +59,7 @@ const copy = {
     opened: "Сайт открыт без начисления токена. Проверь баланс перед следующим голосованием.",
   },
   it: {
-    title: "I tuoi Vote Tokens", account: "Account", total: "Saldo totale", active: "Accredito attivo", alias: "Alias in classifica",
+    title: "I tuoi Vote Tokens", account: "Account", total: "Saldo disponibile", active: "Accredito attivo", alias: "Alias in classifica",
     loading: "Caricamento saldo…", unavailable: "Impossibile caricare il saldo", activation: "Attivazione Vote Tokens in attesa", paused: "Attivazione in attesa", history: "Cronologia dei movimenti",
     historyNote: "Ultime 20 operazioni", empty: "Non ci sono ancora movimenti.",
     refresh: "Aggiorna saldo", vote: "Vai al voto", view: "Saldo e cronologia nel mio account",
@@ -73,7 +73,7 @@ const copy = {
     opened: "Il sito si è aperto senza accreditare un token. Controlla il saldo prima di votare di nuovo.",
   },
   de: {
-    title: "Deine Vote Tokens", account: "Konto", total: "Gesamtguthaben", active: "Gutschriften aktiv", alias: "Ranglistenalias",
+    title: "Deine Vote Tokens", account: "Konto", total: "Verfügbares Guthaben", active: "Gutschriften aktiv", alias: "Ranglistenalias",
     loading: "Guthaben wird geladen…", unavailable: "Guthaben konnte nicht geladen werden", activation: "Vote Tokens noch nicht aktiv", paused: "Aktivierung ausstehend", history: "Transaktionsverlauf",
     historyNote: "Letzte 20 Einträge", empty: "Noch keine Buchungen.",
     refresh: "Guthaben aktualisieren", vote: "Zur Abstimmung", view: "Guthaben und Verlauf unter „Mein Konto“",
@@ -87,7 +87,7 @@ const copy = {
     opened: "Seite ohne Token-Gutschrift geöffnet. Prüfe vor dem nächsten Versuch dein Guthaben.",
   },
   fr: {
-    title: "Tes Vote Tokens", account: "Compte", total: "Solde total", active: "Crédit des tokens activé", alias: "Alias du classement",
+    title: "Tes Vote Tokens", account: "Compte", total: "Solde disponible", active: "Crédit des tokens activé", alias: "Alias du classement",
     loading: "Chargement du solde…", unavailable: "Impossible de charger le solde", activation: "Activation des Vote Tokens en attente", paused: "Activation en attente", history: "Historique des transactions",
     historyNote: "20 dernières opérations", empty: "Aucune opération pour le moment.",
     refresh: "Actualiser le solde", vote: "Aller voter", view: "Voir le solde et l’historique dans « Mon compte »",

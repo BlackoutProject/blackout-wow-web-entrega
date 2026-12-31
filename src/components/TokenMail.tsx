@@ -23,7 +23,7 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
   const [order, setOrder] = useState<Order>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<"full" | "notSent" | "stale" | "unknown" | "unavailable">();
-  const [done, setDone] = useState<Order>();
+  const [done, setDone] = useState<Order & { online: boolean }>();
   const lock = useRef(false);
   const review = useRef<HTMLDivElement>(null);
   const quantityField = useRef<HTMLInputElement>(null);
@@ -76,8 +76,10 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
       }
       const updated = await readVoteCoinsResponse(response);
       if (!updated.mailbox || updated.mailbox.sent < before+amount) throw Error();
+      // Remember the destination's status at confirmation, even after a wallet refresh.
+      const online = updated.mailbox.characters.find(p=>p.guid===guid)?.online ?? recipient?.online ?? false;
       updateSummary(updated);
-      setDone(order);
+      setDone({...order, online});
       setOrder(undefined);
       choose(undefined);
       setQuantity("1");
@@ -109,7 +111,7 @@ export function TokenMail({ language, mailbox, balance, accessToken, ready, refr
           </span>
         </div>
         <div id={id+"-instructions"}>
-          <p>{c.refreshInbox}</p>
+          {done.online && <p>{c.refreshInbox}</p>}
           <p>{c.collect}</p>
         </div>
         <button type="button" className={css.primary} onClick={()=>notice.current?.close()}>{c.accept}</button>

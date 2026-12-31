@@ -67,6 +67,13 @@ export async function personalBalance<T extends VoteClickSummary>(identity: Iden
       return {...summary, receivedOnly:true};
     throw error;
   }
+  return applyMailReceipts(summary,mailbox);
+}
+
+// Project a spendable balance without mutating the credit history used by both boards.
+export function applyMailReceipts<T extends VoteClickSummary>(summary: T, mailbox: TokenMailbox): T {
+  if (summary.balance === null || summary.mailbox || summary.receivedOnly ||
+    !Number.isSafeInteger(mailbox.sent) || mailbox.sent < 0) throw new VoteError("mail_unavailable",503);
   const net = BigInt(summary.balance) - BigInt(mailbox.sent);
   if (net < BigInt(0)) throw new VoteError("mail_unavailable",503);
   return {...summary,balance:net.toString(),mailbox};

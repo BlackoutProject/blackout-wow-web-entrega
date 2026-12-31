@@ -11,12 +11,12 @@
 .rules .art :is(img,video) { object-position:75% 28%; }
 .rules .shade { background:linear-gradient(90deg,#191b1ff5,#191b1fa3 32%,#191b1f22 65%,transparent),linear-gradient(0deg,#191b1f,transparent 55%); }
 .register,.login { height:950px; }
-.register .art { right:28%; }
+.register .art { right:28%; mask-image:linear-gradient(90deg,#000 76%,transparent); }
 .login .art { right:0; }
 .register .art :is(img,video) { object-position:56% 22%; }
 .login .art :is(img,video) { object-position:42% 40%; }
 .register .shade,.login .shade { background:linear-gradient(90deg,#191b1f70,#191b1f65 36%,#191b1fc9 72%,#191b1f),linear-gradient(0deg,#191b1f 2%,#191b1f88 38%,transparent 75%); }
-.register .shade { background:radial-gradient(ellipse at 20% 60%,#191b1fbb,transparent 67%),linear-gradient(90deg,#191b1f55,#191b1f3d 36%,#191b1fc9 72%,#191b1f),linear-gradient(0deg,#191b1f 2%,#191b1f88 38%,transparent 75%); }
+.register .shade { background:radial-gradient(ellipse at 20% 50%,#10141ae0,transparent 58%),linear-gradient(90deg,#191b1f55,#191b1f3d 36%,#191b1fc9 72%,#191b1f),linear-gradient(0deg,#191b1f 2%,#191b1f88 38%,transparent 75%); }
 .recover .art { left:38%; mask-image:linear-gradient(90deg,transparent,#000 22%); }
 .recover .art :is(img,video) { object-position:50% 75%; }
 .account { height:720px; }
@@ -35,7 +35,7 @@
  .backdrop { height:690px; mask-image:linear-gradient(#000 62%,transparent); }
  .backdrop .art { inset:0; }
  .armory .art { opacity:.32; }
- .server .art { mask-image:none; }
+ .server .art,.register .art { mask-image:none; }
  .backdrop .art :is(img,video) { object-position:72% top; }
  .server .art :is(img,video) { object-position:55% 26%; }
  .rules .art :is(img,video) { object-position:84% top; }
@@ -59,5 +59,7 @@
  .connect .art :is(img,video) { object-position:66% top; }
  .register .art :is(img,video) { object-position:50% top; }
  .rules .shade,.connect .shade { background:linear-gradient(180deg,transparent 0,transparent 140px,#191b1fdd 270px,#191b1f 340px); }
- .register .shade { background:linear-gradient(180deg,#1314160d,#11141a9c min(15svh,148px),#191b1f 310px); }
+ .register .shade { background:linear-gradient(180deg,#13141655,#11141aaf min(15svh,148px),#191b1f 310px); }
+ .server .shade { background:linear-gradient(180deg,#13171b10 135px,#13171b99 295px,#191b1f 510px); }
+ .account .shade { background:linear-gradient(110deg,#11161ed9,#11161e26 72%),linear-gradient(0deg,#191b1f,transparent 80%); }
 }

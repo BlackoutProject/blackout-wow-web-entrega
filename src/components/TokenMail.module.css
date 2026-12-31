@@ -160,8 +160,8 @@
 .destination :is(strong,span) {display:inline-flex;align-items:center;gap:10px;min-width:0}
 .destination img {flex:none;width:32px;height:32px;border:1px solid #ba925c;border-radius:5px}
 .destination bdi {color:#f3f5f7}
-.noticeBody p {margin:0;color:#e3e7ed;font-size:16px;line-height:1.55;text-wrap:pretty}
-.noticeBody p + p {margin-top:10px;font-size:14px;color:#b8c2cd}
+.noticeBody p {margin:0;color:#edf0f5;font-size:16px;line-height:1.5;text-wrap:balance}
+.noticeBody p + p {margin-top:10px;font-size:14px;color:#c4cdd7}
 .noticeBody button.primary {margin-top:22px;min-height:48px;font-size:16px}
 @media (max-height:480px) {
   .noticeBody {padding:16px 20px}

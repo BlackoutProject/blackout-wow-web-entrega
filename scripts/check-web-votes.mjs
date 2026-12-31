@@ -5,6 +5,7 @@ import { BlobError } from '@vercel/blob';
 import mysql from 'mysql2/promise';
 import { rankingPrize } from '../src/lib/rankings/protocol.ts';
 import { digest } from '../src/lib/voting/protocol.ts';
+import { applyMailReceipts } from '../src/lib/voting/token-mail.ts';
 import { rankingEligibility } from '../src/lib/rankings/eligibility.ts';
 import { voterCharacters, matchFirstCharacters, matchRankedCharacters } from '../src/lib/rankings/voter-characters.ts';
 import { webLedger, configuredWebLedger, validateVoteLedger, votePaths, privateStore } from '../src/lib/voting/web-ledger.ts';
@@ -670,6 +671,43 @@ test('public credit rankings keep ten accounts including gifts, exclude GM and r
   assert.equal(JSON.stringify(docs),original);
   delete docs[0].award;
   await assert.rejects(board('total'),{code:'invalid_ledger'});
+});
+
+test('emptying the wallet never subtracts tokens from either Top 10 or from a closed month',async()=>{
+  const midnight=Date.parse('2027-01-01T00:00:00Z');
+  let time=midnight+86400000;
+  const docs=votePaths.map(()=>({version:1,accounts:{},award:{version:1,issuedAt:midnight-86400000,amounts:{}}}));
+  const profiles=new Map();
+  for(let id=1;id<=12;id++){
+    const key=digest('blackout-web-v1:'+id).toString('hex');
+    const doc=docs[parseInt(key.slice(0,2),16)%4];
+    doc.award.amounts[key]=100;
+    const events=voteDirectory.slice(0,13-id).map((provider,i)=>[midnight+i,provider.key,randomUUID()]);
+    events.unshift([midnight-1,'topg',randomUUID()]);
+    doc.accounts[key]={alias:'VC-'+String(id).padStart(10,'0'),events};
+    profiles.set(key,{guid:String(id),name:'Hero'+id,class_id:6});
+  }
+  const api=webLedger({
+    read:async path=>({ledger:docs[votePaths.indexOf(path)],etag:'1'}),
+    replace:async()=>assert.fail('standings and balance reads cannot edit credits'),
+  },()=>new Date(time));
+  const top=async month=>(await api.ranking(month,async()=>({source:'live',profiles}),()=>true,'credits')).entries;
+  const scores=()=>Promise.all(['2026-12','2027-01','total'].map(top));
+  const before=await scores();
+  assert.ok(before.every(rows=>rows.length===10));
+  assert.deepEqual(before.map(rows=>rows[0].score),['101','12','113']);
+  const raw=await api.balance('1');
+  const withdraw=sent=>applyMailReceipts(raw,{sent,characters:[],recent:[]});
+  assert.equal(withdraw(12).balance,'101');
+  const empty=withdraw(113);
+  assert.equal(empty.balance,'0');
+  assert.equal(raw.balance,'113');
+  assert.deepEqual(latestSummary(empty,raw),empty);
+  assert.throws(()=>withdraw(114),/mail_unavailable/);
+  assert.deepEqual(await scores(),before);
+  time=Date.parse('2027-02-01T00:00:00Z');
+  assert.deepEqual(await top('2027-02'),[]);
+  assert.deepEqual(await scores(),before);
 });
 
 test('receipt audits only count dated votes, independently of wallet gifts, openings and GM activity',async()=>{

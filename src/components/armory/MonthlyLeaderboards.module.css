@@ -135,7 +135,7 @@
 .coverage .records>div { padding-bottom: 0; }
 .coverage>a { text-decoration: none; margin-left: auto; }
 .coverage details>div { padding: 14px 0 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
-.coverage p { text-wrap: pretty; }
+.coverage p { max-width: 76ch; font-size: 14px; color: #d7dce3; text-wrap: pretty; }
 .coverage .periodTitle { margin: 8px 0 0; color: #edcc91; font: inherit; font-weight: 600; }
 .readings { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 34px; margin: 6px 0 0; }
 .readings>div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; padding-block: 5px; border-top: 1px solid #ffffff15; }
@@ -197,7 +197,7 @@
 .entries[data-metric=playtime] .score { min-width: 235px; }
 .entries[data-metric=playtime] .score strong { font-size: 18px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.footer { padding: 12px var(--gutter); color: #b6beca; font-size: 12px; line-height: 1.75; }
+.footer { padding: 12px var(--gutter); color: #c1c9d2; font-size: 13px; line-height: 1.6; }
 .updated { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
 .updated span { display: block; font-variant-numeric: tabular-nums; }
 .updated button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; }
@@ -252,7 +252,7 @@
   .period { font-size: 13px; }
   .period span { column-gap: 6px; row-gap: 0; }
   .coverage { font-size: 13px; }
-  .columns { font-size: 10px; letter-spacing: .08em; }
+  .columns { font-size: 11px; letter-spacing: .05em; }
   .entries>li { min-height: 70px; padding-block: 10px; }
   .rank { font-size: 14px; }
   .identity { flex-direction: column; align-items: flex-start; gap: 5px; }
@@ -276,9 +276,8 @@
   .categories svg { width: 20px; }
   .entries[data-metric=playtime]>li { column-gap: 6px; }
   .identity strong { font-size: 14px; }
-  .period, .coverage { font-size: 12px; }
   .period svg { width: 16px; }
-  .columns { letter-spacing: .05em; }
+  .columns { letter-spacing: .035em; }
 }
 @media(prefers-reduced-motion:reduce) {
   .page *, .directoryLink { animation: none !important; transition: none !important; }

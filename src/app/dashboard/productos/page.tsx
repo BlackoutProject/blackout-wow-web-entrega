@@ -650,7 +650,7 @@ export default function DashboardProductsPage() {
   if (!canManageDashboard) return <SiteShell><section className="lore-hero"><span className="lore-kicker">BLACKOUT</span><h1>{ui("Acceso restringido")}</h1><p>{ui("Esta sección está disponible para el equipo de administración.")}</p><a className="lore-button" href="/cuenta">{ui("Volver a mi cuenta")}</a></section></SiteShell>;
   return (
     <SiteShell>
-      <div className="mx-auto max-w-6xl px-4 py-14">
+      <div className="realm-admin mx-auto max-w-6xl px-4 py-14">
         <h1 className="font-display text-3xl font-semibold text-zinc-50">
           {tx.title}
         </h1>
@@ -670,7 +670,7 @@ export default function DashboardProductsPage() {
                     ? "bg-amber-500/20 text-amber-200"
                     : "text-zinc-300 hover:bg-white/5 hover:text-zinc-100"
                 }`}
-              >{ui("Tienda compra (")}{products.length})
+              >{ui("Tienda")} ({products.length})
               </button>
               <button
                 type="button"
@@ -680,7 +680,7 @@ export default function DashboardProductsPage() {
                     ? "bg-sky-500/20 text-sky-200"
                     : "text-zinc-300 hover:bg-white/5 hover:text-zinc-100"
                 }`}
-              >{ui("Tienda canje (")}{rewardProducts.length})
+              >{ui("Recompensas")} ({rewardProducts.length})
               </button>
               <button
                 type="button"
@@ -690,7 +690,7 @@ export default function DashboardProductsPage() {
                     ? "bg-emerald-500/20 text-emerald-200"
                     : "text-zinc-300 hover:bg-white/5 hover:text-zinc-100"
                 }`}
-              >{ui("Trazabilidad (")}{orderTrace.length})
+              >{ui("Pedidos")} ({orderTrace.length})
               </button>
               <button
                 type="button"
@@ -1050,21 +1050,21 @@ export default function DashboardProductsPage() {
                           key={p.id}
                           className="border-t border-white/5 text-zinc-300"
                         >
-                          <td className="py-3 pr-4 font-mono text-xs">
+                          <td data-label="SKU" className="py-3 pr-4 font-mono text-xs">
                             {p.sku}
                           </td>
-                          <td className="py-3 pr-4">{p.name}</td>
-                          <td className="py-3 pr-4">{p.category}</td>
-                          <td
+                          <td data-label={ui("Nombre")} className="py-3 pr-4">{p.name}</td>
+                          <td data-label={ui("Categoría")} className="py-3 pr-4">{p.category}</td>
+                          <td data-label={ui("Estado")}
                             className={`py-3 pr-4 text-xs ${p.active ? "text-emerald-300" : "text-zinc-500"}`}
                           >
                             {p.active ? ui("Activo") : ui("Inactivo")}
                           </td>
-                          <td className="py-3 pr-4">${p.priceUsd}</td>
-                          <td className="py-3 pr-4 text-amber-300">
+                          <td data-label="USD" className="py-3 pr-4">${p.priceUsd}</td>
+                          <td data-label={ui("Puntos")} className="py-3 pr-4 text-amber-300">
                             {p.donationPoints}
                           </td>
-                          <td className="py-3 space-x-2">
+                          <td data-label={ui("Acción")} className="py-3 space-x-2">
                             <button
                               type="button"
                               onClick={() => startEdit(p)}
@@ -1138,18 +1138,18 @@ export default function DashboardProductsPage() {
                         key={p.id}
                         className="border-t border-white/5 text-zinc-300"
                       >
-                        <td className="py-3 pr-4 font-mono text-xs">{p.sku}</td>
-                        <td className="py-3 pr-4">{p.name}</td>
-                        <td className="py-3 pr-4">{p.category}</td>
-                        <td
+                        <td data-label="SKU" className="py-3 pr-4 font-mono text-xs">{p.sku}</td>
+                        <td data-label={ui("Nombre")} className="py-3 pr-4">{p.name}</td>
+                        <td data-label={ui("Categoría")} className="py-3 pr-4">{p.category}</td>
+                        <td data-label={ui("Estado")}
                           className={`py-3 pr-4 text-xs ${p.active ? "text-emerald-300" : "text-zinc-500"}`}
                         >
                           {p.active ? ui("Activo") : ui("Inactivo")}
                         </td>
-                        <td className="py-3 pr-4 text-amber-300">
+                        <td data-label={ui("Costo")} className="py-3 pr-4 text-amber-300">
                           {p.costPoints} pts
                         </td>
-                        <td className="py-3 space-x-2">
+                        <td data-label={ui("Acción")} className="py-3 space-x-2">
                           <button
                             type="button"
                             onClick={() => startRewardEdit(p)}
@@ -1226,20 +1226,20 @@ export default function DashboardProductsPage() {
                         key={o.id}
                         className="border-t border-white/5 text-zinc-300"
                       >
-                        <td className="py-3 pr-4 font-mono text-xs">#{o.id}</td>
-                        <td className="py-3 pr-4">
+                        <td data-label={ui("Orden")} className="py-3 pr-4 font-mono text-xs">#{o.id}</td>
+                        <td data-label={ui("Usuario")} className="py-3 pr-4">
                           <div className="flex flex-col">
                             <span>{o.portalUsername ?? ui("Sin username")}</span>
                             <span className="text-xs text-zinc-500">ID #{o.portalUserId}</span>
                           </div>
                         </td>
-                        <td className="py-3 pr-4">
+                        <td data-label={ui("Producto")} className="py-3 pr-4">
                           {o.productName ?? `${ui("Producto")} #${o.productId}`}
                         </td>
-                        <td className="py-3 pr-4 font-mono text-xs">
+                        <td data-label="PayPal" className="py-3 pr-4 font-mono text-xs">
                           {o.paypalOrderId ?? "-"}
                         </td>
-                        <td
+                        <td data-label={ui("Estado")}
                           className={`py-3 pr-4 text-xs ${
                             o.status === "PAID"
                               ? "text-emerald-300"
@@ -1250,9 +1250,9 @@ export default function DashboardProductsPage() {
                         >
                           {o.status}
                         </td>
-                        <td className="py-3 pr-4">{o.creditedPoints}</td>
-                        <td className="py-3 pr-4">{o.checkAttempts}</td>
-                        <td className="py-3 text-xs text-zinc-400">
+                        <td data-label={ui("Puntos")} className="py-3 pr-4">{o.creditedPoints}</td>
+                        <td data-label={ui("Intentos")} className="py-3 pr-4">{o.checkAttempts}</td>
+                        <td data-label={ui("Último check")} className="py-3 text-xs text-zinc-400">
                           {o.lastCheckedAt
                             ? new Date(o.lastCheckedAt).toLocaleString(lang)
                             : ui("Sin revisar")}
@@ -1314,19 +1314,19 @@ export default function DashboardProductsPage() {
                               key={r.id}
                               className="border-t border-white/5 text-zinc-300"
                             >
-                              <td className="py-3 pr-4 font-mono text-xs">
+                              <td data-label={ui("Canje")} className="py-3 pr-4 font-mono text-xs">
                                 #{r.id}
                               </td>
-                              <td className="py-3 pr-4">
+                              <td data-label={ui("Usuario")} className="py-3 pr-4">
                                 <div className="flex flex-col">
                                   <span>{r.portalUsername ?? ui("Sin username")}</span>
                                   <span className="text-xs text-zinc-500">ID #{r.portalUserId}</span>
                                 </div>
                               </td>
-                              <td className="py-3 pr-4">
+                              <td data-label={ui("Recompensa")} className="py-3 pr-4">
                                 {r.rewardName ?? `${ui("Recompensa")} #${r.rewardProductId}`}
                               </td>
-                              <td
+                              <td data-label={ui("Estado")}
                                 className={`py-3 pr-4 text-xs ${
                                   r.status === "COMPLETED"
                                     ? "text-emerald-300"
@@ -1337,8 +1337,8 @@ export default function DashboardProductsPage() {
                               >
                                 {r.status}
                               </td>
-                              <td className="py-3 pr-4">{r.costPoints}</td>
-                              <td
+                              <td data-label={ui("Puntos")} className="py-3 pr-4">{r.costPoints}</td>
+                              <td data-label={ui("Débito")}
                                 className={`py-3 pr-4 text-xs ${
                                   r.pointsDebited
                                     ? "text-emerald-300"
@@ -1347,14 +1347,14 @@ export default function DashboardProductsPage() {
                               >
                                 {r.pointsDebited ? ui("Descontado") : ui("Pendiente")}
                               </td>
-                              <td className="py-3 pr-4">{r.deliveryAttempts}</td>
-                              <td
+                              <td data-label={ui("Intentos")} className="py-3 pr-4">{r.deliveryAttempts}</td>
+                              <td data-label="Error"
                                 className="max-w-[220px] truncate py-3 pr-4 text-xs text-zinc-400"
                                 title={r.lastError ?? ""}
                               >
                                 {r.lastError ?? "-"}
                               </td>
-                              <td className="py-3 text-xs text-zinc-400">
+                              <td data-label={ui("Último intento")} className="py-3 text-xs text-zinc-400">
                                 {r.lastAttemptAt
                                   ? new Date(r.lastAttemptAt).toLocaleString(lang)
                                   : ui("Sin intento")}

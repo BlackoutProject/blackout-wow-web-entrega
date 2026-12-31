@@ -15,7 +15,7 @@ test("mailbox instructions cover every locale and either connection state",()=>{
     assert.ok(Object.values(copy).every(value=>value.trim().length>0));
     assert.doesNotMatch(copy.help,/offline|online|[cd]onectad|connecté|ausgeloggt|не в игре/i);
     assert.match(copy.collect,/30/);
-    assert.ok(copy.refreshInbox.length > 30);
+    assert.match(copy.refreshInbox, /\((?:relog|релог)\)/i);
     assert.ok(copy.accept && copy.to);
     assert.notEqual(copy.accept,copy.confirm);
     assert.notEqual(copy.collect,copy.refreshInbox);

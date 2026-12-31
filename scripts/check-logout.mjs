@@ -61,7 +61,10 @@ for (const language of languages) {
   const button = LogoutButton();
   assert.equal(button.type, 'button');
   assert.equal(button.props.type, 'button');
-  assert.equal(button.props.children[1], resources[language].translation.nav.logout);
+  const label = resources[language].translation.nav.logout;
+  assert.equal(button.props.children[1].props.children, label);
+  assert.equal(button.props['aria-label'], label);
+  assert.equal(button.props.title, label);
   button.props.onClick();
 }
 assert.deepEqual(state.slice(0, 3), [null, null, null]);
@@ -214,6 +217,12 @@ const { SiteHeader } = await load('src/components/SiteHeader.tsx', navigationMoc
 const { SiteShell } = await load('src/components/SiteShell.tsx', { ...navigationMocks, './SiteHeader': { SiteHeader } });
 let accountFixture = null;
 let accountStateIndex = 0;
+const { CharacterShortcut } = await load('src/components/donor/CharacterShortcut.tsx', {
+  ...navigationMocks,
+  '@/lib/donor/showroom': {},
+  '@phosphor-icons/react': Object.assign({}, ...await Promise.all(
+    ['ArrowUpRight', 'ShieldChevron'].map(icon => import('@phosphor-icons/react/dist/ssr/' + icon)))),
+});
 const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
   '@phosphor-icons/react':Object.assign({},...await Promise.all(
     ['CalendarBlank','ClockCounterClockwise','GameController','LinkSimple','UsersThree']
@@ -223,14 +232,14 @@ const { default: AccountPage } = await load('src/app/cuenta/page.tsx', {
   '@/lib/account-access': await load('src/lib/account-access.ts'),
   '@/components/AccountAccessNotice': { AccountAccessNotice: () => null },
   '@/components/SessionPending': { SessionPending: () => null },
-  '@/components/donor/CharacterShortcut': { CharacterShortcut: () => null },
+  '@/components/donor/CharacterShortcut': { CharacterShortcut },
   ...navigationMocks,
   react: { ...React, useState: initial => { const slot=accountStateIndex++; return React.useState(slot === 0 ? accountFixture : slot === 1 && accountFixture ? 'test-session' : initial); } },
   '@/lib/use-dialog-focus': { useDialogFocus: () => {} },
   '@/lib/api': { apiJson: () => { throw new Error('No API requests in navigation test'); } },
   '@/components/SiteShell': { SiteShell },
   '@/components/StoreShowcase': { StoreShowcase },
-  '@/components/VoteCoinsPanel': { VoteCoinsPanel: () => null },
+  '@/components/VoteCoinsPanel': { VoteCoinsPanel: ({children}) => children },
   '@/components/LogoutButton': { LogoutButton: () => null },
 });
 for (language of languages) {
@@ -246,11 +255,11 @@ for (language of languages) {
     accountStateIndex = 0;
     const account = renderToStaticMarkup(React.createElement(AccountPage));
     assert.ok(!/href="\/tienda(?:\/puntos)?"/.test(account), 'Account must not offer a shop or points redemption');
-    const toolbar = account.match(/<nav class="account-shortcuts"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+    const shortcut = account.match(/<section id="donor"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
     if (signedIn) {
-      assert.ok(toolbar.includes('href="/cuenta/showroom"'), 'Showroom remains available inside the account while account details load');
+      assert.ok(shortcut.includes('href="/cuenta/showroom"'), 'Showroom remains available inside the account while account details load');
     } else {
-      assert.equal(toolbar, '');
+      assert.equal(shortcut, '');
       assert.ok(!account.includes('id="donor"'));
     }
   }
