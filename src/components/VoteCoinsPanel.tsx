@@ -15,43 +15,25 @@ import { voteDirectory, type VoteClickSummary } from "@/lib/voting/directory";
 import styles from "./VoteCoinsPanel.module.css";
 import { LeaderboardLink } from "./armory/LeaderboardLink";
 
-const awardCopy = {
-  es: { gift: "Regalo de Blackout", opening: "Saldo inicial asignado" },
-  en: { gift: "Gift from Blackout", opening: "Opening balance" },
-  pt: { gift: "Presente do Blackout", opening: "Saldo inicial" },
-  de: { gift: "Geschenk von Blackout", opening: "Startguthaben" },
-  fr: { gift: "Cadeau de Blackout", opening: "Solde initial" },
-  it: { gift: "Regalo di Blackout", opening: "Saldo iniziale" },
-  ru: { gift: "Подарок от Blackout", opening: "Начальный баланс" },
-};
-
 export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSummary | null; language: string }) {
   const c = voteWalletCopy(language);
-  const award = summary?.award;
   const rows = summary?.balance === null ? summary.recentHistory : summary?.history;
   const locale = resolveAppLanguage(language);
+  const date = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : locale, { dateStyle: "medium", timeStyle: "short" });
   const pending = queueCopy[locale].label;
   return <section className={styles.history} aria-label={c.history}>
     <header><ClockCounterClockwise size={21} aria-hidden/><h3>{c.history}</h3>
-      {rows && rows.length>=20 && <p>{c.historyNote}</p>}
+      {rows && rows.length >= 20 && <p>{c.historyNote}</p>}
     </header>
-    {award?.giftAt && <div className={styles.award}>
-      <strong>{awardCopy[resolveAppLanguage(language)].gift} · +100 Vote Tokens</strong>
-      <time dateTime={award.giftAt}>{new Date(award.giftAt).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time>
-    </div>}
-    {award && <div className={styles.award}>
-      <strong>{awardCopy[resolveAppLanguage(language)][award.kind]} · {award.kind === "gift" ? "+" : ""}{award.points} Vote Tokens</strong>
-      <time dateTime={award.at}>{new Date(award.at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time>
-    </div>}
     {rows?.length ? <ol>{rows.map(row => {
       const site = voteDirectory.find(site => site.key === row.provider)?.name ?? row.provider;
       return <li key={row.id}>
         {"pending" in row && row.pending ? <span className={styles.review}><Clock size={18} aria-hidden/>{pending}</span> :
           <VoteTokenIcon size={24} language={locale} className={styles.plus} receipt={{ site, points: row.points }}>+{row.points}</VoteTokenIcon>}
         <div><strong>{site}</strong>
-          <time dateTime={row.at}>{new Date(row.at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</time></div>
+          <time dateTime={row.at}>{date.format(new Date(row.at))}</time></div>
       </li>;
-    })}</ol> : !award && <p className={styles.empty}>{summary?.balance != null ? c.empty : c.historyUnavailable}</p>}
+    })}</ol> : summary && <p className={styles.empty}>{summary.balance != null ? c.empty : c.historyUnavailable}</p>}
   </section>;
 }
 

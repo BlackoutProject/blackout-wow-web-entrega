@@ -10,6 +10,7 @@ import { formatVoteCountdown } from "../src/lib/voting/use-vote-clock.ts";
 const require = createRequire(import.meta.url);
 require.extensions[".css"] = module => { module.exports = {}; };
 const { VoteWallet } = require("../src/components/VoteWallet.tsx");
+const { VoteCoinsHistory } = require("../src/components/VoteCoinsPanel.tsx");
 delete require.extensions[".css"];
 
 const count = voteDirectory.length;
@@ -34,6 +35,27 @@ test("the Blackout item labels existing account balances in all seven languages"
       assert.match(html, /src="\/vote-token-61029.png"/);
       assert.ok(html.includes(`<strong>${balance}</strong> <span>Vote Token${balance === "1" ? "" : "s"}</span>`));
       assert.doesNotMatch(html, /Vote Coins?|Vote Points?/i);
+    }
+  }
+});
+
+test("account history shows only votes, including for accounts with opening credits and gifts", () => {
+  for (const language of ["es", "en", "pt", "ru", "it", "de", "fr"]) {
+    const history = data => renderToStaticMarkup(createElement(VoteCoinsHistory, { language, summary: data }));
+    for (const award of [
+      { kind:"opening", points:230, at:summary.serverNow, giftAt:summary.serverNow },
+      { kind:"gift", points:100, at:summary.serverNow },
+    ]) {
+      const account = { ...summary, balance:"330", award };
+      const withVotes = history(account);
+      assert.equal(withVotes, history({ ...summary, balance:"330" }));
+      assert.equal(withVotes.match(/<time\b/g)?.length, 1);
+      assert.match(withVotes, /X100Top/);
+      const empty = history({ ...account, history:[] });
+      assert.equal(empty, history({ ...summary, history:[], balance:"0" }));
+      assert.doesNotMatch(empty, /<time\b/);
+      assert.match(empty, /<p[ >]/);
+      assert.equal(account.balance, "330");
     }
   }
 });
