@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {randomUUID} from "node:crypto";
+import mysql from "mysql2/promise";
 import {canUseTokenMailbox, parseDelivery, personalBalance, ownerMailbox} from "../src/lib/voting/token-mail.ts";
 import {isActivityOwner} from "../src/lib/owner-activity.ts";
 import {POST} from "../src/app/api/account/vote-mail/route.ts";
@@ -21,6 +22,48 @@ test("mailbox instructions cover every locale and either connection state",()=>{
     assert.notEqual(copy.accept,copy.confirm);
     assert.notEqual(copy.collect,copy.refreshInbox);
     assert.notEqual(copy.notSent,copy.unknown);
+  }
+});
+
+test("all three accounts share receipts and a timeout never repeats a delivery", async t => {
+  const local = {
+    ARMORY_ENABLED:"true", ARMORY_DB_HOST:"127.0.0.1", ARMORY_DB_PORT:"3306",
+    ARMORY_DB_USER:"fixture", ARMORY_DB_PASSWORD:"fixture", BLACKOUT_MYSQL_TLS_PROFILE:"",
+  };
+  const env = {...process.env};
+  Object.assign(process.env,local);
+  t.after(() => {
+    for (const key of Object.keys(local)) {
+      if (env[key] === undefined) delete process.env[key];
+      else process.env[key] = env[key];
+    }
+  });
+  const calls = [];
+  let problem;
+  t.mock.method(mysql,"createConnection",async () => ({
+    execute: async (sql, params) => {
+      const routine = sql.split(".")[1].split("(")[0];
+      calls.push(routine);
+      if (problem && routine === "token_mail_relog_v1") throw problem;
+      return [[[{result:params[2] ? "sent" : "ready",sent:3}],[],[]]];
+    },
+    end: async () => {},
+  }));
+  const owner={accountId:"366",username:"ANDRESROD97"};
+  const guest={accountId:"401",username:"Test"};
+  for (const identity of [owner,guest,{accountId:"814",username:"Test2"}]) {
+    assert.equal((await ownerMailbox(identity)).sent,3);
+  }
+  assert.deepEqual(calls.splice(0),Array(3).fill("token_mail_relog_v1"));
+  problem = {code:"ER_PROCACCESS_DENIED_ERROR",sqlMessage:"routine blackout_armory.token_mail_relog_v1"};
+  await ownerMailbox(owner);
+  await ownerMailbox(guest);
+  assert.deepEqual(calls.splice(0),["token_mail_relog_v1","owner_token_mail_v2","token_mail_relog_v1","pilot_token_mail_v1"]);
+  const order={requestId:randomUUID(),amount:3,guid:10,before:0};
+  for (const err of [{code:"ETIMEDOUT"},{code:"ER_SP_DOES_NOT_EXIST",sqlMessage:"other_routine"}]) {
+    problem=err;
+    await assert.rejects(ownerMailbox(guest,order),e=>e===err);
+    assert.deepEqual(calls.splice(0),["token_mail_relog_v1"]);
   }
 });
 

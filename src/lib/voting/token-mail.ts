@@ -37,20 +37,24 @@ export async function ownerMailbox(identity: Identity, order?: Delivery): Promis
   try {
     const args = [identity.accountId, identity.username.trim(), order?.requestId ?? null,
       order?.guid ?? null, order?.amount ?? null, order?.before ?? null];
-    // Both versions share receipts. Only use the installed v1 during rollout
-    // if MySQL rejected the v2 call before execution. Never replay a timeout.
-    let sets: RowDataPacket[][];
-    try {
-      const statement = owner
-        ? "CALL blackout_armory.owner_token_mail_v2(?,?,?,?,?,?)"
-        : "CALL blackout_armory.pilot_token_mail_v1(?,?,?,?,?,?)";
-      [sets] = await db.execute<RowDataPacket[][]>(statement, args);
-    } catch (error) {
-      const {code,sqlMessage} = error as {code?:string;sqlMessage?:string};
-      if (!owner || (code !== "ER_PROCACCESS_DENIED_ERROR" && code !== "ER_SP_DOES_NOT_EXIST")
-        || !sqlMessage?.includes("owner_token_mail_v2")) throw error;
-      [sets] = await db.execute<RowDataPacket[][]>("CALL blackout_armory.owner_token_mail_v1(?,?,?,?,?,?)", args);
+    // Roll out without interrupting the existing mailbox. Only try the previous
+    // routine if MySQL rejected this CALL before it could run, never on a timeout.
+    const routines = owner
+      ? ["token_mail_relog_v1", "owner_token_mail_v2", "owner_token_mail_v1"]
+      : ["token_mail_relog_v1", "pilot_token_mail_v1"];
+    let sets: RowDataPacket[][] | undefined;
+    for (const routine of routines) {
+      try {
+        [sets] = await db.execute<RowDataPacket[][]>(`CALL blackout_armory.${routine}(?,?,?,?,?,?)`, args);
+        break;
+      } catch (error) {
+        const {code,sqlMessage} = error as {code?:string;sqlMessage?:string};
+        if (routine === routines.at(-1) ||
+          (code !== "ER_PROCACCESS_DENIED_ERROR" && code !== "ER_SP_DOES_NOT_EXIST") ||
+          !sqlMessage?.includes(routine)) throw error;
+      }
     }
+    if (!sets) throw new VoteError("mail_unavailable",503);
     const row = sets[0]?.[0], sent = Number(row?.sent);
     if (!Number.isSafeInteger(sent) || sent < 0 || !Array.isArray(sets[1]) || !Array.isArray(sets[2])
       || (order ? !["sent","already_sent"].includes(row?.result) || sent < order.before + order.amount
