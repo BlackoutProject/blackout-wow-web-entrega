@@ -23,7 +23,6 @@ type Props = {
   size?: number;
   balance?: string | null;
   receipt?: { site: string; points: number };
-  category?: { selected: boolean; select: () => void };
   children?: ReactNode;
   className?: string;
 };
@@ -52,8 +51,7 @@ function place(anchor: HTMLElement, tip: HTMLElement) {
   const above = bounds.top - gap - h;
   const below = bounds.bottom + gap;
   let x = bounds.left + (bounds.width - w) / 2;
-  // Keep the controls below the balance and the ranking selector accessible.
-  const preferAbove = above >= top + 64 || (anchor.hasAttribute("aria-pressed") && above >= top);
+  const preferAbove = above >= top + 64;
   let y = preferAbove || below + h > top + height ? above : below;
   if (y < top) {
     // When vertical space is tight, prefer the side with room for the full card.
@@ -67,7 +65,7 @@ function place(anchor: HTMLElement, tip: HTMLElement) {
   tip.style.top = Math.round(Math.max(top, Math.min(y, top + height - h))) + "px";
 }
 
-export function VoteTokenIcon({ size = 56, language, balance, receipt, category, children, className }: Props) {
+export function VoteTokenIcon({ size = 56, language, balance, receipt, children, className }: Props) {
   const c = copy[language];
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -125,9 +123,9 @@ export function VoteTokenIcon({ size = 56, language, balance, receipt, category,
 
   return <>
     <button type="button" ref={trigger}
-      className={[styles.trigger, !category && styles.inspect, className].filter(Boolean).join(" ")}
+      className={[styles.trigger, styles.inspect, className].filter(Boolean).join(" ")}
       aria-label={receipt ? `+${receipt.points} Vote Token · ${receipt.site}` : children ? undefined : c.inspect}
-      aria-describedby={open ? id : undefined} aria-pressed={category?.selected}
+      aria-describedby={open ? id : undefined}
       onPointerEnter={e => {
         if (e.pointerType === "touch") return;
         cancel();
@@ -137,8 +135,6 @@ export function VoteTokenIcon({ size = 56, language, balance, receipt, category,
       onFocus={e => { if (e.currentTarget.matches(":focus-visible")) show("focus"); }}
       onBlur={close}
       onClick={() => {
-        // Selecting the ranking must continue to work on the first tap.
-        category?.select();
         if (mode === "pinned") close();
         else show("pinned");
       }}>

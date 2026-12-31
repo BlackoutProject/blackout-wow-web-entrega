@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ArrowClockwise, CalendarDots, CaretDown, Clock, Info, Shield, PawPrint, Sword, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowClockwise, CalendarDots, CaretDown, Clock, Coins, Info, Shield, PawPrint, Sword, Trophy } from "@phosphor-icons/react";
 import { publicLanguage } from "@/i18n/public-paths";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
@@ -11,10 +11,9 @@ import { startArmoryPolling } from "@/lib/armory/refresh";
 import { rankingCopy } from "@/lib/rankings/copy";
 import { firstCompetition, previousRankingMonth, prizeCalendar, type LifetimeMetric } from "@/lib/rankings/protocol";
 import { advanceRankingMonth, monthBounds, monthOptions, parseRankingQuery, playedTime, rankingMetrics, rankingPath, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
-import { VoteTokenIcon } from "../VoteTokenIcon";
 import { RankingMonthPicker } from "./RankingMonthPicker";
 import styles from "./MonthlyLeaderboards.module.css";
-const icons = { pvp: Sword, creatures: PawPrint, playtime: Clock };
+const icons = { pvp: Sword, creatures: PawPrint, votes: Coins, playtime: Clock };
 export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const { i18n } = useTranslation(), language = resolveAppLanguage(i18n.resolvedLanguage || i18n.language), c = rankingCopy[language];
   const params = useSearchParams();
@@ -105,7 +104,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     }), undefined, ["invalid_request", "not_ready"]);
   }, [key, metric, month, invalid, attempt, total]);
   const data = result.key === key ? result.data : undefined, error = result.key === key ? result.error : undefined;
-  const CategoryIcon = metric === "votes" ? null : icons[metric];
+  const CategoryIcon = icons[metric];
   const labelMonth = (value: string) => new Date(`${value}-01T00:00:00Z`).toLocaleDateString(language, { month: "long", year: "numeric", timeZone: "UTC" });
   const navigate = (path: string) => {
     const url = new URL(path, window.location.origin);
@@ -191,11 +190,9 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
     </header>
     <div className={styles.categories} role="group" aria-label={c.title}>
       {rankingMetrics.map(category => {
-        const select = () => total ? chooseRecord(category) : choose(category, month);
-        if (category === "votes") return <VoteTokenIcon key={category} size={23} language={language}
-          category={{ selected: metric === category, select }}>{c.categories.votes}</VoteTokenIcon>;
         const Icon = icons[category];
-        return <button key={category} type="button" aria-pressed={metric === category} onClick={select}>
+        return <button key={category} type="button" aria-pressed={metric === category}
+          onClick={() => total ? chooseRecord(category) : choose(category, month)}>
           <Icon size={23} weight="duotone" aria-hidden/>{c.categories[category]}
         </button>;
       })}
@@ -299,8 +296,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         </div>
       </> : <div className={styles.empty} role="status">
         {loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <>
-          <span className={styles.emptyIcon}>{CategoryIcon ? <CategoryIcon size={38} weight="duotone"/> :
-            <VoteTokenIcon size={38} language={language}/>}</span>
+          <span className={styles.emptyIcon}><CategoryIcon size={38} weight="duotone"/></span>
           <h3>{title}</h3>
           {body && <p>{body}</p>}
           {!invalid && metric === "votes" && data &&
