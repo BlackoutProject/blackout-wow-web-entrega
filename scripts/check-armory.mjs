@@ -8,6 +8,44 @@ import { publicAppearance } from '../src/lib/armory/appearance.ts';
 import { publicTransmogs, appearanceWithTransmogs } from '../src/lib/armory/transmog.ts';
 import { realmDemographics } from '../src/lib/armory/demographics.ts';
 import { fetchRealmStatus } from '../src/lib/realm-public.ts';
+import { bodyAtlasSize, portraitPixelRatio, refineSurface } from '../src/lib/armory/render-quality.ts';
+
+test('small base skins do not downsample face, tabard and equipment layers', () => {
+  for (const [race, sex, tint] of [['human','male','16'], ['orc','male','43'], ['scourge','male','16'], ['troll','female','00']]) {
+    const base=`character/${race}/${sex}/${race}${sex}skin00_${tint}`;
+    assert.deepEqual(bodyAtlasSize(base+'.blp',128,128),{width:512,height:512});
+    assert.deepEqual(bodyAtlasSize(base+'.blp',1024,1024),{width:1024,height:1024});
+    assert.deepEqual(bodyAtlasSize(base+'_extra.blp',128,128),{width:128,height:128});
+  }
+  assert.deepEqual(bodyAtlasSize('character/human/male/humanmalenakedpelvisskin00_16.blp',256,128),{width:256,height:128});
+  assert.deepEqual(bodyAtlasSize('item/objectcomponents/weapon/sword.blp',128,128),{width:128,height:128});
+});
+
+test('portrait renders at high density within memory and hardware limits', () => {
+  assert.equal(portraitPixelRatio(758,570,1,8192),2);
+  assert.equal(portraitPixelRatio(349,470,3,8192),3);
+  assert.equal(portraitPixelRatio(320,480,4,8192),3);
+  assert.equal(portraitPixelRatio(0,0,3,8192),1);
+  assert.equal(portraitPixelRatio(2000,200,2,2048),1.024);
+  const scale=portraitPixelRatio(1080,900,3,8192);
+  assert.ok(Math.floor(1080*scale)*Math.floor(900*scale)<=2_100_000);
+});
+
+test('armor detail preserves flat colors, alpha and cutout borders', () => {
+  const panel=new Uint8ClampedArray(3*3*4).fill(255);
+  for(let i=0;i<panel.length;i+=4) panel.set([80,90,100],i);
+  const flat=panel.slice();
+  refineSurface(panel,3,3);
+  assert.deepEqual(panel,flat);
+  panel.set([120,130,140],16);
+  panel[7]=0;
+  const cutout=panel.slice();
+  refineSurface(panel,3,3);
+  assert.deepEqual(panel,cutout);
+  panel[7]=255;
+  refineSurface(panel,3,3);
+  assert.deepEqual([...panel.slice(16,20)],[132,142,152,255]);
+});
 
 test('realm census keeps current and historical populations separate, including custom classes and unknown races', () => {
   const result=realmDemographics([

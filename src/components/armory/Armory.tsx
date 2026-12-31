@@ -228,9 +228,9 @@ function Item({ slot, item, transmog }: { slot: number; item?: ArmoryItem; trans
   if (!item) return <div className={`${styles.item} ${styles.emptyItem}`}><SlotIcon size={25}/><span><small>{label}</small><span>{copy.emptySlot}</span></span></div>;
   const quality = item.quality !== null && item.quality >= 0 && item.quality <= 7 ? item.quality : 1;
   return <details className={styles.item} data-quality={quality}>
-    <summary><span className={styles.slotIcon}>{item.displayId ? <ItemIcon displayId={item.displayId} size={34}/> : <SlotIcon size={25} weight="duotone" aria-hidden/>}</span><span><small>{label}</small><strong>{item.name || `${copy.unknownItem} #${item.entry}`}</strong></span><CaretDown className={styles.caret} size={16}/></summary>
+    <summary><span className={styles.slotIcon}>{item.displayId ? <ItemIcon displayId={item.displayId} size={46}/> : <SlotIcon size={25} weight="duotone" aria-hidden/>}</span><span><small>{label}</small><strong>{item.name || `${copy.unknownItem} #${item.entry}`}</strong></span><CaretDown className={styles.caret} size={16}/></summary>
     <div className={styles.itemBody}>
-      {transmog && <div className={styles.transmogDetail}><ItemIcon displayId={transmog.displayId} size={30}/><p><small>{{ es: "Transfigurado a", en: "Transmogrified to", pt: "Transmogrificado para", ru: "Наложенный облик", it: "Aspetto applicato", de: "Vorlage", fr: "Transmogrifié en" }[language]}</small><span>{transmog.name || `${copy.unknownItem} #${transmog.appearanceEntry}`}</span></p></div>}
+      {transmog && <div className={styles.transmogDetail}><ItemIcon displayId={transmog.displayId} size={40}/><p><small>{{ es: "Transfigurado a", en: "Transmogrified to", pt: "Transmogrificado para", ru: "Наложенный облик", it: "Aspetto applicato", de: "Vorlage", fr: "Transmogrifié en" }[language]}</small><span>{transmog.name || `${copy.unknownItem} #${transmog.appearanceEntry}`}</span></p></div>}
       <ItemAttributes item={item} language={language}/>
     </div>
   </details>;

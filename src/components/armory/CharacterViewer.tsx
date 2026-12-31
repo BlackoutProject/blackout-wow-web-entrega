@@ -10,6 +10,7 @@ import { armoryCopy } from "@/lib/armory/copy";
 import { readDisplayInfo } from "@/lib/armory/client-assets";
 import { decodePreviewTexture, hasEquipmentTextures, hasPreviewAsset, readPreviewAsset } from "@/lib/armory/preview-assets";
 import { includeFeet } from "@/lib/armory/model-parts";
+import { portraitPixelRatio } from "@/lib/armory/render-quality";
 import type { AppLanguage } from "@/i18n/settings";
 import styles from "./CharacterViewer.module.css";
 
@@ -147,6 +148,23 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       finally { rendering = false; }
     };
     const renderStill = () => { if (pausePreference.current) draw(); };
+    const applyResolution = () => {
+      if (!viewer) return;
+      const { renderer } = viewer;
+      const ratio = portraitPixelRatio(element.clientWidth, element.clientHeight, window.devicePixelRatio, renderer.capabilities.maxTextureSize);
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    };
+    // Let the viewer resize its camera first. A buffer resize clears the
+    // canvas, so paused characters need a fresh frame too.
+    const scheduleResize = () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        if (!viewer || disposed || !modelReady || lost || !element.clientWidth || !element.clientHeight) return;
+        applyResolution();
+        portraitScale = fitPortrait(viewer, portraitScale, minimumAspect);
+        draw();
+      });
+    };
     const tick = (now: number) => {
       if (disposed || !viewer || !modelReady || lost || !inViewport || document.hidden) return;
       frame = requestAnimationFrame(tick);
@@ -190,19 +208,15 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       viewer.stop();
       viewer.canvas.addEventListener("webglcontextlost", contextLost);
       viewer.canvas.addEventListener("webglcontextrestored", contextRestored);
-      // Resizing the drawing buffer clears it, even when animations are paused.
-      resizeObserver = new ResizeObserver(() => {
-        cancelAnimationFrame(resizeFrame);
-        resizeFrame = requestAnimationFrame(() => {
-          if (!viewer || disposed || !modelReady || lost) return;
-          if (!element.clientWidth || !element.clientHeight) return;
-          portraitScale = fitPortrait(viewer, portraitScale, minimumAspect);
-          draw();
-        });
-      });
+      resizeObserver = new ResizeObserver(scheduleResize);
       resizeObserver.observe(element);
+      window.addEventListener("resize", scheduleResize);
       active.current = viewer;
-      viewer.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      // Measure the outfit at layout resolution, avoiding a high-DPI GPU readback.
+      viewer.renderer.setPixelRatio(1);
+      const rim = viewer.lighting.lights[1];
+      rim.direction.set(-.85, .35, -.4).normalize();
+      rim.color.set(.14, .16, .19);
       viewer.controls.addEventListener("change", renderStill);
       viewer.controls.enablePan = false;
       viewer.controls.minPolarAngle = Math.PI * .18;
@@ -230,7 +244,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       const textures = new Map<string, ReturnType<typeof decodePreviewTexture>>();
       assets.loadBlp = file => {
         const key = file.toLowerCase().replaceAll("\\", "/");
-        if (!textures.has(key)) textures.set(key, assets.readFile(file).then(decodePreviewTexture));
+        if (!textures.has(key)) textures.set(key, assets.readFile(file).then(bytes => decodePreviewTexture(bytes, key)));
         return textures.get(key)!;
       };
       const data = new GameData(assets);
@@ -270,6 +284,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       if (disposed || lost) return;
       viewer.resize();
       minimumAspect = frameOutfit(viewer) ?? viewer.camera.aspect;
+      applyResolution();
       viewer.controls.saveState();
       portraitScale = Math.max(1, minimumAspect / viewer.camera.aspect);
       modelReady = true;
@@ -290,6 +305,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     return () => {
       disposed = true; abort.abort(); observer.disconnect(); cancelAnimationFrame(frame);
       resizeObserver?.disconnect(); cancelAnimationFrame(resizeFrame);
+      window.removeEventListener("resize", scheduleResize);
       document.removeEventListener("visibilitychange",updateVisibility);
       window.removeEventListener("pageshow", updateVisibility);
       motion.removeEventListener("change", updateMotion);

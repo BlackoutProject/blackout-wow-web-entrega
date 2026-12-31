@@ -1,4 +1,5 @@
 import type { BlpImage } from "@roboto_/wotlk-viewer-core";
+import { bodyAtlasSize, refineSurface } from "./render-quality";
 
 type Index = Record<string, [string, number, number]>;
 const base = "/armory-v1/";
@@ -112,17 +113,19 @@ export async function readPreviewAsset(file: string, signal?: AbortSignal, onAlt
 }
 
 // The distribution uses WebP in place of raw BLP. The viewer expects top-down RGBA.
-export async function decodePreviewTexture(bytes: ArrayBuffer): Promise<BlpImage> {
+export async function decodePreviewTexture(bytes: ArrayBuffer, path = ""): Promise<BlpImage> {
   const image = await createImageBitmap(new Blob([bytes], { type: "image/webp" }));
   try {
-    const { width, height } = image;
+    const { width, height } = bodyAtlasSize(path, image.width, image.height);
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("texture_context_unavailable");
-    context.drawImage(image, 0, 0);
+    if (width !== image.width) context.imageSmoothingQuality = "high";
+    context.drawImage(image, 0, 0, width, height);
     const pixels = context.getImageData(0, 0, width, height);
+    if (path.startsWith("character/") || path.startsWith("item/")) refineSurface(pixels.data, width, height);
     return { width, height, data: new Uint8Array(pixels.data.buffer) };
   } finally { image.close(); }
 }
