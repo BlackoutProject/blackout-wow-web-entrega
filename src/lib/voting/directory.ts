@@ -44,11 +44,6 @@ export const voteDirectory = [
   site("epictop100", "EpicTop100", "https://epictop100.com/vote/133"),
   site("gtopservers", "GTopServers", "https://gtopservers.com/server/blackout-wow-255-my2yuhle"),
   site("privateservernet", "Private-Server.net", "https://private-server.net/en/world-of-warcraft/blackout-wow-255-wotlk", "/vote"),
-  {
-    key: "voterank", name: "VoteRank",
-    listing: "https://voterank.net/server/blackout-wow-255-wotlk-3-3-5a-custom",
-    url: "https://voterank.net/vote/blackout-wow-255-wotlk-3-3-5a-custom",
-  },
   site("pvperz", "pvperz", "https://pvperz.com/en/wow/server/blackout-wow", "/vote"),
   {
     key: "rankedprivate", name: "RankedPrivateServers",
@@ -129,6 +124,11 @@ export const voteDirectory = [
 // Unpublished listings cannot accept clicks. Keep their keys and timing rules
 // for previously issued receipts, including any still awaiting reconciliation.
 const pausedSites = [
+  {
+    key: "voterank", name: "VoteRank",
+    listing: "https://voterank.net/server/blackout-wow-255-wotlk-3-3-5a-custom",
+    url: "https://voterank.net/vote/blackout-wow-255-wotlk-3-3-5a-custom",
+  },
   {
     key: "topmmo", name: "TopMMO.online",
     listing: "https://www.topmmo.online/server/blackout-wow-255",

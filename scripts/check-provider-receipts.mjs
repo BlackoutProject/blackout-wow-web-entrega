@@ -8,7 +8,7 @@ import {webLedger,validateVoteLedger} from '../src/lib/voting/web-ledger.ts';
 import {voteDirectory} from '../src/lib/voting/directory.ts';
 
 const signed = ['gtop100','rulocus','gametop','mmotop100','mmtop200','elitetop100x','privateserverws',
-  'topprivateservers','gtopservers','gametoor','rankmu','dangertop100','voterank','rankserveur'];
+  'topprivateservers','gtopservers','gametoor','rankmu','dangertop100','rankserveur'];
 const api = ['bestservers','topofmmos','toprealms'];
 const keys = Object.fromEntries([...signed,...api].map(k=>[k,randomBytes(24).toString('hex')]));
 const site = key => voteDirectory.find(s=>s.key===key);
@@ -55,11 +55,6 @@ function callback(key,token,secret=keys[key],bad=false) {
       username:token,voted_at:new Date().toISOString()},{},'?secret='+secret);
     case 'gametoor':return form({custom:token,key:secret,already_voted:bad?1:0});
     case 'rankmu':return get({account:token,key:secret,vid:'999',site:bad?'other':'rankmu'});
-    case 'voterank':{
-      const data={event:'vote',listingId:bad?'foreign':'546c9345-213d-424e-a73c-904ae95645e4',
-        voteId:'abc123',player:token,timestamp:new Date().toISOString()};
-      return json(data,{'x-voterank-signature':'sha256='+mac(JSON.stringify(data)),'x-voterank-event':'vote'});
-    }
     case 'rankserveur':{
       const data={type:'vote.created',data:{server_id:bad?'foreign':'cc1be551-16d7-4b27-88c4-c2fc4ea58a4a',
         vote_id:'abc123',player_name:token,voted_at:new Date().toISOString()}};
@@ -81,6 +76,16 @@ test('bad configuration cannot disable an ordinary coin',async t=>{
     assert.equal(await pilotLink(ledger(),'11',site('rankmu')),undefined);
   }
   assert.equal(rewardMode('vtop100'),'check');
+});
+
+test('VoteRank is closed even when a previous callback configuration remains', async t=>{
+  config(t,'voterank');
+  process.env.BLACKOUT_VOTE_KEYS=JSON.stringify({...keys,voterank:randomBytes(24).toString('hex')});
+  const db=ledger();
+  await assert.rejects(beginVote(db,'11','voterank'),/provider_unavailable/);
+  await assert.rejects(checkVote(db,'11','voterank',{}),/provider_unavailable/);
+  await assert.rejects(confirmedCallbacks(new Request(base+'voterank'),'voterank',db),/provider_unavailable/);
+  assert.equal((await db.balance('11')).balance,'0');
 });
 
 for (const key of signed) {
@@ -110,7 +115,7 @@ for (const key of signed) {
     const db=ledger();
     const {attempt,url}=await beginVote(db,'12',key);
     assert.equal(rewardMode(key),'callback');
-    assert.equal(withRewards(await db.balance('12'),'12').providers.filter(p=>p.verification==='click').length,42);
+    assert.equal(withRewards(await db.balance('12'),'12').providers.filter(p=>p.verification==='click').length,voteDirectory.length-2);
     assert.equal(attempt.length,key==='topprivateservers'?32:72);
     assert.ok(!url.includes(keys[key]));
     const send=(token=attempt,secret=keys[key],bad=false)=>confirmedCallbacks(callback(key,token,secret,bad),key,db);

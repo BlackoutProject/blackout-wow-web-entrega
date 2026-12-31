@@ -18,7 +18,6 @@ const destinations: Partial<Record<Site["key"], (site: Site, token: string) => s
   topprivateservers: (s,t) => s.url + "/" + t,
   dangertop100: (s,t) => s.url + "?username=" + t,
   gtopservers: (_,t) => "https://gtopservers.com/vote/blackout-wow-255-my2yuhle/" + t,
-  voterank: (s,t) => s.url + "?player=" + t,
   rankserveur: (s,t) => s.url + "?player=" + t,
 };
 
@@ -69,13 +68,12 @@ function mac(secret: string, value: string | Buffer) {
 export async function readProviderReceipt(request: Request, key: string, secret: string) {
   const query = new URL(request.url).searchParams;
   if (query.has("test")) return null;
-  if (key === "dangertop100" || key === "gtopservers" || key === "voterank" || key === "rankserveur") {
+  if (key === "dangertop100" || key === "gtopservers" || key === "rankserveur") {
     requirePost(request);
     if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
       throw new VoteError("invalid_request",415);
     const raw = await limitedBody(request);
     if (key === "rankserveur") requireSecret(request.headers.get("x-rs-signature"),"sha256="+mac(secret,raw));
-    else if (key === "voterank") requireSecret(request.headers.get("x-voterank-signature"),"sha256="+mac(secret,raw));
     else if (key === "dangertop100") requireSecret(request.headers.get("x-signature"),mac(secret,raw));
     else requireSecret(only(query,"secret"),secret);
     let row: Row;
@@ -88,11 +86,6 @@ export async function readProviderReceipt(request: Request, key: string, secret:
       return {token:data.player_name,at:fresh(data.voted_at),id:data.vote_id};
     }
     if (row.event !== "vote") return null;
-    if (key === "voterank") {
-      if (request.headers.get("x-voterank-event") !== "vote" ||
-          row.listingId !== "546c9345-213d-424e-a73c-904ae95645e4" || !eventId(row.voteId)) return null;
-      return {token:row.player,at:fresh(row.timestamp),id:row.voteId};
-    }
     if (key === "gtopservers") {
       if (row.server_id !== "aa6b6f6c-9295-47d6-a415-602c9d2a9a6e" || row.source !== "gtopservers.com") return null;
       return { token:row.username, at:fresh(row.voted_at) };

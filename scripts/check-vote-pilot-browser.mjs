@@ -79,7 +79,7 @@ try {
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base+'/votar',{waitUntil:'domcontentloaded'});
     await page.locator('#vote-grid button[data-provider="gtop100"]:enabled').waitFor();
-    assert.equal(await page.locator('#vote-grid button[data-provider]:enabled').count(),44);
+    assert.equal(await page.locator('#vote-grid button[data-provider]:enabled').count(),voteDirectory.length);
     const filters=page.locator('#votos [aria-labelledby="vote-sites-title"] button');
     for(const key of pilotSites){
       const popup=popups?context.waitForEvent('page',{timeout:14000}):null;
@@ -96,7 +96,7 @@ try {
       assert.equal(await page.locator('#votos header [aria-live="polite"] strong').innerText(),String(posts.length));
     }
     await filters.nth(1).click();
-    assert.equal(await page.locator('#vote-grid button[data-provider]:visible').count(),39);
+    assert.equal(await page.locator('#vote-grid button[data-provider]:visible').count(),voteDirectory.length-pilotSites.length);
     await filters.nth(2).click();
     assert.equal(await page.locator('#vote-grid button[data-provider]:visible').count(),5);
     assert.deepEqual(posts,pilotSites);

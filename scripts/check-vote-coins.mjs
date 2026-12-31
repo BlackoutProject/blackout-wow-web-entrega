@@ -141,7 +141,9 @@ test('voting order leads with the main WoW directories and keeps niche lists las
   assert.deepEqual(keys.slice(-3),['rankmu','mutop100','silkroadtop']);
 });
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,44);
+  assert.equal(voteDirectory.length,43);
+  assert.ok(voteDirectory.every(site => ![site.listing,site.url].some(url => new URL(url).hostname.endsWith("voterank.net"))));
+  assert.throws(()=>parseClick({provider:'voterank',requestId:randomUUID()}),{code:'invalid_request'});
   assert.ok(voteDirectory.every(site => ![site.listing,site.url].some(url => /(^|\.)privateservers\.io$/.test(new URL(url).hostname))));
   assert.equal(new Set(voteDirectory.map(p=>new URL(p.url).hostname)).size,voteDirectory.length);
   assert.ok(voteDirectory.every(p=>/^[a-z0-9]{1,32}$/.test(p.key)));
@@ -155,7 +157,6 @@ test('direct voting routes keep a same-site fallback and never carry account par
   const direct = {
     x100top: "https://x100top.com/vote/blackout-wow-custom/",
     rankedprivate: "https://rankedprivateservers.com/vote?id=180",
-    voterank: "https://voterank.net/vote/blackout-wow-255-wotlk-3-3-5a-custom",
     supremetop100: "https://supremetop100.com/vote/70055ae4-82ac-45b6-b615-f3f330208adb",
     mmotop100: "https://mmotop100.com/vote/46",
     rulocus: "https://www.rulocus.com/top-wow-private-servers/blackout-wow-255/vote/",
@@ -221,16 +222,16 @@ import {beginVote,checkVote,rewardMode,withRewards,receiptId} from '../src/lib/v
 import {confirmedCallbacks} from '../src/lib/voting/verified-callbacks.ts';
 import {randomBytes} from 'node:crypto';
 
-test('restoring 43 click rewards preserves historical receipts and every cooldown',async()=>{
+test('the active click roster preserves historical receipts and every cooldown',async()=>{
   const ledger=isolatedWallet();
   await ledger.credit("11",{provider:'xtremetop100',requestId:randomUUID()});
   const old=await ledger.balance("11");
   const current=withRewards(old,"11");
   assert.equal(current.balance,old.balance);
   assert.deepEqual(current.history,old.history);
-  assert.equal(current.providers.length,44);
+  assert.equal(current.providers.length,voteDirectory.length);
   assert.deepEqual(current.providers.filter(p=>p.verification==="check").map(p=>p.key),['vtop100']);
-  assert.equal(current.providers.filter(p=>p.verification==="click").length,43);
+  assert.equal(current.providers.filter(p=>p.verification==="click").length,42);
   for (const {key} of voteDirectory) if(rewardMode(key)==="click") {
     await assert.rejects(beginVote(ledger,"11",key),/provider_unavailable/);
     await assert.rejects(checkVote(ledger,"11",key,{}),/provider_unavailable/);
@@ -243,7 +244,7 @@ test('restoring 43 click rewards preserves historical receipts and every cooldow
     assert.equal((await ledger.credit("12",request)).code,"already_recorded");
     assert.equal((await ledger.credit("12",{provider:key,requestId:randomUUID()})).code,"cooldown");
   }
-  assert.equal((await ledger.balance("12")).balance,"43");
+  assert.equal((await ledger.balance("12")).balance,"42");
   assert.ok(old.providers.find(p=>p.key==='xtremetop100').nextVoteAt);
   assert.deepEqual((await ledger.balance("11")).history,old.history);
 });

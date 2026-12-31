@@ -127,7 +127,6 @@ const marks: Record<Site["key"], string> = {topg:"TG",gtop100:"G¹⁰⁰",gameto
   rankedprivate:"RP",
   privateserverws:"PW",
   serveurprive:"SP",
-  voterank:"VR",
   mmotopforge:"MF",
   privateservernet:"PN",
   supremetop100:"ST",
@@ -207,7 +206,7 @@ const VoteCard = memo(function VoteCard({site,c,queue,pendingArchive,accessToken
     </a>
   </div>;
 
-  return <div className={styles.tile} data-reward={mode === "check" || mode === "callback"} hidden={hidden}>
+  return <div className={styles.tile} hidden={hidden}>
     <button type="button" data-provider={site.key} data-cooldown={waiting} disabled={waiting || busy || (!ready && loading)}
       onClick={() => ready ? void start(c,mode === "click" ? pendingArchive ? queue.note : c.saved : "") : void refresh()}
       aria-label={c.open + " " + site.name + " · " + label}
