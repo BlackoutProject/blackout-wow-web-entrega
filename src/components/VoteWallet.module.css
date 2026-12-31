@@ -24,6 +24,7 @@
 .refresh:disabled {opacity:.65;cursor:wait}
 .hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .history,.popup a {gap:5px;font-weight:500;justify-content:center}
+.history {overflow-wrap:normal;word-break:normal;min-inline-size:min-content}
 .history:hover {text-decoration:underline;text-underline-offset:4px}
 .sites,.status,.receipt,.popup {margin:10px 0 0;padding-top:10px;border-top:1px solid #bacbd526}
 .sites p,.popup p {margin:0}

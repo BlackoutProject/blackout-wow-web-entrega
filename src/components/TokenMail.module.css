@@ -27,7 +27,7 @@
   margin-top:18px;
 }
 .mail fieldset {border:0; min-width:0; margin:0; padding:0}
-.mail legend, .mail label {font-size:13px; font-weight:500; color:#cad2dc; padding:0}
+.mail legend, .mail label {font-size:14px; font-weight:500; color:#d5dce5; padding:0}
 .mail legend {margin-bottom:8px}
 .characters {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:8px}
 .mail button {
@@ -55,8 +55,9 @@
 .mail small, .receipt time {display:block; font-size:12px; font-weight:400; color:#bbc3cf; margin-top:2px}
 .row,.receipt {justify-content:space-between; flex-wrap:wrap}
 .row {flex-direction:column; align-items:stretch; gap:8px; min-width:0}
-.row label {display:flex; gap:6px; justify-content:space-between; flex-wrap:wrap}
-.form .primary,.form .stepper {min-height:60px}
+.row label {display:flex; align-items:baseline; gap:6px; justify-content:space-between; flex-wrap:wrap}
+.row label small {margin-top:0;font-size:13px}
+.form .primary,.form .stepper {min-height:62px}
 .row .stepper input {flex:1}
 .stepper {display:flex; align-items:stretch; border-radius:6px; background:#0f151c}
 .stepper input {
@@ -86,10 +87,17 @@
 }
 .mail button.primary:enabled:hover { background:linear-gradient(#986331,#804822);color:white; }
 .mail :is(button,input,summary):focus-visible {outline:2px solid #f6d69d;outline-offset:3px; z-index:1}
-.mail .stepper input:focus-visible {outline-offset:-2px;box-shadow:none}
+/* Keep the focus ring inside the quantity control, clear of the +/- buttons. */
+:global(#buzon) .stepper input:focus {
+  outline:2px solid #f6d69d;
+  outline-offset:-2px;
+  box-shadow:none;
+  border-radius:0;
+}
+:global(#buzon) .stepper input[aria-invalid=true]:focus {outline-color:#f99480}
 .review,.success {scroll-margin-block:110px 24px;border-radius:6px}
 .review:focus-visible,.success:focus-visible {outline:2px solid #f6d69d;outline-offset:5px}
-.mail p {margin:9px 0 0; font-size:13px; line-height:1.55; color:#c8ced6}
+.mail p {margin:9px 0 0; font-size:14px; line-height:1.5; color:#d1d7de}
 .mail .error {color:#ffc19e}
 .mail .success {
   margin-top:14px;
