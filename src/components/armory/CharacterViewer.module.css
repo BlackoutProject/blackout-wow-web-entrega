@@ -91,7 +91,7 @@
   text-shadow:0 1px 5px black,0 1px 3px black;
 }
 :is(.profile,.showroom,.spotlight) .floor {bottom:var(--floor-lift,0%);height:20%;left:10%;width:80%}
-/* Keep the standards to either side, with the ground following the camera fit. */
+/* Keep the hall centered behind the character, without stretching the columns. */
 .profile .stage {
   overflow:hidden;
   background:radial-gradient(ellipse at 50% 60%,#873625,#3b1a19 61%,#1e1215);
@@ -102,7 +102,7 @@
   background:
     radial-gradient(ellipse 34% 72% at 50% 45%,#221014a8,#3714174d 62%,transparent),
     linear-gradient(#16090e96,#620b0e1c 42%,#5f100e22 64%,#190e10a8 95%),
-    url("/warcraft/blackout-gates-poster.webp") center 52% / 100% 100% no-repeat;
+    url("/warcraft/silvermoon-hall-4k.webp") 41% 52% / cover no-repeat;
 }
 .profile .stage::after {
   content:"";position:absolute;inset:0;pointer-events:none;

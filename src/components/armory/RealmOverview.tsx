@@ -6,6 +6,7 @@ import { armoryCopy, classColors } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
 import type { RealmDemographics } from "@/lib/armory/types";
 import type { RealmStatusPayload } from "@/lib/realm-public";
+import { ClassIcon } from "./ClassIcon";
 import styles from "./RealmOverview.module.css";
 
 const labels = {
@@ -62,7 +63,7 @@ export function RealmOverview({ demographics, language }: { demographics: RealmD
         <div className={styles.distributions}>
           {(["races", "classes"] as const).map(kind => <section key={kind} aria-label={copy[kind]}><h3><UsersThree size={19}/>{copy[kind]}</h3>
             {population[kind].length ? <ul>{population[kind].map(row => <li key={row.id} style={{"--bar": kind === "classes" ? classColors[row.id] || "#d8b484" : [1,3,4,7,11].includes(row.id) ? "#79b9f4" : [2,5,6,8,10].includes(row.id) ? "#f18e87" : "#c5b794"} as CSSProperties}>
-              <div><span>{names[kind][row.id] || `${kind === "classes" ? names.characterClass : names.race} #${row.id}`}</span><strong>{number(row.count)}</strong><small>{percentage(row.count)}</small></div>
+              <div><span>{kind === "classes" && <ClassIcon classId={row.id} small/>}{names[kind][row.id] || `${kind === "classes" ? names.characterClass : names.race} #${row.id}`}</span><strong>{number(row.count)}</strong><small>{percentage(row.count)}</small></div>
               <span className={styles.bar} aria-hidden="true"><i style={{width: `${percent(row.count)}%`}}/></span>
             </li>)}</ul> : <p className={styles.note}>{copy.empty}</p>}
           </section>)}
