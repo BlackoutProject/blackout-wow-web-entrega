@@ -174,17 +174,12 @@ export function ArmoryDirectory() {
   }
   const editing = normalizeArmoryName(draft) !== search;
   const invalidQuery = !editing && error === "invalid_request";
-  const showSummaryFirst = !search && !editing && page === "1";
+  const browsing = !search && !editing && page === "1";
   const waitingForName = editing && (invalid || normalizeArmoryName(draft).length < 2);
   const overview = previous?.demographics && <RealmOverview demographics={previous.demographics} language={language}/>;
-  return <div className={styles.page}>
+  return <div className={`${styles.page} ${styles.directoryPage}`}>
     <div className={styles.directoryHero}>
-    <header className={styles.hero}><p className={styles.eyebrow}>BLACKOUT-WOW</p><h1>{copy.title}</h1><p>{copy.intro}</p></header>
-    <section className={styles.totals} aria-label={copy.title}>
-      <div><UsersThree size={30} weight="duotone"/><p><strong>{previous ? number(previous.accounts) : "—"}</strong><span>{copy.accounts}</span></p></div>
-      <div><Sword size={30} weight="duotone"/><p><strong>{previous ? number(previous.characters) : "—"}</strong><span>{copy.characters}</span></p></div>
-    </section></div>
-    <LeaderboardLink/>
+      <header className={styles.hero}><p className={styles.eyebrow}>BLACKOUT-WOW</p><h1>{copy.title}</h1><p>{copy.intro}</p></header>
       <form id="armory-search" className={styles.search} onSubmit={submit} ref={form} role="search">
         <div>
           <label className={styles.inputWrap} htmlFor="armory-name">
@@ -204,20 +199,31 @@ export function ArmoryDirectory() {
         </div>
         <p id="armory-search-hint" role="status" className={invalid || invalidQuery ? styles.invalid : styles.note}>{invalid || invalidQuery ? copy.invalid : copy.searchHint}</p>
       </form>
-    {showSummaryFirst && overview}
-    <section id="armory-results" ref={results} className={styles.directory} aria-busy={refreshing || (editing && !waitingForName)}>
-      {waitingForName || invalidQuery ? null : editing || !data ? <Status error={editing ? undefined : error} retry={retry}/> : <>
-        <div className={styles.sectionHeading}><h2>{search ? copy.result : copy.browse}</h2>{search && <span aria-live="polite">{number(data.matches)}</span>}</div>
-        {!!data.results.length && <div className={styles.listHeading} aria-hidden="true"><span>{copy.name}</span><span>{copy.guild}</span><span>{copy.level}</span><span>{copy.gear}</span></div>}
-        {data.results.length ? <ul className={styles.results}>{data.results.map(character => <li key={`${character.source}:${character.id}`}><Link href={`/armeria/personaje/${character.source}/${character.id}${filter}`} className={styles.characterLink}>
-          <span className={styles.characterMark} style={{ "--class-color": classColors[character.classId] || "#d2b18e" } as CSSProperties}><Shield size={25} weight="duotone"/></span>
-          <CharacterIdentity character={character}/><span className={styles.guild}>{character.guild || "—"}</span><span className={styles.level}><span className="sr-only">{copy.level} </span><strong>{character.level}</strong></span><span className={styles.inspect}>{copy.inspect}<ArrowRight size={19}/></span>
-        </Link></li>)}</ul> : <div className={styles.status}><MagnifyingGlass size={30}/><h3>{copy.empty}</h3><p>{copy.emptyBody}</p></div>}
-        {(data.matches > data.pageSize || data.page > 1) && <nav className={styles.pagination} aria-label={copy.page}><button className={styles.secondary} disabled={data.page <= 1} onClick={() => turnPage(data.page-1)}><ArrowLeft size={17}/>{copy.previous}</button><span>{copy.page} {number(data.page)} / {number(Math.max(1, Math.ceil(data.matches/data.pageSize)))}</span><button className={styles.secondary} disabled={data.page*data.pageSize >= data.matches} onClick={() => turnPage(data.page+1)}>{copy.next}<ArrowRight size={17}/></button></nav>}
-      </>}
-    </section>
-    {data && !editing && (data.snapshot ? <SnapshotStatus snapshot={data.snapshot}/> : <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error} retry={retry} refreshing={refreshing}/>)}
-    {!showSummaryFirst && overview}
+    </div>
+    <div className={styles.realmStrip}>
+      <section className={styles.totals} aria-label={copy.title}>
+        <div><UsersThree size={26} weight="duotone" aria-hidden/><p><strong>{previous ? number(previous.accounts) : "—"}</strong><span>{copy.accounts}</span></p></div>
+        <div><Sword size={26} weight="duotone" aria-hidden/><p><strong>{previous ? number(previous.characters) : "—"}</strong><span>{copy.characters}</span></p></div>
+      </section>
+      <LeaderboardLink/>
+    </div>
+    <div className={styles.directoryLayout} data-browsing={browsing}>
+      <div className={styles.roster}>
+        <section id="armory-results" ref={results} className={styles.directory} aria-busy={refreshing || (editing && !waitingForName)}>
+          {waitingForName || invalidQuery ? null : editing || !data ? <Status error={editing ? undefined : error} retry={retry}/> : <>
+            <div className={styles.sectionHeading}><h2>{search ? copy.result : copy.browse}</h2>{search && <span aria-live="polite">{number(data.matches)}</span>}</div>
+            {!!data.results.length && <div className={styles.listHeading} aria-hidden="true"><span>{copy.name}</span><span>{copy.guild}</span><span>{copy.level}</span><span>{copy.gear}</span></div>}
+            {data.results.length ? <ul className={styles.results}>{data.results.map(character => <li key={`${character.source}:${character.id}`}><Link href={`/armeria/personaje/${character.source}/${character.id}${filter}`} className={styles.characterLink}>
+              <span className={styles.characterMark} style={{ "--class-color": classColors[character.classId] || "#d2b18e" } as CSSProperties}><Shield size={25} weight="duotone"/></span>
+              <CharacterIdentity character={character}/><span className={styles.guild}>{character.guild || "—"}</span><span className={styles.level}><span className="sr-only">{copy.level} </span><strong>{character.level}</strong></span><span className={styles.inspect}>{copy.inspect}<ArrowRight size={19}/></span>
+            </Link></li>)}</ul> : <div className={styles.status}><MagnifyingGlass size={30}/><h3>{copy.empty}</h3><p>{copy.emptyBody}</p></div>}
+            {(data.matches > data.pageSize || data.page > 1) && <nav className={styles.pagination} aria-label={copy.page}><button className={styles.secondary} disabled={data.page <= 1} onClick={() => turnPage(data.page-1)}><ArrowLeft size={17}/>{copy.previous}</button><span>{copy.page} {number(data.page)} / {number(Math.max(1, Math.ceil(data.matches/data.pageSize)))}</span><button className={styles.secondary} disabled={data.page*data.pageSize >= data.matches} onClick={() => turnPage(data.page+1)}>{copy.next}<ArrowRight size={17}/></button></nav>}
+          </>}
+        </section>
+        {data && !editing && (data.snapshot ? <SnapshotStatus snapshot={data.snapshot}/> : <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error} retry={retry} refreshing={refreshing}/>)}
+      </div>
+      {overview}
+    </div>
   </div>;
 }
 
@@ -227,8 +233,17 @@ function Item({ slot, item, transmog }: { slot: number; item?: ArmoryItem; trans
   const label = copy.slots[slot];
   if (!item) return <div className={`${styles.item} ${styles.emptyItem}`}><SlotIcon size={25}/><span><small>{label}</small><span>{copy.emptySlot}</span></span></div>;
   const quality = item.quality !== null && item.quality >= 0 && item.quality <= 7 ? item.quality : 1;
+  const fullName = item.name || `${copy.unknownItem} #${item.entry}`;
+  const prefix = fullName.match(/^Blackout-WoW\s+(?:(Donor)\s+)?(?:[-–]\s*)?(?=\S)/i);
   return <details className={styles.item} data-quality={quality}>
-    <summary><span className={styles.slotIcon}>{item.displayId ? <ItemIcon displayId={item.displayId} size={46}/> : <SlotIcon size={25} weight="duotone" aria-hidden/>}</span><span><small>{label}</small><strong>{item.name || `${copy.unknownItem} #${item.entry}`}</strong></span><CaretDown className={styles.caret} size={16}/></summary>
+    <summary title={fullName}>
+      <span className={styles.slotIcon}>{item.displayId ? <ItemIcon displayId={item.displayId} size={46}/> : <SlotIcon size={25} weight="duotone" aria-hidden/>}</span>
+      <span>
+        <small>{label}{prefix?.[1] && <span className={styles.tier}> · {prefix[1]}</span>}</small>
+        <strong>{prefix && <span className={styles.brand}>{prefix[0]}</span>}{fullName.slice(prefix?.[0].length ?? 0)}</strong>
+      </span>
+      <CaretDown className={styles.caret} size={16}/>
+    </summary>
     <div className={styles.itemBody}>
       {transmog && <div className={styles.transmogDetail}><ItemIcon displayId={transmog.displayId} size={40}/><p><small>{{ es: "Transfigurado a", en: "Transmogrified to", pt: "Transmogrificado para", ru: "Наложенный облик", it: "Aspetto applicato", de: "Vorlage", fr: "Transmogrifié en" }[language]}</small><span>{transmog.name || `${copy.unknownItem} #${transmog.appearanceEntry}`}</span></p></div>}
       <ItemAttributes item={item} language={language}/>

@@ -49,7 +49,7 @@
 }
 
 @media (max-width: 349px) {
-  .site-shell .site-header-actions .site-account[href="/cuenta"] {
+  .site-shell .site-header-actions .site-account:is([href="/cuenta"], [href="/login"]) {
     max-width: 82px;
     min-width: 0;
     padding-inline: 5px;

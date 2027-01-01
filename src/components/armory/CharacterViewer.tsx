@@ -507,21 +507,23 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       {!ready && <div className={styles.state} role="status">{status === "error" ? <WarningCircle size={34}/> : <Shield size={34} weight="duotone"/>}<p>{!appearance ? c.missing : status === "error" ? c.error : c.loading}</p>{appearance && status === "error" && <button onClick={() => setAttempt(n => n+1)}>{c.retry}</button>}{appearance && status === "loading" && <span className={styles.loadingLine}/>}</div>}
       {ready && <p className={styles.hint}><span className={styles.mouseHint}>{c.hint}</span><span className={styles.touchHint}>{{ es: "Arrastra para girar · Ajusta el zoom con + y −", en: "Drag to rotate · Zoom with + and −", pt: "Arraste para girar · Use + e − para o zoom", ru: "Потяни, чтобы повернуть · Масштаб + и −", it: "Trascina per ruotare · Zoom con + e −", de: "Zum Drehen ziehen · Zoom mit + und −", fr: "Fais glisser pour tourner · Zoome avec + et −" }[language]}</span></p>}
     </div>
-    <div className={styles.controls}>
-      <button disabled={!ready} onClick={() => rotate(.3)} title={c.left} aria-label={c.left}><CaretLeft size={18}/></button>
-      <button disabled={!ready} onClick={() => rotate(-.3)} title={c.right} aria-label={c.right}><CaretRight size={18}/></button>
-      <span/>
-      <button disabled={!ready} onClick={() => zoom(.85)} title={c.zoomIn} aria-label={c.zoomIn}><Plus size={18}/></button>
-      <button disabled={!ready} onClick={() => zoom(1.15)} title={c.zoomOut} aria-label={c.zoomOut}><Minus size={18}/></button>
-      <span/>
-      <button disabled={!ready} onClick={toggle} title={paused ? c.play : c.pause} aria-label={paused ? c.play : c.pause} aria-pressed={paused}>{paused ? <Play size={18}/> : <Pause size={18}/>}</button>
-      <button disabled={!ready} onClick={reset} title={c.reset} aria-label={c.reset}><ArrowClockwise size={18}/></button>
-    </div>
-    <div className={styles.options}>
-      {showroom && hasTransmogs && <label className={styles.effectControl}>
-        <input type="checkbox" checked={showTransmog} onChange={event => setShowTransmog(event.target.checked)}/>{a.transmog}
-      </label>}
-      <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais", ru: "Визуальные эффекты", it: "Effetti visivi", de: "Visuelle Effekte", fr: "Effets visuels" }[language]}</label>
+    <div className={styles.toolbar}>
+      <div className={styles.controls}>
+        <button disabled={!ready} onClick={() => rotate(.3)} title={c.left} aria-label={c.left}><CaretLeft size={18}/></button>
+        <button disabled={!ready} onClick={() => rotate(-.3)} title={c.right} aria-label={c.right}><CaretRight size={18}/></button>
+        <span/>
+        <button disabled={!ready} onClick={() => zoom(.85)} title={c.zoomIn} aria-label={c.zoomIn}><Plus size={18}/></button>
+        <button disabled={!ready} onClick={() => zoom(1.15)} title={c.zoomOut} aria-label={c.zoomOut}><Minus size={18}/></button>
+        <span/>
+        <button disabled={!ready} onClick={toggle} title={paused ? c.play : c.pause} aria-label={paused ? c.play : c.pause} aria-pressed={paused}>{paused ? <Play size={18}/> : <Pause size={18}/>}</button>
+        <button disabled={!ready} onClick={reset} title={c.reset} aria-label={c.reset}><ArrowClockwise size={18}/></button>
+      </div>
+      <div className={styles.options}>
+        {showroom && hasTransmogs && <label className={styles.effectControl}>
+          <input type="checkbox" checked={showTransmog} onChange={event => setShowTransmog(event.target.checked)}/>{a.transmog}
+        </label>}
+        <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais", ru: "Визуальные эффекты", it: "Effetti visivi", de: "Visuelle Effekte", fr: "Effets visuels" }[language]}</label>
+      </div>
     </div>
     {coverage === "partial" && <p className={styles.warning} role="status">{c.warning}</p>}
     {ready && alternateTint && <p className={styles.note}>{{

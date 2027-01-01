@@ -9,7 +9,8 @@ const scenes = [
   { route: "/votar", art: "/warcraft/scene-boss-hd-poster.webp", video: "/warcraft/scene-boss-hd.mp4", theme: "voting" },
   { route: "/cuenta/showroom", art: "/warcraft/steel-class-hall.webp", theme: "showroom" },
   { route: "/prueba/tienda-donor", art: "/warcraft/steel-class-hall.webp", theme: "showroom" },
-  { route: "/armeria", art: "/warcraft/steel-class-hall.webp", theme: "armory" },
+  { route: "/armeria/clasificaciones", art: "/warcraft/steel-class-hall.webp", theme: "rankings" },
+  { route: "/armeria", art: "/warcraft/blackout-gates-poster.webp", theme: "armory" },
   { route: "/servidor", art: "/warcraft/illidan-poster.webp", video: "/warcraft/illidan.mp4", theme: "server" },
   { route: "/como-conectarme", art: "/warcraft/scene-connect-fixed-poster.webp", video: "/warcraft/scene-connect-fixed.mp4", theme: "connect" },
   { route: "/terminos-y-condiciones", art: "/warcraft/scene-rules-human-poster.webp", video: "/warcraft/scene-rules-human.mp4", theme: "rules" },
@@ -22,6 +23,10 @@ const scenes = [
 ] as const;
 
 export function PortalBackdrop({ path }: { path: string }) {
+  // The gates are already inside the character viewer on profile pages.
+  if (path.startsWith("/armeria/personaje/")) {
+    return <div className={`${styles.backdrop} ${styles.portrait}`} aria-hidden="true" data-scene="armory"/>;
+  }
   const scene = scenes.find(item => path.startsWith(item.route)) ?? scenes.find(item => item.theme === "rules")!;
   return <div className={`${styles.backdrop} ${styles[scene.theme]}`} aria-hidden="true" data-scene={scene.theme}>
     <div key={scene.theme} className={styles.art}>

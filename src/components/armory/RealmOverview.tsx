@@ -19,6 +19,7 @@ const labels = {
 };
 
 export function RealmOverview({ demographics, language }: { demographics: RealmDemographics; language: import("@/i18n/settings").AppLanguage }) {
+  const [expanded, setExpanded] = useState(false);
   const [realm, setRealm] = useState<RealmStatusPayload | null | undefined>();
   useEffect(() => startArmoryPolling<RealmStatusPayload>(async signal => {
     const response = await fetch("/api/realm-status", { signal, cache: "no-store" });
@@ -35,31 +36,41 @@ export function RealmOverview({ demographics, language }: { demographics: RealmD
     ...(population.factions.unknown ? [{ key: "unknown", label: copy.unknown, count: population.factions.unknown, color: "#c5b794", Icon: Crown }] : []),
   ];
   const online = realm?.realmStatus === "ONLINE";
-  return <section className={styles.overview} aria-labelledby="realm-overview-title">
+  return <section className={styles.overview} aria-labelledby="realm-overview-title" data-expanded={expanded}>
     <header className={styles.heading}>
-      <div><p className={styles.eyebrow}>BLACKOUT-WOW</p><h2 id="realm-overview-title">{copy.title}</h2><p>{copy.subtitle}</p></div>
+      <div>
+        <h2 id="realm-overview-title">
+          <span>{copy.title}</span>
+          <button type="button" aria-expanded={expanded} aria-controls="realm-population" onClick={()=>setExpanded(value=>!value)}>
+            {copy.title}<CaretDown size={16} aria-hidden/>
+          </button>
+        </h2>
+        <p>{copy.subtitle}</p>
+      </div>
       <div className={styles.server} data-status={realm?.realmStatus || "unknown"}>
         <span className={styles.status}><i aria-hidden="true"/>{realm === undefined ? copy.loading : realm === null ? copy.unavailable : online ? copy.online : copy.offline}</span>
         {realm?.checkedAt && <time dateTime={realm.checkedAt}>{copy.checked} · {new Date(realm.checkedAt).toLocaleTimeString(language, {hour: "2-digit", minute: "2-digit"})}</time>}
       </div>
     </header>
-    <div className={styles.censusSummary}><p>{copy.census} <strong>{number(population.total)} {copy.characters}</strong></p></div>
-    <div className={styles.factions}>
-      {factions.map(({key, label, count, color, Icon}) => <article key={key} style={{"--faction": color} as CSSProperties} data-faction={key}>
-        <Icon size={34} weight="duotone" aria-hidden="true"/><div><h3>{label}</h3><p><strong>{number(count)}</strong> <span>{copy.characters}</span></p></div><b>{percentage(count)}</b>
-        <span className={styles.factionTrack} aria-hidden="true"><i style={{width: `${percent(count)}%`}}/></span>
-      </article>)}
-    </div>
-    <details className={styles.details}>
-      <summary><ChartBar size={20}/><span>{copy.details}</span><CaretDown size={18}/></summary>
-      <div className={styles.distributions}>
-        {(["races", "classes"] as const).map(kind => <section key={kind} aria-label={copy[kind]}><h3><UsersThree size={19}/>{copy[kind]}<span>{number(population.total)} {copy.characters}</span></h3>
-          {population[kind].length ? <ul>{population[kind].map(row => <li key={row.id} style={{"--bar": kind === "classes" ? classColors[row.id] || "#d8b484" : [1,3,4,7,11].includes(row.id) ? "#79b9f4" : [2,5,6,8,10].includes(row.id) ? "#f18e87" : "#c5b794"} as CSSProperties}>
-            <div><span>{names[kind][row.id] || `${kind === "classes" ? names.characterClass : names.race} #${row.id}`}</span><strong>{number(row.count)}</strong><small>{percentage(row.count)}</small></div>
-            <span className={styles.bar} aria-hidden="true"><i style={{width: `${percent(row.count)}%`}}/></span>
-          </li>)}</ul> : <p className={styles.note}>{copy.empty}</p>}
-        </section>)}
+    <div id="realm-population" className={styles.population}>
+      <div className={styles.censusSummary}><p>{copy.census} <strong>{number(population.total)} {copy.characters}</strong></p></div>
+      <div className={styles.factions}>
+        {factions.map(({key, label, count, color, Icon}) => <article key={key} style={{"--faction": color} as CSSProperties} data-faction={key}>
+          <Icon size={34} weight="duotone" aria-hidden="true"/><div><h3>{label}</h3><p><strong>{number(count)}</strong> <span>{copy.characters}</span></p></div><b>{percentage(count)}</b>
+          <span className={styles.factionTrack} aria-hidden="true"><i style={{width: `${percent(count)}%`}}/></span>
+        </article>)}
       </div>
-    </details>
+      <details className={styles.details}>
+        <summary><ChartBar size={20}/><span>{copy.details}</span><CaretDown size={18}/></summary>
+        <div className={styles.distributions}>
+          {(["races", "classes"] as const).map(kind => <section key={kind} aria-label={copy[kind]}><h3><UsersThree size={19}/>{copy[kind]}<span>{number(population.total)} {copy.characters}</span></h3>
+            {population[kind].length ? <ul>{population[kind].map(row => <li key={row.id} style={{"--bar": kind === "classes" ? classColors[row.id] || "#d8b484" : [1,3,4,7,11].includes(row.id) ? "#79b9f4" : [2,5,6,8,10].includes(row.id) ? "#f18e87" : "#c5b794"} as CSSProperties}>
+              <div><span>{names[kind][row.id] || `${kind === "classes" ? names.characterClass : names.race} #${row.id}`}</span><strong>{number(row.count)}</strong><small>{percentage(row.count)}</small></div>
+              <span className={styles.bar} aria-hidden="true"><i style={{width: `${percent(row.count)}%`}}/></span>
+            </li>)}</ul> : <p className={styles.note}>{copy.empty}</p>}
+          </section>)}
+        </div>
+      </details>
+    </div>
   </section>;
 }

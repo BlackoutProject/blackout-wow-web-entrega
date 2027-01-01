@@ -29,14 +29,10 @@
 .showroom .mouseHint {display:none}
 .showroom .touchHint {display:inline}
 
-/* Keep the portrait, controls and notes inside the same dark frame. */
+/* Use a single frame for the outfit and the controls below it. */
 .viewer.profile {
-  isolation:isolate; border-color:#9c794d94; border-radius:6px; background-color:#12151a;
-  background-image:
-    radial-gradient(ellipse 96% 28% at 50% 0%, #95704430, transparent 80%),
-    linear-gradient(#191b20f5, #101923f0 74%, #14181efc),
-    url("/warcraft/native/stone.png");
-  background-size:100% 100%;background-repeat:no-repeat;
+  isolation:isolate; border-color:#a17b51ad; border-radius:6px;
+  background:linear-gradient(#2c1919,#1c1416 40%,#181619 82%);
   box-shadow:inset 0 0 0 3px #100f10a6,inset 0 1px 0 4px #91714042,0 12px 35px #02030447;
 }
 .profile::before,.profile::after {
@@ -46,10 +42,16 @@
 .profile::after {left:auto;transform:scaleX(-1)}
 .profile {container-type:inline-size}
 .profile header {padding:15px 20px 0}
+.profile .portraitHeading {
+  position:relative;z-index:1;
+  background:linear-gradient(90deg,transparent,#71261e59,transparent);
+  border-bottom:1px solid #d5ab6747;
+  padding:0 12px 10px;
+}
 @container (min-width:630px){
   .profile .portraitHeading {
     display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-    padding:14px 14px 0;gap:12px 20px;
+    padding:12px 14px;gap:8px 18px;
   }
   .profile .portraitHeading header {padding:0}
   .profile .portraitHeading header::after {display:none}
@@ -57,12 +59,10 @@
 }
 .profile header h2 {
   margin:0;color:#fae3c2;line-height:1.26;text-wrap:balance;
-  font-size:clamp(18px,1.58vw,24px);text-shadow:0 2px 6px #000b;
+  font-size:clamp(17px,1.42vw,21px);text-shadow:0 2px 6px #000b;
 }
 .profile header::after {
-  content:"";display:block;width:76%;height:6px;margin:9px auto 0;
-  background:url("/warcraft/native/metal-top-trim.png") center/100% 100% no-repeat;
-  mask-image:linear-gradient(90deg,transparent,#000 30% 70%,transparent);
+  display:none;
 }
 .viewer .stage {margin-bottom:0}
 .showroom .stage {
@@ -91,30 +91,39 @@
   text-shadow:0 1px 5px black,0 1px 3px black;
 }
 :is(.profile,.showroom,.spotlight) .floor {bottom:var(--floor-lift,0%);height:20%;left:10%;width:80%}
-/* Place the hall's stone floor under the fitted model, including on narrow screens. */
+/* Keep the standards to either side, with the ground following the camera fit. */
 .profile .stage {
   overflow:hidden;
-  background:#101923;
+  background:radial-gradient(ellipse at 50% 60%,#873625,#3b1a19 61%,#1e1215);
 }
 .profile .stage::before {
-  content:"";position:absolute;inset:0 0 calc(-29% + clamp(0%,var(--floor-lift,0%),17%) * 1.65);
+  content:"";position:absolute;inset:0;
   z-index:-1;pointer-events:none;
   background:
-    radial-gradient(ellipse at 50% 37%,#7d9cb021 4%,#0a101934 50%,#06090ec4 85%),
-    url("/warcraft/steel-class-hall.webp") 61% 82% / cover no-repeat;
+    radial-gradient(ellipse 34% 72% at 50% 45%,#221014a8,#3714174d 62%,transparent),
+    linear-gradient(#16090e96,#620b0e1c 42%,#5f100e22 64%,#190e10a8 95%),
+    url("/warcraft/blackout-gates-poster.webp") center 52% / 100% 100% no-repeat;
 }
 .profile .stage::after {
   content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(#191c21,#11182130 18%,#0a111c30 78%,#121a2499 95%,#121922);
+  background:linear-gradient(#241416a8,transparent 16% 74%,#1e10133b 84%,#191619 100%),
+             radial-gradient(ellipse 80% 75% at 50% 50%,transparent 44%,#12090bbd 94%);
+}
+@container (max-width:510px) {
+  .profile .stage::before {
+    inset:6% 0 4%;
+    mask-image:linear-gradient(transparent,#000 18% 82%,transparent);
+  }
 }
 .profile .stage .floor {
-  left:26%;width:48%;height:8%;bottom:calc(6% + var(--floor-lift,0%));
-  background:radial-gradient(ellipse,#020306d9 0%,#0008 33%,transparent 72%);
+  left:10%;width:80%;height:16%;bottom:calc(2% + var(--floor-lift,0%));
+  background:radial-gradient(ellipse,#060304ed 5%,#0c0305b8 24%,transparent 53%),
+             radial-gradient(ellipse,#ad583155 25%,#d292522e 52%,#ffa15159 53%,transparent 54%,transparent 60%,#eeab6340 61%,transparent 62%);
 }
 .profile .stage .canvas canvas {touch-action:pan-y pinch-zoom!important;cursor:grab}
 .profile .stage .canvas canvas:active {cursor:grabbing}
 .profile .stage .hint {
-  background:linear-gradient(transparent,#101821e6);
+  background:linear-gradient(transparent,#191619);
   margin:0;font-size:12px!important;letter-spacing:0;line-height:1.35;
 }
 :is(.profile,.showroom,.spotlight) .appearanceSwitch {margin-top:12px;background:#12161cef;border-color:#967447b8}
@@ -125,14 +134,23 @@
 :is(.profile,.showroom,.spotlight) .controls button:hover:not(:disabled) {background:#463324;border-color:#d6aa6d}
 :is(.profile,.showroom,.spotlight) .state {background:#11151b8c}
 :is(.profile,.showroom,.spotlight) .effectControl {background:transparent;color:#e2d7c6}
-.profile .note {padding:10px 18px 15px;color:#c9c7c3}
+.profile .note,.profile .warning {padding:6px 16px;line-height:1.55;border:none}
+.profile .note {color:#d2c8bc}
+.profile p:last-child:not(.hint) {padding-bottom:14px}
+.profile .controls,.profile .options {padding:4px 6px}
+.profile .toolbar {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;padding:5px 0;border-bottom:1px solid #c1916033;margin-bottom:5px}
+.profile .toolbar .controls button {background:#271f20;border-color:#bc8b5566}
+.profile .toolbar .controls button:hover:not(:disabled) {background:#54251d;border-color:#dba66d}
+.profile .toolbar .options label {color:#ebd5b9}
+.profile .toolbar .options input {accent-color:#b6482a}
+.showroom .toolbar,.spotlight .toolbar {display:contents}
 .profile :is(.note,.warning,.appearanceSwitch button,.hint) {font-size:13px!important}
 .showroom .stage .hint {bottom:0;padding:4px 8px}
 @media(min-width:1001px) and (max-width:1449px) {
-  .profile .stage {height:clamp(440px,54svh,570px)}
+  .profile .stage {height:clamp(390px,52svh,550px)}
 }
 @media(min-width:1450px) {
-  .profile .stage {height:clamp(570px,39vw,670px)}
+  .profile .stage {height:clamp(430px,54svh,620px)}
 }
 @media(max-width:420px) {
   .viewer .stage .hint {font-size:12px!important;letter-spacing:0;line-height:1.25}
@@ -162,5 +180,7 @@
 @media(max-width:650px){
   .profile .stage {height:clamp(308px,min(100vw,42svh),450px)}
   .showroom .stage::before {min-height:65%}
-  .viewer.profile .controls {padding-top:6px}
+  .viewer.profile .controls {width:min(100%,324px)}
+  .profile .toolbar {gap:0}
+  .profile .options {padding-block:0}
 }
