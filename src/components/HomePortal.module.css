@@ -1,45 +1,106 @@
-.portal { position:relative; background:linear-gradient(115deg,#161e29de,#161d25 310px),var(--bo-texture); border-bottom:1px solid #d5b98635; }
-.portal:before { content:""; position:absolute; inset:auto 0 -1px; height:1px; opacity:.65; background:var(--bo-rule); pointer-events:none; }
-.portal>div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding-block:8px; }
-.link { display:flex; align-items:center; column-gap:16px; padding:16px clamp(16px,1.4vw,28px); min-height:92px; color:#dfd7c9; min-width:0; }
-.link+.link { border-left:1px solid #b8a98b40; }
-.icon { flex-shrink:0; box-sizing:content-box; padding:10px; border:1px solid #bf9d664a; border-radius:50%; background:radial-gradient(ellipse at 35% 12%,#f0c77b18,#0f141b80); color:#eec485; filter:drop-shadow(0 2px 6px #f0983045); transition:transform .3s ease; }
-.link>span { flex:1; min-width:0; overflow-wrap:anywhere; text-wrap:pretty; }
-.link strong { display:block; font:600 17px/1.4 var(--font-geist-sans),sans-serif; color:#f3e5cd; }
-.link small { display:block; margin-top:4px; font-size:14px; line-height:1.5; color:#bac3ce; }
-.arrow { flex-shrink:0; color:#a7987f; transition:transform .2s,color .2s; }
-.link:is(:hover,:focus-visible) { background:radial-gradient(ellipse at 30% 0%,#e0ad5526,transparent 82%); }
-.link:is(:hover,:focus-visible) :is(.arrow,strong) { color:#ffda99; }
-.link:active { background-color:#d09d5820; }
+.portal {
+  position:relative;
+  border-bottom:1px solid #97714473;
+  background:
+    url("/warcraft/native/metal-top-trim.png") center bottom / auto 6px repeat-x,
+    linear-gradient(#0d0b0aed,#171519eb),
+    url("/warcraft/native/parchment.webp") center / cover no-repeat #141111;
+}
+.portal>div {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(12px,1.3vw,24px);
+  padding-block:clamp(16px,1.8vw,28px);
+}
+.link {
+  --blackout-cursor:pointer;
+  --edge:#99744a;
+  position:relative;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:clamp(12px,1vw,20px);
+  min-height:104px;
+  padding:13px clamp(16px,1.35vw,26px) 13px clamp(12px,1vw,20px);
+  background:
+    linear-gradient(100deg,#19120f69,#180f0dd4 33%,#171212e8 80%,#331a0c9e),
+    var(--bo-stone) center 44% / cover no-repeat #211916;
+  border:1px solid var(--edge);
+  border-radius:3px;
+  box-shadow:inset 0 0 0 3px #100c0bdb,inset 0 0 0 4px #ddb77866,inset 0 0 22px 4px #100807d9,0 3px 8px #0008;
+  text-shadow:0 2px 3px #100707;
+  transition:border-color .18s,box-shadow .18s;
+}
+.link::before,.link::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  width:24px;height:24px;
+  background:url("/warcraft/native/iron-corner.webp") left top / 172% no-repeat;
+  filter:sepia(.75) brightness(1.7) drop-shadow(0 1px 1px #000);
+}
+.link::before {left:-2px;top:-2px}
+.link::after {right:-2px;bottom:-2px;transform:rotate(180deg)}
+.link:nth-child(2) {background-position:center,center 78%}
+.link:nth-child(3) {background-position:center,center 12%}
+.icon {
+  width:clamp(62px,5vw,82px);aspect-ratio:1;
+  background-image:url("/warcraft/quick-links.webp");
+  background-size:200% 200%;
+  background-repeat:no-repeat;
+  filter:drop-shadow(0 3px 4px #0e0809ba);
+}
+.vote {background-position:0 0}
+.downloads {background-position:100% 0}
+.commands {background-position:0 100%}
+.account {background-position:100% 100%}
+.copy {min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
+.link strong {
+  display:block;
+  font:700 clamp(17px,1.38vw,21px)/1.25 var(--font-cinzel),Georgia,serif;
+  color:#ffdd97;
+  text-wrap:balance;
+}
+.link small {
+  display:block;
+  margin-top:5px;
+  font:400 clamp(14px,1vw,15px)/1.42 var(--font-geist-sans),sans-serif;
+  color:#efe5d6;
+}
+.arrow {color:#dcad6d}
+.link:is(:hover,:focus-visible) {
+  border-color:#ffd185;
+  box-shadow:inset 0 0 0 3px #170e0a99,inset 0 0 0 4px #edba7166,
+             inset 0 0 40px #d779282b,0 3px 14px #0007;
+}
+.link:is(:hover,:focus-visible) :is(.arrow,strong) {color:#fff1ce}
+.link:focus-visible {outline:2px solid #fbd48b;outline-offset:3px}
+.link:active {box-shadow:inset 0 3px 15px #110904dd}
 @media(prefers-reduced-motion:no-preference) {
- .link:is(:hover,:focus-visible) .icon { transform:translateY(-2px); }
- .link:is(:hover,:focus-visible) .arrow { transform:translateX(3px); }
+  .icon,.arrow {transition:transform .2s ease}
+  .link:is(:hover,:focus-visible) .icon {transform:scale(1.055)}
+  .link:is(:hover,:focus-visible) .arrow {transform:translateX(3px)}
 }
-.link:focus-visible { outline:2px solid #e6bf80; outline-offset:-4px; }
-/* Keep titles aligned when one translation needs a second line. */
-@media(min-width:761px) {
-  @supports (grid-template-rows:subgrid) {
-    .link { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-row:span 2; grid-template-rows:subgrid; }
-    .link>span { display:contents; }
-    .link strong { grid-area:1/2; align-self:end; }
-    .link small { grid-area:2/2; align-self:start; }
-    .icon { grid-area:1/1/3/2; }
-    .arrow { grid-area:1/3/3/4; }
-  }
-}
-@media(min-width:761px) and (max-width:1300px) {
-  .link {padding-inline:14px;column-gap:12px}
-  .link strong {font-size:16px}
+@media(min-width:761px) and (max-width:1100px) {
+  .portal>div {width:95%;gap:10px}
+  .link {grid-template-columns:auto minmax(0,1fr);gap:8px;padding:12px}
+  .arrow {display:none}
+  .icon {width:clamp(46px,5.6vw,62px)}
+  .link strong {font-size:clamp(15px,1.65vw,17px)}
   .link small {font-size:13px}
 }
-@media(min-width:761px) and (max-width:1024px) {
-  .portal>div { width:94%; }
-  .link { column-gap:10px; padding:13px 10px; }
-  .link strong { font-size:15px; }
-  .icon { width:22px; height:22px; padding:8px; }
-  .arrow { display:none; }
-  @supports (grid-template-rows:subgrid) { .link { grid-template-columns:auto minmax(0,1fr); } }
+@media(max-width:760px) {
+  .portal>div {grid-template-columns:minmax(0,1fr);gap:10px;width:92%}
+  .link {gap:12px;min-height:84px;padding:10px 15px 10px 11px}
+  .icon {width:56px}
+  .link small {margin-top:3px}
 }
-@media(max-width:760px) { .portal>div { grid-template-columns:1fr; }.link{min-height:76px;padding:12px 4px}.link+.link{border-left:0;border-top:1px solid #b8a98b40} }
-@media(max-width:520px) { .portal>div{width:100%;padding:0 5%}.link{gap:14px}.link strong{font-size:15px}.link small{font-size:13px}.icon{width:23px;height:23px;padding:8px} }
-@media(prefers-reduced-motion:reduce) { .link,.arrow,.icon{transition:none}.link:hover .icon{transform:none} }
+@media(max-width:359px) {
+  .link {gap:8px;padding-inline:11px}
+  .icon {width:46px}
+  .link strong {font-size:15px}
+  .link small {font-size:13px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .link {transition:none}
+}

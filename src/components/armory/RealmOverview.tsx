@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { CaretDown, ChartBar, Crown, Shield, Sword, UsersThree } from "@phosphor-icons/react";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
-import type { RealmDemographics } from "@/lib/armory/types";
+import type { ArmoryListing } from "@/lib/armory/types";
 import type { RealmStatusPayload } from "@/lib/realm-public";
 import { ClassIcon } from "./ClassIcon";
 import styles from "./RealmOverview.module.css";
@@ -19,7 +19,7 @@ const labels = {
   fr: { title: "Le royaume en chiffres", alliance: "Alliance", horde: "Horde", unknown: "Autres races", characters: "personnages", online: "En ligne", offline: "Hors ligne", unavailable: "État indisponible", loading: "Vérification du royaume…", details: "Explorer les races et les classes", races: "Races", classes: "Classes", empty: "Aucun personnage dans ce groupe pour le moment.", checked: "État vérifié" },
 };
 
-export function RealmOverview({ demographics, language }: { demographics: RealmDemographics; language: import("@/i18n/settings").AppLanguage }) {
+export function RealmOverview({ listing, language }: { listing: Pick<ArmoryListing, "accounts" | "characters" | "demographics">; language: import("@/i18n/settings").AppLanguage }) {
   const [expanded, setExpanded] = useState(false);
   const [realm, setRealm] = useState<RealmStatusPayload | null | undefined>();
   useEffect(() => startArmoryPolling<RealmStatusPayload>(async signal => {
@@ -27,31 +27,34 @@ export function RealmOverview({ demographics, language }: { demographics: RealmD
     if (!response.ok) throw new Error("unavailable");
     return response.json();
   }, result => setRealm(result.ok ? result.data : null)), []);
-  const copy = labels[language], names = armoryCopy[language], population = demographics.community;
+  const copy = labels[language], names = armoryCopy[language], population = listing.demographics?.community;
   const number = (value: number) => value.toLocaleString(language);
-  const percent = (value: number) => population.total ? value / population.total * 100 : 0;
+  const percent = (value: number) => population?.total ? value / population.total * 100 : 0;
   const percentage = (value: number) => `${percent(value).toLocaleString(language, { maximumFractionDigits: 1 })}%`;
-  const factions = [
+  const factions = population ? [
     { key: "alliance", label: copy.alliance, count: population.factions.alliance, color: "#79b9f4", Icon: Shield },
     { key: "horde", label: copy.horde, count: population.factions.horde, color: "#f18e87", Icon: Sword },
     ...(population.factions.unknown ? [{ key: "unknown", label: copy.unknown, count: population.factions.unknown, color: "#c5b794", Icon: Crown }] : []),
-  ];
+  ] : [];
   const online = realm?.realmStatus === "ONLINE";
   return <section className={styles.overview} aria-labelledby="realm-overview-title" data-expanded={expanded}>
     <header className={styles.heading}>
-      <div>
-        <h2 id="realm-overview-title">
-          <span>{copy.title}</span>
-          <button type="button" aria-expanded={expanded} aria-controls="realm-population" onClick={()=>setExpanded(value=>!value)}>
-            {copy.title}<CaretDown size={16} aria-hidden/>
-          </button>
-        </h2>
-      </div>
+      <h2 id="realm-overview-title">
+        <span>{copy.title}</span>
+        {population && <button type="button" aria-expanded={expanded} aria-controls="realm-population" onClick={()=>setExpanded(value=>!value)}>
+          {copy.title}<CaretDown size={16} aria-hidden/>
+        </button>}
+      </h2>
       <div className={styles.server} data-status={realm?.realmStatus || "unknown"}>
+        <span>Blackout Fun Server</span>
         <span className={styles.status} title={realm?.checkedAt ? `${copy.checked} · ${new Date(realm.checkedAt).toLocaleTimeString(language, {hour: "2-digit", minute: "2-digit"})}` : undefined}><i aria-hidden="true"/>{realm === undefined ? copy.loading : realm === null ? copy.unavailable : online ? copy.online : copy.offline}</span>
       </div>
     </header>
-    <div id="realm-population" className={styles.population}>
+    <dl className={styles.totals}>
+      <div><dt>{names.accounts}</dt><dd>{number(listing.accounts)}</dd></div>
+      <div><dt>{names.characters}</dt><dd>{number(listing.characters)}</dd></div>
+    </dl>
+    {population && <div id="realm-population" className={styles.population}>
       <div className={styles.factions}>
         {factions.map(({key, label, count, color, Icon}) => <article key={key} style={{"--faction": color} as CSSProperties} data-faction={key}>
           <Icon size={34} weight="duotone" aria-hidden="true"/><div><h3>{label}</h3><p><strong>{number(count)}</strong> <span>{copy.characters}</span></p></div><b>{percentage(count)}</b>
@@ -69,6 +72,6 @@ export function RealmOverview({ demographics, language }: { demographics: RealmD
           </section>)}
         </div>
       </details>
-    </div>
+    </div>}
   </section>;
 }

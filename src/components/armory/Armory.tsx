@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, UsersThree, WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, WarningCircle, X } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { armoryCopy, classColors, refreshCopy, itemStatLabel } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
@@ -177,7 +177,6 @@ export function ArmoryDirectory() {
   const invalidQuery = !editing && error === "invalid_request";
   const browsing = !search && !editing && page === "1";
   const waitingForName = editing && (invalid || normalizeArmoryName(draft).length < 2);
-  const overview = previous?.demographics && <RealmOverview demographics={previous.demographics} language={language}/>;
   return <div className={`${styles.page} ${styles.directoryPage}`}>
     <div className={styles.directoryHero}>
       <header className={styles.hero}><p className={styles.eyebrow}>BLACKOUT-WOW</p><h1>{copy.title}</h1><p>{copy.intro}</p></header>
@@ -200,12 +199,6 @@ export function ArmoryDirectory() {
         </div>
         <p id="armory-search-hint" role="status" className={invalid || invalidQuery ? styles.invalid : styles.note}>{invalid || invalidQuery ? copy.invalid : copy.searchHint}</p>
       </form>
-    </div>
-    <div className={styles.realmStrip}>
-      <section className={styles.totals} aria-label={copy.title}>
-        <div><UsersThree size={26} weight="duotone" aria-hidden/><p><strong>{previous ? number(previous.accounts) : "—"}</strong><span>{copy.accounts}</span></p></div>
-        <div><Sword size={26} weight="duotone" aria-hidden/><p><strong>{previous ? number(previous.characters) : "—"}</strong><span>{copy.characters}</span></p></div>
-      </section>
       <LeaderboardLink/>
     </div>
     <div className={styles.directoryLayout} data-browsing={browsing}>
@@ -223,7 +216,7 @@ export function ArmoryDirectory() {
         </section>
         {data && !editing && (data.snapshot ? <SnapshotStatus snapshot={data.snapshot}/> : <RefreshStatus fetchedAt={data.fetchedAt} stale={!!error} retry={retry} refreshing={refreshing}/>)}
       </div>
-      {overview}
+      {previous && <RealmOverview listing={previous} language={language}/>}
     </div>
   </div>;
 }
