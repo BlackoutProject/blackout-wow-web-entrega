@@ -1,7 +1,10 @@
 .portal {
   position:relative;
   border-bottom:1px solid #97714473;
-  background:radial-gradient(ellipse at 50% 0%,#30211ed9,transparent 72%),linear-gradient(180deg,#100e0f,#19191c);
+  background:
+    url("/warcraft/native/metal-top-trim.png") center bottom / auto 6px repeat-x,
+    linear-gradient(#0d0b0aed,#171519eb),
+    url("/warcraft/native/parchment.webp") center / cover no-repeat #141111;
 }
 .portal>div {
   display:grid;
@@ -11,7 +14,7 @@
 }
 .link {
   --blackout-cursor:pointer;
-  --edge:#9c7248;
+  --edge:#99744a;
   position:relative;
   display:grid;
   grid-template-columns:auto minmax(0,1fr) auto;
@@ -20,12 +23,11 @@
   min-height:104px;
   padding:13px clamp(16px,1.35vw,26px) 13px clamp(12px,1vw,20px);
   background:
-    radial-gradient(ellipse 52% 145% at 8% 18%,#ab602c42,transparent),
-    linear-gradient(110deg,#352420e8,#241d1dee 55%,#19181afb),
-    var(--bo-stone) center / cover no-repeat #191e25;
+    linear-gradient(100deg,#19120f69,#180f0dd4 33%,#171212e8 80%,#331a0c9e),
+    var(--bo-stone) center 44% / cover no-repeat #211916;
   border:1px solid var(--edge);
-  border-radius:5px;
-  box-shadow:inset 0 0 0 3px #110c0c99,inset 0 0 0 4px #bd864532,0 4px 10px #0005;
+  border-radius:3px;
+  box-shadow:inset 0 0 0 3px #100c0bdb,inset 0 0 0 4px #ddb77866,inset 0 0 22px 4px #100807d9,0 3px 8px #0008;
   text-shadow:0 2px 3px #100707;
   transition:border-color .18s,box-shadow .18s;
 }
@@ -33,11 +35,14 @@
   content:"";
   position:absolute;
   pointer-events:none;
-  width:18px;height:18px;
-  background:linear-gradient(135deg,#edbe7b 0%,#b07a3f 23%,transparent 24%);
+  width:24px;height:24px;
+  background:url("/warcraft/native/iron-corner.webp") left top / 172% no-repeat;
+  filter:sepia(.75) brightness(1.7) drop-shadow(0 1px 1px #000);
 }
-.link::before {left:3px;top:3px}
-.link::after {right:3px;bottom:3px;transform:rotate(180deg)}
+.link::before {left:-2px;top:-2px}
+.link::after {right:-2px;bottom:-2px;transform:rotate(180deg)}
+.link:nth-child(2) {background-position:center,center 78%}
+.link:nth-child(3) {background-position:center,center 12%}
 .icon {
   width:clamp(62px,5vw,82px);aspect-ratio:1;
   background-image:url("/warcraft/quick-links.webp");
@@ -52,15 +57,15 @@
 .copy {min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
 .link strong {
   display:block;
-  font:650 clamp(16px,1.3vw,20px)/1.28 var(--font-geist-sans),sans-serif;
-  color:#ffe0a6;
+  font:700 clamp(17px,1.38vw,21px)/1.25 var(--font-cinzel),Georgia,serif;
+  color:#ffdd97;
+  text-wrap:balance;
 }
 .link small {
   display:block;
   margin-top:5px;
-  font-size:clamp(13px,1vw,15px);
-  line-height:1.45;
-  color:#e0d7ca;
+  font:400 clamp(14px,1vw,15px)/1.42 var(--font-geist-sans),sans-serif;
+  color:#efe5d6;
 }
 .arrow {color:#dcad6d}
 .link:is(:hover,:focus-visible) {
@@ -81,7 +86,8 @@
   .link {grid-template-columns:auto minmax(0,1fr);gap:8px;padding:12px}
   .arrow {display:none}
   .icon {width:clamp(46px,5.6vw,62px)}
-  .link strong {font-size:15px}
+  .link strong {font-size:clamp(15px,1.65vw,17px)}
+  .link small {font-size:13px}
 }
 @media(max-width:760px) {
   .portal>div {grid-template-columns:minmax(0,1fr);gap:10px;width:92%}
@@ -90,9 +96,10 @@
   .link small {margin-top:3px}
 }
 @media(max-width:359px) {
-  .link {gap:8px;padding-inline:9px}
+  .link {gap:8px;padding-inline:11px}
   .icon {width:46px}
   .link strong {font-size:15px}
+  .link small {font-size:13px}
 }
 @media(prefers-reduced-motion:reduce) {
   .link {transition:none}

@@ -7,8 +7,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Cross, Crosshair, Diamond, Eye, Fire, Flame,
-  HandFist, Knife, Leaf, Lightning, MagicWand, MagnifyingGlass, Shield, ShieldStar, Skull, Sword,
+  ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, Eye, Fire,
+  HandFist, MagnifyingGlass, Shield, Sword,
   UsersThree, WarningCircle, X,
 } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
@@ -87,15 +87,16 @@ function Status({ error, retry }: { error?: string; retry: () => void }) {
 }
 export function ArmoryLoading() { return <div className={styles.page}><Status retry={() => {}}/></div>; }
 
-const classIcons: Record<number, typeof Shield> = {
-  1: Sword, 2: ShieldStar, 3: Crosshair, 4: Knife, 5: Cross, 6: Skull, 7: Lightning,
-  8: MagicWand, 9: Flame, 10: HandFist, 11: Leaf, 12: Eye, 13: Fire,
-};
+// 4 × 4 cells in the client's UI-CharacterCreate-Classes texture, in row order.
+const classCells = [1, 8, 4, 11, 3, 7, 5, 9, 2, 6];
+const otherClasses: Record<number, typeof Shield> = { 10: HandFist, 12: Eye, 13: Fire };
 
 function ClassMark({ classId }: { classId: number }) {
-  const Icon = classIcons[classId] || Shield;
+  const cell = classCells.indexOf(classId);
+  const Icon = otherClasses[classId] || Shield;
   return <span aria-hidden="true" className={styles.characterMark} style={{ "--class-color": classColors[classId] || "#d2b18e" } as CSSProperties}>
-    <Icon size={25} weight="duotone"/>
+    {cell < 0 ? <Icon size={25} weight="duotone"/> :
+      <span className={styles.classIcon} style={{backgroundPosition: `${cell % 4 * 100 / 3}% ${Math.floor(cell / 4) * 100 / 3}%`}}/>}
   </span>;
 }
 
@@ -193,7 +194,7 @@ export function ArmoryDirectory() {
   const browsing = !search && !editing && page === "1";
   const waitingForName = editing && (invalid || normalizeArmoryName(draft).length < 2);
   const overview = previous?.demographics && <RealmOverview demographics={previous.demographics} language={language}/>;
-  return <div className={`${styles.page} ${styles.directoryPage}`}>
+  return <div className={`${styles.page} ${styles.directoryPage}`} data-native-pointer="">
     <div className={styles.directoryHero}>
       <header className={styles.hero}><p className={styles.eyebrow}>BLACKOUT-WOW</p><h1>{copy.title}</h1><p>{copy.intro}</p></header>
       <form id="armory-search" className={styles.search} onSubmit={submit} ref={form} role="search">
@@ -291,7 +292,7 @@ export function ArmoryCharacterProfile({ guid, source, filter = "" }: { guid: st
   const { copy, language, number } = useCopy();
   const { data, error, retry, refreshing } = useRemote<ArmoryProfile>(`/api/armory/${source}/${guid}?lang=${language}`);
   useEffect(() => { preparePortrait(); }, [source, guid]);
-  return <div className={`${styles.page} ${styles.profilePage}`}>
+  return <div className={`${styles.page} ${styles.profilePage}`} data-native-pointer="">
     <div className={styles.profileLinks}>
       <Link href={filter ? `/armeria${filter}#armory-search` : "/armeria"} className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>
       <LeaderboardLink/>

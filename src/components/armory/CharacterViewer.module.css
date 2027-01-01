@@ -32,19 +32,20 @@
 /* Use a single frame for the outfit and the controls below it. */
 .viewer.profile {
   isolation:isolate; border-color:#a17b51ad; border-radius:6px;
-  background:linear-gradient(#2c1919,#1c1416 40%,#181619 82%);
+  background:linear-gradient(#271413da,#130f11e3 68%,#1c1514da),var(--arm-parchment) center / cover no-repeat #191313;
   box-shadow:inset 0 0 0 3px #100f10a6,inset 0 1px 0 4px #91714042,0 12px 35px #02030447;
 }
 .profile::before,.profile::after {
-  content:"";position:absolute;inset:7px 7px auto;width:25px;height:25px;
-  pointer-events:none;opacity:.8;background:linear-gradient(135deg,#d2ac70,transparent 65%) top left / 100% 2px no-repeat, linear-gradient(160deg,#d2ac70,transparent 90%) top left / 2px 100% no-repeat,linear-gradient(135deg,#a38453 20%,transparent 21%);
+  content:"";position:absolute;inset:1px 1px auto;width:24px;height:24px;z-index:2;
+  pointer-events:none;background:url("/warcraft/native/iron-corner.webp") left top / 172% no-repeat;
+  filter:sepia(.75) brightness(1.7) drop-shadow(0 1px 1px #000);
 }
 .profile::after {left:auto;transform:scaleX(-1)}
 .profile {container-type:inline-size}
 .profile header {padding:15px 20px 0}
 .profile .portraitHeading {
   position:relative;z-index:1;
-  background:linear-gradient(90deg,transparent,#71261e59,transparent);
+  background:var(--arm-header);
   border-bottom:1px solid #d5ab6747;
   padding:0 12px 10px;
 }
@@ -58,7 +59,7 @@
   .profile .portraitHeading .appearanceSwitch {margin:0}
 }
 .profile header h2 {
-  margin:0;color:#fae3c2;line-height:1.26;text-wrap:balance;
+  margin:0;color:#ffe1a3;font-weight:600;line-height:1.28;text-wrap:balance;
   font-size:clamp(17px,1.42vw,21px);text-shadow:0 2px 6px #000b;
 }
 .profile header::after {
@@ -135,17 +136,20 @@
 .profile .controls,.profile .options {padding:4px 6px}
 .profile .toolbar {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;padding:5px 0;border-bottom:1px solid #c1916033;margin-bottom:5px}
 .profile .toolbar .controls button {
-  background:linear-gradient(#3c2b25,#211a19);border-color:#bb8a55a1;
-  box-shadow:inset 0 1px 0 #ffda9124,0 2px 3px #0a050638;
+  background:var(--arm-bronze);border-color:#bb8a55b8;color:#ffdf98;
+  box-shadow:var(--arm-inset);
 }
+.profile .toolbar .controls svg {width:19px;height:19px}
+.profile .appearanceSwitch button {font-weight:600;text-shadow:0 1px 3px black;min-height:44px}
 .profile .appearanceSwitch {padding:3px;gap:3px;background:#160f10;border-color:#a475475e}
 .profile .appearanceSwitch button[aria-pressed=true] {
-  color:#ffe5b6;background:linear-gradient(#733320,#491e16);border-color:#da9d56;
-  box-shadow:inset 0 1px #ffdb9a27;
+  color:#ffe49e;background:var(--arm-button);border-color:#da9d56;
+  box-shadow:var(--arm-inset);
 }
 .profile .appearanceSwitch button[aria-pressed=false]:hover {background:#49312466}
 .profile .toolbar .controls button[aria-pressed=true] {border-color:#f5bf75;color:#ffdb98}
-.profile .toolbar .controls button:hover:not(:disabled) {background:#54251d;border-color:#dba66d}
+.profile .toolbar .controls button:hover:not(:disabled) {background:var(--arm-bronze);filter:brightness(1.26);border-color:#dba66d}
+.profile .toolbar .controls button:active:not(:disabled) {filter:brightness(.93);box-shadow:inset 0 3px 8px #1a0806}
 .profile .toolbar .options label {color:#ebd5b9}
 .profile .toolbar .options input {accent-color:#b6482a}
 .showroom .toolbar,.spotlight .toolbar {display:contents}
