@@ -34,27 +34,12 @@
   height:clamp(395px,31vw,459px);
   background:radial-gradient(ellipse at 42% 32%,#471916,#241213 68%,#180f11);
 }
-.armory .art {
-  inset:1% auto auto calc(50% + clamp(225px,23vw,351px));
-  height:99%;aspect-ratio:1942/809;
-  transform:translateX(-70%);
-  mask-image:linear-gradient(90deg,transparent,#000 39% 90%,transparent);
-}
-.armory .art > img {object-position:center}
-.armory .shade {
-  background:linear-gradient(90deg,#160f13ad,transparent 71%),
-             linear-gradient(0deg,#191b1f 1%,#191b1fbd 18%,transparent 42%);
-}
 .backdrop.portrait {
   height:650px;
   background:linear-gradient(0deg,#191b1f 3%,transparent 80%),
              radial-gradient(ellipse at 48% 6%,#70261e52,transparent 72%),
              linear-gradient(108deg,#170f12e8,#2d1f1fed 58%,#160f13f5),
              url("/warcraft/native/stone.png") center/cover no-repeat;
-}
-@media(max-width:940px) {
-  .armory .art { left:78%;height:88%;top:3%; }
-  .armory .shade { background:linear-gradient(90deg,#191519f5 4%,#21151ac9 44%,transparent 78%),linear-gradient(0deg,#191b1f 4%,#191b1f91 28%,transparent 56%); }
 }
 .backdrop { inset-block-start:var(--site-bar-height,78px); }
 @media(max-width:760px) {
@@ -67,11 +52,6 @@
  .rules .art :is(img,video) { object-position:84% top; }
  .backdrop .shade { background:linear-gradient(0deg,#191b1f 2%,#191b1fee 31%,#191b1f50 70%,#191b1f22); }
  .backdrop.armory { height:335px; }
- .armory .art { top:3%;left:81%;height:clamp(155px,41vw,280px); }
- .armory .shade {
-   background:linear-gradient(90deg,#1d1317e0 6%,#21121980 50%,transparent 82%),
-              linear-gradient(180deg,transparent 17%,#1d1011c7 41%,#191b1f 95%);
- }
  .register,.login { height:850px; }
  .register .art,.login .art,.recover .art { inset:0; }
  .recover .art { mask-image:none; }

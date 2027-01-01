@@ -131,7 +131,6 @@
 .directoryHero .search .note {font-size:13px;color:#e3d6c6!important;text-shadow:0 1px 4px #000}
 .directoryHero .search .secondary {padding-inline:12px}
 @media(min-width:701px) and (max-width:1170px) {
-  .directoryHero {max-width:min(640px,55vw)}
   .directoryHero .search>div {gap:8px}
   .directoryHero .search .primary {padding-inline:12px}
   .directoryHero .search .secondary {padding-inline:0;width:48px;flex:none}
@@ -143,12 +142,8 @@
 @media(min-width:701px) and (max-width:800px) {
   .directoryHero .search .primary svg {display:none}
 }
-@media(min-width:451px) and (max-width:700px) {
-  .directoryHero .hero>p:last-child {max-width:62vw}
-}
 @media(max-width:450px) {
   .directoryHero .hero h1 {font-size:clamp(29px,9.5vw,41px)}
-  .directoryHero .hero>p:last-child {margin-top:clamp(27px,calc(16vw - 27px),45px)}
 }
 
 /* On narrow screens the character comes first, with the gear heading next to the items. */
@@ -228,6 +223,7 @@
 }
 .directoryPage .listHeading {margin-block:5px 0;color:#dac19b;font-size:12px;letter-spacing:.04em}
 .directoryPage .level strong {font-size:17px}
+.directoryPage .level :global(.sr-only) {user-select:none}
 .directoryPage .pagination>span,.directoryPage .refreshStatus {font-size:13px;color:#d0c7ba}
 .directoryPage .roster .characterLink:focus-visible {outline-offset:-2px}
 .directoryPage .roster .characterLink .classIcon {border-radius:4px}
