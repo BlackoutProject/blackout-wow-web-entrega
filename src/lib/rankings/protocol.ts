@@ -1,3 +1,5 @@
+import { december2026Podium as votePodium } from "../voting/monthly-podium";
+
 export const rankingMetrics = ["creatures", "pvp", "votes", "playtime"] as const;
 export type RankingMetric = typeof rankingMetrics[number];
 export type VoterRosterSource = "live" | `${number}-${number}-${number}`;
@@ -87,13 +89,19 @@ type RankingPrize = ReturnType<typeof prizeCalendar> & {
   winner: RankingEntry | null;
 };
 
-// The prize is based on one completed month. Never infer payment or crown
-// a lifetime leader, a running board, a stale pre-close response or a partial list.
+// Automatic decisions require complete coverage. A manually ratified podium
+// is separate from coverage and does not assert that a payment was made.
 export function rankingPrize(data: MonthlyRanking, now: Date): RankingPrize | null {
   if (data.coverage === "lifetime" || data.month < firstCompetition) return null;
   const plan = prizeCalendar(data.month);
   const closedAt = monthBounds(data.month).end.getTime();
   if (now.getTime() < closedAt) return { ...plan, status: "open", winner: null };
+  if (data.metric === "votes" && data.month === votePodium.month && data.voteBasis === "credits"
+    && data.coverage === "account_clicks" && Date.parse(data.fetchedAt) >= closedAt
+    && votePodium.winners.every(({guid, name, rank, score}, i) => {
+      const row = data.entries[i];
+      return row?.guid === guid && row.name === name && row.rank === rank && row.score === score && !row.minimum;
+    })) return { ...plan, status: "winner", winner: data.entries[0] };
   const gameSource = data.metric === "playtime" ? data.coverage === "account_hours" && data.groupBy === "account"
     : data.coverage === "tracked_activity" || data.coverage === "counter_samples";
   const complete = !data.voteArchivePending && data.state === "ready" && Date.parse(data.fetchedAt) >= closedAt && !data.entries.some(e => e.minimum) &&

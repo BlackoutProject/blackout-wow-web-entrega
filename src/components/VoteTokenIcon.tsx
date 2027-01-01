@@ -132,7 +132,7 @@ export function VoteTokenIcon({ size = 56, language, balance, receipt, children,
   return <>
     <button type="button" ref={trigger}
       className={[styles.trigger, styles.inspect, className].filter(Boolean).join(" ")}
-      aria-label={receipt ? `+${receipt.points} Vote Token · ${receipt.site}` : children ? undefined : c.inspect}
+      aria-label={receipt ? `+${receipt.points} Vote Token${receipt.points === 1 ? "" : "s"} · ${receipt.site}` : children ? undefined : c.inspect}
       aria-describedby={open ? id : undefined}
       onPointerEnter={e => {
         if (e.pointerType === "touch") return;
@@ -160,7 +160,7 @@ export function VoteTokenIcon({ size = 56, language, balance, receipt, children,
         </div>
         <div className={styles.rule} aria-hidden="true"/>
         <p className={styles.earn}>{itemText(mexicanSpanish ? esMX : c.earn)}</p>
-        {receipt ? <div className={styles.detail}><span>{receipt.site}</span><b>+{receipt.points} Vote Token</b></div>
+        {receipt ? <div className={styles.detail}><span>{receipt.site}</span><b>+{receipt.points} Vote Token{receipt.points === 1 ? "" : "s"}</b></div>
           : balance != null && <div className={styles.detail}><span>{voteWalletCopy(language).total}</span>
             <b>{BigInt(balance).toLocaleString(languageTag(language))}<TokenArt size={18}/></b></div>}
       </div>, document.body)}

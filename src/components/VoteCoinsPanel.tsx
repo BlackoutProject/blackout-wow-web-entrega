@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowClockwise, ArrowDownLeft, ArrowUpRight, Clock, ClockCounterClockwise, EnvelopeSimple } from "@phosphor-icons/react";
 import { mailCopy } from "@/lib/voting/token-mail-copy";
 import { VoteTokenIcon } from "./VoteTokenIcon";
+import { podiumLabel, podiumMonth } from "@/lib/voting/monthly-podium";
 import { TokenMail } from "./TokenMail";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
@@ -17,8 +18,13 @@ import { LeaderboardLink } from "./armory/LeaderboardLink";
 
 export function VoteCoinsHistory({ summary, language }: { summary: VoteClickSummary | null; language: string }) {
   const c = voteWalletCopy(language);
-  const rows = summary?.balance === null ? summary.recentHistory : summary?.history;
   const locale = resolveAppLanguage(language);
+  const prize = summary?.prize;
+  const history = summary?.balance === null ? summary.recentHistory : summary?.history;
+  const rows = prize && history ? [...history, {
+    id: "prize-" + prize.month, at: prize.at, points: prize.points,
+    provider: podiumLabel[locale][1] + " · " + podiumMonth(locale, prize.month),
+  }].sort((a,b) => Date.parse(b.at) - Date.parse(a.at)).slice(0,20) : history;
   const date = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : locale, { dateStyle: "medium", timeStyle: "short" });
   const pending = queueCopy[locale].label;
   const deliveries = summary?.mailbox?.recent;
