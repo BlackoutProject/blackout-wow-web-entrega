@@ -1,106 +1,73 @@
 .portal {
   position:relative;
-  border-bottom:1px solid #97714473;
-  background:
-    url("/warcraft/native/metal-top-trim.png") center bottom / auto 6px repeat-x,
-    linear-gradient(#0d0b0aed,#171519eb),
-    url("/warcraft/native/parchment.webp") center / cover no-repeat #141111;
+  background:linear-gradient(112deg,#161c24e0,#141a22 350px),var(--bo-texture);
+  border-bottom:1px solid #8993a236;
 }
 .portal>div {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(12px,1.3vw,24px);
-  padding-block:clamp(16px,1.8vw,28px);
+  gap:14px;
+  padding-block:clamp(16px,1.5vw,24px);
 }
 .link {
-  --blackout-cursor:pointer;
-  --edge:#99744a;
-  position:relative;
   display:grid;
   grid-template-columns:auto minmax(0,1fr) auto;
   align-items:center;
-  gap:clamp(12px,1vw,20px);
-  min-height:104px;
-  padding:13px clamp(16px,1.35vw,26px) 13px clamp(12px,1vw,20px);
-  background:
-    linear-gradient(100deg,#19120f69,#180f0dd4 33%,#171212e8 80%,#331a0c9e),
-    var(--bo-stone) center 44% / cover no-repeat #211916;
-  border:1px solid var(--edge);
-  border-radius:3px;
-  box-shadow:inset 0 0 0 3px #100c0bdb,inset 0 0 0 4px #ddb77866,inset 0 0 22px 4px #100807d9,0 3px 8px #0008;
-  text-shadow:0 2px 3px #100707;
-  transition:border-color .18s,box-shadow .18s;
+  gap:clamp(12px,1.15vw,18px);
+  min-height:84px;
+  padding:15px clamp(16px,1.55vw,24px);
+  color:#fff5e3;
+  background:var(--bo-steel);
+  border:1px solid #8993a2aa;
+  border-radius:5px;
+  box-shadow:var(--bo-inlay);
+  font-family:var(--font-geist-sans),sans-serif;
+  text-decoration:none;
 }
-.link::before,.link::after {
-  content:"";
-  position:absolute;
-  pointer-events:none;
-  width:24px;height:24px;
-  background:url("/warcraft/native/iron-corner.webp") left top / 172% no-repeat;
-  filter:sepia(.75) brightness(1.7) drop-shadow(0 1px 1px #000);
-}
-.link::before {left:-2px;top:-2px}
-.link::after {right:-2px;bottom:-2px;transform:rotate(180deg)}
-.link:nth-child(2) {background-position:center,center 78%}
-.link:nth-child(3) {background-position:center,center 12%}
-.icon {
-  width:clamp(62px,5vw,82px);aspect-ratio:1;
-  background-image:url("/warcraft/quick-links.webp");
-  background-size:200% 200%;
-  background-repeat:no-repeat;
-  filter:drop-shadow(0 3px 4px #0e0809ba);
-}
-.vote {background-position:0 0}
-.downloads {background-position:100% 0}
-.commands {background-position:0 100%}
-.account {background-position:100% 100%}
+.icon {color:#f0cb93}
+.arrow {color:#d5deed}
 .copy {min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
 .link strong {
   display:block;
-  font:700 clamp(17px,1.38vw,21px)/1.25 var(--font-cinzel),Georgia,serif;
-  color:#ffdd97;
-  text-wrap:balance;
+  font-size:clamp(14px,1.03vw,16px);
+  font-weight:600;
+  line-height:1.35;
+  letter-spacing:.045em;
+  text-transform:uppercase;
 }
 .link small {
   display:block;
-  margin-top:5px;
-  font:400 clamp(14px,1vw,15px)/1.42 var(--font-geist-sans),sans-serif;
-  color:#efe5d6;
+  margin-top:4px;
+  color:var(--ui-copy);
+  font-size:clamp(13px,.96vw,15px);
+  line-height:1.45;
 }
-.arrow {color:#dcad6d}
 .link:is(:hover,:focus-visible) {
-  border-color:#ffd185;
-  box-shadow:inset 0 0 0 3px #170e0a99,inset 0 0 0 4px #edba7166,
-             inset 0 0 40px #d779282b,0 3px 14px #0007;
+  border-color:#ffe2ae;
+  box-shadow:var(--bo-inlay),0 5px 22px #cb712242;
 }
-.link:is(:hover,:focus-visible) :is(.arrow,strong) {color:#fff1ce}
-.link:focus-visible {outline:2px solid #fbd48b;outline-offset:3px}
-.link:active {box-shadow:inset 0 3px 15px #110904dd}
+.link:is(:hover,:focus-visible) .arrow {color:#ffe2ae}
+.link:focus-visible {outline:2px solid #f4c27b;outline-offset:3px}
+.link:active {box-shadow:var(--bo-groove)}
 @media(prefers-reduced-motion:no-preference) {
-  .icon,.arrow {transition:transform .2s ease}
-  .link:is(:hover,:focus-visible) .icon {transform:scale(1.055)}
-  .link:is(:hover,:focus-visible) .arrow {transform:translateX(3px)}
+  .link {transition:border-color .2s,box-shadow .2s}
+  .arrow {transition:translate .2s,color .2s}
+  .link:is(:hover,:focus-visible) .arrow {translate:3px 0}
 }
 @media(min-width:761px) and (max-width:1100px) {
-  .portal>div {width:95%;gap:10px}
-  .link {grid-template-columns:auto minmax(0,1fr);gap:8px;padding:12px}
+  .portal>div {width:94%;gap:10px}
+  .link {grid-template-columns:auto minmax(0,1fr);padding:13px;gap:10px}
   .arrow {display:none}
-  .icon {width:clamp(46px,5.6vw,62px)}
-  .link strong {font-size:clamp(15px,1.65vw,17px)}
-  .link small {font-size:13px}
+  .icon {width:24px}
+  .link strong {font-size:13px}
 }
 @media(max-width:760px) {
-  .portal>div {grid-template-columns:minmax(0,1fr);gap:10px;width:92%}
-  .link {gap:12px;min-height:84px;padding:10px 15px 10px 11px}
-  .icon {width:56px}
-  .link small {margin-top:3px}
+  .portal>div {grid-template-columns:minmax(0,1fr);gap:10px}
+  .link {padding:13px 15px;min-height:74px}
+  .icon {width:25px}
 }
 @media(max-width:359px) {
-  .link {gap:8px;padding-inline:11px}
-  .icon {width:46px}
-  .link strong {font-size:15px}
-  .link small {font-size:13px}
-}
-@media(prefers-reduced-motion:reduce) {
-  .link {transition:none}
+  .link {padding-inline:11px;gap:9px}
+  .link strong {font-size:13px}
+  .arrow {width:16px}
 }
