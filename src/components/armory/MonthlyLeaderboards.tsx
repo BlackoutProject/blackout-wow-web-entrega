@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ArrowClockwise, CalendarDots, CaretDown, Clock, Coins, Info, Shield, PawPrint, Sword, Trophy } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowClockwise, CalendarDots, Clock, Coins, Shield, PawPrint, Sword, Trophy } from "@phosphor-icons/react";
 import { publicLanguage } from "@/i18n/public-paths";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { armoryCopy, classColors } from "@/lib/armory/copy";
@@ -140,14 +140,11 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const honor = metric === "pvp" && data?.coverage !== "tracked_activity";
   const overview = metric === "playtime" ? c.hoursNote :
     credits ? c.overview.credits : honor ? c.overview.honor : c.overview[metric];
-  const scoring = metric === "pvp" ? (honor ? c.honorDetail : c.pvpDetail) :
-    metric === "creatures" ? c.creaturesDetail : credits ? c.creditsRule : metric === "votes" ? c.voteSyncDetail : c.accountNote;
   const formatUTC = (value: string) => new Date(value).toLocaleString(language, {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC"
   }) + " UTC";
   const previous = previousRankingMonth(currentMonth);
   const hasScores = !invalid && !!data?.entries.length;
-  const voteTable = metric === "votes";
   const showTable = data && hasScores;
   const byAccount = metric === "playtime" || metric === "votes";
   const winner = !error && data?.prize?.status === "winner" ? data.prize.winner : null;
@@ -155,8 +152,6 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const readings = data?.entries.filter(entry => entry.recordedAt) ?? [];
   const mixedDates = new Set(readings.map(entry => entry.recordedAt)).size > 1;
   const showRecorded = stamp && !mixedDates && Math.abs(Date.parse(stamp) - Date.parse(data.fetchedAt)) >= 60_000;
-  const coverageNote = data?.state === "partial" || (recovering && !credits) ||
-    data?.entries.some(entry => entry.minimum) ? (total ? c.partialTotal : c.partialMonth) : null;
 
   return <div className={styles.page} data-category={metric}>
     <header className={styles.hero}>
@@ -233,25 +228,11 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
             </li>;
           })}
         </ol>
-        <div className={styles.coverage}>
-          <details key={key}>
-            <summary><Info size={17} aria-hidden/>{c.calculation}<CaretDown size={14} aria-hidden/></summary>
-            <div>
-              <p>{scoring}</p>
-              <p><span>{c.rules}</span>{!total && <> <span>{c.start}</span></>}</p>
-              {coverageNote && <p>{coverageNote}</p>}
-            </div>
-          </details>
-          {voteTable && <Link href="/votar">{c.goVote}<ArrowRight size={17} aria-hidden/></Link>}
-        </div>
       </> : <div className={styles.empty} role="status">
         {loading ? <><span className={styles.spinner}/><p>{c.loading}</p></> : <>
           <span className={styles.emptyIcon}><CategoryIcon size={38} weight="duotone"/></span>
           <h3>{title}</h3>
           {body && <p>{body}</p>}
-          {!invalid && metric === "votes" && data &&
-            <Link href="/votar">{c.goVote}<ArrowRight size={17} aria-hidden/></Link>
-          }
           {invalid && <Link href="/armeria/clasificaciones">{c.returnLive}<ArrowRight size={17}/></Link>}
           {!!error && <button type="button" disabled={refreshing} onClick={() => setAttempt(value => value + 1)}>
             <ArrowClockwise size={16}/>{refreshing ? c.refreshing : c.refresh}

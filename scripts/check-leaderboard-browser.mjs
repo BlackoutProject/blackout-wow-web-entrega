@@ -68,8 +68,8 @@ try {
         metric === "votes" && players === 10 ? c.overview.credits : c.overview[metric];
       assert.deepEqual(await header.locator("p:visible").allTextContents(), [overview]);
       assert.equal(await header.locator("h2 ~ span").count(), 0);
-      assert.equal(await board.locator("details[open]").count(), 0);
-      assert.ok(!(await board.innerText()).includes(c.creditsRule));
+      assert.equal(await board.locator("details, a[href='/votar']").count(), 0);
+      assert.equal(await board.locator("footer p, ol ~ div:has(p)").count(), 0);
       assert.equal(new URL(page.url()).searchParams.get("lang"),lang);
       await check();
     };
@@ -84,7 +84,6 @@ try {
     assert.equal(await monthly.getAttribute("aria-pressed"),"true");
     assert.equal(await rows.count(),0);
     await checkHeading("votes");
-    await board.locator("a[href='/votar']").waitFor();
     assert.equal(calls,2);
     await check();
     if(lang==="es" && width===1280){
@@ -104,10 +103,6 @@ try {
     await rows.first().getByText("13",{exact:true}).waitFor();
     await checkHeading("votes");
     assert.equal(await board.locator("ol li").first().getByText(c.account,{exact:true}).count(),0);
-    await board.getByText(c.calculation,{exact:true}).click();
-    await board.getByText(c.creditsRule,{exact:true}).waitFor();
-    await board.getByText(c.partialMonth,{exact:true}).waitFor();
-    await board.getByText(c.calculation,{exact:true}).click();
     const top = await rows.allTextContents();
     await check();
     await context.addInitScript(role => localStorage.setItem("blackout_wow_auth",JSON.stringify({
@@ -122,9 +117,6 @@ try {
     assert.equal(await lifetime.getAttribute("aria-pressed"),"true");
     assert.equal(new URL(page.url()).searchParams.get("scope"),"total");
     await checkHeading("votes");
-    await board.getByText(c.calculation,{exact:true}).click();
-    await board.getByText(c.partialTotal,{exact:true}).waitFor();
-    await board.getByText(c.calculation,{exact:true}).click();
     assert.ok((await rows.first().textContent()).includes("Vote Tokens"));
     await check();
     restored = true;
@@ -132,7 +124,6 @@ try {
     await rows.first().getByText("99",{exact:true}).waitFor();
     assert.ok((await rows.first().textContent()).includes("Vote Tokens"));
     await checkHeading("votes");
-    assert.equal(await board.getByText(c.partialTotal,{exact:true}).count(),0);
     await check();
     await monthly.click();
     await rows.first().getByText("13",{exact:true}).waitFor();
@@ -153,12 +144,6 @@ try {
       await monthly.click();
       await last.waitFor();
       await checkHeading(metric);
-      await board.getByText(c.calculation,{exact:true}).click();
-      const rule = metric === "pvp" ? c.honorDetail : metric === "playtime" ? c.accountNote : c.creaturesDetail;
-      await board.getByText(rule,{exact:true}).waitFor();
-      assert.equal(await board.locator("details details, details dl, details time").count(),0);
-      await board.getByText(c.start,{exact:true}).waitFor();
-      await board.getByText(c.rules,{exact:true}).waitFor();
       await check();
     }
     await board.locator('button[aria-haspopup="listbox"]').click();

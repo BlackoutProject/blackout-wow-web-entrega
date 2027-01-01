@@ -17,7 +17,7 @@
 .page[data-category=pvp] { --art: url('/warcraft/home-pvp-poster.webp'); --focus: 50% 45%; --glow: #b25648; }
 .page[data-category=votes] { --art: url('/warcraft/community-tides-768.webp'); --focus: 50% 42%; --glow: #bd9151; }
 .page[data-category=playtime] { --art: url('/warcraft/steel-class-hall.webp'); --focus: 50% 58%; --glow: #5584bb; }
-.page :is(a,button,summary):focus-visible { outline: 2px solid #ffe0ad; outline-offset: 3px; border-radius: 4px; }
+.page :is(a,button):focus-visible { outline: 2px solid #ffe0ad; outline-offset: 3px; border-radius: 4px; }
 .page button { cursor: pointer; font-family: inherit; }
 .page button:disabled { cursor: progress; }
 .page svg { flex: none; }
@@ -115,26 +115,13 @@
 .period span, .winner { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .period span { margin-top: 6px; }
 .period svg { color: var(--gold); }
-.period button,.updated button,.coverage summary,.coverage>a {
+.period button,.updated button {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   color: var(--gold); cursor: pointer; min-height: 44px; font-weight: 550;
   background: none; border: 0; padding: 0; font-size: 13px; line-height: 1.4;
 }
-.period button:hover,.coverage summary:hover,.coverage>a:hover { color: #fff1d1; text-decoration: underline; text-underline-offset: 3px; }
+.period button:hover { color: #fff1d1; text-decoration: underline; text-underline-offset: 3px; }
 .page :is(.warning,.winner) { padding: 12px var(--gutter); color: #ffdc9e; background: #61411d40; line-height: 1.5; font-size: 14px; }
-.coverage {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 0 16px; flex-wrap: wrap;
-  padding: 6px var(--gutter); font-size: 13px; line-height: 1.6; color: #d1d2d7;
-  background: #1d232b; border-block: 1px solid #ffffff0f;
-}
-.coverage>details { min-width: 0; }
-.coverage>details[open] { flex: 1 1 100%; }
-.coverage summary { list-style: none; }
-.coverage summary::-webkit-details-marker { display: none; }
-.coverage details[open]>summary svg:last-child { transform: rotate(180deg); }
-.coverage>a { text-decoration: none; margin-left: auto; }
-.coverage details>div { padding: 14px 0 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
-.coverage p { margin: 0; line-height: 1.55; max-width: 76ch; font-size: 14px; color: #d7dce3; text-wrap: pretty; }
 
 .columns, .entries>li {
   display: grid; grid-template-columns: var(--rank) minmax(0,1fr) auto;
@@ -243,7 +230,6 @@
   .switcher button { font-size: 14px; min-height: 44px; padding-inline: 5px; }
   .period { font-size: 13px; }
   .period span { column-gap: 6px; row-gap: 0; }
-  .coverage { font-size: 13px; }
   .columns { font-size: 11px; letter-spacing: .05em; }
   .entries>li { min-height: 70px; padding-block: 10px; }
   .rank { font-size: 14px; }

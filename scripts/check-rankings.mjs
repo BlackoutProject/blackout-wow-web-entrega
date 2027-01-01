@@ -4,18 +4,17 @@ import {rankingCopy} from '../src/lib/rankings/copy.ts';
 import {advanceRankingMonth, rankingMetrics, rankingPath, parseRankingQuery, monthBounds, encounterWallTime, monthOptions, rankedEntries, playedTime, trackingDelayed, trackingWindow} from '../src/lib/rankings/protocol.ts';
 const now=new Date('2026-12-12T13:00:00Z');
 import {prizeCalendar,previousRankingMonth,rankingPrize} from '../src/lib/rankings/protocol.ts';
-test('all locales explain provisional scores in words and name the unit for each category',()=>{
+test('all locales keep one brief overview per leaderboard and name the unit for each category',()=>{
   for (const [locale,copy] of Object.entries(rankingCopy)) {
     assert.deepEqual(Object.keys(copy).sort(),Object.keys(rankingCopy.es).sort(),locale);
     assert.deepEqual(Object.keys(copy.column).sort(),[...rankingMetrics].sort(),locale);
     assert.match(copy.column.pvp,locale==="fr" ? /JcJ/ : /PvP/);
-    assert.match(copy.start,/UTC/);
-    for (const note of [copy.partialMonth,copy.partialTotal,copy.creaturesDetail,copy.rules]) {
+    for (const key of ['creditsRule','rules','start','goVote','calculation']) assert.ok(!(key in copy),locale);
+    for (const note of [...Object.values(copy.overview),copy.hoursNote,copy.creaturesDetail]) {
       assert.ok(note.trim().length > 0 && note.length <= 110,locale);
       assert.doesNotMatch(note,/\{date\}|[0-9]{2}:[0-9]{2}:[0-9]{2}/);
     }
     assert.doesNotMatch(JSON.stringify(copy),/≥|>=|al menos|at least|pelo menos/i);
-    assert.notEqual(copy.partialTotal,copy.partialMonth);
     assert.notEqual(copy.thisMonth,copy.total);
     assert.notEqual(copy.refreshing,copy.refresh);
   }
