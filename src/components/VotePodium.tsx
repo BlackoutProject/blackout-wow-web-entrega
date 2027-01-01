@@ -10,7 +10,7 @@ export const VotePodium = memo(function VotePodium({ language }: { language: App
   const title = podiumLabel[language][0];
   const month = podiumMonth(language, votePodium.month);
   return <section className={s.podium} aria-labelledby="vote-podium-heading" data-vote-podium={votePodium.month}>
-    <Link href={"/armeria/clasificaciones?category=votes&month="+votePodium.month} className={s.heading} prefetch={false}>
+    <Link href={`/armeria/clasificaciones?category=votes&month=${votePodium.month}&lang=${language}`} className={s.heading} prefetch={false}>
       <Trophy aria-hidden weight="duotone" size={35}/>
       <div>
         <h2 id="vote-podium-heading">{title}</h2>

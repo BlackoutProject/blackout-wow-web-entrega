@@ -6,7 +6,8 @@
   isolation:isolate;
   border:1px solid #aa85514d;
   border-radius:12px;
-  margin:0 0 20px;
+  margin:0 0 16px;
+  font-variant-numeric:tabular-nums;
   background:radial-gradient(ellipse 42% 200% at 0% 50%, #78512d42,transparent),
     linear-gradient(115deg,#221f20fa,#1b1e24fa 40%,#14191ffa);
   box-shadow:inset 0 1px #fff1,0 10px 24px #07090726;

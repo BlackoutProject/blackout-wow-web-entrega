@@ -12,7 +12,6 @@ import { useVoteCoins } from "@/lib/voting/use-vote-coins";
 import { formatVoteCountdown, useVoteClock } from "@/lib/voting/use-vote-clock";
 import { queueCopy, voteWalletError } from "@/lib/voting/wallet-copy";
 import { VoteWallet } from "./VoteWallet";
-import { VotePodium } from "./VotePodium";
 import { useAuth } from "@/context/AuthContext";
 import styles from "./VotingDirectory.module.css";
 
@@ -296,7 +295,6 @@ export function VotingDirectory({accessToken}:{accessToken:string}) {
         blocked={blocked?.key ?? null} blockedUrl={blocked?.url} onOpen={()=>setBlocked(null)}/>
     </div>
 
-    <VotePodium language={language}/>
     <div className={styles.panel}>
       <h2 className={styles.sr} id="vote-sites-title">{siteCount} {siteLabel}</h2>
       <div className={styles.tools}>

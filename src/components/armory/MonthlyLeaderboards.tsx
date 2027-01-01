@@ -12,6 +12,8 @@ import { rankingCopy } from "@/lib/rankings/copy";
 import { firstCompetition, previousRankingMonth, type LifetimeMetric } from "@/lib/rankings/protocol";
 import { advanceRankingMonth, monthBounds, monthOptions, parseRankingQuery, playedTime, rankingMetrics, rankingPath, trackingDelayed, type MonthlyRanking, type RankingMetric } from "@/lib/rankings/protocol";
 import { RankingMonthPicker } from "./RankingMonthPicker";
+import { VotePodium } from "../VotePodium";
+import { votePodium } from "@/lib/voting/monthly-podium";
 import styles from "./MonthlyLeaderboards.module.css";
 const icons = { pvp: Sword, creatures: PawPrint, votes: Coins, playtime: Clock };
 export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
@@ -147,7 +149,9 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
   const hasScores = !invalid && !!data?.entries.length;
   const showTable = data && hasScores;
   const byAccount = metric === "playtime" || metric === "votes";
-  const winner = !error && data?.prize?.status === "winner" ? data.prize.winner : null;
+  const showPodium = !invalid && metric === "votes";
+  const podiumMonthSelected = showPodium && !total && month === votePodium.month;
+  const winner = !podiumMonthSelected && !error && data?.prize?.status === "winner" ? data.prize.winner : null;
   const stamp = data?.lastRecordedAt;
   const readings = data?.entries.filter(entry => entry.recordedAt) ?? [];
   const mixedDates = new Set(readings.map(entry => entry.recordedAt)).size > 1;
@@ -168,6 +172,7 @@ export function MonthlyLeaderboards({ serverTime }: { serverTime: string }) {
         </button>;
       })}
     </div>
+    {showPodium && <VotePodium language={language} />}
     <section className={styles.board} aria-labelledby="ranking-heading" aria-busy={loading || refreshing}>
       <header className={styles.boardHeader}>
         <div className={styles.categoryHeading}>
