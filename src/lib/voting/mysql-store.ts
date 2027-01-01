@@ -7,6 +7,7 @@ import { VoteError } from "./protocol";
 import type { Ledger, Store } from "./web-ledger";
 import { voteReceiptDirectory } from "./directory";
 import { nextVoteTime } from "./cooldowns";
+import { isPrize } from "./prize-receipts";
 
 type Run = <T>(work: (db: ReadConnection) => Promise<T>) => Promise<T>;
 export type DeferRecovery = (work: () => Promise<void>) => void;
@@ -45,6 +46,11 @@ function reconcile(original: Ledger, pending: Ledger) {
     const receipts = new Set(account.events.map(event => event[2]));
     for (const [time, key, id] of wallet.events) {
       if (receipts.has(id)) continue;
+      if (isPrize(key)) {
+        account.events.push([time, key, id]);
+        receipts.add(id);
+        continue;
+      }
       const site = voteReceiptDirectory.find(provider => provider.key === key);
       if (!site) throw new VoteError("invalid_ledger", 503);
       const last = account.events.findLast(event => event[1] === key);

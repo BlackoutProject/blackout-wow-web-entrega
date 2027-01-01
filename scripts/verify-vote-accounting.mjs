@@ -1,4 +1,5 @@
 import { votePaths, webLedger } from "../src/lib/voting/web-ledger.ts";
+import { isPrize } from "../src/lib/voting/prize-receipts.ts";
 
 // Reuse the four private reads performed at build time. Never log wallets,
 // events, account IDs or rankings. A concurrent click belongs to the next read.
@@ -17,10 +18,10 @@ export async function verifyVoteAccounting(store, clock = () => new Date()) {
       if (votePaths[parseInt(key.slice(0, 2), 16) % votePaths.length] !== path)
         throw Error("Misplaced vote wallet");
       const receipts = new Set(), monthly = new Map();
-      for (const [time, , receipt] of wallet.events) {
+      for (const [time, kind, receipt] of wallet.events) {
         if (receipts.has(receipt)) throw Error("Repeated vote receipt");
         receipts.add(receipt);
-        if (time > now.getTime()) continue;
+        if (time > now.getTime() || isPrize(kind)) continue;
         monthly.set("total", (monthly.get("total") ?? 0) + 1);
         const month = new Date(time).toISOString().slice(0, 7);
         monthly.set(month, (monthly.get(month) ?? 0) + 1);

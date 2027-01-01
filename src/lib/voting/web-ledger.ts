@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { get } from "@vercel/blob";
 import { monthOptions, rankedEntries, utcMonth, type MonthlyRanking } from "../rankings/protocol";
 import { parseClick, voteHistoryNames } from "./clicks";
+import { isPrize, prizeReceipt } from "./prize-receipts";
 import { nextVoteTime } from "./cooldowns";
 import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./directory";
 import { digest, VoteError } from "./protocol";
@@ -46,9 +47,10 @@ export function validateVoteLedger(ledger: Ledger) {
       throw new VoteError("invalid_ledger", 503);
     for (const event of wallet.events) {
       if (!Array.isArray(event) || event.length !== 3 || !Number.isSafeInteger(event[0]) || event[0] <= 0 ||
-        !voteHistoryNames.has(event[1]) || !/^[0-9a-f-]{36}$/.test(event[2]))
+        (!voteHistoryNames.has(event[1]) && !isPrize(event[1])) || !/^[0-9a-f-]{36}$/.test(event[2]))
         throw new VoteError("invalid_ledger", 503);
     }
+    if (prizeReceipt(wallet.events) && !award) throw new VoteError("invalid_ledger", 503);
   }
   return ledger;
 }
@@ -96,8 +98,10 @@ function summary(accountKey: string, now: Date, ledger: Ledger): VoteClickSummar
   const pending = ledger.pendingArchive && !ledger.award;
   const {award, amount, opening, giftAt, balance} = credits(ledger, accountKey, events);
   const pendingCount = pending ? events.filter(([at,key]) => needsArchive(ledger,at,key)).length : 0;
-  const history = events.slice(-20).reverse().map(([at, key], index) => ({
-    id: String(events.length - index), provider: voteHistoryNames.get(key)!,
+  const prize = prizeReceipt(events);
+  const votes = prize ? events.filter(([,type]) => !isPrize(type)) : events;
+  const history = votes.slice(-20).reverse().map(([at, key], index) => ({
+    id: String(votes.length - index), provider: voteHistoryNames.get(key)!,
     at: new Date(at).toISOString(), points: 1 as const,
   }));
   const latest = new Map<string, number>();
@@ -112,7 +116,7 @@ function summary(accountKey: string, now: Date, ledger: Ledger): VoteClickSummar
         const [at,key] = events[events.length - 1 - index];
         return {...row, pending: needsArchive(ledger,at,key)};
       }),
-    } : { balance: String(balance), alias: wallet?.alias }),
+    } : { balance: String(balance), alias: wallet?.alias, ...(prize ? { prize } : {}) }),
     ...(award && amount ? { award: {
       kind: opening ? "opening" as const : "gift" as const, points: amount, at: new Date(award.issuedAt).toISOString(),
       ...(giftAt ? {giftAt: new Date(giftAt).toISOString()} : {}),
@@ -247,7 +251,13 @@ export function webLedger(store: Store, clock = () => new Date()) {
             add(ledger.award.issuedAt, adjustment);
             if (giftAt) add(giftAt, 100);
           }
-          for (const [at] of events) if (at > cutoff) add(at, 1);
+          for (const [at, kind] of events) {
+            if (at <= cutoff) continue;
+            // Payouts add to lifetime credits only. Monthly scores and raw
+            // voting receipts continue to count actual voting activity.
+            if (isPrize(kind) && !(points && month === "total")) continue;
+            add(at, 1);
+          }
           if (score) rows.push({ name: wallet?.alias ?? "", score, key });
         }
       }

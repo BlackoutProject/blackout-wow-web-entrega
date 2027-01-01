@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { voteDirectory, type VoteClickSummary, type VoteDirectoryKey } from "./directory";
 import { accountSignal, type Recovery } from "../session-renewal";
+import { december2026Podium as votePodium } from "./monthly-podium";
 
 export class VoteCoinsRequestError extends Error {
   constructor(code: string, public readonly summary?: VoteClickSummary) { super(code); }
@@ -12,6 +13,11 @@ export async function readVoteCoinsResponse(response: Response): Promise<VoteCli
   if (response.status === 401) throw new VoteCoinsRequestError("session_expired");
   const data = await response.json();
   const mailed = data?.mailbox?.sent ?? 0;
+  if (data?.prize !== undefined && (data.prize?.month !== votePodium.month ||
+      !votePodium.winners.some(row => row.rank === data.prize.rank && row.tokens === data.prize.points) ||
+      typeof data.prize.at !== "string" || !Number.isFinite(Date.parse(data.prize.at)) ||
+      data.balance === null || Number(data.balance) + mailed < data.prize.points))
+    throw new VoteCoinsRequestError("temporarily_unavailable");
   if (data?.receivedOnly !== undefined && (data.receivedOnly !== true || data.mailbox !== undefined || data.balance === null))
     throw new VoteCoinsRequestError("temporarily_unavailable");
   if (data?.mailbox !== undefined && (!Number.isSafeInteger(mailed) || mailed < 0 ||

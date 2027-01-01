@@ -673,6 +673,54 @@ test('public credit rankings keep ten accounts including gifts, exclude GM and r
   await assert.rejects(board('total'),{code:'invalid_ledger'});
 });
 
+test('December podium adds to existing wallets and lifetime credits, never to January votes',async()=>{
+  const december=Date.UTC(2026,11,30), january=Date.UTC(2027,0,1);
+  const keys=['1','2','3','4'].map(id=>digest('blackout-web-v1:'+id).toString('hex'));
+  const docs=votePaths.map(()=>({version:1,accounts:{},award:{version:1,issuedAt:december,amounts:{}}}));
+  const account=key=>docs[parseInt(key.slice(0,2),16)%4];
+  for(const [i,key] of keys.entries()){
+    const doc=account(key);doc.award.amounts[key]=100;
+    const events=Array.from({length:399},(_,j)=>[december+j+1,'topg',randomUUID()]);
+    events.push([january,'topg',randomUUID()]);
+    doc.accounts[key]={alias:'VC-'+String(i+1).padStart(10,'0'),events};
+  }
+  const read=async path=>({ledger:docs[votePaths.indexOf(path)],etag:'1'});
+  const api=webLedger({read,replace:async()=>assert.fail('read only')},()=>new Date(january+10));
+  const roster=async rows=>({source:'live',profiles:new Map(rows.map(({key})=>{
+    const id=String(keys.indexOf(key)+1);return [key,{guid:id,name:'Hero'+id,class_id:6}];
+  }))});
+  const board=async(period,basis='credits')=>Object.fromEntries((await api.ranking(period,roster,()=>true,basis)).entries.map(x=>[x.guid,Number(x.score)]));
+  const starting=await board('total'), janBefore=await board('2027-01'), decBefore=await board('2026-12'), raw=await board('total','receipts');
+  const mailbox={sent:75};
+  const netBefore=applyMailReceipts(await api.balance('1'),mailbox).balance;
+  assert.deepEqual(Object.values(starting),[500,500,500,500]);
+  const before=await api.balance('1');
+  await assert.rejects(api.credit('1',click('prize:2026-12:1')),{code:'invalid_request'});
+  for(const [i,n] of [300,200,100].entries()){
+    const events=account(keys[i]).accounts[keys[i]].events;
+    for(let j=0;j<n;j++)events.push([january+1,'prize:2026-12:'+(i+1),randomUUID()]);
+  }
+  const expected={'1':800,'2':700,'3':600,'4':500};
+  for(const key of keys)validateVoteLedger(account(key));
+  assert.deepEqual(await board('total'),expected);
+  assert.deepEqual(await board('2027-01'),janBefore);
+  assert.deepEqual(await board('2026-12'),decBefore);
+  assert.deepEqual(await board('total','receipts'),raw);
+  for(const [id,n] of Object.entries(expected))assert.equal((await api.balance(id)).balance,String(n));
+  assert.equal(Number(applyMailReceipts(await api.balance('1'),mailbox).balance)-Number(netBefore),300);
+  assert.deepEqual(await board('total'),expected);
+  const paid=await readVoteCoinsResponse(Response.json(await api.balance('1')));
+  assert.deepEqual(paid.history,before.history);
+  assert.deepEqual(paid.providers,before.providers);
+  assert.deepEqual(paid.prize,{month:'2026-12',rank:1,points:300,at:new Date(january+1).toISOString()});
+  const partial=structuredClone(account(keys[0]));
+  const events=partial.accounts[keys[0]].events;
+  events.pop();
+  assert.throws(()=>validateVoteLedger(partial),{code:'invalid_ledger'});
+  events.push(events.at(-1));
+  assert.throws(()=>validateVoteLedger(partial),{code:'invalid_ledger'});
+});
+
 test('emptying the wallet never subtracts tokens from either Top 10 or from a closed month',async()=>{
   const midnight=Date.parse('2027-01-01T00:00:00Z');
   let time=midnight+86400000;

@@ -164,6 +164,7 @@ export type VoteClickSummary = {
   pilot?: {url:string; attempt:string; expires:number; check:boolean};
   voteScope?: string;
   balance: string | null;
+  prize?: {month: string; rank: number; points: number; at: string};
   award?: {kind: "gift" | "opening"; points: number; at: string; giftAt?: string};
   // The full balance stays unknown while only post-migration receipts are readable.
   recentBalance?: string;
