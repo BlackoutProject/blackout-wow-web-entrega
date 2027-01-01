@@ -10,6 +10,14 @@ export function pilotAccount(account: string) {
   return /^[1-9]\d{0,9}$/.test(account) && process.env.BLACKOUT_VOTE_PILOT_ACCOUNT === account;
 }
 
+// In the existing private pilot, a signed notification observes a vote after
+// the normal reward. Switching public rewards to the callback is opt-in.
+export function signedTopRealms() {
+  const mode = process.env.BLACKOUT_TOPREALMS_SIGNED;
+  return mode === "1" || (mode === undefined && !liveProvider("toprealms") &&
+    pilotAccount(process.env.BLACKOUT_VOTE_PILOT_ACCOUNT ?? ""));
+}
+
 export function siteSecret(key: string) {
   try {
     const keys = JSON.parse(process.env.BLACKOUT_VOTE_KEYS || "{}");

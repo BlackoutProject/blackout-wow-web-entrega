@@ -1,11 +1,12 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { siteSecret } from "./provider-settings";
+import { signedTopRealms, siteSecret } from "./provider-settings";
 import { VoteError } from "./protocol";
 import type { voteDirectory } from "./directory";
 
 type Site = typeof voteDirectory[number];
 export function apiConfig(site: Site["key"]) {
+  if (site === "toprealms" && signedTopRealms()) return null;
   if (site !== "topofmmos" && site !== "bestservers" && site !== "toprealms") return null;
   const secret = siteSecret(site);
   return secret ? {key:site,secret} : null;

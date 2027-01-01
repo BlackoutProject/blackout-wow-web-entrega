@@ -4,7 +4,7 @@ import { voteDirectory, type VoteDirectoryKey } from "./directory";
 import { equalSecret, parseProviderConfig, verifyGameTop, verifyPostback, VoteError } from "./protocol";
 import { limitedJson } from "./http";
 import { destination, form, only as one, readProviderReceipt } from "./provider-receipts";
-import { liveProvider, pilotAccount, siteSecret } from "./provider-settings";
+import { liveProvider, pilotAccount, signedTopRealms, siteSecret } from "./provider-settings";
 import type { webLedger } from "./web-ledger";
 
 type Wallet = ReturnType<typeof webLedger>;
@@ -12,6 +12,7 @@ type Wallet = ReturnType<typeof webLedger>;
 // Callback providers must be enabled individually after the owner has connected
 // the correct listing. No callback credentials are ever sent to the browser.
 export function callbackConfig(key: VoteDirectoryKey) {
+  if (key === "toprealms" && !signedTopRealms()) return null;
   const encryptionKey = process.env.BLACKOUT_VOTE_INTENT_KEY ?? "";
   if (!/^[0-9a-f]{64}$/i.test(encryptionKey)) return null;
   if (key === "gtop100" || key === "rulocus") {
@@ -55,7 +56,7 @@ async function payableLink(key: string, account: string, now: number, ledger: Pi
   payload.writeUInt32BE(Number(account));
   payload.writeUInt32BE(Math.floor(now / 1000),4);
   const sealed = Buffer.concat([nonce,cipher.update(payload),cipher.final(),cipher.getAuthTag()]).toString("hex");
-  return key === "topprivateservers"
+  return key === "topprivateservers" || key === "toprealms"
     ? ledger.shortLink(account,key,sealed,now+3600000)
     : {token:sealed, expires:now+3600000};
 }
@@ -116,9 +117,9 @@ export async function confirmedCallbacks(request: Request, key: string, ledger?:
     const row = await readProviderReceipt(request,key,config.secret);
     if (!row || typeof row.token !== "string") return [];
     let token: string | null = row.token;
-    if (key === "topprivateservers" && scope === key) {
+    if ((key === "topprivateservers" || key === "toprealms") && scope === key) {
       if (!ledger) throw new VoteError("not_ready",503);
-      token = await ledger.resolveLink(token);
+      token = await ledger.resolveLink(token.toLowerCase());
     }
     const intent = readIntent(scope,token,row.at);
     return intent ? [{...intent,token:row.id ? "event:"+row.id : intent.token}] : [];

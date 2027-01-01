@@ -26,7 +26,7 @@ const ledger = () => {
 const base = 'https://blackout-wow.com/api/voting/callback/';
 function config(t,live='') {
   const env = {BLACKOUT_VOTE_KEYS:JSON.stringify(keys),BLACKOUT_VOTE_LIVE:live,BLACKOUT_VOTE_PILOT_ACCOUNT:'11',
-    BLACKOUT_VOTE_INTENT_KEY:randomBytes(32).toString('hex')};
+    BLACKOUT_VOTE_INTENT_KEY:randomBytes(32).toString('hex'),BLACKOUT_TOPREALMS_SIGNED:'0'};
   for(const [k,v] of Object.entries(env)){
     const before = process.env[k];
     t.after(()=>{if(before===undefined)delete process.env[k];else process.env[k]=before});
@@ -166,4 +166,28 @@ for (const key of api) test(key+' / read-only account-bound checks, unavailable 
   assert.equal((await verify()).balance,'1');
   assert.equal((await verify()).code,'already_recorded');
   assert.equal((await db.balance('12')).balance,'0');
+});
+
+test('TopRealms requires the original signed bytes, correct listing, real vote and current account binding',async t=>{
+  const key='toprealms';
+  config(t,key);
+  process.env.BLACKOUT_TOPREALMS_SIGNED='1';
+  const db=ledger();
+  const {attempt,url}=await beginVote(db,'11',key);
+  assert.equal(rewardMode(key),'callback');
+  assert.equal(new URL(url).searchParams.get('username'),attempt);
+  const notice=(fields={},suffix='')=>{
+    const raw=JSON.stringify({event:'vote',server_id:171,username:attempt,timestamp:new Date().toISOString(),...fields});
+    const signature=createHmac('sha256',keys[key]).update(raw).digest('hex');
+    return confirmedCallbacks(new Request(base+key,{method:'POST',body:raw+suffix,
+      headers:{'content-type':'application/json','x-toprealms-signature':signature}}),key,db);
+  };
+  await assert.rejects(notice({},' '),/invalid_confirmation/);
+  for(const field of [{test:true},{server_id:172},{event:'ping'},{username:'invalid'},{success:false}]){
+    assert.deepEqual(await notice(field),[]);
+  }
+  const [proof]=await notice();
+  assert.equal(proof.account,'11');
+  assert.deepEqual(await notice(),[proof]);
+  await assert.rejects(checkVote(db,'11',key,{attempt}),/provider_unavailable/);
 });
