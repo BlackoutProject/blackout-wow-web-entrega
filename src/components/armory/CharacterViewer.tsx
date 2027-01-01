@@ -34,25 +34,44 @@ const appearanceCopy = {
   fr: { transmog: "Transmo", original: "Équipement d’origine", label: "Apparence du personnage", applied: "Apparences appliquées", note: "Les caractéristiques restent celles des objets équipés.", base: "L’apparence d’origine de l’équipement est affichée.", none: "Aucune transmogrification appliquée." },
 };
 
-// The client bounds describe the body alone. Measure the opaque silhouette
-// once when the outfit is built, including boots, shoulders and both hands.
-function frameOutfit(viewer: Viewer) {
+// Measure the outfit once, at low resolution. Long weapons can be hidden
+// behind the body from the front and extend past the frame on a turn.
+function frameOutfit(viewer: Viewer, profile: boolean) {
   const { camera, controls } = viewer;
   viewer.frame(1.85);
-  viewer.render(0);
+  if (profile) {
+    const { clientWidth, clientHeight } = viewer.canvas;
+    viewer.renderer.setPixelRatio(Math.min(1, 256 / Math.max(clientWidth, clientHeight, 1)));
+  }
   const gl = viewer.renderer.getContext();
   const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
   if (!w || !h || w * h > 4_000_000) return;
   const pixels = new Uint8Array(w * h * 4);
-  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-  let bottom = h, top = 0, width = 0;
-  for (let y = 0; y < h; y += 2) {
-    for (let x = 0; x < w; x += 2) {
-      if (pixels[4 * (y * w + x) + 3] < 96) continue;
-      bottom = Math.min(bottom, y);
-      top = Math.max(top, y);
-      width = Math.max(width, Math.abs(2 * x - w));
+  const stride = profile ? 1 : 2;
+  const measure = () => {
+    viewer.render(0);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    let bottom = h, top = 0, width = 0;
+    for (let y = 0; y < h; y += stride) {
+      for (let x = 0; x < w; x += stride) {
+        if (pixels[4 * (y * w + x) + 3] < 96) continue;
+        bottom = Math.min(bottom, y);
+        top = Math.max(top, y);
+        width = Math.max(width, Math.abs(2 * x - w));
+      }
     }
+    return { top, bottom, width };
+  };
+  const { top, bottom, width } = measure();
+  let lateral = 0;
+  if (profile) {
+    const facing = viewer.root.rotation.z;
+    try {
+      for (const angle of [-2, -1, 1, 2]) {
+        viewer.root.rotation.z = facing + angle * Math.PI / 3;
+        lateral = Math.max(lateral, measure().width);
+      }
+    } finally { viewer.root.rotation.z = facing; }
   }
   if (top <= bottom) return;
   const direction = camera.position.clone().sub(controls.target);
@@ -62,22 +81,41 @@ function frameOutfit(viewer: Viewer) {
   const heightScale = Math.max(.65, (top - bottom) / h / .80);
   // Weapons closer to the camera expand faster than the body when zooming in.
   // Reserve lateral clearance for their tips, including the idle animation.
-  const widthScale = width / w / .74;
+  const widthScale = Math.max(width / w / .74, lateral / w / .86);
   const scale = Math.max(heightScale, widthScale);
   camera.position.copy(controls.target).addScaledVector(direction, scale);
   controls.update();
   return camera.aspect * widthScale / heightScale;
 }
 
+// Distances are relative to the fitted outfit, so a gnome and a tauren get
+// the same usable zoom range. Keep the saved view at the natural fit.
+function limitProfileZoom(viewer: Viewer) {
+  const c = viewer.controls;
+  const distance = c.position0.distanceTo(c.target0);
+  c.minDistance = distance / 1.24;
+  c.maxDistance = distance / .87;
+}
+
+function zoomPortrait(viewer: Viewer, scale: number) {
+  const { camera, controls } = viewer;
+  const offset = camera.position.clone().sub(controls.target);
+  const distance = Math.min(controls.maxDistance, Math.max(controls.minDistance, offset.length()*scale));
+  camera.position.copy(controls.target).add(offset.setLength(distance));
+  controls.update();
+  viewer.render(0);
+}
+
 // Only pull back if this outfit would exceed its horizontal allowance.
 // Reuse the initial silhouette, preserving rotation, zoom and the reset view.
-function fitPortrait(viewer: Viewer, previousScale: number, minimumAspect: number) {
+function fitPortrait(viewer: Viewer, previousScale: number, minimumAspect: number, profile: boolean) {
   const scale = Math.max(1, minimumAspect / viewer.camera.aspect);
   if (scale !== previousScale) {
     const { controls, camera } = viewer;
     const ratio = scale / previousScale;
     camera.position.sub(controls.target).multiplyScalar(ratio).add(controls.target);
     controls.position0.sub(controls.target0).multiplyScalar(ratio).add(controls.target0);
+    if (profile) limitProfileZoom(viewer);
     controls.update();
   }
   return scale;
@@ -127,6 +165,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     let resizeFrame = 0, portraitScale = 1, minimumAspect = 0;
     let resizeObserver: ResizeObserver | null = null;
     const abort = new AbortController();
+    const profile = !showroom && !spotlight;
     const missing = new Set<string>();
     const textureProbes = new Map<string, { variants: Set<string>; found: boolean }>();
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -153,7 +192,10 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       catch { stopScene(); }
       finally { rendering = false; }
     };
-    const renderStill = () => { if (pausePreference.current) draw(); };
+    const renderStill = () => {
+      if (profile && modelReady) alignFloor();
+      if (pausePreference.current) draw();
+    };
     const applyResolution = () => {
       if (!viewer) return;
       const { renderer } = viewer;
@@ -164,7 +206,11 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     // Wide weapons can force the camera back on phones. Keep the floor at
     // the boots using the same fitted scale, without reading the GPU again.
     const alignFloor = () => {
-      element.parentElement?.style.setProperty("--floor-lift", `${40 * (1 - 1 / portraitScale)}%`);
+      const zoom = profile && viewer
+        ? viewer.controls.position0.distanceTo(viewer.controls.target0) / viewer.controls.getDistance() : 1;
+      const lift = (40 * (1 - zoom / portraitScale)).toFixed(2) + "%";
+      const style = element.parentElement?.style;
+      if (style && style.getPropertyValue("--floor-lift") !== lift) style.setProperty("--floor-lift", lift);
     };
     // Let the viewer resize its camera first. A buffer resize clears the
     // canvas, so paused characters need a fresh frame too.
@@ -173,7 +219,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       resizeFrame = requestAnimationFrame(() => {
         if (!viewer || disposed || !modelReady || lost || !element.clientWidth || !element.clientHeight) return;
         applyResolution();
-        portraitScale = fitPortrait(viewer, portraitScale, minimumAspect);
+        portraitScale = fitPortrait(viewer, portraitScale, minimumAspect, profile);
         alignFloor();
         draw();
       });
@@ -221,8 +267,35 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       // On compact layouts the zoom buttons leave vertical scrolling to the page.
       const compact = window.matchMedia("(pointer:coarse),(max-width:650px)");
       canvas.addEventListener("wheel", event => {
-        if (showroom || spotlight || compact.matches) event.stopImmediatePropagation();
-      }, {capture:true, passive:true});
+        event.stopImmediatePropagation();
+        if (!profile || !viewer || !modelReady || compact.matches || event.ctrlKey || !event.deltaY) return;
+        const step = event.deltaY * (event.deltaMode ? 30 : 1);
+        const {controls} = viewer;
+        if (step < 0 ? controls.getDistance() <= controls.minDistance + 1e-5 :
+            controls.getDistance() >= controls.maxDistance - 1e-5) return;
+        event.preventDefault();
+        zoomPortrait(viewer, Math.exp(Math.max(-.09, Math.min(.09, step * .001))));
+      }, {capture:true, passive:false, signal:abort.signal});
+      if (profile) {
+        // All input turns the model on the same axis. Vertical swipes scroll the page.
+        let drag: { id: number; x: number; angle: number } | null = null;
+        const options = {capture:true, signal:abort.signal};
+        canvas.addEventListener("pointerdown", event => {
+          event.stopImmediatePropagation();
+          if (!viewer || !modelReady || !event.isPrimary || event.button !== 0) return;
+          canvas.setPointerCapture(event.pointerId);
+          drag = { id:event.pointerId, x:event.clientX, angle:viewer.root.rotation.z };
+        }, options);
+        canvas.addEventListener("pointermove", event => {
+          if (!viewer || !drag || event.pointerId !== drag.id) return;
+          viewer.root.rotation.z = drag.angle + (event.clientX - drag.x) * .011;
+          if (pausePreference.current) draw();
+        }, options);
+        const release = (event: PointerEvent) => { if (drag?.id === event.pointerId) drag = null; };
+        canvas.addEventListener("pointerup", release, options);
+        canvas.addEventListener("pointercancel", release, options);
+        canvas.addEventListener("lostpointercapture", release, options);
+      }
       viewer = new WowViewer({ canvas, background: null, antialias: true });
       viewer.stop();
       viewer.canvas.addEventListener("webglcontextlost", contextLost);
@@ -238,6 +311,10 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       rim.color.set(.14, .16, .19);
       viewer.controls.addEventListener("change", renderStill);
       viewer.controls.enablePan = false;
+      if (profile) {
+        viewer.controls.enabled = false;
+        viewer.controls.enableDamping = false;
+      }
       viewer.controls.minPolarAngle = Math.PI * .18;
       viewer.controls.maxPolarAngle = Math.PI * .83;
       viewer.timeScale = pausePreference.current ? 0 : 1;
@@ -320,8 +397,9 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       await model.playAnimation(AnimationId.Stand);
       if (disposed || lost) return;
       viewer.resize();
-      minimumAspect = frameOutfit(viewer) ?? viewer.camera.aspect;
+      minimumAspect = frameOutfit(viewer, profile) ?? viewer.camera.aspect;
       viewer.controls.saveState();
+      if (profile) limitProfileZoom(viewer);
       portraitScale = Math.max(1, minimumAspect / viewer.camera.aspect);
       alignFloor();
       modelReady = true;
@@ -358,8 +436,15 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     };
   }, [appearanceKey,attempt,showroom,spotlight,near]);
 
-  function rotate(amount: number) { const v = active.current; if (v) { v.root.rotation.z += amount; v.render(0); } }
+  function rotate(amount: number) {
+    const v = active.current;
+    if (v) {
+      v.root.rotation.z += showroom || spotlight ? amount : -amount;
+      v.render(0);
+    }
+  }
   function zoom(scale: number) { const v = active.current; if (v) {
+    if (!showroom && !spotlight) return zoomPortrait(v, scale < 1 ? 1/1.09 : 1.09);
     const offset = v.camera.position.clone().sub(v.controls.target);
     const distance = Math.min(20,Math.max(1.2,offset.length()*scale));
     v.camera.position.copy(v.controls.target).add(offset.setLength(distance)); v.controls.update(); v.render(0);

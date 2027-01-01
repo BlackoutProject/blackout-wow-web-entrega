@@ -118,14 +118,14 @@ assert.ok(freshClientPath && existingClientPath, 'Both guided installation choic
 const enDrive='https://drive.google.com/file/d/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/view?usp=sharing';
 const esDrive='https://drive.google.com/file/d/1WU5H1W1Ig6nW4ME2oHAAvxOeZqvrFoTe/view?usp=sharing';
 for(const id of ['https://storage.to/aBsjp0NA6','https://storage.to/t02fgrgCn',enDrive,esDrive])assert.ok(freshClientPath.includes(id) && !existingClientPath.includes(id), 'Client download must stay inside the new-client option: '+id);
-const clientGroups=[...freshClientPath.matchAll(/<div[^>]*role="group" aria-label="Descarga el cliente · ([^"]+)">([\s\S]*?)<\/div>/g)];
-assert.deepEqual(clientGroups.map(m=>m[1]),['Inglés (enUS)','Español (esES)']);
+const clientGroups=[...freshClientPath.matchAll(/<div[^>]*role="group" aria-label="Descarga un solo cliente · ([^"]+)">\s*<div class="connection-client-label">[\s\S]*?<\/div>\s*<div class="connection-download-actions">([\s\S]*?)<\/div>/g)];
+assert.deepEqual(clientGroups.map(m=>m[1]),['Inglés (Estados Unidos) · enUS','Español (España) · esES']);
 assert.deepEqual(clientGroups.map(m=>[...m[2].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(a=>a[1])),[
   ['https://storage.to/aBsjp0NA6',enDrive],
   ['https://storage.to/t02fgrgCn',esDrive]
 ]);
-assert.ok(clientGroups[0][2].includes('aria-label="Descarga el cliente · Inglés (enUS) · Google Drive"'));
-assert.ok(clientGroups[1][2].includes('aria-label="Descarga el cliente · Español (esES) · Google Drive"'));
+for(const [,label,links] of clientGroups)for(const source of ['Storage.to','Google Drive'])
+  assert.ok(links.includes('aria-label="Descarga un solo cliente · '+label+' · '+source+'"'));
 for(const id of ['1-w4jnu1TxzwASASyO-qEkN_JURE8NPk-','1_lURvxnmrZYuwzT5L7uGLgRV4G0CzIjd'])assert.ok(existingClientPath.includes(id) && !freshClientPath.includes(id), 'Separate addon download must stay inside the existing-client option: '+id);
 assert.ok(!downloads.includes('mega.nz'), 'Addon downloads must only use their Google Drive links');
 for (const path of [freshClientPath, existingClientPath]) {
@@ -142,9 +142,10 @@ for (const path of [freshClientPath, existingClientPath]) {
 }
 assert.ok(!downloads.includes('class="connect-downloads"'), 'Downloads must be attached to their installation option, not a separate list');
 console.log('PASS: client and addon downloads appear only in the relevant installation choice; patches appear in both');
-assert.ok(downloads.includes('Ambas opciones requieren los parches y WoW.exe'), 'Required installation components must remain explicit');
+assert.ok(downloads.includes('En ambas necesitas los parches de Blackout.'), 'Required installation components must remain explicit');
 assert.doesNotMatch(downloads, /connection-download-pending|Enlace pendiente de publicación/);
-assert.ok(freshClientPath.includes('Ambos clientes incluyen el realmlist de Blackout y los addons AIO y Druid C Fix'), 'Both official clients include both addons and the realmlist');
+assert.ok(freshClientPath.includes('El cliente ya incluye los dos addons y el realmlist de Blackout.'), 'Both official clients include both addons and the realmlist');
+assert.ok(downloads.includes('AIO_Client') && downloads.includes('DruidFix'), 'Both addon folders must be identified');
 for (const token of ['AIO_Client', 'DruidFix', 'Interface/AddOns', 'realmlist.wtf', 'set realmlist logon.blackout-wow.com', 'aria-label="Copiar realmlist"']) {
   assert.ok(existingClientPath.includes(token), 'Missing installation instruction: '+token);
 }

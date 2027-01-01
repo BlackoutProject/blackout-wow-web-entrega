@@ -29,14 +29,12 @@
 .showroom .mouseHint {display:none}
 .showroom .touchHint {display:inline}
 
-/* Continuous backdrop from title to controls. Keep the two banners inside
-   the panel at every width, with soft edges into the bronze and stone. */
+/* Keep the portrait, controls and notes inside the same dark frame. */
 .viewer.profile {
   isolation:isolate; border-color:#9c794d94; border-radius:6px; background-color:#12151a;
   background-image:
-    radial-gradient(ellipse 96% 28% at 50% 0%, #a777385e, transparent 80%),
-    radial-gradient(ellipse 75% 42% at 50% 53%, #733f28b0, transparent),
-    linear-gradient(#1b1b1bf5, #17181be6 74%, #14181efc),
+    radial-gradient(ellipse 96% 28% at 50% 0%, #95704430, transparent 80%),
+    linear-gradient(#191b20f5, #101923f0 74%, #14181efc),
     url("/warcraft/native/stone.png");
   background-size:100% 100%;background-repeat:no-repeat;
   box-shadow:inset 0 0 0 3px #100f10a6,inset 0 1px 0 4px #91714042,0 12px 35px #02030447;
@@ -67,14 +65,14 @@
   mask-image:linear-gradient(90deg,transparent,#000 30% 70%,transparent);
 }
 .viewer .stage {margin-bottom:0}
-:is(.profile,.showroom) .stage {
+.showroom .stage {
   background:
     radial-gradient(ellipse 52% 66% at 50% 43%,#90685763,transparent),
     linear-gradient(transparent 8%,#402c279e 47%,#31231fc4 86%,transparent);
 }
 /* Preserve both banners in portrait layouts. Fade out to the stone floor
    instead of stretching the artwork or clipping it to the viewport. */
-:is(.profile,.showroom) .stage::before {
+.showroom .stage::before {
   content:"";position:absolute;z-index:-1;left:0;right:0;top:51%;pointer-events:none;
   aspect-ratio:16/9;max-height:100%;transform:translateY(-50%);
   background:
@@ -83,7 +81,7 @@
     url("/warcraft/blackout-gates-poster.webp") center / cover no-repeat;
   mask-image:linear-gradient(transparent,#000 22% 78%,transparent);
 }
-:is(.profile,.showroom) .stage::after {
+.showroom .stage::after {
   content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 64% 11% at 50% calc(89% - var(--floor-lift,0%)),#b070354d 3%,#160f0c63 45%,transparent 77%);
 }
@@ -93,6 +91,32 @@
   text-shadow:0 1px 5px black,0 1px 3px black;
 }
 :is(.profile,.showroom,.spotlight) .floor {bottom:var(--floor-lift,0%);height:20%;left:10%;width:80%}
+/* Place the hall's stone floor under the fitted model, including on narrow screens. */
+.profile .stage {
+  overflow:hidden;
+  background:#101923;
+}
+.profile .stage::before {
+  content:"";position:absolute;inset:0 0 calc(-29% + clamp(0%,var(--floor-lift,0%),17%) * 1.65);
+  z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 37%,#7d9cb021 4%,#0a101934 50%,#06090ec4 85%),
+    url("/warcraft/steel-class-hall.webp") 61% 82% / cover no-repeat;
+}
+.profile .stage::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(#191c21,#11182130 18%,#0a111c30 78%,#121a2499 95%,#121922);
+}
+.profile .stage .floor {
+  left:26%;width:48%;height:8%;bottom:calc(6% + var(--floor-lift,0%));
+  background:radial-gradient(ellipse,#020306d9 0%,#0008 33%,transparent 72%);
+}
+.profile .stage .canvas canvas {touch-action:pan-y pinch-zoom!important;cursor:grab}
+.profile .stage .canvas canvas:active {cursor:grabbing}
+.profile .stage .hint {
+  background:linear-gradient(transparent,#101821e6);
+  margin:0;font-size:12px!important;letter-spacing:0;line-height:1.35;
+}
 :is(.profile,.showroom,.spotlight) .appearanceSwitch {margin-top:12px;background:#12161cef;border-color:#967447b8}
 :is(.profile,.showroom,.spotlight) .appearanceSwitch button {color:#d2c9bc;min-width:0;min-height:42px;padding-inline:12px;overflow-wrap:anywhere}
 :is(.profile,.showroom,.spotlight) .appearanceSwitch button[aria-pressed=true] {color:#ffe2ad;background:#4b331f;border-color:#bf975f99}
@@ -126,7 +150,7 @@
   :is(.profile,.showroom,.spotlight) .controls button {width:44px}
 }
 @media(pointer:coarse),(max-width:650px) {
-  :is(.profile,.showroom,.spotlight) .stage .canvas canvas {touch-action:pan-y!important}
+  :is(.showroom,.spotlight) .stage .canvas canvas {touch-action:pan-y!important}
   .profile header {padding:12px 15px 0}
   .profile header::after {margin-top:5px}
   .profile .portraitHeading .appearanceSwitch {margin-top:7px}
@@ -137,6 +161,6 @@
 
 @media(max-width:650px){
   .profile .stage {height:clamp(308px,min(100vw,42svh),450px)}
-  .profile .stage::before,.showroom .stage::before {min-height:65%}
+  .showroom .stage::before {min-height:65%}
   .viewer.profile .controls {padding-top:6px}
 }
