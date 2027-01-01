@@ -91,34 +91,29 @@
   text-shadow:0 1px 5px black,0 1px 3px black;
 }
 :is(.profile,.showroom,.spotlight) .floor {bottom:var(--floor-lift,0%);height:20%;left:10%;width:80%}
-/* Keep the standards to either side, with the ground following the camera fit. */
+/* The painted platform is at 86% of the scene height. Track the boots
+   when the camera backs off to fit large shoulders or weapons. */
 .profile .stage {
   overflow:hidden;
-  background:radial-gradient(ellipse at 50% 60%,#873625,#3b1a19 61%,#1e1215);
+  background:#251414;
 }
 .profile .stage::before {
-  content:"";position:absolute;inset:0;
+  content:"";position:absolute;inset:0 0 -4%;
   z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(ellipse 34% 72% at 50% 45%,#221014a8,#3714174d 62%,transparent),
-    linear-gradient(#16090e96,#620b0e1c 42%,#5f100e22 64%,#190e10a8 95%),
-    url("/warcraft/blackout-gates-poster.webp") center 52% / 100% 100% no-repeat;
+  background:url("/warcraft/armory-vault.webp") center 86% / cover no-repeat;
+  transform:translateY(clamp(-4%,calc(0% - var(--floor-lift,0%)),0%));
 }
 .profile .stage::after {
   content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(#241416a8,transparent 16% 74%,#1e10133b 84%,#191619 100%),
-             radial-gradient(ellipse 80% 75% at 50% 50%,transparent 44%,#12090bbd 94%);
+  background:linear-gradient(#180d104a,transparent 22% 90%,#191619c2),
+             radial-gradient(ellipse at 50% 52%,transparent 47%,#12090b66 100%);
 }
-@container (max-width:510px) {
-  .profile .stage::before {
-    inset:6% 0 4%;
-    mask-image:linear-gradient(transparent,#000 18% 82%,transparent);
-  }
+@container (max-width:480px) {
+  .profile .stage::before {background-size:116% 100%}
 }
 .profile .stage .floor {
   left:10%;width:80%;height:16%;bottom:calc(2% + var(--floor-lift,0%));
-  background:radial-gradient(ellipse,#060304ed 5%,#0c0305b8 24%,transparent 53%),
-             radial-gradient(ellipse,#ad583155 25%,#d292522e 52%,#ffa15159 53%,transparent 54%,transparent 60%,#eeab6340 61%,transparent 62%);
+  background:radial-gradient(ellipse,#090305f5 4%,#0d0606b8 22%,transparent 52%);
 }
 .profile .stage .canvas canvas {touch-action:pan-y pinch-zoom!important;cursor:grab}
 .profile .stage .canvas canvas:active {cursor:grabbing}
@@ -139,7 +134,17 @@
 .profile p:last-child:not(.hint) {padding-bottom:14px}
 .profile .controls,.profile .options {padding:4px 6px}
 .profile .toolbar {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;padding:5px 0;border-bottom:1px solid #c1916033;margin-bottom:5px}
-.profile .toolbar .controls button {background:#271f20;border-color:#bc8b5566}
+.profile .toolbar .controls button {
+  background:linear-gradient(#3c2b25,#211a19);border-color:#bb8a55a1;
+  box-shadow:inset 0 1px 0 #ffda9124,0 2px 3px #0a050638;
+}
+.profile .appearanceSwitch {padding:3px;gap:3px;background:#160f10;border-color:#a475475e}
+.profile .appearanceSwitch button[aria-pressed=true] {
+  color:#ffe5b6;background:linear-gradient(#733320,#491e16);border-color:#da9d56;
+  box-shadow:inset 0 1px #ffdb9a27;
+}
+.profile .appearanceSwitch button[aria-pressed=false]:hover {background:#49312466}
+.profile .toolbar .controls button[aria-pressed=true] {border-color:#f5bf75;color:#ffdb98}
 .profile .toolbar .controls button:hover:not(:disabled) {background:#54251d;border-color:#dba66d}
 .profile .toolbar .options label {color:#ebd5b9}
 .profile .toolbar .options input {accent-color:#b6482a}

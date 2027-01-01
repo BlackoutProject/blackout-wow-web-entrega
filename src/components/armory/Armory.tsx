@@ -6,7 +6,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, UsersThree, WarningCircle, X } from "@phosphor-icons/react";
+import {
+  ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Cross, Crosshair, Diamond, Eye, Fire, Flame,
+  HandFist, Knife, Leaf, Lightning, MagicWand, MagnifyingGlass, Shield, ShieldStar, Skull, Sword,
+  UsersThree, WarningCircle, X,
+} from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { armoryCopy, classColors, refreshCopy, itemStatLabel } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
@@ -82,6 +86,18 @@ function Status({ error, retry }: { error?: string; retry: () => void }) {
   return <div className={styles.status} role="status"><WarningCircle size={32}/><h2>{missing ? copy.notFound : copy.unavailable}</h2><p>{missing ? copy.notFoundBody : copy.unavailableBody}</p>{!missing && <button className={styles.secondary} onClick={retry}><ArrowClockwise size={18}/>{copy.retry}</button>}</div>;
 }
 export function ArmoryLoading() { return <div className={styles.page}><Status retry={() => {}}/></div>; }
+
+const classIcons: Record<number, typeof Shield> = {
+  1: Sword, 2: ShieldStar, 3: Crosshair, 4: Knife, 5: Cross, 6: Skull, 7: Lightning,
+  8: MagicWand, 9: Flame, 10: HandFist, 11: Leaf, 12: Eye, 13: Fire,
+};
+
+function ClassMark({ classId }: { classId: number }) {
+  const Icon = classIcons[classId] || Shield;
+  return <span aria-hidden="true" className={styles.characterMark} style={{ "--class-color": classColors[classId] || "#d2b18e" } as CSSProperties}>
+    <Icon size={25} weight="duotone"/>
+  </span>;
+}
 
 function CharacterIdentity({ character }: { character: ArmoryCharacter }) {
   const { copy } = useCopy();
@@ -214,7 +230,7 @@ export function ArmoryDirectory() {
             <div className={styles.sectionHeading}><h2>{search ? copy.result : copy.browse}</h2>{search && <span aria-live="polite">{number(data.matches)}</span>}</div>
             {!!data.results.length && <div className={styles.listHeading} aria-hidden="true"><span>{copy.name}</span><span>{copy.guild}</span><span>{copy.level}</span><span>{copy.gear}</span></div>}
             {data.results.length ? <ul className={styles.results}>{data.results.map(character => <li key={`${character.source}:${character.id}`}><Link href={`/armeria/personaje/${character.source}/${character.id}${filter}`} className={styles.characterLink}>
-              <span className={styles.characterMark} style={{ "--class-color": classColors[character.classId] || "#d2b18e" } as CSSProperties}><Shield size={25} weight="duotone"/></span>
+              <ClassMark classId={character.classId}/>
               <CharacterIdentity character={character}/><span className={styles.guild}>{character.guild || "—"}</span><span className={styles.level}><span className="sr-only">{copy.level} </span><strong>{character.level}</strong></span><span className={styles.inspect}>{copy.inspect}<ArrowRight size={19}/></span>
             </Link></li>)}</ul> : <div className={styles.status}><MagnifyingGlass size={30}/><h3>{copy.empty}</h3><p>{copy.emptyBody}</p></div>}
             {(data.matches > data.pageSize || data.page > 1) && <nav className={styles.pagination} aria-label={copy.page}><button className={styles.secondary} disabled={data.page <= 1} onClick={() => turnPage(data.page-1)}><ArrowLeft size={17}/>{copy.previous}</button><span>{copy.page} {number(data.page)} / {number(Math.max(1, Math.ceil(data.matches/data.pageSize)))}</span><button className={styles.secondary} disabled={data.page*data.pageSize >= data.matches} onClick={() => turnPage(data.page+1)}>{copy.next}<ArrowRight size={17}/></button></nav>}

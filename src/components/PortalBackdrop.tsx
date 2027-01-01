@@ -10,7 +10,7 @@ const scenes = [
   { route: "/cuenta/showroom", art: "/warcraft/steel-class-hall.webp", theme: "showroom" },
   { route: "/prueba/tienda-donor", art: "/warcraft/steel-class-hall.webp", theme: "showroom" },
   { route: "/armeria/clasificaciones", art: "/warcraft/steel-class-hall.webp", theme: "rankings" },
-  { route: "/armeria", art: "/warcraft/blackout-gates-poster.webp", theme: "armory" },
+  { route: "/armeria", art: "/warcraft/armory-forge.webp", theme: "armory" },
   { route: "/servidor", art: "/warcraft/illidan-poster.webp", video: "/warcraft/illidan.mp4", theme: "server" },
   { route: "/como-conectarme", art: "/warcraft/scene-connect-fixed-poster.webp", video: "/warcraft/scene-connect-fixed.mp4", theme: "connect" },
   { route: "/terminos-y-condiciones", art: "/warcraft/scene-rules-human-poster.webp", video: "/warcraft/scene-rules-human.mp4", theme: "rules" },
@@ -23,7 +23,7 @@ const scenes = [
 ] as const;
 
 export function PortalBackdrop({ path }: { path: string }) {
-  // The gates are already inside the character viewer on profile pages.
+  // The character viewer supplies its own scene.
   if (path.startsWith("/armeria/personaje/")) {
     return <div className={`${styles.backdrop} ${styles.portrait}`} aria-hidden="true" data-scene="armory"/>;
   }

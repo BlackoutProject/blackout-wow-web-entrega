@@ -25,7 +25,14 @@
 .realmStrip .totals svg {flex:none}
 .realmStrip .totals strong {font:600 24px/1.2 var(--font-geist-sans),sans-serif;font-variant-numeric:tabular-nums;color:#ffdfa9}
 .realmStrip .totals p>span {font-size:13px;color:#ded5c9;line-height:1.4}
-.realmStrip>a {margin:0;padding:12px 16px;background:linear-gradient(105deg,#47251e,#21181af5);border-color:#bf8b5770}
+.realmStrip>a,.profileLinks a:last-child {
+  margin:0;padding:12px 16px;
+  border:1px solid #aa8051;border-radius:5px;
+  background:linear-gradient(115deg,#49271d,#261a18 65%,#33221b);
+  box-shadow:inset 0 0 0 2px #160e0cd9,inset 0 0 0 3px #f7c07724;
+}
+.realmStrip>a:hover,.profileLinks a:last-child:hover {border-color:#ffd091;filter:brightness(1.13)}
+.realmStrip>a b,.profileLinks a:last-child b {border:0;background:#f5c27c20;color:#ffdb97}
 .directoryLayout {display:grid;gap:22px;margin-top:24px;align-items:start}
 .roster {min-width:0}
 .roster .directory {margin:0;scroll-margin-top:calc(var(--site-bar-height,78px) + 12px)}
@@ -71,10 +78,55 @@
 .gearSummary dd{font-size:15px;font-weight:600;flex-shrink:0}
 .gearSummary .note{line-height:1.65}
 .directoryHero .search {margin-top:22px;padding:0;border:0;background:none;scroll-margin-top:calc(var(--site-bar-height,78px) + 12px)}
-.directoryHero .search .inputWrap {background:#100f14f5;border-color:#bc986c9c;box-shadow:0 4px 16px #0e070944}
+.directoryHero .search .inputWrap {background:#100f14f5;border-color:#c49c71a8;box-shadow:inset 0 2px 6px #0007,0 4px 16px #0e070944}
+.directoryHero .search .primary:enabled {
+  border-color:#e4b46a;
+  background:linear-gradient(#a64423,#7d2817 54%,#631c12);
+  color:#fff1cf;text-shadow:0 1px 3px #4c1004;
+  box-shadow:inset 0 0 0 2px #591b10,inset 0 0 0 3px #ffcf783d,0 3px 8px #0005;
+}
+.directoryPage .characterMark {
+  background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--class-color) 18%,#16161a),#141419);
+  box-shadow:inset 0 0 0 2px #17151a88;
+}
+.directoryPage .identity>span {color:#bfc0c2}
+.directoryPage .characterLink .inspect {color:#f5c688}
+.directoryPage .characterLink .inspect svg {flex:none}
+.directoryPage .characterLink:is(:hover,:focus-visible) .inspect {color:#ffebbe}
+.directoryPage .characterLink:focus-visible {outline-offset:-2px}
+.directoryPage .listHeading>span:last-child {text-align:center}
+@media(min-width:701px) {
+  .directoryPage .characterLink .inspect {
+    margin:0;gap:4px;justify-content:center;text-align:center;white-space:normal;
+    background:#d2924f0e;border:1px solid #c4975a55;border-radius:4px;min-height:36px;
+    line-height:1.35;padding:5px;
+  }
+  .directoryPage .characterLink:is(:hover,:focus-visible) .inspect {background:#8c491946;border-color:#e3ad6f}
+  .directoryPage .characterLink .inspect svg {width:15px}
+}
 .directoryHero .search .inputWrap:focus-within {border-color:#f6bc72}
 .directoryHero .search .note {color:#dbd1c5!important;text-shadow:0 1px 4px #000}
 .directoryHero .search .secondary {padding-inline:12px}
+@media(min-width:701px) and (max-width:1170px) {
+  .directoryHero {max-width:min(640px,55vw)}
+  .directoryHero .search>div {gap:8px}
+  .directoryHero .search .primary {padding-inline:12px}
+  .directoryHero .search .secondary {padding-inline:0;width:48px;flex:none}
+  .directoryHero .search .secondary span {display:none}
+  .directoryHero .search .secondary svg {display:block}
+  .directoryHero .search .inputWrap {gap:4px;padding-left:9px}
+  .directoryHero .search .inputWrap input {padding-inline:6px}
+}
+@media(min-width:701px) and (max-width:800px) {
+  .directoryHero .search .primary svg {display:none}
+}
+@media(min-width:451px) and (max-width:700px) {
+  .directoryHero .hero>p:last-child {max-width:62vw}
+}
+@media(max-width:450px) {
+  .directoryHero .hero h1 {font-size:clamp(29px,9.5vw,41px)}
+  .directoryHero .hero>p:last-child {margin-top:clamp(27px,calc(16vw - 27px),45px)}
+}
 
 /* On narrow screens the character comes first, with the gear heading next to the items. */
 @media(max-width:1000px){
@@ -101,12 +153,11 @@
   .search .note,.search .invalid{line-height:1.55}
 }
 @media(max-width:430px){
-  .search input::-webkit-search-cancel-button{appearance:none;display:none}
   .search .secondary{width:50px;padding:0}
   .search .secondary span{display:none}
   .search .secondary svg{display:block}
 }
-.inputWrap input::-webkit-search-cancel-button{cursor:pointer;color-scheme:dark}
+.search input::-webkit-search-cancel-button{appearance:none;display:none}
 .refreshButton{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:7px 13px;border:1px solid #c7a37555;border-radius:5px;
@@ -170,7 +221,8 @@
 }
 .profileHero .refreshStatus p {font:inherit;color:inherit;flex-wrap:wrap;gap:0 6px}
 .profileHero .refreshStatus [role=status] {grid-column:1/-1;color:#f1ce96}
-.profileHero .refreshButton {grid-area:1/2/3/3;min-height:44px}
+.profileHero .refreshButton {grid-area:1/2/3/3;min-height:44px;background:linear-gradient(#433029,#291e1a);border-color:#be915ba3}
+.profileHero .refreshButton:enabled:hover {border-color:#ffce85}
 .profileHero .refreshStatus time {white-space:nowrap}
 .profilePage .inspection>.sectionHeading {margin:10px 0}
 .profilePage .sectionHeading .note {font-size:13px;color:#c8c9ca}
