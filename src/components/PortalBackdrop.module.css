@@ -30,16 +30,23 @@
 .rankings .art { opacity:.54; }
 .rankings .art > img { object-position:70% 40%; }
 .rankings .shade { background:linear-gradient(90deg,#191b1fcd,#191b1f36 75%),linear-gradient(0deg,#191b1f,transparent 80%); }
-.backdrop.armory {
-  height:clamp(395px,31vw,459px);
-  background:radial-gradient(ellipse at 42% 32%,#471916,#241213 68%,#180f11);
+.backdrop.armory { height:clamp(410px,34vw,520px); background:#1b1416; }
+.armory .art { left:38%; mask-image:linear-gradient(90deg,transparent,#000 32%); }
+.armory .art > img { object-position:50% 56%; }
+.armory .shade {
+  background:linear-gradient(90deg,#18171a 6%,#231619bd 38%,#37131320 66%,#290b1136),
+             linear-gradient(0deg,#191b1f 2%,#19191bf0 17%,transparent 44%,#25090840);
 }
 .backdrop.portrait {
   height:650px;
   background:linear-gradient(0deg,#191b1f 3%,transparent 80%),
-             radial-gradient(ellipse at 48% 6%,#70261e52,transparent 72%),
-             linear-gradient(108deg,#170f12e8,#2d1f1fed 58%,#160f13f5),
+             radial-gradient(ellipse at 48% 0%,#6e201a85,transparent 70%),
+             linear-gradient(108deg,#170f12ed,#2f1819eb 58%,#160f13fa),
              url("/warcraft/native/stone.png") center/cover no-repeat;
+}
+@media(max-width:940px) {
+  .armory .art { left:20%; }
+  .armory .shade { background:linear-gradient(90deg,#191519f5 4%,#21151ac9 43%,#25090b26),linear-gradient(0deg,#191b1f 5%,transparent 60%); }
 }
 .backdrop { inset-block-start:var(--site-bar-height,78px); }
 @media(max-width:760px) {
@@ -51,7 +58,10 @@
  .server .art :is(img,video) { object-position:55% 26%; }
  .rules .art :is(img,video) { object-position:84% top; }
  .backdrop .shade { background:linear-gradient(0deg,#191b1f 2%,#191b1fee 31%,#191b1f50 70%,#191b1f22); }
- .backdrop.armory { height:335px; }
+ .backdrop.armory { height:340px; }
+ .armory .art { inset:0 0 0 7%; mask-image:linear-gradient(90deg,transparent,#000 38%); }
+ .armory .art > img { object-position:14% 50%; }
+ .armory .shade { background:linear-gradient(90deg,#181317f5 7%,#211219bf 52%,#24060433),linear-gradient(0deg,#191b1f 3%,#191619a6 44%,transparent 82%); }
  .register,.login { height:850px; }
  .register .art,.login .art,.recover .art { inset:0; }
  .recover .art { mask-image:none; }

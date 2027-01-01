@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CaretRight } from "@phosphor-icons/react";
+import { ArrowRight, Coins, Terminal, DownloadSimple, UserCircle } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "react-i18next";
 import { resolveAppLanguage } from "@/i18n/settings";
@@ -65,19 +65,19 @@ export function HomePortal() {
   const c = copy[resolveAppLanguage(i18n.language)];
   const links = [
     accessToken
-      ? { href: "/votar", icon: styles.vote, text: c.vote }
-      : { href: "/login?next=%2Fcuenta", icon: styles.account, text: c.account },
-    { href: "/como-conectarme", icon: styles.downloads, text: c.downloads },
-    { href: "/guia", icon: styles.commands, text: c.commands },
+      ? { href: "/votar", Icon: Coins, text: c.vote }
+      : { href: "/login?next=%2Fcuenta", Icon: UserCircle, text: c.account },
+    { href: "/como-conectarme", Icon: DownloadSimple, text: c.downloads },
+    { href: "/guia", Icon: Terminal, text: c.commands },
   ];
   return (
     <nav className={styles.portal} aria-label={c.label}>
       <div className="wc-wrap">
-        {links.map(({ href, icon, text: [title, detail] }) => (
-          <Link key={href} href={href} className={styles.link} data-native-pointer="">
-            <span className={`${styles.icon} ${icon}`} aria-hidden="true" />
-            <span className={styles.copy}><strong>{title}</strong><small>{detail}</small></span>
-            <CaretRight size={17} weight="bold" className={styles.arrow} aria-hidden="true" />
+        {links.map(({ href, Icon, text: [title, detail] }) => (
+          <Link key={href} href={href} className={styles.link}>
+            <Icon className={styles.icon} size={26} weight="duotone" aria-hidden="true" />
+            <span><strong>{title}</strong><small>{detail}</small></span>
+            <ArrowRight size={19} className={styles.arrow} aria-hidden="true" />
           </Link>
         ))}
       </div>

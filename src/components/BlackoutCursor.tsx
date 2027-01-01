@@ -27,7 +27,7 @@ export function BlackoutCursor() {
       // A fixed element cannot paint above the browser's modal layer.
       if (element?.closest(".blackout-engineer")) { hide(); return; }
       // Keep the OS caret and native dropdown/iframe behavior where they are useful.
-      const native = element?.closest('[data-native-pointer],input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"],select,iframe,:disabled,[aria-disabled="true"]');
+      const native = element?.closest('input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"],select,iframe,:disabled,[aria-disabled="true"]');
       cursor.style.transform = `translate3d(${x - 5}px,${y - 4}px,0)`;
       cursor.dataset.visible = String(!native);
       cursor.dataset.pressed = String(pressed);

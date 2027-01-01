@@ -6,26 +6,8 @@
 @media(max-width:700px){.heading{padding:22px 18px;gap:20px;align-items:flex-start;flex-wrap:wrap}.heading h2{font-size:22px}.server{border-top:1px solid #c39b6c24;padding-top:16px;text-align:left;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.note{margin:10px 18px 16px!important}.factions{padding:0 18px 20px;gap:10px}.factions article{flex-wrap:wrap;padding:16px 13px 20px;gap:8px}.factions svg{width:23px;height:23px}.factions h3{font-size:14px}.factions strong{font-size:23px}.factions p span{display:none}.factions b{font-size:13px}.details summary{padding:16px 18px;font-size:12px}.distributions{grid-template-columns:1fr;padding:10px 18px 24px;gap:26px}}
 @media(prefers-reduced-motion:reduce){.overview *{transition:none!important}}
 
-.overview {
-  margin:0;border-radius:5px;background:var(--arm-panel,#1c191a);border:1px solid #92754e;
-  box-shadow:inset 0 0 0 3px #0a0808c9,inset 0 0 0 4px #b3976f44,0 5px 16px #0a07065e;
-}
-.overview .heading {background:var(--arm-header);text-shadow:0 1px 4px #000}
-.overview .heading h2 {color:#ffe1a3;font-weight:600}
+.overview {margin:0;border-radius:6px;background:linear-gradient(145deg,#282225,#1a1d21 60%)}
 .overview .factions {padding-top:18px}
-.overview .details summary {color:#ffdc94;font-size:14px;font-weight:500}
-.overview .details summary:focus-visible {outline-offset:-4px}
-.overview .details summary:hover {background:#ffcb7610}
-.overview .factions article[data-faction=alliance] {--emblem:url("/warcraft/native/alliance.webp")}
-.overview .factions article[data-faction=horde] {--emblem:url("/warcraft/native/horde.webp")}
-.factions :is([data-faction=alliance],[data-faction=horde])>svg {display:none}
-.factions :is([data-faction=alliance],[data-faction=horde])::before {
-  content:"";flex:none;width:38px;height:38px;background:var(--emblem) center / contain no-repeat;
-  filter:drop-shadow(0 2px 3px #000b);
-}
-.overview .distributions li>div {font-size:13px}
-.overview .distributions li small {font-size:12px;color:#cfc4b7}
-.overview .factions p span {color:#d1c8b9}
 .heading h2 button {display:none}
 .heading h2 {margin-top:0!important}
 @media(min-width:1001px),(max-width:700px) {
@@ -46,7 +28,7 @@
   .factions {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:1000px){
-  .overview .heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:5px 14px 9px;position:relative}
+  .overview .heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:4px 14px;position:relative}
   .heading h2 {margin:0!important;font-size:clamp(15px,3.8vw,19px)}
   .heading h2>span {display:none}
   .heading h2 button {display:flex;align-items:center;gap:8px;text-align:left;color:#f5dfbd;min-height:44px;font:inherit;cursor:pointer}

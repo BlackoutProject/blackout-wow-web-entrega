@@ -6,11 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, Eye, Fire,
-  HandFist, MagnifyingGlass, Shield, Sword,
-  UsersThree, WarningCircle, X,
-} from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, ArrowClockwise, CaretDown, Diamond, MagnifyingGlass, Shield, Sword, UsersThree, WarningCircle, X } from "@phosphor-icons/react";
 import { resolveAppLanguage } from "@/i18n/settings";
 import { armoryCopy, classColors, refreshCopy, itemStatLabel } from "@/lib/armory/copy";
 import { startArmoryPolling } from "@/lib/armory/refresh";
@@ -86,19 +82,6 @@ function Status({ error, retry }: { error?: string; retry: () => void }) {
   return <div className={styles.status} role="status"><WarningCircle size={32}/><h2>{missing ? copy.notFound : copy.unavailable}</h2><p>{missing ? copy.notFoundBody : copy.unavailableBody}</p>{!missing && <button className={styles.secondary} onClick={retry}><ArrowClockwise size={18}/>{copy.retry}</button>}</div>;
 }
 export function ArmoryLoading() { return <div className={styles.page}><Status retry={() => {}}/></div>; }
-
-// 4 × 4 cells in the client's UI-CharacterCreate-Classes texture, in row order.
-const classCells = [1, 8, 4, 11, 3, 7, 5, 9, 2, 6];
-const otherClasses: Record<number, typeof Shield> = { 10: HandFist, 12: Eye, 13: Fire };
-
-function ClassMark({ classId }: { classId: number }) {
-  const cell = classCells.indexOf(classId);
-  const Icon = otherClasses[classId] || Shield;
-  return <span aria-hidden="true" className={styles.characterMark} style={{ "--class-color": classColors[classId] || "#d2b18e" } as CSSProperties}>
-    {cell < 0 ? <Icon size={25} weight="duotone"/> :
-      <span className={styles.classIcon} style={{backgroundPosition: `${cell % 4 * 100 / 3}% ${Math.floor(cell / 4) * 100 / 3}%`}}/>}
-  </span>;
-}
 
 function CharacterIdentity({ character }: { character: ArmoryCharacter }) {
   const { copy } = useCopy();
@@ -194,7 +177,7 @@ export function ArmoryDirectory() {
   const browsing = !search && !editing && page === "1";
   const waitingForName = editing && (invalid || normalizeArmoryName(draft).length < 2);
   const overview = previous?.demographics && <RealmOverview demographics={previous.demographics} language={language}/>;
-  return <div className={`${styles.page} ${styles.directoryPage}`} data-native-pointer="">
+  return <div className={`${styles.page} ${styles.directoryPage}`}>
     <div className={styles.directoryHero}>
       <header className={styles.hero}><p className={styles.eyebrow}>BLACKOUT-WOW</p><h1>{copy.title}</h1><p>{copy.intro}</p></header>
       <form id="armory-search" className={styles.search} onSubmit={submit} ref={form} role="search">
@@ -231,7 +214,7 @@ export function ArmoryDirectory() {
             <div className={styles.sectionHeading}><h2>{search ? copy.result : copy.browse}</h2>{search && <span aria-live="polite">{number(data.matches)}</span>}</div>
             {!!data.results.length && <div className={styles.listHeading} aria-hidden="true"><span>{copy.name}</span><span>{copy.guild}</span><span>{copy.level}</span><span>{copy.gear}</span></div>}
             {data.results.length ? <ul className={styles.results}>{data.results.map(character => <li key={`${character.source}:${character.id}`}><Link href={`/armeria/personaje/${character.source}/${character.id}${filter}`} className={styles.characterLink}>
-              <ClassMark classId={character.classId}/>
+              <span className={styles.characterMark} style={{ "--class-color": classColors[character.classId] || "#d2b18e" } as CSSProperties}><Shield size={25} weight="duotone"/></span>
               <CharacterIdentity character={character}/><span className={styles.guild}>{character.guild || "—"}</span><span className={styles.level}><span className="sr-only">{copy.level} </span><strong>{character.level}</strong></span><span className={styles.inspect}>{copy.inspect}<ArrowRight size={19}/></span>
             </Link></li>)}</ul> : <div className={styles.status}><MagnifyingGlass size={30}/><h3>{copy.empty}</h3><p>{copy.emptyBody}</p></div>}
             {(data.matches > data.pageSize || data.page > 1) && <nav className={styles.pagination} aria-label={copy.page}><button className={styles.secondary} disabled={data.page <= 1} onClick={() => turnPage(data.page-1)}><ArrowLeft size={17}/>{copy.previous}</button><span>{copy.page} {number(data.page)} / {number(Math.max(1, Math.ceil(data.matches/data.pageSize)))}</span><button className={styles.secondary} disabled={data.page*data.pageSize >= data.matches} onClick={() => turnPage(data.page+1)}>{copy.next}<ArrowRight size={17}/></button></nav>}
@@ -292,7 +275,7 @@ export function ArmoryCharacterProfile({ guid, source, filter = "" }: { guid: st
   const { copy, language, number } = useCopy();
   const { data, error, retry, refreshing } = useRemote<ArmoryProfile>(`/api/armory/${source}/${guid}?lang=${language}`);
   useEffect(() => { preparePortrait(); }, [source, guid]);
-  return <div className={`${styles.page} ${styles.profilePage}`} data-native-pointer="">
+  return <div className={`${styles.page} ${styles.profilePage}`}>
     <div className={styles.profileLinks}>
       <Link href={filter ? `/armeria${filter}#armory-search` : "/armeria"} className={styles.back}><ArrowLeft size={18}/>{copy.back}</Link>
       <LeaderboardLink/>
