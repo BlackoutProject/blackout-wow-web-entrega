@@ -30,8 +30,21 @@ try {
     const guide=page.locator(".connection-guided-downloads");
     await guide.waitFor();
     await page.evaluate(()=>document.fonts.ready);
-    const links=guide.locator(".connection-download-actions a");
-    const styles=await links.evaluateAll(items=>items.map(a=>{
+    const links=guide.locator(".connection-download-actions a:visible");
+    const clients=guide.locator(".connection-clients");
+    assert.equal(await clients.locator("input:checked").getAttribute("id"),lang==="es"?"client-es":"client-en");
+    const checkLanguage=async code=>{
+      await clients.locator('label[for="client-'+code+'"]').click();
+      const group=clients.locator(".connection-sources:visible");
+      assert.equal(await group.count(),1);
+      assert.equal(await group.getAttribute("data-client"),code);
+      assert.equal(await group.locator("a").count(),2);
+      assert.ok(await group.locator(".connection-source-hint").isVisible());
+      assert.doesNotMatch(await clients.innerText(),/enUS|esES/);
+      const label=await clients.locator('label[for="client-'+code+'"]').innerText();
+      for(const a of await group.locator("a").all()) assert.ok((await a.getAttribute("aria-label")).includes(label));
+    };
+    const measure=()=>links.evaluateAll(items=>items.map(a=>{
       const css=getComputedStyle(a);
       const box=a.getBoundingClientRect();
       return {style:[css.fontFamily,css.fontSize,css.fontWeight,css.color,css.opacity],label:a.innerText.trim(),
@@ -40,29 +53,30 @@ try {
         top:box.top,bottom:box.bottom,left:box.left,right:box.right,width:box.width,height:box.height,
         url:a.href,target:a.target,iconCount:a.querySelectorAll("svg").length};
     }));
+    await checkLanguage("en");
+    const english=await measure();
+    await checkLanguage("es");
+    const spanish=await measure();
+    assert.equal(english.length,8);
+    assert.equal(spanish.length,8);
+    assert.deepEqual(english.slice(2).map(b=>b.url),spanish.slice(2).map(b=>b.url));
+    const styles=[...english.slice(0,2),...spanish];
     assert.equal(styles.length,10);
     assert.equal(new Set(styles.map(row=>row.url)).size,8);
     const uniqueStyles=new Set(styles.map(row=>JSON.stringify(row.style)));
     assert.equal(uniqueStyles.size,1,JSON.stringify(styles));
     assert.deepEqual(styles[0].style.slice(1),["14px","600","rgb(255, 247, 232)","1"]);
     assert.ok(styles.every(row=>row.fits && row.iconCount===2 && row.target==="_blank"),JSON.stringify(styles));
-    const clientGroups = guide.locator(".connection-clients .connection-sources");
-    assert.equal(await clientGroups.count(), 2);
-    for (const [index,code] of ["enUS","esES"].entries()) {
-      const group = clientGroups.nth(index);
-      assert.equal(await group.locator("bdi").textContent(), code);
-      assert.ok((await group.locator("strong").textContent()).trim().length > 2);
-      assert.ok((await group.locator(".connection-client-label span").textContent()).trim().length > 1);
-      assert.equal(await group.locator("a").count(), 2);
-      for (const link of await group.locator("a").all()) assert.ok((await link.getAttribute("aria-label")).includes(code));
-    }
+    const separators=await guide.locator(".connection-join:visible").allInnerTexts();
+    assert.deepEqual(separators,[...Array(3).fill(({es:"o",pt:"ou",en:"or",it:"o",ru:"или",fr:"ou",de:"oder"})[lang]),"+"]);
     const [en,enDrive,es,esDrive]=styles;
     assert.ok(en.url.endsWith("/aBsjp0NA6") && enDrive.url.includes("/1bRomg2UUG6BSQ5ga0cN3tCmPw7z_w9h7/"));
     assert.ok(es.url.endsWith("/t02fgrgCn") && esDrive.url.includes("/1WU5H1W1Ig6nW4ME2oHAAvxOeZqvrFoTe/"));
     assert.deepEqual([en,enDrive,es,esDrive].map(b=>b.label),["Storage.to","Google Drive","Storage.to","Google Drive"]);
-    assert.ok(en.left===enDrive.left && en.bottom<enDrive.top && en.right<es.left && Math.abs(en.top-es.top)<1);
-    assert.ok(es.left===esDrive.left && es.bottom<esDrive.top && Math.abs(enDrive.top-esDrive.top)<1);
-    assert.ok([enDrive,es,esDrive].every(b=>Math.abs(en.height-b.height)<1 && Math.abs(en.width-b.width)<1));
+    for (const [first,second] of [[en,enDrive],[es,esDrive]]) {
+      assert.ok(first.right<second.left || first.bottom<second.top, "Client links must not overlap");
+      assert.ok(Math.abs(first.width-second.width)<1 && Math.abs(first.height-second.height)<1);
+    }
     for (const id of ["nuevo","existente"]) {
       const article=guide.locator("#instalacion-"+id);
       assert.equal(await article.locator("ol > li").count(),3);
@@ -77,7 +91,7 @@ try {
       const gap=await patchStep.evaluate(el=>el.querySelector("a").getBoundingClientRect().top-el.querySelector("p").getBoundingClientRect().bottom);
       assert.ok(gap>=8 && gap<=22, "Gap above patch links: "+gap);
     }
-    for (const [index,n] of [2,3,3,3,2,3,2].entries()) {
+    for (const [index,n] of [1,3,1,3,2,3,2].entries()) {
       const tasks=guide.locator("ul.connection-tasks").nth(index);
       assert.equal(await tasks.locator("li").count(),n);
       assert.ok(await tasks.evaluate(list=>[...list.children].every((item,i,all)=>
@@ -105,7 +119,7 @@ try {
     if(output&&[390,1366].includes(width))await page.locator(".connection-filemap").screenshot({path:output+"/folders-"+width+".png",animations:"disabled"});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"page overflow "+width);
     assert.deepEqual(errors,[]);
-    console.log("PASS",width,lang,"10 consistent links, two install paths, realmlist copy + fallback, folder guide");
+    console.log("PASS",width,lang,"8 visible links, both client languages, two install paths, realmlist copy + fallback, folder guide");
     await context.close();
   }
 } finally {

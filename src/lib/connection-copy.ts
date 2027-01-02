@@ -1,44 +1,44 @@
 const patchStep = {
   es: {
     title: "Parches + WoW.exe",
-    text: "Elige un enlace. Ambos ofrecen el mismo paquete.",
-    after: ["Con el juego cerrado, descomprime el paquete.","Copia los parches en Data.","Coloca WoW.exe en la carpeta principal, junto a Data e Interface."],
+    text: "Los parches y WoW.exe vienen juntos. Descarga el paquete desde un solo sitio.",
+    after: ["Con el juego cerrado, descomprime el paquete.","Copia los parches dentro de Data.","Coloca WoW.exe en la carpeta principal del juego, junto a Data e Interface."],
     download: "patch"
   },
   en: {
     title: "Patches + WoW.exe",
-    text: "Choose one link. Both offer the same package.",
-    after: ["Close the game and extract the package.","Copy the patches into Data.","Place WoW.exe in the main game folder alongside Data and Interface."],
+    text: "The patches and WoW.exe come in one package. Choose just one download link.",
+    after: ["Close the game and extract the package.","Copy the patches into Data.","Put WoW.exe in the main game folder alongside Data and Interface."],
     download: "patch"
   },
   pt: {
     title: "Patches + WoW.exe",
-    text: "Escolha um link. Os dois oferecem o mesmo pacote.",
-    after: ["Com o jogo fechado, descompacte o pacote.","Copie os patches para Data.","Coloque WoW.exe na pasta principal, ao lado de Data e Interface."],
+    text: "Os patches e o WoW.exe vêm no mesmo pacote. Use apenas um link para baixar.",
+    after: ["Com o jogo fechado, extraia o pacote.","Copie os patches para a pasta Data.","Coloque WoW.exe na pasta principal do jogo, ao lado de Data e Interface."],
     download: "patch"
   },
   ru: {
     title: "Патчи + WoW.exe",
-    text: "Выбери одну ссылку. Обе ведут к одному и тому же архиву.",
-    after: ["Закрой игру и распакуй архив.","Скопируй патчи в Data.","Помести WoW.exe в основную папку игры рядом с Data и Interface."],
+    text: "Патчи и WoW.exe находятся в одном архиве. Скачай его только по одной ссылке.",
+    after: ["Закрой игру и распакуй архив.","Скопируй патчи в папку Data.","Помести WoW.exe в основную папку игры рядом с папками Data и Interface."],
     download: "patch"
   },
   it: {
     title: "Patch + WoW.exe",
-    text: "Scegli un solo link. Il pacchetto è lo stesso.",
-    after: ["Chiudi il gioco ed estrai il pacchetto.","Copia le patch in Data.","Metti WoW.exe nella cartella principale, accanto a Data e Interface."],
+    text: "Le patch e WoW.exe sono nello stesso pacchetto. Scaricalo da un solo link.",
+    after: ["Con il gioco chiuso, estrai il pacchetto.","Copia le patch nella cartella Data.","Metti WoW.exe nella cartella principale del gioco, accanto a Data e Interface."],
     download: "patch"
   },
   de: {
     title: "Patches + WoW.exe",
-    text: "Wähle einen Link. Beide bieten dasselbe Paket an.",
-    after: ["Schließe das Spiel und entpacke das Paket.","Kopiere die Patches in den Ordner Data.","Lege WoW.exe im Hauptordner neben Data und Interface ab."],
+    text: "Die Patches und WoW.exe stecken im selben Paket. Lade es über einen der Links herunter.",
+    after: ["Schließe das Spiel und entpacke das Paket.","Kopiere die Patches in den Ordner Data.","Lege WoW.exe im Hauptordner des Spiels neben Data und Interface ab."],
     download: "patch"
   },
   fr: {
     title: "Correctifs + WoW.exe",
-    text: "Choisis un lien. Les deux proposent le même pack.",
-    after: ["Ferme le jeu et décompresse le pack.","Copie les correctifs dans Data.","Place WoW.exe dans le dossier principal, à côté de Data et Interface."],
+    text: "Les correctifs et WoW.exe sont dans la même archive. Télécharge-la avec un seul des liens.",
+    after: ["Ferme le jeu et décompresse l’archive.","Copie les correctifs dans le dossier Data.","Place WoW.exe dans le dossier principal du jeu, à côté de Data et Interface."],
     download: "patch"
   }
 };
@@ -61,23 +61,26 @@ export const connectionCopy = {
       { "path": "Data/…/realmlist.wtf", "title": "Solo para tu propio cliente", "text": "En Data, abre la carpeta del idioma del juego (por ejemplo, enUS para inglés o esES para español de España). Abre realmlist.wtf y guarda la línea de Blackout." }
     ],
     "downloads": "Descargas e instalación",
-    "downloadIntro": "Elige una opción. En ambas necesitas los parches de Blackout.",
+    "downloadIntro": "Elige una sola guía. En ambas necesitas los parches de Blackout.",
+    "or": "o",
+    "englishDownload": "Ambos enlaces descargan el mismo cliente en inglés. Elige solo uno.",
+    "spanishDownload": "Ambos enlaces descargan el mismo cliente en español. Elige solo uno.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "Instalar desde cero",
-        "intro": "Descarga el cliente y los parches. El cliente ya incluye los dos addons y el realmlist de Blackout.",
+        "title": "Cliente de Blackout",
+        "intro": "Descarga solo el cliente y el paquete de parches con WoW.exe. El cliente ya trae AIO, Druid C Fix y el realmlist configurado.",
         "steps": [
           {
             "title": "Descarga un solo cliente",
-            "text": "Elige el idioma del juego y descarga desde un solo sitio.",
-            "after": ["Descomprime el cliente en una carpeta nueva.","Busca la carpeta principal del juego, donde están Data e Interface."],
+            "text": "Elige el idioma del juego y descarga el cliente desde un solo sitio. Los dos enlaces ofrecen el mismo archivo.",
+            "after": ["Descomprime el cliente en una carpeta nueva."],
             "download": "client"
           },
           patchStep.es,
           {
             "title": "Entra a jugar",
-            "before": ["Abre WoW.exe e inicia sesión con tu usuario de juego.","En la selección de personajes, abre el menú AddOns.","Comprueba que AIO y Druid C Fix estén activos."],
+            "before": ["Abre WoW.exe de Blackout e inicia sesión con tu usuario de juego."],
             "download": "none"
           }
         ]
@@ -85,19 +88,19 @@ export const connectionCopy = {
       {
         "id": "existente",
         "title": "Ya tengo WoW 3.3.5a",
-        "intro": "Usa tu cliente actual. Cierra el juego y trabaja en una copia de la carpeta de WoW.",
+        "intro": "Cierra el juego y usa una copia de tu carpeta de WoW. Para evitar conflictos, comprueba que no contenga parches ni archivos de otros servidores.",
         "steps": [
           patchStep.es,
           {
             "title": "Instala los dos addons obligatorios",
-            "text": "Descarga AIO y Druid C Fix. Necesitas ambos archivos.",
+            "text": "Descarga AIO y Druid C Fix. Necesitas los dos.",
             "after": ["Descomprime ambos archivos.","Copia las carpetas AIO_Client y DruidFix en Interface/AddOns."],
             "download": "addons"
           },
           {
             "title": "Configura el realmlist",
-            "before": ["Abre la carpeta de tu idioma dentro de Data. Usa enUS para inglés o esES para español de España.","Abre realmlist.wtf con un editor de texto.","Sustituye el contenido por la línea de abajo."],
-            "after": ["Guarda el archivo y abre WoW.exe.","Inicia sesión y activa ambos addons en la selección de personajes."],
+            "before": ["En Data, abre la carpeta del idioma de tu juego (por ejemplo, enUS o esES).","Abre realmlist.wtf con un editor de texto.","Sustituye el contenido por la línea de abajo."],
+            "after": ["Guarda el archivo y abre WoW.exe de Blackout.","Inicia sesión y activa ambos addons en la selección de personajes."],
             "download": "realmlist"
           }
         ]
@@ -109,7 +112,7 @@ export const connectionCopy = {
     "regionEn": "Estados Unidos",
     "regionEs": "España",
     "realmTitle": "Realmlist oficial",
-    "realmHelp": "Solo necesitas esta línea si usas tu propio cliente.",
+    "realmHelp": "Cambia el realmlist solo si usas tu propia carpeta de WoW.",
     "copy": "Copiar realmlist",
     "copied": "Realmlist copiado",
     "copyError": "Copia la línea manualmente si tu navegador bloquea el portapapeles.",
@@ -137,31 +140,34 @@ export const connectionCopy = {
       { "path": "Data/…/realmlist.wtf", "title": "Only for your own client", "text": "In Data, open your language folder, such as enUS for English or esES for Spanish. Open realmlist.wtf and save the Blackout realmlist line." }
     ],
     "downloads": "Downloads and installation",
-    "downloadIntro": "Follow one guide, depending on whether you already have the game.",
+    "downloadIntro": "Follow just one guide, depending on which game folder you want to use.",
+    "or": "or",
+    "englishDownload": "Both links download the same English client. Choose just one.",
+    "spanishDownload": "Both links download the same Spanish client. Choose just one.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "Install from scratch",
-        "intro": "Download the client and the patches. The client includes both addons and the Blackout realmlist.",
+        "title": "Use the Blackout client",
+        "intro": "Download just the client and the patch package with WoW.exe. The Blackout client includes AIO, Druid C Fix and a preconfigured realmlist.",
         "steps": [
           {
             "title": "Download one client",
-            "text": "Choose a language and use just one link in that column.",
-            "after": ["Extract the client into a new folder.","Find the main game folder. It contains Data and Interface."],
+            "text": "Choose your game language and download the client from one site only. Both links provide the same file.",
+            "after": ["Extract the client into a new folder."],
             "download": "client"
           },
           patchStep.en,
           {
             "title": "Start playing",
-            "before": ["Open WoW.exe and sign in with your game username.","On the character selection screen, open AddOns.","Make sure AIO and Druid C Fix are enabled."],
+            "before": ["Launch Blackout’s WoW.exe and sign in with your game username."],
             "download": "none"
           }
         ]
       },
       {
         "id": "existente",
-        "title": "I have WoW 3.3.5a",
-        "intro": "Keep your current client. Close the game and work on a copy of your WoW folder.",
+        "title": "Use my own WoW 3.3.5a",
+        "intro": "Close the game and use a copy of your WoW folder. Check that it contains no patches or files from other servers to avoid conflicts.",
         "steps": [
           patchStep.en,
           {
@@ -185,7 +191,7 @@ export const connectionCopy = {
     "regionEn": "United States",
     "regionEs": "Spain",
     "realmTitle": "Official realmlist",
-    "realmHelp": "Use this line only if you already had WoW installed.",
+    "realmHelp": "Change the realmlist only if you’re using your own WoW folder.",
     "copy": "Copy realmlist",
     "copied": "Realmlist copied",
     "copyError": "If your browser blocks clipboard access, copy the line manually.",
@@ -213,31 +219,34 @@ export const connectionCopy = {
       { "path": "Data/…/realmlist.wtf", "title": "Apenas para seu próprio cliente", "text": "Em Data, entre na pasta do idioma, por exemplo, enUS para inglês dos EUA ou esES para espanhol da Espanha. Abra realmlist.wtf e salve a linha do Blackout." }
     ],
     "downloads": "Downloads e instalação",
-    "downloadIntro": "Escolha um dos dois guias de acordo com a sua instalação.",
+    "downloadIntro": "Siga apenas um guia, de acordo com a pasta do jogo que vai usar.",
+    "or": "ou",
+    "englishDownload": "Os dois links oferecem o mesmo cliente em inglês. Escolha apenas um.",
+    "spanishDownload": "Os dois links oferecem o mesmo cliente em espanhol. Escolha apenas um.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "Instalar do zero",
-        "intro": "Baixe o cliente e os patches. O cliente já inclui os dois addons e o realmlist do Blackout.",
+        "title": "Usar o cliente do Blackout",
+        "intro": "Baixe apenas o cliente e o pacote de patches com WoW.exe. O cliente do Blackout já vem com AIO, Druid C Fix e o realmlist configurado.",
         "steps": [
           {
             "title": "Baixe apenas um cliente",
-            "text": "Escolha o idioma e use apenas um link da coluna correspondente.",
-            "after": ["Descompacte o cliente em uma pasta nova.","Localize a pasta principal do jogo. Ela contém as pastas Data e Interface."],
+            "text": "Escolha o idioma do jogo e baixe o cliente de um só site. Os dois links oferecem o mesmo arquivo.",
+            "after": ["Extraia o cliente em uma pasta nova."],
             "download": "client"
           },
           patchStep.pt,
           {
             "title": "Entre no jogo",
-            "before": ["Abra WoW.exe e entre com seu nome de usuário do jogo.","Na seleção de personagens, abra o menu AddOns.","Confira se AIO e Druid C Fix estão ativos."],
+            "before": ["Abra o WoW.exe do Blackout e entre com seu nome de usuário do jogo."],
             "download": "none"
           }
         ]
       },
       {
         "id": "existente",
-        "title": "Já tenho o WoW 3.3.5a",
-        "intro": "Use seu cliente atual. Feche o jogo e siga os passos em uma cópia da pasta do WoW.",
+        "title": "Usar meu WoW 3.3.5a",
+        "intro": "Feche o jogo e use uma cópia da sua pasta do WoW. Para evitar conflitos, confira se não há patches ou arquivos de outros servidores nessa cópia.",
         "steps": [
           patchStep.pt,
           {
@@ -261,7 +270,7 @@ export const connectionCopy = {
     "regionEn": "Estados Unidos",
     "regionEs": "Espanha",
     "realmTitle": "Realmlist oficial",
-    "realmHelp": "Use esta linha apenas se o WoW já estava instalado.",
+    "realmHelp": "Altere o realmlist somente se usar sua própria pasta do WoW.",
     "copy": "Copiar realmlist",
     "copied": "Realmlist copiado",
     "copyError": "Se o navegador bloquear a área de transferência, copie a linha manualmente.",
@@ -289,31 +298,34 @@ export const connectionCopy = {
       { "path": "Data/…/realmlist.wtf", "title": "Только для своего клиента", "text": "В Data открой папку языка клиента, например ruRU для русского, enUS для английского или esES для испанского. Открой realmlist.wtf и сохрани в нём строку подключения Blackout." }
     ],
     "downloads": "Загрузка и установка",
-    "downloadIntro": "Выбери одну инструкцию в зависимости от того, установлен ли у тебя WoW.",
+    "downloadIntro": "Выбери одну инструкцию в зависимости от того, какой клиент будешь использовать.",
+    "or": "или",
+    "englishDownload": "По обеим ссылкам доступен один и тот же английский клиент. Выбери одну ссылку.",
+    "spanishDownload": "По обеим ссылкам доступен один и тот же испанский клиент. Выбери одну ссылку.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "Установить с нуля",
-        "intro": "Скачай клиент и патчи. Оба аддона и realmlist Blackout уже входят в клиент.",
+        "title": "Клиент Blackout",
+        "intro": "Скачай клиент и архив с патчами и WoW.exe. В клиенте Blackout уже есть AIO и Druid C Fix, а realmlist настроен.",
         "steps": [
           {
             "title": "Скачай только один клиент",
-            "text": "Выбери язык и нажми только одну ссылку в этом столбце.",
-            "after": ["Распакуй клиент в новую папку.","Найди основную папку игры. В ней находятся Data и Interface."],
+            "text": "Выбери язык игры и скачай клиент с одного сайта. Обе ссылки ведут к одному и тому же файлу.",
+            "after": ["Распакуй клиент в новую папку."],
             "download": "client"
           },
           patchStep.ru,
           {
             "title": "Начать играть",
-            "before": ["Запусти WoW.exe и войди под своим игровым логином.","На экране выбора персонажа открой меню модификаций.","Убедись, что AIO и Druid C Fix включены."],
+            "before": ["Запусти WoW.exe от Blackout и войди в игру под своим игровым логином."],
             "download": "none"
           }
         ]
       },
       {
         "id": "existente",
-        "title": "У меня уже есть WoW 3.3.5a",
-        "intro": "Используй свой клиент. Закрой игру и выполняй следующие шаги в копии папки WoW.",
+        "title": "Мой клиент WoW 3.3.5a",
+        "intro": "Закрой игру и работай с копией папки WoW. Чтобы избежать конфликтов, убедись, что в ней нет патчей и файлов других серверов.",
         "steps": [
           patchStep.ru,
           {
@@ -337,7 +349,7 @@ export const connectionCopy = {
     "regionEn": "США",
     "regionEs": "Испания",
     "realmTitle": "Официальный realmlist",
-    "realmHelp": "Эта строка нужна только для ранее установленного клиента WoW.",
+    "realmHelp": "Меняй realmlist только при использовании своего клиента WoW.",
     "copy": "Скопировать realmlist",
     "copied": "Строка скопирована",
     "copyError": "Если браузер блокирует доступ к буферу обмена, скопируй строку вручную.",
@@ -365,31 +377,34 @@ export const connectionCopy = {
       { "path": "Data/…/realmlist.wtf", "title": "Solo per il tuo client", "text": "In Data apri la cartella della lingua, ad esempio enUS per l’inglese americano o esES per lo spagnolo di Spagna. Salva la riga di Blackout in realmlist.wtf." }
     ],
     "downloads": "Download e installazione",
-    "downloadIntro": "Segui una sola guida in base alla tua installazione.",
+    "downloadIntro": "Segui una sola guida in base alla cartella di gioco che vuoi usare.",
+    "or": "o",
+    "englishDownload": "Entrambi i link offrono lo stesso client in inglese. Scegline uno solo.",
+    "spanishDownload": "Entrambi i link offrono lo stesso client in spagnolo. Scegline uno solo.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "Installa da zero",
-        "intro": "Scarica il client e le patch. Il client include entrambi gli addon e il realmlist di Blackout.",
+        "title": "Usa il client di Blackout",
+        "intro": "Scarica solo il client e il pacchetto di patch con WoW.exe. Il client di Blackout include già AIO, Druid C Fix e il realmlist configurato.",
         "steps": [
           {
             "title": "Scarica un solo client",
-            "text": "Scegli la lingua e usa un solo link della colonna corrispondente.",
-            "after": ["Estrai il client in una nuova cartella.","Individua la cartella principale del gioco. Contiene Data e Interface."],
+            "text": "Scegli la lingua del gioco e scarica il client da un solo sito. I due link offrono lo stesso file.",
+            "after": ["Estrai il client in una nuova cartella."],
             "download": "client"
           },
           patchStep.it,
           {
             "title": "Inizia a giocare",
-            "before": ["Apri WoW.exe e accedi con il tuo nome utente di gioco.","Nella schermata di selezione del personaggio, apri il menu AddOns.","Verifica che AIO e Druid C Fix siano attivi."],
+            "before": ["Avvia WoW.exe di Blackout e accedi con il tuo nome utente di gioco."],
             "download": "none"
           }
         ]
       },
       {
         "id": "existente",
-        "title": "Ho già WoW 3.3.5a",
-        "intro": "Usa il client che hai già. Chiudi il gioco e lavora su una copia della cartella di WoW.",
+        "title": "Usa il tuo WoW 3.3.5a",
+        "intro": "Chiudi il gioco e usa una copia della tua cartella di WoW. Per evitare conflitti, verifica che non contenga patch o file di altri server.",
         "steps": [
           patchStep.it,
           {
@@ -413,7 +428,7 @@ export const connectionCopy = {
     "regionEn": "Stati Uniti",
     "regionEs": "Spagna",
     "realmTitle": "Realmlist ufficiale",
-    "realmHelp": "Usa questa riga solo se avevi già installato WoW.",
+    "realmHelp": "Modifica il realmlist solo se usi la tua cartella di WoW.",
     "copy": "Copia realmlist",
     "copied": "Realmlist copiato",
     "copyError": "Se il browser blocca gli appunti, copia la riga a mano.",
@@ -441,31 +456,34 @@ export const connectionCopy = {
       { "path": "Data/…/realmlist.wtf", "title": "Nur bei eigenem Client", "text": "Öffne in Data den Sprachordner, z. B. deDE für Deutsch, enUS für Englisch oder esES für Spanisch. Speichere die Blackout-Zeile in realmlist.wtf." }
     ],
     "downloads": "Download und Installation",
-    "downloadIntro": "Wähle die Anleitung für deine Installation.",
+    "downloadIntro": "Folge nur der Anleitung für den Spielordner, den du verwenden möchtest.",
+    "or": "oder",
+    "englishDownload": "Beide Links bieten denselben englischen Client an. Wähle nur einen Link.",
+    "spanishDownload": "Beide Links bieten denselben spanischen Client an. Wähle nur einen Link.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "Neu installieren",
-        "intro": "Lade den Client und die Patches herunter. Der Client enthält beide Add-ons und die Realmlist von Blackout.",
+        "title": "Blackout-Client nutzen",
+        "intro": "Lade nur den Client und das Patchpaket mit WoW.exe herunter. Der Blackout-Client enthält bereits AIO, Druid C Fix und die fertig eingerichtete Realmlist.",
         "steps": [
           {
             "title": "Nur einen Client herunterladen",
-            "text": "Wähle deine Sprache und nutze nur einen Link aus dieser Spalte.",
-            "after": ["Entpacke den Client in einen neuen Ordner.","Suche den Hauptordner des Spiels. Er enthält die Ordner Data und Interface."],
+            "text": "Wähle die Spielsprache und lade den Client von einer einzigen Seite herunter. Beide Links führen zur selben Datei.",
+            "after": ["Entpacke den Client in einen neuen Ordner."],
             "download": "client"
           },
           patchStep.de,
           {
             "title": "Jetzt spielen",
-            "before": ["Starte WoW.exe und melde dich mit deinem Spielkonto an.","Öffne in der Charakterauswahl das Menü AddOns.","Prüfe, ob AIO und Druid C Fix aktiviert sind."],
+            "before": ["Starte die WoW.exe von Blackout und melde dich mit deinem Spielbenutzernamen an."],
             "download": "none"
           }
         ]
       },
       {
         "id": "existente",
-        "title": "Ich habe WoW 3.3.5a",
-        "intro": "Nutze deinen bisherigen Client. Schließe das Spiel und arbeite mit einer Kopie des WoW-Ordners.",
+        "title": "Eigenes WoW 3.3.5a nutzen",
+        "intro": "Schließe das Spiel und verwende eine Kopie deines WoW-Ordners. Prüfe, dass sie keine Patches oder Dateien anderer Server enthält, um Konflikte zu vermeiden.",
         "steps": [
           patchStep.de,
           {
@@ -489,7 +507,7 @@ export const connectionCopy = {
     "regionEn": "USA",
     "regionEs": "Spanien",
     "realmTitle": "Offizielle Realmlist",
-    "realmHelp": "Diese Zeile brauchst du nur, wenn du WoW schon installiert hattest.",
+    "realmHelp": "Ändere die Realmlist nur, wenn du deinen eigenen WoW-Ordner verwendest.",
     "copy": "Realmlist kopieren",
     "copied": "Realmlist kopiert",
     "copyError": "Falls dein Browser die Zwischenablage blockiert, kopiere die Zeile von Hand.",
@@ -517,31 +535,34 @@ export const connectionCopy = {
       { "path": "Data/…/realmlist.wtf", "title": "Uniquement pour ton propre client", "text": "Dans Data, ouvre le dossier de ta langue, par exemple frFR pour le français, enUS pour l’anglais ou esES pour l’espagnol. Ouvre realmlist.wtf, insère la ligne de Blackout et enregistre le fichier." }
     ],
     "downloads": "Téléchargements et installation",
-    "downloadIntro": "Choisis un seul guide selon ton installation.",
+    "downloadIntro": "Suis un seul guide selon le dossier de jeu que tu souhaites utiliser.",
+    "or": "ou",
+    "englishDownload": "Les deux liens proposent le même client en anglais. Choisis-en un seul.",
+    "spanishDownload": "Les deux liens proposent le même client en espagnol. Choisis-en un seul.",
     "paths": [
       {
         "id": "nuevo",
-        "title": "Nouvelle installation",
-        "intro": "Télécharge le client et les correctifs. Le client contient déjà les deux addons et le realmlist de Blackout.",
+        "title": "Utiliser le client Blackout",
+        "intro": "Télécharge uniquement le client et l’archive contenant les correctifs et WoW.exe. Le client Blackout inclut déjà AIO et Druid C Fix, et le realmlist est configuré.",
         "steps": [
           {
             "title": "Télécharge un seul client",
-            "text": "Choisis la langue du jeu et utilise un seul lien dans cette colonne.",
-            "after": ["Décompresse le client dans un nouveau dossier.","Repère le dossier principal du jeu. Il contient Data et Interface."],
+            "text": "Choisis la langue du jeu et télécharge le client depuis un seul site. Les deux liens proposent le même fichier.",
+            "after": ["Décompresse le client dans un nouveau dossier."],
             "download": "client"
           },
           patchStep.fr,
           {
             "title": "Commencer à jouer",
-            "before": ["Lance WoW.exe et connecte-toi avec ton identifiant de jeu.","À l’écran de sélection du personnage, ouvre le menu des addons.","Vérifie que AIO et Druid C Fix sont activés."],
+            "before": ["Lance le fichier WoW.exe de Blackout et connecte-toi avec ton identifiant de jeu."],
             "download": "none"
           }
         ]
       },
       {
         "id": "existente",
-        "title": "J’ai déjà WoW 3.3.5a",
-        "intro": "Utilise ton client actuel. Ferme le jeu et travaille sur une copie du dossier de WoW.",
+        "title": "Utiliser mon WoW 3.3.5a",
+        "intro": "Ferme le jeu et utilise une copie de ton dossier WoW. Pour éviter les conflits, vérifie qu’elle ne contient ni correctifs ni fichiers d’autres serveurs.",
         "steps": [
           patchStep.fr,
           {
@@ -565,7 +586,7 @@ export const connectionCopy = {
     "regionEn": "États-Unis",
     "regionEs": "Espagne",
     "realmTitle": "Realmlist officiel",
-    "realmHelp": "Cette ligne sert uniquement si tu avais déjà installé WoW.",
+    "realmHelp": "Modifie le realmlist uniquement si tu utilises ton propre dossier WoW.",
     "copy": "Copier la ligne",
     "copied": "Ligne copiée",
     "copyError": "Si ton navigateur bloque l’accès au presse-papiers, copie la ligne manuellement.",

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useState} from "react";
+import {Fragment, useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Check, CloudArrowDown, Copy, DownloadSimple, GoogleDriveLogo, HardDrives, PuzzlePiece} from "@phosphor-icons/react";
 import {useAuth} from "@/context/AuthContext";
@@ -30,26 +30,42 @@ const addons: DownloadSource[] = [
   { label: "Druid C Fix", url: "https://drive.google.com/file/d/1_lURvxnmrZYuwzT5L7uGLgRV4G0CzIjd/view?usp=sharing", icon: PuzzlePiece }
 ];
 
-type ClientLanguage = { name: string; region: string; code: "enUS" | "esES" };
+type ConnectionCopy = (typeof connectionCopy)[keyof typeof connectionCopy];
 
-function DownloadSources({ title, sources, language }: { title: string; sources: DownloadSource[]; language?: ClientLanguage }) {
-  const group = language ? `${title} · ${language.name} (${language.region}) · ${language.code}` : title;
-  return <div className="connection-sources" role="group" aria-label={group}>
-    {language && <div className="connection-client-label">
-      <strong>{language.name}</strong>
-      <span>{language.region}</span>
-      <bdi>{language.code}</bdi>
-    </div>}
+function DownloadSources({ title, sources, separator, client, hint }: {
+  title: string;
+  sources: DownloadSource[];
+  separator: string;
+  client?: "en" | "es";
+  hint?: string;
+}) {
+  return <div className="connection-sources" data-client={client} role="group" aria-label={title}>
+    {hint && <p className="connection-source-hint">{hint}</p>}
     <div className="connection-download-actions">
-      {sources.map(({ label, url, icon: Icon }) =>
-        <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${group} · ${label}`}>
-          <Icon size={21} weight="duotone" aria-hidden="true"/>
-          {label}
-          <DownloadSimple size={17} weight="bold" aria-hidden="true"/>
-        </a>
+      {sources.map(({ label, url, icon: Icon }, index) =>
+        <Fragment key={url}>
+          {index > 0 && <span className="connection-join" aria-hidden="true">{separator}</span>}
+          <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${title} · ${label}`}>
+            <Icon size={21} weight="duotone" aria-hidden="true"/>
+            {label}
+            <DownloadSimple size={17} weight="bold" aria-hidden="true"/>
+          </a>
+        </Fragment>
       )}
     </div>
   </div>;
+}
+
+function ClientDownloads({ title, copy: c, spanish }: { title: string; copy: ConnectionCopy; spanish: boolean }) {
+  return <fieldset className="connection-clients">
+    <legend className="sr-only">{title}</legend>
+    <input className="sr-only" type="radio" name="client" value="en" id="client-en" defaultChecked={!spanish}/>
+    <label htmlFor="client-en">{c.clientEn}</label>
+    <input className="sr-only" type="radio" name="client" value="es" id="client-es" defaultChecked={spanish}/>
+    <label htmlFor="client-es">{c.clientEs}</label>
+    <DownloadSources title={`${title} · ${c.clientEn} (${c.regionEn})`} client="en" hint={c.englishDownload} sources={englishClient} separator={c.or}/>
+    <DownloadSources title={`${title} · ${c.clientEs} (${c.regionEs})`} client="es" hint={c.spanishDownload} sources={spanishClient} separator={c.or}/>
+  </fieldset>;
 }
 
 function InstallationText({ text }: { text: string }) {
@@ -63,7 +79,7 @@ function InstallationTasks({ lines }: { lines: string[] }) {
   </ul>;
 }
 
-function RealmCommand({ copy: c }: { copy: (typeof connectionCopy)[keyof typeof connectionCopy] }) {
+function RealmCommand({ copy: c }: { copy: ConnectionCopy }) {
   const [state, setState] = useState<"idle" | "done" | "error">("idle");
   async function copyRealmlist() {
     try {
@@ -88,7 +104,8 @@ function RealmCommand({ copy: c }: { copy: (typeof connectionCopy)[keyof typeof 
 export default function ConnectContent() {
   const {t, i18n} = useTranslation();
   const {accessToken} = useAuth();
-  const c = connectionCopy[isSupportedLanguage(i18n.language) ? i18n.language : defaultLng];
+  const language = isSupportedLanguage(i18n.language) ? i18n.language : defaultLng;
+  const c = connectionCopy[language];
   const patchSources = [...patches];
   if (/^https:\/\//i.test(patchDownloadUrl) && !patchSources.some(source => source.url === patchDownloadUrl)) {
     patchSources.push({ label: c.otherSource, url: patchDownloadUrl, icon: CloudArrowDown });
@@ -120,14 +137,11 @@ export default function ConnectContent() {
           <ol>{path.steps.map(step => <li key={step.title}>
             <div className="connection-step">
               <h3>{step.title}</h3>
-              {"text" in step && step.text && <InstallationText text={step.text}/>}
+              {step.download !== "client" && "text" in step && step.text && <InstallationText text={step.text}/>}
               {"before" in step && step.before && <InstallationTasks lines={step.before}/>}
-              {step.download === "client" && <div className="connection-clients">
-                <DownloadSources title={step.title} language={{name:c.clientEn, region:c.regionEn, code:"enUS"}} sources={englishClient}/>
-                <DownloadSources title={step.title} language={{name:c.clientEs, region:c.regionEs, code:"esES"}} sources={spanishClient}/>
-              </div>}
-              {step.download === "patch" && <DownloadSources title={step.title} sources={patchSources}/>}
-              {step.download === "addons" && <DownloadSources title={step.title} sources={addons}/>}
+              {step.download === "client" && <ClientDownloads key={language} title={step.title} copy={c} spanish={language === "es"}/>}
+              {step.download === "patch" && <DownloadSources title={step.title} sources={patchSources} separator={c.or}/>}
+              {step.download === "addons" && <DownloadSources title={step.title} sources={addons} separator="+"/>}
               {step.download === "realmlist" && <div className="connection-realm"><RealmCommand copy={c}/></div>}
               {"after" in step && step.after && <InstallationTasks lines={step.after}/>}
             </div>
