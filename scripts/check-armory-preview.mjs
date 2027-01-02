@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { profileVisuals } from "../src/lib/armory/profile-visuals.ts";
 import { readPreviewAsset, hasPreviewAsset, hasEquipmentTextures, warmBodyPack } from "../src/lib/armory/preview-assets.ts";
-import { includeFeet } from "../src/lib/armory/model-parts.ts";
-import { parseSkin, AssetManager, GameData, ITEM_TEXTURE_SLOTS } from "@roboto_/wotlk-viewer-core";
+import { includeFeet, repairEyeGlow } from "../src/lib/armory/model-parts.ts";
+import { parseM2, parseSkin, AssetManager, GameData, ITEM_TEXTURE_SLOTS } from "@roboto_/wotlk-viewer-core";
 
 const character = { source: "new", guid: 3, name: "Pewpewpain", race: 10, gender: 0, class_id: 6 };
 const gear = [{ slot: 0, entry: 420988, inventory_type: 1 }];
@@ -209,4 +209,34 @@ test("both equipped hands resolve with the Blackout client catalog even without 
   for (const {displayId} of appearance.items) assert.ok(displays.has(displayId));
   const prefix = "item/objectcomponents/weapon/axe_2h_northrend_c_01";
   for (const suffix of [".m2","00.skin","black.blp"]) assert.ok(await hasPreviewAsset(prefix+suffix));
+});
+
+test("only broken death knight eye layers use the shared glow across all character models", async context => {
+  context.mock.method(globalThis, "fetch", async url => new Response(readFileSync("public" + url)));
+  const index = JSON.parse(readFileSync("public/armory-v1/index.json", "utf8"));
+  const models = Object.keys(index).filter(file => /^character\/.+\.m2$/.test(file));
+  assert.equal(models.length, 20);
+  for (const file of models) {
+    const m2 = parseM2(await readPreviewAsset(file));
+    const skin = parseSkin(await readPreviewAsset(file.replace(/\.m2$/, "00.skin")));
+    const glow = {}, whiteTexture = {};
+    const materials = skin.batches.map(() => ({
+      visible: true,
+      setTexture(layer, value) { assert.equal(layer, 0); this.applied = value; },
+    }));
+    const body = { model: { m2, skin }, materials };
+    const elf = /^character\/(bloodelf|nightelf)\//.test(file);
+    let requests = 0;
+    await repairEyeGlow(body, { whiteTexture, async loadTexture(path) {
+      requests++;
+      assert.ok(await readPreviewAsset(path));
+      return glow;
+    } });
+    assert.equal(requests, elf ? 1 : 0, file);
+    const changed = materials.flatMap((material, i) =>
+      material.applied === glow ? [skin.submeshes[skin.batches[i].submeshIndex].id] : []);
+    assert.deepEqual(changed, elf ? [1703, 1703] : [], file);
+    await repairEyeGlow(body, { whiteTexture, loadTexture: async () => whiteTexture });
+    assert.deepEqual(materials.filter(m => !m.visible), materials.filter(m => m.applied === glow), file);
+  }
 });

@@ -9,7 +9,7 @@ import { appearanceWithTransmogs } from "@/lib/armory/transmog";
 import { armoryCopy } from "@/lib/armory/copy";
 import { readDisplayInfo } from "@/lib/armory/client-assets";
 import { decodePreviewTexture, hasEquipmentTextures, hasPreviewAsset, readPreviewAsset, warmBodyPack } from "@/lib/armory/preview-assets";
-import { includeFeet } from "@/lib/armory/model-parts";
+import { includeFeet, repairEyeGlow } from "@/lib/armory/model-parts";
 import { portraitPixelRatio, SurfaceCache } from "@/lib/armory/render-quality";
 import type { AppLanguage } from "@/i18n/settings";
 import styles from "./CharacterViewer.module.css";
@@ -25,13 +25,13 @@ const copy = {
 };
 
 const appearanceCopy = {
-  es: { transmog: "Transfiguración", original: "Equipo original", label: "Apariencia del personaje", applied: "Apariencias aplicadas", note: "Los atributos corresponden siempre al equipo real.", base: "Se muestra la apariencia del equipo original.", none: "Sin transfiguraciones aplicadas." },
-  en: { transmog: "Transmogrification", original: "Original gear", label: "Character appearance", applied: "Applied appearances", note: "Attributes always belong to the equipped items.", base: "Showing the original equipment appearance.", none: "No transmogrifications applied." },
-  pt: { transmog: "Transmogrificação", original: "Equipamento original", label: "Aparência do personagem", applied: "Aparências aplicadas", note: "Os atributos sempre correspondem ao equipamento real.", base: "Exibindo a aparência do equipamento original.", none: "Sem transmogrificações aplicadas." },
-  ru: { transmog: "Трансмогрификация", original: "Исходное снаряжение", label: "Облик персонажа", applied: "Применённые облики", note: "Показаны характеристики надетых вещей.", base: "Показан исходный вид экипировки.", none: "Трансмогрификация не применена." },
-  it: { transmog: "Trasmogrificazione", original: "Equipaggiamento originale", label: "Aspetto del personaggio", applied: "Aspetti applicati", note: "Le statistiche si riferiscono agli oggetti equipaggiati.", base: "Aspetto originale dell’equipaggiamento.", none: "Nessuna trasmogrificazione applicata." },
-  de: { transmog: "Transmogrifikation", original: "Originalausrüstung", label: "Charakteransicht", applied: "Angewandte Vorlagen", note: "Die Werte beziehen sich auf die angelegten Gegenstände.", base: "Die Originalausrüstung wird angezeigt.", none: "Keine Transmogrifikation aktiv." },
-  fr: { transmog: "Transmo", original: "Équipement d’origine", label: "Apparence du personnage", applied: "Apparences appliquées", note: "Les caractéristiques restent celles des objets équipés.", base: "L’apparence d’origine de l’équipement est affichée.", none: "Aucune transmogrification appliquée." },
+  es: { transmog: "Transfiguración", applied: "Apariencias aplicadas", note: "Los atributos corresponden siempre al equipo real.", base: "Se muestra la apariencia del equipo original.", none: "Sin transfiguraciones aplicadas." },
+  en: { transmog: "Transmogrification", applied: "Applied appearances", note: "Attributes always belong to the equipped items.", base: "Showing the original equipment appearance.", none: "No transmogrifications applied." },
+  pt: { transmog: "Transmogrificação", applied: "Aparências aplicadas", note: "Os atributos sempre correspondem ao equipamento real.", base: "Exibindo a aparência do equipamento original.", none: "Sem transmogrificações aplicadas." },
+  ru: { transmog: "Трансмогрификация", applied: "Применённые облики", note: "Показаны характеристики надетых вещей.", base: "Показан исходный вид экипировки.", none: "Трансмогрификация не применена." },
+  it: { transmog: "Trasmogrificazione", applied: "Aspetti applicati", note: "Le statistiche si riferiscono agli oggetti equipaggiati.", base: "Aspetto originale dell’equipaggiamento.", none: "Nessuna trasmogrificazione applicata." },
+  de: { transmog: "Transmogrifikation", applied: "Angewandte Vorlagen", note: "Die Werte beziehen sich auf die angelegten Gegenstände.", base: "Die Originalausrüstung wird angezeigt.", none: "Keine Transmogrifikation aktiv." },
+  fr: { transmog: "Transmo", applied: "Apparences appliquées", note: "Les caractéristiques restent celles des objets équipés.", base: "L’apparence d’origine de l’équipement est affichée.", none: "Aucune transmogrification appliquée." },
 };
 
 // Measure the outfit once, at low resolution. Long weapons can be hidden
@@ -147,7 +147,8 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
   const [originalSlots, setOriginalSlots] = useState<number[]>([]);
   const [paused, setPaused] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [showTransmog, setShowTransmog] = useState(true);
+  const [showroomTransmog, setShowroomTransmog] = useState(true);
+  const showTransmog = !showroom || showroomTransmog;
   const [near, setNear] = useState(false);
   const pausePreference = useRef<boolean | null>(null);
   const syncAnimation = useRef<(() => void) | null>(null);
@@ -384,6 +385,10 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       const unavailable = visibleGear.filter(item => !displays.has(item.displayId));
       const model = await new CharacterBuilder(assets,data,viewer.lighting).build({ ...app, drawRanged: app.classId === 3 });
       if (disposed) { model.dispose(); return; }
+      if (app.classId === 6) {
+        await repairEyeGlow(model, assets);
+        if (disposed || lost) { model.dispose(); return; }
+      }
       includeFeet(model);
       const meshes: Object3D[] = [];
       model.traverse(node => {
@@ -481,12 +486,6 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     fr: "Équipement actuel · Apparence enregistrée le ",
   }[language] + new Date(savedAt).toLocaleString(language, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "";
   return <section className={`${styles.viewer} ${spotlight ? styles.spotlight : showroom ? styles.showroom : styles.profile}`} aria-label={`${c.title}: ${name}`}>
-    {!showroom && hasTransmogs && <div className={styles.portraitHeading}>
-      <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
-        <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
-        <button onClick={() => setShowTransmog(false)} aria-pressed={!showTransmog}>{a.original}</button>
-      </div>
-    </div>}
     {ready && coverage === "body" && <p className={styles.warning} role="status">{{
       es: "Solo se muestra el personaje. Faltan los modelos del equipo que lleva puesto.",
       en: "Only the character is shown. Models for the equipped items are unavailable.",
@@ -515,7 +514,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       </div>
       {showroom && hasTransmogs && <div className={styles.options}>
         <label className={styles.effectControl}>
-          <input type="checkbox" checked={showTransmog} onChange={event => setShowTransmog(event.target.checked)}/>{a.transmog}
+          <input type="checkbox" checked={showTransmog} onChange={event => setShowroomTransmog(event.target.checked)}/>{a.transmog}
         </label>
       </div>}
     </div>}
