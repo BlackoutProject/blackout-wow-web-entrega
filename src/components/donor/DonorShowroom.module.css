@@ -8,7 +8,7 @@
   font:400 14px/1.45 var(--font-geist-sans),Arial,sans-serif;
 }
 .showroom :is(p,h1,h2) {margin:0}
-.showroom :is(input,select) {color:#f4ede3; background:#141a21; font:inherit; font-size:14px; min-height:42px; max-width:100%; min-width:0; border-radius:5px; border:1px solid #525964; padding:8px 10px}
+.showroom :is(input,select) {color:#f4ede3; background:#141a21; font:inherit; font-size:16px; min-height:42px; max-width:100%; min-width:0; border-radius:5px; border:1px solid #525964; padding:8px 10px}
 .showroom select {cursor:pointer}
 .showroom :is(button,a,summary,select,input) {transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s;touch-action:manipulation}
 .showroom button {font:inherit;color:inherit}
@@ -29,7 +29,6 @@
 .picker {display:flex;align-items:flex-end;gap:10px;position:relative;min-width:0}
 .picker label {display:grid;gap:5px;color:var(--muted);font-size:12px;min-width:0}
 .picker label select {width:clamp(198px,20vw,295px)}
-.picker :is(select,input){font-size:14px}
 .search {position:relative}
 .search summary,.top .discord,.showroom .button,.filters .set,.tray .reset,.mode button {
   display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;min-height:42px;
@@ -66,7 +65,7 @@
 .showroom .row[aria-pressed=true] {border-color:#d6a35585;background:#daab571b;border-radius:5px}
 .row[aria-pressed=true] .add {background:var(--gold);color:#282114}
 .filters {display:flex;gap:7px;padding:12px;border-bottom:var(--line)}
-.filters select {flex:1 1 0;width:100%;font-size:14px}
+.filters select {flex:1 1 0;width:100%}
 .filters .set {font-size:12px;min-width:0;max-width:48%;color:var(--gold);padding-inline:9px}
 .filters .set[aria-pressed=true] {border-color:#d8aa6a}
 .stage {align-self:start;overflow:hidden;text-align:center;isolation:isolate;scroll-margin-top:94px;
@@ -174,7 +173,7 @@
   .search summary {padding-inline:7px;font-size:12px;min-height:44px}
   .mode button {font-size:13px}
   .filters {flex-wrap:wrap;gap:6px;padding:8px}
-  .showroom .filters select {min-width:132px;font-size:16px}
+  .showroom .filters select {min-width:min(100%,11.5rem)}
   .filters .set {flex:1;max-width:none;padding-inline:6px}
   .comparison {padding:16px 9px}
   .comparison :is(table,thead,tbody) {display:block}
@@ -196,7 +195,7 @@
 .showroom .mode button:focus-visible {outline-offset:0}
 @media(min-width:931px){
   .showroom .filters {flex-wrap:wrap}
-  .filters select {min-width:132px}
+  .filters select {min-width:min(100%,11.5rem)}
   .stage .mode button {min-height:44px}
 }
 @media(max-width:370px){
@@ -204,7 +203,7 @@
   .filters select {flex:1 1 100%}
 }
 @media(max-width:1180px) {
-  .showroom .picker :is(input,select),.showroom .filters select {font-size:16px;min-height:44px}
+  .showroom .picker :is(input,select),.showroom .filters select {min-height:44px}
 }
 @media(prefers-reduced-motion:reduce) {
   .showroom :is(button,a,summary,select,input) {transition:none}

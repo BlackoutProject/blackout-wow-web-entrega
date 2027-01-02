@@ -15,7 +15,7 @@
   .total .inspect {flex:0 1 auto;margin-inline-end:auto}
 }
 .amount {min-width:0}
-.amount .label {display:block;font-size:11px;font-weight:600;letter-spacing:.05em;color:#e5d6bc;text-wrap:balance;text-transform:uppercase}
+.amount .label {display:block;font-size:12px;font-weight:600;letter-spacing:.05em;color:#e5d6bc;text-wrap:balance;text-transform:uppercase}
 .amount strong {display:inline-block;font-size:30px;line-height:1.13;color:#fff1cf;font-weight:650;letter-spacing:-.03em;margin:2px 4px 2px 0}
 .amount span span {white-space:nowrap;color:#f2c887;font-size:14px;font-weight:600}
 .history,.popup a,.status button,.wallet .refresh {color:#f2d299;cursor:pointer;min-height:42px}

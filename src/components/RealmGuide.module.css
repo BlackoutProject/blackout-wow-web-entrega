@@ -20,7 +20,7 @@
   padding:clamp(16px,3vw,32px);border:1px solid var(--edge);border-top:0;border-radius:0 0 12px 12px;
   background:var(--bo-surface,#181f27);box-shadow:0 10px 40px #090e1533
 }
-.card p {margin-top:12px;font-size:14px;line-height:1.55}
+.card p {margin-top:12px;font-size:15px;line-height:1.55}
 .guide button {
   display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;
   background:#1d252e;border:1px solid var(--edge);border-radius:6px;cursor:pointer;
@@ -37,7 +37,7 @@
 .filters button {flex:1 1 auto}
 .command {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;padding-block:14px}
 .command+.command {border-top:1px solid var(--edge)}
-.command code {color:var(--gold);font:500 16px/1.5 var(--font-geist-mono),monospace;user-select:all;white-space:nowrap}
+.command code {color:var(--gold);font:600 16px/1.5 var(--font-geist-mono,ui-monospace),monospace;user-select:all;white-space:nowrap}
 .command p {margin-top:4px}
 .command label {display:grid;gap:6px;grid-column:1/-1;font-size:14px;color:#d4dbe2}
 @media(max-width:580px) {
@@ -45,7 +45,7 @@
   .hero {padding:24px 18px;background-image:linear-gradient(0deg,#10161ff7,#10161f99),var(--art)}
   .command {column-gap:8px}
   .command button {padding:8px 10px}
-  .filters button {font-size:13px;padding:8px}
+  .filters button {font-size:13px;padding:8px 5px}
 }
 @media(max-width:359px) {
   .command button span {display:none}

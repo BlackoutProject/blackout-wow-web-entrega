@@ -11,7 +11,7 @@
 .card[data-feature="1"] .art :is(img,video) { object-position:45% 52%; }
 .card[data-feature="2"] .art img { object-fit:contain; object-position:center 14%; scale:1.16; transform-origin:50% 20%; }
 .copy { z-index:1; display:flex; flex:1; flex-direction:column; padding:12px 28px 26px; }
-.eyebrow { color:#d6b27e; text-transform:uppercase; letter-spacing:1.6px; font-size:11px; line-height:1.5; font-weight:700; margin:0 0 13px; }
+.eyebrow { color:#d6b27e; text-transform:uppercase; letter-spacing:.08em; font-size:12px; line-height:1.5; font-weight:700; margin:0 0 13px; }
 .copy h3 { color:#f4e5cb; font:600 clamp(25px,2.25vw,32px)/1.25 var(--font-cinzel),Georgia,serif; letter-spacing:-.012em; }
 .copy h3 span { display:block; }
 .copy h3 span+span { color:var(--accent); }
@@ -40,7 +40,7 @@
  .root { grid-template-columns:1fr; gap:23px; margin-top:24px; }
  .art { height:190px; }
  .copy { padding:8px 25px 23px; }
- .copy h3 { font-size:29px; }
+ .copy h3 { font-size:clamp(21px,6.5vw,29px); text-wrap:balance; overflow-wrap:anywhere; }
  .copy h3 span { display:inline; }
  .description { font-size:15px; margin:15px 0 18px; }
 }

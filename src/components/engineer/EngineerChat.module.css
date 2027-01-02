@@ -83,7 +83,7 @@
   letter-spacing:-.025em;white-space:nowrap;filter:drop-shadow(0 2px 6px #000);
   background:linear-gradient(145deg,#fbf0df 27%,#ffdfa7 66%,#eeaa53);background-clip:text;color:transparent;
 }
-.name p{margin:0;color:#e3c18b;text-transform:uppercase;letter-spacing:.15em;font-size:10px;font-weight:650;line-height:1.35;text-shadow:0 1px 3px #090807}
+.name p{margin:0;color:#e3c18b;text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:650;line-height:1.35;text-shadow:0 1px 3px #090807}
 .dialog .signal{font-size:12px;font-weight:550;min-height:28px;gap:9px;color:#e9ddca;padding:2px 6px 2px 2px;border-radius:3px;text-shadow:0 1px 4px #000}
 .signal i{width:7px;height:7px;transform:rotate(45deg);background:#cbb487;box-shadow:0 0 7px #f4c276}
 .signal[data-state="1"] i{background:#a7d486;box-shadow:0 0 8px #93ca5e99}
@@ -206,7 +206,7 @@
 @media(max-width:370px){
   .header{height:117px}
   .name h2{font-size:18px;margin-block:3px}
-  .name p{font-size:9px;letter-spacing:.1em}
+  .name p{letter-spacing:.06em}
   .name{margin-bottom:8px}
   .menu button{font-size:13px}
   .menu svg{width:17px;height:17px}
@@ -226,7 +226,7 @@
   .header::before{width:71px;background-size:cover;background-position:center 38%}
   .name{margin:0 0 4px 69px}
   .name h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  .name p{font-size:9px}
+  .name p{letter-spacing:.03em}
   .topTools{top:3px;right:4px}
   .topTools button,.lang{height:30px;min-width:29px}
   .lang svg{display:none}

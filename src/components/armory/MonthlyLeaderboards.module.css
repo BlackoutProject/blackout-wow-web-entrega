@@ -37,15 +37,14 @@
 .back {
   display: inline-flex; gap: 7px; align-items: center; min-height:44px;
   font-size: 13px; font-weight: 500; text-decoration: none; color: #cdc8c1;
-  min-height: 36px;
 }
 .back:hover { color: var(--gold); }
 .back svg { transition: transform .18s; }
 .back:hover svg { transform: translateX(-3px); }
 .hero .eyebrow {
   display: flex; align-items: center; gap: 10px;
-  letter-spacing: .19em; text-transform: uppercase; margin: 10px 0 8px;
-  color: var(--gold); font-weight: 600; font-size: 11px; line-height: 1.5;
+  letter-spacing: .12em; text-transform: uppercase; margin: 10px 0 8px;
+  color: var(--gold); font-weight: 600; font-size: 12px; line-height: 1.5;
 }
 .hero h1 {
   margin: 0 0 10px; text-wrap: balance; color: #fff1d7;
@@ -129,7 +128,7 @@
 }
 .columns {
   padding-block: 11px; color: #b6bdc8; background: #11171e; font-weight: 600;
-  font-size: 11px; text-transform: uppercase; letter-spacing: .12em;
+  font-size: 12px; text-transform: uppercase; letter-spacing: .12em;
   border-block: 1px solid #ffffff0f;
 }
 .columns>span:first-child { text-align: center; }
@@ -219,7 +218,7 @@
   .hero { padding: 8px 0 20px; }
   .hero::before { inset: 0 calc(-1 * var(--bo-gutter)) -10px 36%; opacity: .8; }
   .hero .eyebrow { max-width: 65%; }
-  .hero .eyebrow { font-size: 10px; letter-spacing: .14em; margin: 6px 0; text-shadow: 0 1px 5px #090a0d; }
+  .hero .eyebrow { font-size: 12px; letter-spacing: .07em; margin: 6px 0; text-shadow: 0 1px 5px #090a0d; }
   .hero h1 { max-width: 68%; font-size: clamp(26px,7vw,38px); text-shadow: 0 2px 6px #05070a; }
   .back { min-height: 44px; }
   .categories { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
@@ -230,7 +229,7 @@
   .switcher button { font-size: 14px; min-height: 44px; padding-inline: 5px; }
   .period { font-size: 13px; }
   .period span { column-gap: 6px; row-gap: 0; }
-  .columns { font-size: 11px; letter-spacing: .05em; }
+  .columns { letter-spacing: .05em; }
   .entries>li { min-height: 70px; padding-block: 10px; }
   .rank { font-size: 14px; }
   .identity { flex-direction: column; align-items: flex-start; gap: 5px; }
@@ -248,7 +247,7 @@
 }
 @media(max-width:410px) {
   .page { --gutter: 12px; --rank: 31px; --space: 8px; padding-inline: var(--bo-gutter); }
-  .hero .eyebrow { font-size: 10px; gap: 6px; letter-spacing: .055em; max-width:82%; }
+  .hero .eyebrow { gap: 6px; letter-spacing: .035em; max-width:92%; }
   .hero h1 { font-size: clamp(25px,7.9vw,32px); }
   .categories button { gap: 6px; font-size: 13px; }
   .categories svg { width: 20px; }
