@@ -40,9 +40,8 @@
 .backdrop.portrait {
   height:650px;
   background:linear-gradient(0deg,#191b1f 3%,transparent 80%),
-             radial-gradient(ellipse at 48% 0%,#6e201a85,transparent 70%),
-             linear-gradient(108deg,#170f12ed,#2f1819eb 58%,#160f13fa),
-             url("/warcraft/native/stone.png") center/cover no-repeat;
+             linear-gradient(110deg,#19212be6,#19212b 360px),
+             var(--bo-texture);
 }
 @media(max-width:940px) {
   .armory .art { left:20%; }
