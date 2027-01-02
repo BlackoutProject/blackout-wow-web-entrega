@@ -4,7 +4,7 @@ import { localizedPageMetadata } from "@/lib/page-metadata";
 export function generateMetadata() { return localizedPageMetadata({
   title: "Términos y condiciones",
   description:
-    "Reglas del servidor BLACKOUT WOW: respeto, multiboxing, PvP, loot, cuentas, comercio, privacidad y sanciones. Consulta la normativa oficial antes de jugar.",
+    "Reglas del servidor BLACKOUT WOW: respeto, multiboxing, PvP, loot, cuentas, comercio, privacidad y sanciones.",
   pathname: "/terminos-y-condiciones",
   keywords: [
     "reglas servidor WoW",

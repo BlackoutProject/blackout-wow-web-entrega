@@ -81,8 +81,7 @@ export function AccountVotingPanel({ accessToken }: { accessToken: string }) {
   return <section id="votos" aria-labelledby="vote-title" className="scroll-mt-28 rounded-2xl border border-amber-400/20 bg-zinc-950/85 p-5 shadow-[0_12px_36px_rgba(0,0,0,.25)] sm:p-7">
     <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
       <div className="max-w-lg">
-        <p className="text-[10px] font-bold tracking-[0.24em] text-amber-400">{c.eyebrow}</p>
-        <h2 id="vote-title" className="mt-2 font-display text-2xl text-zinc-50 sm:text-3xl">{c.title}</h2>
+        <h2 id="vote-title" className="font-display text-2xl text-zinc-50 sm:text-3xl">{c.title}</h2>
         <p className="mt-3 text-sm leading-6 text-zinc-300">{c.intro}</p>
       </div>
       <div className="min-w-36 rounded-xl border border-amber-400/20 bg-amber-400/5 px-5 py-4 text-center">

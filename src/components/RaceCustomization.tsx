@@ -16,7 +16,6 @@ const appearances = {
 };
 const copy = {
   es: {
-    eyebrow: "TU PERSONAJE · TU IDENTIDAD",
     title: "Una apariencia a tu medida.",
     racesTitle: "Más personalización para las razas de WotLK",
     racesText: "Dale tu estilo a las razas originales de WotLK con diseños custom y más opciones de apariencia que en el cliente original.",
@@ -25,7 +24,6 @@ const copy = {
     more: "y más…",
   },
   en: {
-    eyebrow: "YOUR CHARACTER · YOUR IDENTITY",
     title: "Make your appearance your own.",
     racesTitle: "Expanded customization for WotLK races",
     racesText: "Give the original WotLK races your own style with custom designs and more appearance options than the original client offers.",
@@ -34,7 +32,6 @@ const copy = {
     more: "and more…",
   },
   pt: {
-    eyebrow: "SEU PERSONAGEM · SUA IDENTIDADE",
     title: "Uma aparência do seu jeito.",
     racesTitle: "Mais personalização para as raças de WotLK",
     racesText: "Dê seu estilo às raças originais de WotLK com designs custom e mais opções de aparência do que no cliente original.",
@@ -43,7 +40,6 @@ const copy = {
     more: "e mais…",
   },
   ru: {
-    eyebrow: "ТВОЙ ПЕРСОНАЖ · ТВОЙ СТИЛЬ",
     title: "Создай свой образ.",
     racesTitle: "Больше вариантов внешности для рас WotLK",
     racesText: "Новые варианты внешности для классических рас WotLK дополняют возможности оригинального клиента.",
@@ -52,7 +48,6 @@ const copy = {
     more: "и еще больше…",
   },
   it: {
-    eyebrow: "IL TUO PERSONAGGIO · IL TUO STILE",
     title: "Scegli il tuo stile.",
     racesTitle: "Più opzioni per le razze di WotLK",
     racesText: "Personalizza le razze originali di WotLK con nuovi modelli e più opzioni rispetto al client classico.",
@@ -61,7 +56,6 @@ const copy = {
     more: "e di più…",
   },
   de: {
-    eyebrow: "DEIN CHARAKTER · DEIN STIL",
     title: "Gestalte deinen eigenen Look.",
     racesTitle: "Mehr Optionen für die Völker aus WotLK",
     racesText: "Entdecke neue Modelle und zusätzliche Anpassungsmöglichkeiten für die klassischen Völker aus WotLK.",
@@ -70,7 +64,6 @@ const copy = {
     more: "und mehr…",
   },
   fr: {
-    eyebrow: "TON PERSONNAGE · TON STYLE",
     title: "Crée un look à ton image.",
     racesTitle: "Plus d’options pour les races de WotLK",
     racesText: "Personnalise les races d’origine de WotLK avec des modèles et des apparences propres à Blackout.",
@@ -87,7 +80,7 @@ export function RaceCustomization() {
   const names = appearances[language] ?? appearances.es;
   return (
     <section className="lore-customization" id="razas-y-morphs" aria-labelledby="customization-title">
-      <header><span className="lore-kicker">{c.eyebrow}</span><h2 id="customization-title">{c.title}</h2></header>
+      <header><h2 id="customization-title">{c.title}</h2></header>
       <div className="lore-customization-grid">
         <article><span className="server-emblem"><WarcraftSigil kind="mask"/></span><h3>{c.racesTitle}</h3><p>{c.racesText}</p></article>
         <article><span className="server-emblem"><WarcraftSigil kind="rune"/></span><h3>{c.morphsTitle}</h3><p>{c.morphsText}</p><ul>{names.map(name => <li key={name}>{name}</li>)}<li className="lore-customization-more">{c.more}</li></ul></article>

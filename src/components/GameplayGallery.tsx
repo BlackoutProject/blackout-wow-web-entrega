@@ -24,7 +24,7 @@ export function GameplayGallery({ topic, featured = false }: { topic: GameplayTo
   const move = (direction: number) => setSelected(index => index === null ? null : (index + direction + items.length) % items.length);
 
   return <section className={`${styles.root} ${featured ? styles.featured : ""}`} aria-label={c.tag}>
-    {featured && <header><p className="wc-kicker">{c.tag}</p><h2>{c.title}</h2></header>}
+    {featured && <header><h2>{c.title}</h2></header>}
     <div className={styles.grid}>{items.map((item, index) => <button type="button" key={item.id} className={styles.card} onClick={() => setSelected(index)} aria-label={`${item.kind === "video" ? c.play : c.view}: ${item.caption[language]}`}>
       <Image src={item.poster} alt="" width={item.width} height={item.height} sizes="(max-width: 700px) 88vw, 540px"/>
       <span className={styles.caption}>{item.caption[language]}<b aria-hidden="true">↗</b></span>

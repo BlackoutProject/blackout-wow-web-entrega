@@ -94,7 +94,7 @@ export default function ServerContent() {
         <RaceCustomization />
         <p className="server-build-note">{c.features[2].items[3]}</p>
         <section className="server-faq" id="preguntas" aria-labelledby="faq-title">
-          <header className="lore-heading"><span className="lore-kicker">{guide.faqTag}</span><h2 id="faq-title">{guide.faqTitle}</h2></header>
+          <header className="lore-heading"><h2 id="faq-title">{guide.faqTitle}</h2></header>
           {guide.faq.map(item => <details key={item.question}><summary>{item.question}<span aria-hidden="true">+</span></summary><div><p>{item.answer}</p><Link className="wc-text-link" href={item.href}>{item.link}<b aria-hidden="true">→</b></Link></div></details>)}
         </section>
         <div className="lore-fair">
@@ -103,7 +103,6 @@ export default function ServerContent() {
           <Link href="/terminos-y-condiciones">{c.rules}<span aria-hidden="true"> →</span></Link>
         </div>
         <div className="lore-community">
-          <span className="lore-kicker">{c.communityTag}</span>
           <h2>{c.community}</h2><p>{c.communityText}</p>
           <div className="lore-actions">
             <Link className="lore-button" href={accessToken ? "/cuenta" : "/registro"}>{accessToken ? t("nav.account") : c.join}<span aria-hidden="true">→</span></Link>

@@ -50,7 +50,6 @@ export function DiscordCommunity() {
         <div className="wc-community-copy">
           <div className="wc-community-eyebrow">
             <div className="wc-discord-crest" aria-hidden="true"><DiscordMark/></div>
-            <p className="wc-kicker">{c.eyebrow}</p>
           </div>
           <h2 id="community-title">{c.title}<br /><em>{c.accent}</em></h2>
           <p className="wc-community-intro">{c.intro}</p>

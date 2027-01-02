@@ -21,9 +21,8 @@
   row-gap:20px;
 }
 .heading { align-self:end; }
-.heading :global(.wc-kicker) { text-transform:uppercase; color:#eabe83; margin:0; }
 .heading h2 {
-  margin:16px 0 0;
+  margin:0;
   font:600 clamp(32px,3.8vw,56px)/1.13 var(--font-cinzel),Georgia,serif;
   color:#fff1d8;
   text-wrap:balance;
@@ -103,9 +102,7 @@
   .trailer:global(.wc-section) { padding-block:42px 28px; }
   .layout { grid-template-columns:100%; row-gap:16px; }
   .heading { text-align:center; margin-bottom:6px; }
-  .heading :global(.wc-kicker) { justify-content:center; }
-  .heading :global(.wc-kicker)::after { content:""; width:24px; height:1px; background:currentColor; opacity:.65; }
-  .heading h2 { font-size:clamp(28px,6.6vw,36px); margin-top:10px; }
+  .heading h2 { font-size:clamp(28px,6.6vw,36px); }
   .frame { grid-area:auto; }
   .links { justify-content:center; }
   .frame a::after { background:linear-gradient(0deg,#020812f2,transparent 58%); }

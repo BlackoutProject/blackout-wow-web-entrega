@@ -16,7 +16,6 @@ export default function TermsContent() {
 
   return <SiteShell>
     <section className="lore-hero rules-hero">
-      <span className="lore-kicker">{tx.badge}</span>
       <h1>{tx.title}</h1><p>{tx.intro}</p>
       <div className="lore-actions"><Link className="lore-button" href="/como-conectarme">{tx.ctaConnect}<span aria-hidden="true">→</span></Link></div>
     </section>
@@ -35,7 +34,7 @@ export default function TermsContent() {
           <div><h3 id={`${block.id}-title`}>{block.title}</h3><ul>{block.rules.map(rule => <li key={rule}>{rule}</li>)}</ul></div>
         </article>)}
         <article className="rules-sanctions" id="sanciones" aria-labelledby="sanctions-title">
-          <span className="lore-kicker">BLACKOUT-WOW</span><h3 id="sanctions-title">{tx.sanctionsTitle}</h3>
+          <h3 id="sanctions-title">{tx.sanctionsTitle}</h3>
           <p>{tx.sanctionsIntro}</p><ul>{tx.sanctions.map(rule => <li key={rule}>{rule}</li>)}</ul>
         </article>
         <div className="rules-note" role="note"><strong>{tx.disclaimer}</strong><p>{tx.end}</p></div>

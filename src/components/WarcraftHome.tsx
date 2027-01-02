@@ -29,7 +29,7 @@ export default function WarcraftHome() {
     <HomeTrailer />
     <section className={`${worldStyles.world} wc-section wc-home-overview`} id="reino" aria-labelledby="world-title">
       <div className="wc-wrap">
-        <header className={worldStyles.heading} data-reveal="0"><p className="wc-kicker">{overview.overviewTag}</p><h2 id="world-title"><HeadingLines text={steel.worldTitle}/></h2><p>{overview.overviewIntro}</p></header>
+        <header className={worldStyles.heading} data-reveal="0"><h2 id="world-title"><HeadingLines text={steel.worldTitle}/></h2><p>{overview.overviewIntro}</p></header>
         <HomeBattles copy={overview}/>
         <HomeFeatureShowcase items={highlights} labels={[overview.serverSections[0],overview.serverSections[4],overview.serverSections[5]]} actions={steel.actions} navigationLabel={overview.serverNavigation}/>
         <div className={worldStyles.invitation} data-reveal="0"><Link className="wc-button" href="/servidor">{overview.detailsLink}<ArrowRight size={20} aria-hidden="true"/></Link></div>

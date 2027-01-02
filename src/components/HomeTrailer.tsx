@@ -32,7 +32,6 @@ export function HomeTrailer() {
     onKeyDown={event => { if (event.key === "Escape" && playing) close(); }}>
     <div className={`wc-wrap ${styles.layout}`}>
       <header className={styles.heading}>
-        <p className="wc-kicker">{c.trailerTag}</p>
         <h2 id="trailer-title">{c.trailerTitle}</h2>
       </header>
       <div className={`wc-trailer-frame ${styles.frame}`}>

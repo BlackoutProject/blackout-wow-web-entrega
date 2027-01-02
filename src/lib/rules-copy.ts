@@ -1,7 +1,6 @@
 // Official server rules, including the owner's Discord clarification of 2026-10-18.
 export const rulesCopy = {
   "es": {
-    "badge": "Normativa oficial",
     "title": "Reglamento de Blackout",
     "intro": "Respeta a los demás y juega limpio. Estas reglas se aplican a todos los jugadores.",
     "scopeLabel": "Alcance",
@@ -80,7 +79,6 @@ export const rulesCopy = {
     ]
   },
   "en": {
-    "badge": "Official rules",
     "title": "Blackout rules",
     "intro": "Respect other players and play fair. These rules apply to everyone.",
     "scopeLabel": "Scope",
@@ -159,7 +157,6 @@ export const rulesCopy = {
     ]
   },
   "pt": {
-    "badge": "Regulamento oficial",
     "title": "Regras do Blackout",
     "intro": "Respeite os outros jogadores e jogue limpo. Estas regras valem para todos.",
     "scopeLabel": "Abrangência",
@@ -238,7 +235,6 @@ export const rulesCopy = {
     ]
   },
   ru: {
-    "badge": "Официальные правила",
     "title": "Правила Blackout",
     "intro": "Уважай других и играй честно. Правила обязательны для всех участников сообщества.",
     "scopeLabel": "Сфера применения",
@@ -317,7 +313,6 @@ export const rulesCopy = {
     ]
   },
   it: {
-    "badge": "Regole ufficiali",
     "title": "Regole di Blackout",
     "intro": "Rispetto e gioco leale sono alla base della comunità. Le regole valgono per tutti i giocatori.",
     "scopeLabel": "Campo di applicazione",
@@ -396,7 +391,6 @@ export const rulesCopy = {
     ]
   },
   de: {
-    "badge": "Offizielle Regeln",
     "title": "Blackout-Regeln",
     "intro": "Respekt und Fairplay sind die Grundlage unserer Gemeinschaft. Die Regeln gelten für alle Spieler.",
     "scopeLabel": "Anwendungsbereich",
@@ -475,7 +469,6 @@ export const rulesCopy = {
     ]
   },
   fr: {
-    "badge": "Règlement officiel",
     "title": "Règlement de Blackout",
     "intro": "Respecte les autres joueurs et joue loyalement. Ces règles s’appliquent à tous.",
     "scopeLabel": "Champ d’application",
