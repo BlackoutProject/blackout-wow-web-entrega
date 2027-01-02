@@ -29,6 +29,7 @@ export const voteCooldowns: Record<VoteReceiptKey, Rule> = {
   topmmo: {hours: 12, source: "https://www.topmmo.online/faq"},
   mutop100: {hours: 12, source: "https://www.mutop100.com/faq"},
   playserverlist: {hours: 24, source: "https://playserverlist.com/en/faq"},
+  toppsarena: {hours: 24, source: "https://toppsarena.com/vote/309"},
   topforge: {hours: 12, source: "https://topforge.live/vote/blackout-wow-255"},
   gametoor: {hours: 24, local: true, source: "https://gametoor.com/world-of-warcraft/blackout-wow-25/3313"},
   rankmu: {hours: 12, source: "https://rankmu.com/server/blackout-wow-255"},

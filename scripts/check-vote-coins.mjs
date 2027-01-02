@@ -141,7 +141,8 @@ test('voting order leads with the main WoW directories and keeps niche lists las
   assert.deepEqual(keys.slice(-3),['etopgames','rankmu','mutop100']);
 });
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,42);
+  assert.equal(voteDirectory.length,43);
+  assert.equal(voteDirectory.find(site=>site.key==="toppsarena")?.listing,"https://toppsarena.com/servers/blackoutwow-255-9e5218");
   assert.throws(()=>parseClick({provider:'silkroadtop',requestId:randomUUID()}),{code:'invalid_request'});
   assert.ok(voteDirectory.every(site => ![site.listing,site.url].some(url => new URL(url).hostname.endsWith("voterank.net"))));
   assert.throws(()=>parseClick({provider:'voterank',requestId:randomUUID()}),{code:'invalid_request'});
@@ -156,6 +157,7 @@ test('direct voting routes keep a same-site fallback and never carry account par
   const suffixes={topg:'#vote',ggserverlist:'/vote',gamestop200:'/vote',topserver:'/vote',privateserverindex:'/vote', topofmmos:"/vote", serveurprive:"/vote", privateservernet:"/vote",
     rankmu:"#vote",bestservers:"/vote",privategameservers:"/vote",pvperz:"/vote",dangertop100:"/vote"};
   const direct = {
+    toppsarena: "https://toppsarena.com/vote/309",
     x100top: "https://x100top.com/vote/blackout-wow-custom/",
     rankedprivate: "https://rankedprivateservers.com/vote?id=180",
     supremetop100: "https://supremetop100.com/vote/70055ae4-82ac-45b6-b615-f3f330208adb",

@@ -54,6 +54,11 @@ export const voteDirectory = [
   site("ggserverlist", "GGServerList", "https://ggserverlist.com/wow/server/blackout-wow-custom", "/vote"),
   site("playserverlist", "PlayServerList", "https://playserverlist.com/world-of-warcraft/blackout-wow-255"),
   {
+    key: "toppsarena", name: "TopPSArena",
+    listing: "https://toppsarena.com/servers/blackoutwow-255-9e5218",
+    url: "https://toppsarena.com/vote/309",
+  },
+  {
     key: "toprealms", name: "TopRealms",
     listing: "https://toprealms.com/s/blackout-wow-255",
     url: "https://toprealms.com/vote/blackout-wow-255",
