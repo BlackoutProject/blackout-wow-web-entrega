@@ -187,34 +187,39 @@
 .slotIcon {display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:3px}
 .slotIcon>span {width:100%!important;height:100%!important;border:none!important;border-radius:inherit!important}
 .item :is(.slotIcon,.transmogDetail) img {display:block;width:100%;height:100%;object-fit:cover}
-.itemTip {
-  display:none;position:absolute;z-index:4;top:50%;translate:0 -50%;
-  width:min(238px,calc(100vw - 172px));padding:10px 12px;
-  text-align:left;overflow-wrap:anywhere;line-height:1.45;font-size:14px;
-  border:1px solid #997f5e;background:#10141cf7;box-shadow:0 4px 12px #09080980;
-  border-radius:4px;pointer-events:none;
-}
-.leftEquipment .itemTip {left:calc(100% + 9px)}
-.rightEquipment .itemTip {right:calc(100% + 9px)}
-.weapons .itemTip {top:auto;bottom:calc(100% + 9px);left:50%;translate:-50% 0}
-.itemTip small,.itemHeading small {display:block;color:var(--profile-muted);font-size:13px;font-weight:400}
-.slotButton:focus-visible .itemTip {display:block}
-@media(hover:hover){.slotButton:hover .itemTip {display:block}}
+.itemHeading small {display:block;color:var(--profile-muted);font-size:13px;font-weight:400}
 :global(html):has(.profilePage) {scrollbar-gutter:stable}
 :global(html):has(.itemDialog[open]) {overflow:hidden}
 .itemDialog {
-  position:fixed;inset:0;margin:auto;padding:0;width:min(400px,calc(100% - 24px));
-  max-width:none;max-height:85dvh;overflow:auto;overscroll-behavior:contain;
+  position:fixed;inset:0;margin:auto;padding:0;width:min(380px,calc(100% - 24px));
+  max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
   color:var(--ui-copy);background:var(--bo-surface);border:1px solid var(--quality);
-  border-radius:6px;box-shadow:0 16px 70px #0009;color-scheme:dark;
+  border-radius:6px;box-shadow:0 12px 40px #000b;color-scheme:dark;
 }
-.itemDialog::backdrop {background:#060a12b8}
-.itemBody {padding:18px 20px;overflow-wrap:anywhere}
+@media(min-width:760px) {
+  .itemDialog {
+    --sheet-top:min(var(--sheet-y,10px),max(10px,100dvh - var(--sheet-height,0px) - 10px));
+    margin:0;inset:var(--sheet-top) auto auto min(var(--sheet-x,12px),calc(100% - 390px));
+    max-height:calc(100dvh - var(--sheet-top) - 10px);
+  }
+}
+.itemDialog:popover-open {display:block;pointer-events:none;outline:none}
+.itemDialog:popover-open .itemHeading button {display:none}
+.itemDialog[open]::backdrop {background:#060a1280}
+.itemBody {padding:14px 16px;overflow-wrap:anywhere}
+.itemBody :is(dl,ul,h4,p) {line-height:1.45;margin-block:10px}
+.itemBody :is(dl>div,li) {margin-block:4px}
+.itemPortrait {
+  display:grid;place-items:center;flex:none;width:46px;height:46px;
+  color:var(--quality);border:1px solid currentColor;border-radius:4px;background:var(--profile-inset);
+}
 .itemHeading {
   display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
   padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--profile-line);
 }
-.itemHeading h3 {font:600 17px/1.45 var(--font-geist-sans),sans-serif;color:var(--quality)}
+.itemHeading>div {flex:1;min-width:0}
+.itemHeading h3 {font:600 16px/1.35 var(--font-geist-sans),sans-serif;color:var(--quality)}
+@media(max-width:370px){.itemPortrait {display:none}}
 .itemHeading button {
   display:grid;place-items:center;flex:0 0 44px;height:44px;padding:0;
   background:var(--bo-steel);border:1px solid var(--profile-button-rim);

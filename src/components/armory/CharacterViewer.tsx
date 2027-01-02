@@ -90,13 +90,22 @@ function frameOutfit(viewer: Viewer, profile: boolean) {
   return camera.aspect * widthScale / heightScale;
 }
 
-// Distances are relative to the fitted outfit, so a gnome and a tauren get
-// the same usable zoom range. Keep the saved view at the natural fit.
-function limitProfileZoom(viewer: Viewer) {
+// Hold the ground under the model at the center of the stationary platform.
+// The camera frustum shifts in screen space, independent of the outfit's size.
+function anchorFeet({ camera, root }: Viewer) {
+  camera.clearViewOffset();
+  camera.updateMatrixWorld();
+  const feet = root.getWorldPosition(camera.position.clone()).project(camera);
+  const aspect = camera.aspect;
+  camera.setViewOffset(aspect, 1, feet.x * aspect / 2, (-.8 - feet.y) / 2, aspect, 1);
+}
+
+function limitProfileZoom(viewer: Viewer, fit: number) {
   const c = viewer.controls;
   const distance = c.position0.distanceTo(c.target0);
-  c.minDistance = distance / 1.24;
-  c.maxDistance = distance / .87;
+  // Keep the head in frame when zooming toward planted feet.
+  c.minDistance = distance / Math.min(1.35, 1.09 * fit);
+  c.maxDistance = distance / .78;
 }
 
 function zoomPortrait(viewer: Viewer, scale: number) {
@@ -117,7 +126,7 @@ function fitPortrait(viewer: Viewer, previousScale: number, minimumAspect: numbe
     const ratio = scale / previousScale;
     camera.position.sub(controls.target).multiplyScalar(ratio).add(controls.target);
     controls.position0.sub(controls.target0).multiplyScalar(ratio).add(controls.target0);
-    if (profile) limitProfileZoom(viewer);
+    if (profile) limitProfileZoom(viewer, scale);
     controls.update();
   }
   return scale;
@@ -132,9 +141,6 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
   // Meshes, WebGL contexts and per-outfit cancellation stay with their scene.
   const tables = useRef<GameData | null>(null);
   const surfaces = useRef<SurfaceCache | null>(null);
-  const effectMeshes = useRef<Object3D[]>([]);
-  const effectPreference = useRef(false);
-  const [effects, setEffects] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [coverage, setCoverage] = useState<"full" | "partial" | "body">("full");
   const [alternateTint, setAlternateTint] = useState(false);
@@ -195,7 +201,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       finally { rendering = false; }
     };
     const renderStill = () => {
-      if (profile && modelReady) alignFloor();
+      if (viewer && modelReady) anchorFeet(viewer);
       if (pausePreference.current) draw();
     };
     const applyResolution = () => {
@@ -205,26 +211,19 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
         renderer.capabilities.maxTextureSize, !!pausePreference.current);
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     };
-    // Wide weapons can force the camera back on phones. Keep the floor at
-    // the boots using the same fitted scale, without reading the GPU again.
-    const alignFloor = () => {
-      const zoom = profile && viewer
-        ? viewer.controls.position0.distanceTo(viewer.controls.target0) / viewer.controls.getDistance() : 1;
-      const lift = (40 * (1 - zoom / portraitScale)).toFixed(2) + "%";
-      const style = element.parentElement?.style;
-      if (style && style.getPropertyValue("--floor-lift") !== lift) style.setProperty("--floor-lift", lift);
+    // The viewer's ResizeObserver runs first and clears the drawing buffer.
+    // Repaint in that same delivery, before the browser presents a blank frame.
+    const redrawSize = () => {
+      cancelAnimationFrame(resizeFrame);
+      if (!viewer || disposed || !modelReady || lost || !element.clientWidth || !element.clientHeight) return;
+      applyResolution();
+      portraitScale = fitPortrait(viewer, portraitScale, minimumAspect, profile);
+      anchorFeet(viewer);
+      draw();
     };
-    // Let the viewer resize its camera first. A buffer resize clears the
-    // canvas, so paused characters need a fresh frame too.
     const scheduleResize = () => {
       cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(() => {
-        if (!viewer || disposed || !modelReady || lost || !element.clientWidth || !element.clientHeight) return;
-        applyResolution();
-        portraitScale = fitPortrait(viewer, portraitScale, minimumAspect, profile);
-        alignFloor();
-        draw();
-      });
+      resizeFrame = requestAnimationFrame(redrawSize);
     };
     const tick = (now: number) => {
       if (disposed || !viewer || !modelReady || lost || !inViewport || document.hidden) return;
@@ -302,7 +301,7 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       viewer.stop();
       viewer.canvas.addEventListener("webglcontextlost", contextLost);
       viewer.canvas.addEventListener("webglcontextrestored", contextRestored);
-      resizeObserver = new ResizeObserver(scheduleResize);
+      resizeObserver = new ResizeObserver(redrawSize);
       resizeObserver.observe(element);
       window.addEventListener("resize", scheduleResize);
       active.current = viewer;
@@ -390,8 +389,8 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       model.traverse(node => {
         if (node instanceof M2Instance) meshes.push(...node.particles.map(p => p.mesh), ...node.ribbons.flatMap(r => r.meshes));
       });
-      effectMeshes.current = meshes;
-      for (const mesh of meshes) mesh.visible = effectPreference.current;
+      // Only the offscreen framing pass excludes particles and weapon trails.
+      for (const mesh of meshes) mesh.visible = false;
       for (const [texture, probe] of textureProbes) if (probe.variants.size >= 2 && !probe.found) missing.add(texture);
       viewer.add(model);
       // Center the body consistently when changing outfits, even with oversized gear.
@@ -400,10 +399,11 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       if (disposed || lost) return;
       viewer.resize();
       minimumAspect = frameOutfit(viewer, profile) ?? viewer.camera.aspect;
+      for (const mesh of meshes) mesh.visible = true;
       viewer.controls.saveState();
-      if (profile) limitProfileZoom(viewer);
       portraitScale = Math.max(1, minimumAspect / viewer.camera.aspect);
-      alignFloor();
+      if (profile) limitProfileZoom(viewer, portraitScale);
+      anchorFeet(viewer);
       modelReady = true;
       updateVisibility();
       if (!modelReady) return;
@@ -432,8 +432,6 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       if (syncAnimation.current === updateVisibility) syncAnimation.current = null;
       viewer?.dispose();
       if (active.current === viewer) active.current = null;
-      effectMeshes.current = [];
-      element.parentElement?.style.removeProperty("--floor-lift");
       element.replaceChildren();
     };
   }, [appearanceKey,attempt,showroom,spotlight,near]);
@@ -446,18 +444,13 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     }
   }
   function zoom(scale: number) { const v = active.current; if (v) {
-    if (!showroom && !spotlight) return zoomPortrait(v, scale < 1 ? 1/1.09 : 1.09);
+    if (!showroom && !spotlight) return zoomPortrait(v, scale < 1 ? 1/1.05 : 1.05);
     const offset = v.camera.position.clone().sub(v.controls.target);
     const distance = Math.min(20,Math.max(1.2,offset.length()*scale));
     v.camera.position.copy(v.controls.target).add(offset.setLength(distance)); v.controls.update(); v.render(0);
   } }
   function reset() { const v = active.current; if (v) { v.root.rotation.z = 0; v.controls.reset(); v.render(0); } }
   function toggle() { const next = !paused; pausePreference.current = next; setPaused(next); if (active.current) active.current.timeScale = next ? 0 : 1; syncAnimation.current?.(); }
-  function toggleEffects(enabled: boolean) {
-    effectPreference.current = enabled; setEffects(enabled);
-    for (const mesh of effectMeshes.current) mesh.visible = enabled;
-    active.current?.render(0);
-  }
   function keys(event: KeyboardEvent) {
     if (event.key === "ArrowLeft") rotate(.24);
     else if (event.key === "ArrowRight") rotate(-.24);
@@ -520,12 +513,11 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
         <button disabled={!ready} onClick={toggle} title={paused ? c.play : c.pause} aria-label={paused ? c.play : c.pause} aria-pressed={paused}>{paused ? <Play size={18}/> : <Pause size={18}/>}</button>
         <button disabled={!ready} onClick={reset} title={c.reset} aria-label={c.reset}><ArrowClockwise size={18}/></button>
       </div>
-      <div className={styles.options}>
-        {showroom && hasTransmogs && <label className={styles.effectControl}>
+      {showroom && hasTransmogs && <div className={styles.options}>
+        <label className={styles.effectControl}>
           <input type="checkbox" checked={showTransmog} onChange={event => setShowTransmog(event.target.checked)}/>{a.transmog}
-        </label>}
-        <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais", ru: "Визуальные эффекты", it: "Effetti visivi", de: "Visuelle Effekte", fr: "Effets visuels" }[language]}</label>
-      </div>
+        </label>
+      </div>}
     </div>}
     {coverage === "partial" && <p className={styles.warning} role="status">{c.warning}</p>}
     {ready && (showroom || spotlight) && alternateTint && <p className={styles.note}>{{

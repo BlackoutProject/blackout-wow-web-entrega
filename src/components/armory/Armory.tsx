@@ -220,6 +220,20 @@ export function ArmoryDirectory() {
   </div>;
 }
 
+// The same sheet previews on hover and stays open for inspection on click.
+function placeItemSheet(panel: HTMLDialogElement, slot: HTMLButtonElement) {
+  const box = slot.getBoundingClientRect();
+  const { clientWidth: width, clientHeight: height } = document.documentElement;
+  panel.style.removeProperty("--sheet-y");
+  const { offsetWidth: w, offsetHeight: h } = panel;
+  panel.style.setProperty("--sheet-height", h + "px");
+  const right = box.right + 12, left = box.left - 12 - w;
+  const x = right + w <= width - 10 ? right : left >= 10 ? left : (width - w) / 2;
+  const y = Math.max(10, Math.min(height - h - 10, box.top + (box.height - h) / 2));
+  panel.style.setProperty("--sheet-x", Math.round(x) + "px");
+  panel.style.setProperty("--sheet-y", Math.round(y) + "px");
+}
+
 function Item({ slot, item, transmog }: { slot: number; item?: ArmoryItem; transmog?: ArmoryTransmog }) {
   const { copy, language } = useCopy();
   const { t } = useTranslation();
@@ -230,16 +244,39 @@ function Item({ slot, item, transmog }: { slot: number; item?: ArmoryItem; trans
     aria-label={`${label} · ${copy.emptySlot}`} title={`${label} · ${copy.emptySlot}`}><SlotIcon size={24} aria-hidden/></div>;
   const quality = item.quality !== null && item.quality >= 0 && item.quality <= 7 ? item.quality : 1;
   const fullName = item.name || `${copy.unknownItem} #${item.entry}`;
+  function hidePreview() {
+    const sheet = panel.current;
+    if (!sheet?.popover) return;
+    sheet.hidePopover();
+    sheet.removeAttribute("popover");
+  }
+  function showDetails(slotButton: HTMLButtonElement, preview: boolean) {
+    const sheet = panel.current;
+    if (!sheet || sheet.open) return;
+    hidePreview();
+    if (preview) {
+      if (!sheet.showPopover || !window.matchMedia("(hover: hover) and (min-width: 760px)").matches) return;
+      sheet.popover = "manual";
+      sheet.showPopover();
+    } else {
+      sheet.showModal();
+    }
+    sheet.scrollTop = 0;
+    placeItemSheet(sheet, slotButton);
+  }
   return <div className={styles.item} data-quality={quality}>
     <button type="button" className={styles.slotButton} aria-label={`${label} · ${fullName}`}
-      aria-haspopup="dialog" onClick={() => panel.current?.showModal()}>
+      aria-haspopup="dialog"
+      onPointerEnter={event => { if (event.pointerType === "mouse") showDetails(event.currentTarget, true); }}
+      onPointerLeave={hidePreview}
+      onClick={event => showDetails(event.currentTarget, false)}>
       <span className={styles.slotIcon}>{item.displayId ? <ItemIcon displayId={item.displayId} size={64}/> : <SlotIcon size={25} weight="duotone" aria-hidden/>}</span>
-      <span className={styles.itemTip} aria-hidden="true"><small>{label}</small><strong>{fullName}</strong></span>
     </button>
     <dialog ref={panel} className={styles.itemDialog} aria-label={fullName} data-native-pointer=""
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className={styles.itemBody}>
         <div className={styles.itemHeading}>
+          <span className={styles.itemPortrait}>{item.displayId ? <ItemIcon displayId={item.displayId} size={44}/> : <SlotIcon size={26} weight="duotone" aria-hidden/>}</span>
           <div><small>{label}</small><h3>{fullName}</h3></div>
           <button type="button" aria-label={t("auth.register.close")} onClick={() => panel.current?.close()}><X size={20}/></button>
         </div>
