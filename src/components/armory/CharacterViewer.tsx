@@ -466,7 +466,8 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     event.preventDefault();
   }
   const ready = !!appearance && status === "ready";
-  const savedAt = appearance?.preview?.savedAt;
+  const savedAt = showroom || spotlight ? appearance?.preview?.savedAt : undefined;
+  const showAppearanceNote = !spotlight && appearanceNote !== "" && (showroom || hasTransmogs || !!appearanceNote);
   const previewNote = appearance?.preview?.base ? {
     es: "Modelo base con el equipo actual. El rostro, el pelo y las transfiguraciones pueden variar.",
     en: "Base model with current gear. Face, hair and transmogs may differ.",
@@ -539,6 +540,6 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       {({ es: "Piezas con apariencia original", en: "Original appearance", pt: "Peças com aparência original", ru: "Исходный облик", it: "Aspetto originale", de: "Ursprüngliches Aussehen", fr: "Apparence d’origine" })[language]} · {originalSlots.map(slot => armoryCopy[language].slots[slot]).join(", ")}
     </p>}
     {previewNote && <p className={styles.note}>{previewNote}</p>}
-    {!spotlight && appearanceNote !== "" && <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>}
+    {showAppearanceNote && <p className={styles.note}>{appearanceNote ?? (hasTransmogs && showTransmog ? `${a.applied}: ${transmogs!.length}. ${a.note}` : transmogs?.length === 0 ? a.none : a.base)}</p>}
   </section>;
 }
