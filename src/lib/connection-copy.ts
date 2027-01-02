@@ -1,43 +1,43 @@
 const patchStep = {
   es: {
     title: "Parches + WoW.exe",
-    text: "Los parches y WoW.exe vienen juntos. Descarga el paquete desde un solo sitio.",
+    text: "Descarga el paquete una sola vez desde Storage.to o Google Drive. Ambos enlaces ofrecen el mismo archivo con los parches y WoW.exe.",
     after: ["Con el juego cerrado, descomprime el paquete.","Copia los parches dentro de Data.","Coloca WoW.exe en la carpeta principal del juego, junto a Data e Interface."],
     download: "patch"
   },
   en: {
     title: "Patches + WoW.exe",
-    text: "The patches and WoW.exe come in one package. Choose just one download link.",
+    text: "Download the package just once from either Storage.to or Google Drive. Both links give you the same file with the patches and WoW.exe.",
     after: ["Close the game and extract the package.","Copy the patches into Data.","Put WoW.exe in the main game folder alongside Data and Interface."],
     download: "patch"
   },
   pt: {
     title: "Patches + WoW.exe",
-    text: "Os patches e o WoW.exe vêm no mesmo pacote. Use apenas um link para baixar.",
+    text: "Baixe o pacote uma única vez pelo Storage.to ou pelo Google Drive. Os dois links oferecem o mesmo arquivo com os patches e o WoW.exe.",
     after: ["Com o jogo fechado, extraia o pacote.","Copie os patches para a pasta Data.","Coloque WoW.exe na pasta principal do jogo, ao lado de Data e Interface."],
     download: "patch"
   },
   ru: {
     title: "Патчи + WoW.exe",
-    text: "Патчи и WoW.exe находятся в одном архиве. Скачай его только по одной ссылке.",
+    text: "Скачай архив один раз. Выбери Storage.to или Google Drive. По обеим ссылкам доступен один и тот же файл с патчами и WoW.exe.",
     after: ["Закрой игру и распакуй архив.","Скопируй патчи в папку Data.","Помести WoW.exe в основную папку игры рядом с папками Data и Interface."],
     download: "patch"
   },
   it: {
     title: "Patch + WoW.exe",
-    text: "Le patch e WoW.exe sono nello stesso pacchetto. Scaricalo da un solo link.",
+    text: "Scarica il pacchetto una sola volta da Storage.to o da Google Drive. Entrambi i link offrono lo stesso file con le patch e WoW.exe.",
     after: ["Con il gioco chiuso, estrai il pacchetto.","Copia le patch nella cartella Data.","Metti WoW.exe nella cartella principale del gioco, accanto a Data e Interface."],
     download: "patch"
   },
   de: {
     title: "Patches + WoW.exe",
-    text: "Die Patches und WoW.exe stecken im selben Paket. Lade es über einen der Links herunter.",
+    text: "Lade das Paket nur einmal herunter. Wähle dafür Storage.to oder Google Drive. Beide Links führen zur selben Datei mit den Patches und WoW.exe.",
     after: ["Schließe das Spiel und entpacke das Paket.","Kopiere die Patches in den Ordner Data.","Lege WoW.exe im Hauptordner des Spiels neben Data und Interface ab."],
     download: "patch"
   },
   fr: {
     title: "Correctifs + WoW.exe",
-    text: "Les correctifs et WoW.exe sont dans la même archive. Télécharge-la avec un seul des liens.",
+    text: "Télécharge l’archive une seule fois depuis Storage.to ou Google Drive. Les deux liens donnent accès au même fichier contenant les correctifs et WoW.exe.",
     after: ["Ferme le jeu et décompresse l’archive.","Copie les correctifs dans le dossier Data.","Place WoW.exe dans le dossier principal du jeu, à côté de Data et Interface."],
     download: "patch"
   }
