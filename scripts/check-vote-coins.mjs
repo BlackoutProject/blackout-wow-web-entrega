@@ -138,10 +138,11 @@ test('voting order leads with the main WoW directories and keeps niche lists las
     'xtremetop100','gtop100','topg','rulocus',
     'serveurprive','x100top','warperia','topforge',
   ]);
-  assert.deepEqual(keys.slice(-3),['rankmu','mutop100','silkroadtop']);
+  assert.deepEqual(keys.slice(-3),['etopgames','rankmu','mutop100']);
 });
 test('every configured directory has a unique key and an HTTPS destination',()=>{
-  assert.equal(voteDirectory.length,43);
+  assert.equal(voteDirectory.length,42);
+  assert.throws(()=>parseClick({provider:'silkroadtop',requestId:randomUUID()}),{code:'invalid_request'});
   assert.ok(voteDirectory.every(site => ![site.listing,site.url].some(url => new URL(url).hostname.endsWith("voterank.net"))));
   assert.throws(()=>parseClick({provider:'voterank',requestId:randomUUID()}),{code:'invalid_request'});
   assert.ok(voteDirectory.every(site => ![site.listing,site.url].some(url => /(^|\.)privateservers\.io$/.test(new URL(url).hostname))));
@@ -167,7 +168,6 @@ test('direct voting routes keep a same-site fallback and never carry account par
     mtop: "https://mtop.site/page/vote/site/377291798211361970615",
     etopgames: "https://www.etopgames.com/index.php?a=in&u=BlackoutWoW",
     elitetop100x: "https://www.elitetop100x.com/vote/2325",
-    silkroadtop: "https://silkroadtopservers.com/server.php?id=437",
     topserverssite: "https://topservers.site/wow/listings/blackout-wow-255#listing-overview:~:text=Vote%20for%20this%20listing",
     toprealms: "https://toprealms.com/vote/blackout-wow-255",
     topserversgames: "https://topservers.games/vote/67",
@@ -175,7 +175,7 @@ test('direct voting routes keep a same-site fallback and never carry account par
     servertop100: "https://servertop100.com/vote/blackoutwow255",
     mmtop200: "https://mmtop200.com/vote/5437",
   };
-  const queries = {privateserverws:"?a=in&u=BlackoutWoW",silkroadtop:"?id=437"};
+  const queries = {privateserverws:"?a=in&u=BlackoutWoW"};
   for(const {key,url,listing} of voteDirectory){
     if(key==='xtremetop100'){
       assert.equal(listing,'https://www.xtremetop100.com/sitedetails-1132379044');
@@ -231,7 +231,8 @@ test('the active click roster preserves historical receipts and every cooldown',
   assert.deepEqual(current.history,old.history);
   assert.equal(current.providers.length,voteDirectory.length);
   assert.deepEqual(current.providers.filter(p=>p.verification==="check").map(p=>p.key),['vtop100']);
-  assert.equal(current.providers.filter(p=>p.verification==="click").length,42);
+  const clickCount=voteDirectory.length - 1;
+  assert.equal(current.providers.filter(p=>p.verification==="click").length,clickCount);
   for (const {key} of voteDirectory) if(rewardMode(key)==="click") {
     await assert.rejects(beginVote(ledger,"11",key),/provider_unavailable/);
     await assert.rejects(checkVote(ledger,"11",key,{}),/provider_unavailable/);
@@ -244,7 +245,7 @@ test('the active click roster preserves historical receipts and every cooldown',
     assert.equal((await ledger.credit("12",request)).code,"already_recorded");
     assert.equal((await ledger.credit("12",{provider:key,requestId:randomUUID()})).code,"cooldown");
   }
-  assert.equal((await ledger.balance("12")).balance,"42");
+  assert.equal((await ledger.balance("12")).balance,String(clickCount));
   assert.ok(old.providers.find(p=>p.key==='xtremetop100').nextVoteAt);
   assert.deepEqual((await ledger.balance("11")).history,old.history);
 });

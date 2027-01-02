@@ -114,16 +114,16 @@ export const voteDirectory = [
   },
   site("rankmu", "RankMU", "https://rankmu.com/server/blackout-wow-255", "#vote"),
   site("mutop100", "MuTop100", "https://www.mutop100.com/wow/blackout-wow-255-659"),
+] as const;
+
+// Unavailable listings cannot accept clicks. Keep their keys and timing rules
+// for previously issued receipts, including any still awaiting reconciliation.
+const pausedSites = [
   {
     key: "silkroadtop", name: "SilkroadTopServers",
     listing: "https://silkroadtopservers.com/sitedetails.php?id=437",
     url: "https://silkroadtopservers.com/server.php?id=437",
   },
-] as const;
-
-// Unpublished listings cannot accept clicks. Keep their keys and timing rules
-// for previously issued receipts, including any still awaiting reconciliation.
-const pausedSites = [
   {
     key: "voterank", name: "VoteRank",
     listing: "https://voterank.net/server/blackout-wow-255-wotlk-3-3-5a-custom",

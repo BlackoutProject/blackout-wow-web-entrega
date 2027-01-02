@@ -149,7 +149,6 @@ const marks: Record<Site["key"], string> = {topg:"TG",gtop100:"G¹⁰⁰",gameto
   privategameservers:"PG",
   etopgames:"EG",
   elitetop100x:"EX",
-  silkroadtop:"SR",
   topserverssite:"TSS",
   toprealms:"TR",
   topserversgames:"TSG",
