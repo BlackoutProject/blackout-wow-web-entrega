@@ -31,39 +31,13 @@
 
 /* Use a single frame for the outfit and the controls below it. */
 .viewer.profile {
+  display:flex;flex-direction:column;container-type:inline-size;
   isolation:isolate; border-color:#897658; border-radius:6px;
   background:var(--profile-inset);
   box-shadow:var(--bo-shadow);
 }
-.profile::before,.profile::after {
-  content:"";position:absolute;inset:7px 7px auto;width:25px;height:25px;
-  pointer-events:none;opacity:.8;background:linear-gradient(135deg,#d2ac70,transparent 65%) top left / 100% 2px no-repeat, linear-gradient(160deg,#d2ac70,transparent 90%) top left / 2px 100% no-repeat,linear-gradient(135deg,#a38453 20%,transparent 21%);
-}
-.profile::after {left:auto;transform:scaleX(-1)}
-.profile {container-type:inline-size}
-.profile header {padding:15px 20px 0}
-.profile .portraitHeading {
-  position:relative;z-index:1;
-  background:linear-gradient(90deg,transparent,#283341 50%,transparent);
-  border-bottom:1px solid #897658;
-  padding:0 12px 10px;
-}
-@container (min-width:630px){
-  .profile .portraitHeading {
-    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-    padding:12px 14px;gap:8px 18px;
-  }
-  .profile .portraitHeading header {padding:0}
-  .profile .portraitHeading header::after {display:none}
-  .profile .portraitHeading .appearanceSwitch {margin:0}
-}
-.profile header h2 {
-  margin:0;color:var(--profile-title);line-height:1.26;text-wrap:balance;
-  font-size:clamp(17px,1.42vw,21px);text-shadow:0 2px 6px #000b;
-}
-.profile header::after {
-  display:none;
-}
+.profile .portraitHeading {order:1;padding:0 10px 10px;display:flex;justify-content:center}
+.profile .portraitHeading .appearanceSwitch {margin:0}
 .viewer .stage {margin-bottom:0}
 .showroom .stage {
   background:
@@ -93,6 +67,7 @@
 :is(.profile,.showroom,.spotlight) .floor {bottom:var(--floor-lift,0%);height:20%;left:10%;width:80%}
 /* Keep the hall centered behind the character, without stretching the columns. */
 .profile .stage {
+  order:-2;height:var(--rail);
   overflow:hidden;
   background:radial-gradient(ellipse at 50% 60%,#873625,#3b1a19 61%,#1e1215);
 }
@@ -116,16 +91,15 @@
   }
 }
 .profile .stage .floor {
-  left:10%;width:80%;height:16%;bottom:calc(2% + var(--floor-lift,0%));
+  left:10%;width:80%;height:16%;bottom:calc(var(--slot) + var(--floor-lift,0%));
   background:radial-gradient(ellipse,#060304ed 5%,#0c0305b8 24%,transparent 53%),
              radial-gradient(ellipse,#ad583155 25%,#d292522e 52%,#ffa15159 53%,transparent 54%,transparent 60%,#eeab6340 61%,transparent 62%);
 }
+.profile .stage .canvas {inset:0 0 calc(var(--slot) + 10px)}
+.profile .stage .state {padding:8px calc(var(--slot) + 16px) var(--slot)}
+.profile .stage .state button {min-height:44px;background:var(--bo-steel)}
 .profile .stage .canvas canvas {touch-action:pan-y pinch-zoom!important;cursor:grab}
 .profile .stage .canvas canvas:active {cursor:grabbing}
-.profile .stage .hint {
-  background:linear-gradient(transparent,var(--profile-inset));
-  margin:0;font-size:12px!important;letter-spacing:0;line-height:1.35;
-}
 :is(.profile,.showroom,.spotlight) .appearanceSwitch {margin-top:12px;background:#12161cef;border-color:#967447b8}
 :is(.profile,.showroom,.spotlight) .appearanceSwitch button {color:#d2c9bc;min-width:0;min-height:42px;padding-inline:12px;overflow-wrap:anywhere}
 :is(.profile,.showroom,.spotlight) .appearanceSwitch button[aria-pressed=true] {color:#ffe2ad;background:#4b331f;border-color:#bf975f99}
@@ -137,9 +111,15 @@
 .profile .note,.profile .warning {padding:6px 16px;line-height:1.55;border:none}
 .profile .note {color:var(--profile-muted)}
 .profile p:last-child:not(.hint) {padding-bottom:14px}
-.profile .controls,.profile .options {padding:4px 6px}
-.profile .toolbar {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;padding:5px 0;border-bottom:1px solid var(--profile-line);margin-bottom:5px}
-.profile .toolbar .controls button {background:var(--bo-steel);border-color:var(--profile-button-rim)}
+.profile .toolbar {
+  order:-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:0 12px;padding:8px 6px;border-top:1px solid var(--profile-line);
+  background:linear-gradient(110deg,#161c24a8,#141a22 270px),var(--bo-texture);
+}
+.profile .toolbar .controls {display:grid;grid-template-columns:repeat(6,minmax(0,44px));gap:5px;padding:0}
+.profile .toolbar .controls>span {display:none}
+.profile .toolbar .controls button {width:100%;height:44px;min-width:0;background:var(--bo-steel);border-color:var(--profile-button-rim)}
+.profile .options {padding:0}
 .profile .toolbar .controls button:hover:not(:disabled) {background:#344354;border-color:#efc88e}
 .profile .toolbar .controls button[aria-pressed=true],
 .profile .appearanceSwitch button[aria-pressed=true] {background:var(--profile-hover);color:#ffdcaa;border-color:#d6ad75}
@@ -148,12 +128,6 @@
 .showroom .toolbar,.spotlight .toolbar {display:contents}
 .profile :is(.note,.warning,.appearanceSwitch button,.hint) {font-size:13px!important}
 .showroom .stage .hint {bottom:0;padding:4px 8px}
-@media(min-width:1001px) and (max-width:1449px) {
-  .profile .stage {height:clamp(390px,52svh,550px)}
-}
-@media(min-width:1450px) {
-  .profile .stage {height:clamp(430px,54svh,620px)}
-}
 @media(max-width:420px) {
   .viewer .stage .hint {font-size:12px!important;letter-spacing:0;line-height:1.25}
   .showroom .stage .hint {padding-inline:3px}
@@ -171,16 +145,11 @@
 }
 @media(pointer:coarse),(max-width:650px) {
   :is(.showroom,.spotlight) .stage .canvas canvas {touch-action:pan-y!important}
-  .profile header {padding:12px 15px 0}
-  .profile header::after {margin-top:5px}
-  .profile .portraitHeading .appearanceSwitch {margin-top:7px}
-  .profile header h2 {font-size:clamp(16px,4.6vw,22px)}
   :is(.profile,.showroom,.spotlight) .appearanceSwitch {flex-wrap:wrap}
   :is(.profile,.showroom,.spotlight) .appearanceSwitch button {padding:6px;min-height:44px;gap:4px;flex:1 1 min-content;overflow-wrap:normal}
 }
 
 @media(max-width:650px){
-  .profile .stage {height:clamp(308px,min(100vw,42svh),450px)}
   .showroom .stage::before {min-height:65%}
   .viewer.profile .controls {width:min(100%,324px)}
   .profile .toolbar {gap:0}

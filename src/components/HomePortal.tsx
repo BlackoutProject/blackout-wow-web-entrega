@@ -74,9 +74,9 @@ export function HomePortal() {
     <nav className={styles.portal} aria-label={c.label}>
       <div className="wc-wrap">
         {links.map(({ href, Icon, text: [title, detail] }) => (
-          <Link key={href} href={href} className={styles.link} data-native-pointer="">
+          <Link key={href} href={href} title={detail} className={styles.link} data-native-pointer="">
             <Icon className={styles.icon} size={29} aria-hidden="true" />
-            <span className={styles.copy}><strong>{title}</strong><small>{detail}</small></span>
+            <span className={styles.copy}><strong>{title}</strong></span>
             <ArrowRight size={18} className={styles.arrow} aria-hidden="true" />
           </Link>
         ))}

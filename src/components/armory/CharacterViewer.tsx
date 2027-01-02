@@ -78,10 +78,12 @@ function frameOutfit(viewer: Viewer, profile: boolean) {
   const height = 2 * direction.length() * Math.tan(camera.fov * Math.PI / 360);
   const up = camera.position.clone().set(0, 1, 0).applyQuaternion(camera.quaternion);
   controls.target.addScaledVector(up, ((bottom + top) / (2 * h) - .5) * height);
-  const heightScale = Math.max(.65, (top - bottom) / h / .80);
+  // On narrow screens the initial camera fits the whole bind pose by width.
+  // Use the standing silhouette so a resize and a fresh load frame it alike.
+  const heightScale = Math.max(profile ? .2 : .65, (top - bottom) / h / .80);
   // Weapons closer to the camera expand faster than the body when zooming in.
   // Reserve lateral clearance for their tips, including the idle animation.
-  const widthScale = Math.max(width / w / .74, lateral / w / .86);
+  const widthScale = Math.max(width / w / .74, lateral / w / .92);
   const scale = Math.max(heightScale, widthScale);
   camera.position.copy(controls.target).addScaledVector(direction, scale);
   controls.update();
@@ -467,8 +469,8 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
   }
   const ready = !!appearance && status === "ready";
   const savedAt = showroom || spotlight ? appearance?.preview?.savedAt : undefined;
-  const showAppearanceNote = !spotlight && appearanceNote !== "" && (showroom || hasTransmogs || !!appearanceNote);
-  const previewNote = appearance?.preview?.base ? {
+  const showAppearanceNote = !spotlight && appearanceNote !== "" && (showroom || !!appearanceNote);
+  const previewNote = (showroom || spotlight) && appearance?.preview?.base ? {
     es: "Modelo base con el equipo actual. El rostro, el pelo y las transfiguraciones pueden variar.",
     en: "Base model with current gear. Face, hair and transmogs may differ.",
     pt: "Modelo básico com o equipamento atual. Rosto, cabelo e transmogrificações podem variar.",
@@ -486,12 +488,11 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
     fr: "Équipement actuel · Apparence enregistrée le ",
   }[language] + new Date(savedAt).toLocaleString(language, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }) : "";
   return <section className={`${styles.viewer} ${spotlight ? styles.spotlight : showroom ? styles.showroom : styles.profile}`} aria-label={`${c.title}: ${name}`}>
-    {!showroom && <div className={styles.portraitHeading}>
-      {!spotlight && <header><h2>{c.title}</h2></header>}
-      {hasTransmogs && <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
+    {!showroom && hasTransmogs && <div className={styles.portraitHeading}>
+      <div className={styles.appearanceSwitch} role="group" aria-label={a.label}>
         <button onClick={() => setShowTransmog(true)} aria-pressed={showTransmog}>{a.transmog}<span>{transmogs!.length}</span></button>
         <button onClick={() => setShowTransmog(false)} aria-pressed={!showTransmog}>{a.original}</button>
-      </div>}
+      </div>
     </div>}
     {ready && coverage === "body" && <p className={styles.warning} role="status">{{
       es: "Solo se muestra el personaje. Faltan los modelos del equipo que lleva puesto.",
@@ -506,9 +507,9 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
       <div className={styles.floor} aria-hidden="true"/>
       <div ref={container} className={styles.canvas} tabIndex={ready ? 0 : -1} role="group" aria-label={`${name}. ${c.keyboard}`} onKeyDown={keys}/>
       {!ready && <div className={styles.state} role="status">{status === "error" ? <WarningCircle size={34}/> : <Shield size={34} weight="duotone"/>}<p>{!appearance ? c.missing : status === "error" ? c.error : c.loading}</p>{appearance && status === "error" && <button onClick={() => setAttempt(n => n+1)}>{c.retry}</button>}{appearance && status === "loading" && <span className={styles.loadingLine}/>}</div>}
-      {ready && <p className={styles.hint}><span className={styles.mouseHint}>{c.hint}</span><span className={styles.touchHint}>{{ es: "Arrastra para girar · Ajusta el zoom con + y −", en: "Drag to rotate · Zoom with + and −", pt: "Arraste para girar · Use + e − para o zoom", ru: "Потяни, чтобы повернуть · Масштаб + и −", it: "Trascina per ruotare · Zoom con + e −", de: "Zum Drehen ziehen · Zoom mit + und −", fr: "Fais glisser pour tourner · Zoome avec + et −" }[language]}</span></p>}
+      {ready && (showroom || spotlight) && <p className={styles.hint}><span className={styles.mouseHint}>{c.hint}</span><span className={styles.touchHint}>{{ es: "Arrastra para girar · Ajusta el zoom con + y −", en: "Drag to rotate · Zoom with + and −", pt: "Arraste para girar · Use + e − para o zoom", ru: "Потяни, чтобы повернуть · Масштаб + и −", it: "Trascina per ruotare · Zoom con + e −", de: "Zum Drehen ziehen · Zoom mit + und −", fr: "Fais glisser pour tourner · Zoome avec + et −" }[language]}</span></p>}
     </div>
-    <div className={styles.toolbar}>
+    {appearance && <div className={styles.toolbar}>
       <div className={styles.controls}>
         <button disabled={!ready} onClick={() => rotate(.3)} title={c.left} aria-label={c.left}><CaretLeft size={18}/></button>
         <button disabled={!ready} onClick={() => rotate(-.3)} title={c.right} aria-label={c.right}><CaretRight size={18}/></button>
@@ -525,9 +526,9 @@ export default function CharacterViewer({ appearance, transmogs, name, language,
         </label>}
         <label className={styles.effectControl}><input type="checkbox" checked={effects} disabled={!ready} onChange={event => toggleEffects(event.target.checked)}/>{{ es: "Efectos visuales", en: "Visual effects", pt: "Efeitos visuais", ru: "Визуальные эффекты", it: "Effetti visivi", de: "Visuelle Effekte", fr: "Effets visuels" }[language]}</label>
       </div>
-    </div>
+    </div>}
     {coverage === "partial" && <p className={styles.warning} role="status">{c.warning}</p>}
-    {ready && alternateTint && <p className={styles.note}>{{
+    {ready && (showroom || spotlight) && alternateTint && <p className={styles.note}>{{
       es: "Algunos tonos pueden variar respecto al juego.",
       en: "Some colors may look slightly different in game.",
       pt: "Alguns tons podem variar em relação ao jogo.",
